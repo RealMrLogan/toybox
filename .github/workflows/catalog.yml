@@ -27,9 +27,9 @@ jobs:
     outputs:
       problems: ${{ steps.build.outputs.problems }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # The runner image ships the Android SDK (ANDROID_HOME) with build-tools for aapt2 and apksigner.
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Build catalog site
@@ -43,7 +43,7 @@ jobs:
             --problems "$RUNNER_TEMP/problems.txt"
           echo "problems=$(wc -l < "$RUNNER_TEMP/problems.txt")" >> "$GITHUB_OUTPUT"
           { echo '### Catalog'; echo '```'; jq -r '.apps[] | "\(.packageName) \(.versionName) (\(.versionCode)) \(.release)"' site/index.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
@@ -55,7 +55,7 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}index.json
     steps:
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
   # The catalog still deploys when one game is refused; this marks the run red so someone looks.
   report:

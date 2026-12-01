@@ -21,7 +21,7 @@ object StoreEvents {
     fun listen(listener: (Boolean) -> Unit) { listeners += listener }
     fun unlisten(listener: (Boolean) -> Unit) { listeners -= listener }
 
-    /** A short message for the user ("Couldn't get Hopper"); the visible screen shows and clears it. */
+    /** A short message for the user ("Couldn't get Flapjack"); the visible screen shows and clears it. */
     @Volatile var message: String? = null
 
     fun changed() = notify(true)

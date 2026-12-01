@@ -8,10 +8,10 @@ A sideloaded Android store and launcher for a curated set of games. Online, it i
 
 ## Build
 
-Needs JDK 17 and the Android SDK (platform 35). Put the SDK path in `local.properties`.
+Needs JDK 21 and the Android SDK (platform 37). Put the SDK path in `local.properties`.
 
 ```sh
-JAVA_HOME=/path/to/jdk17 ./gradlew testDebugUnitTest lintDebug assembleDebug
+JAVA_HOME=/path/to/jdk21 ./gradlew testDebugUnitTest lintDebug assembleDebug
 ```
 
 Release builds read the catalog at `https://realmrlogan.github.io/toybox/index.json`. Override it with `-PtoyboxCatalogUrl=...`. Debug builds read `http://10.0.2.2:8000/index.json`, which is the dev machine as seen from the emulator.
@@ -22,7 +22,7 @@ Merging to `main` releases. `.github/workflows/release.yml` tests, builds and si
 
 - Signing uses repo secrets: `TOYBOX_KEYSTORE_B64`, `TOYBOX_KEYSTORE_PASSWORD`, `TOYBOX_KEY_ALIAS`, `TOYBOX_KEY_PASSWORD`. Only maintainers can see or change them. Pull requests, including ones from forks, run `ci.yml`, which gets no secrets.
 - Never change the signing key, the package name, or the versionCode scheme. Each would stop installed copies from updating.
-- Local release builds sign with `~/.config/toybox-signing/keystore.properties` if it's there.
+- Local release builds sign with `~/.config/android-signing/toybox/keystore.properties` if it's there.
 
 ## Catalog
 
