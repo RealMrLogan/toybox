@@ -15,6 +15,7 @@ import io.github.realmrlogan.toybox.device.StorePrefs
 import io.github.realmrlogan.toybox.device.download
 import io.github.realmrlogan.toybox.library.Shelf
 import io.github.realmrlogan.toybox.library.arrangeShelf
+import io.github.realmrlogan.toybox.library.planSync
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -186,25 +187,20 @@ class Store(
 
     /**
      * The periodic job, run while the device sits idle so no game is killed mid-play by its own update:
-     * refresh, update installed games (the store last), and nudge about new or unused games. Blocking.
+     * refresh, nudge about new or unused games, then update installed games (the store last). Blocking.
      */
     fun backgroundSync() {
         if (!refresh()) return
-        val shelf = shelf()
-        shelf.updates.sortedBy { it.packageName == self }.forEach { app ->
-            installs.submit { getNow(app, null) }.get()
+        val plan = planSync(shelf(), self, prefs.announced, prefs::lastTidyNudge, System.currentTimeMillis(), TIDY_AFTER_MILLIS)
+        if (plan.announce.isNotEmpty()) {
+            notifier.newGames(plan.announce.map { it.name })
+            prefs.announced = prefs.announced + plan.announce.map { it.packageName }
         }
-
-        val fresh = shelf.toGet.filter { it.isNew && it.packageName !in prefs.announced }
-        if (fresh.isNotEmpty()) {
-            notifier.newGames(fresh.map { it.name })
-            prefs.announced = prefs.announced + fresh.map { it.packageName }
-        }
-
-        val now = System.currentTimeMillis()
-        shelf.tidy.firstOrNull { now - prefs.lastTidyNudge(it.packageName) > TIDY_AFTER_MILLIS }?.let {
+        plan.nudge?.let {
             notifier.tidy(it.packageName, it.name)
-            prefs.recordTidyNudge(it.packageName, now)
+            prefs.recordTidyNudge(it.packageName, System.currentTimeMillis())
         }
+        // Last: updating the store itself ends this process.
+        plan.updates.forEach { app -> installs.submit { getNow(app, null) }.get() }
     }
 }
