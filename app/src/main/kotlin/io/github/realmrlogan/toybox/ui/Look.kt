@@ -25,7 +25,6 @@ object Palette {
     const val INK = 0xFF17121F.toInt()
     const val INK_SOFT = 0xFF2E2640.toInt()     // inactive tab, dark panels
     const val TEXT_SOFT = 0xFF3D3350.toInt()    // secondary text on light fills (8:1 on yellow)
-    const val LABEL = 0xFF5A4E6E.toInt()        // small caps labels (5:1+ on white)
     const val ON_DARK_SOFT = 0xFFC9C2D9.toInt() // secondary text on INK
     const val WHITE = 0xFFFFFFFF.toInt()
     const val YELLOW = 0xFFFFE45C.toInt()       // My games ground

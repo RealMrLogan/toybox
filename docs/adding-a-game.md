@@ -7,6 +7,34 @@ game repo: push to main ─► release workflow ─► GitHub Release (one .apk)
                                        └──► repository_dispatch "game-released" ─► Toybox catalog workflow ─► Pages ─► devices
 ```
 
+## Quick start: copy Flapjack
+
+[RealMrLogan/flapjack](https://github.com/RealMrLogan/flapjack) is a working example of everything below. For a new game called `mygame`:
+
+1. **Build and workflows.** Copy from Flapjack: the signing and version parts of `app/build.gradle.kts`, `.github/workflows/ci.yml` and `.github/workflows/release.yml`. Replace `flapjack`/`FLAPJACK` with `mygame`/`MYGAME`, including the `github.repository ==` check in `release.yml`.
+2. **Release key.** Make it once and keep it outside the repo:
+   ```sh
+   mkdir -p ~/.config/android-signing/mygame && cd ~/.config/android-signing/mygame
+   keytool -genkeypair -keystore mygame-release.jks -alias mygame -keyalg RSA -keysize 4096 -validity 36500
+   printf 'storeFile=%s\nstorePassword=...\nkeyAlias=mygame\nkeyPassword=...\n' "$PWD/mygame-release.jks" > keystore.properties
+   ```
+   Back up the folder somewhere safe. If the key is lost, no installed copy can ever update again.
+3. **Repo secrets** (run in the game repo):
+   ```sh
+   base64 -w0 ~/.config/android-signing/mygame/mygame-release.jks | gh secret set MYGAME_KEYSTORE_B64
+   gh secret set MYGAME_KEYSTORE_PASSWORD
+   gh secret set MYGAME_KEY_ALIAS
+   gh secret set MYGAME_KEY_PASSWORD
+   ```
+4. **Signer check.** Put the key's certificate digest in `SIGNER_SHA256` in `release.yml`:
+   ```sh
+   keytool -exportcert -keystore mygame-release.jks -alias mygame | sha256sum
+   ```
+5. **Store listing.** Add `fastlane/metadata/android/en-US/` (see [section 2](#2-the-store-listing)).
+6. **Optional: instant publishing.** Add the `TOYBOX_DISPATCH_TOKEN` secret (see [section 3](#3-releases)). Without it, the game reaches the store at the next daily catalog run.
+7. **Push to `main`.** Check that a GitHub Release with one `.apk` appears.
+8. **List it.** Open a pull request on Toybox adding `catalog/mygame.json` (see [section 4](#4-list-it-in-the-catalog)).
+
 ## 1. What the game must be
 
 | Requirement | Why |

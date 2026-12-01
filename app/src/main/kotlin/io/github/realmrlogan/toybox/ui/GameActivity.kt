@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
@@ -33,6 +34,7 @@ class GameActivity : Activity() {
     private lateinit var root: LinearLayout
     private var game: Game? = null
     private val progressLabels = mutableMapOf<String, TextView>()
+    private var scroll: ScrollView? = null
     private var insetTop = 0
     private var insetBottom = 0
     private val tablet get() = resources.configuration.smallestScreenWidthDp >= 600
@@ -85,63 +87,67 @@ class GameActivity : Activity() {
 
     private fun render() {
         val game = game ?: return
+        val keptScroll = scroll?.scrollY ?: 0
         progressLabels.clear()
         root.removeAllViews()
-        val color = Palette.tileFor(game.packageName)
-        root.background = DotsDrawable(this, color)
+        root.background = DotsDrawable(this, Palette.tileFor(game.packageName))
 
-        val hero = column(12).apply {
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(20), dp(16) + insetTop, dp(20), dp(24))
+        val header = row(14).apply {
+            setPadding(dp(20), insetTop + dp(10), dp(20), dp(12))
+            addView(backButton(), LinearLayout.LayoutParams(dp(56), dp(56)))
+            addView(SquareFrame(this@GameActivity).apply {
+                val size = dp(56)
+                background = chunky(Palette.WHITE, 16, shadowDp = 3, pressable = false)
+                setPadding(0, 0, dp(3), dp(3))
+                rotation = -3f
+                fillIcon(this, game, store, size - dp(3))
+                addView(progressOverlay(game.packageName, progressLabels))
+            }, LinearLayout.LayoutParams(dp(56), dp(56)))
+            addView(title(game.name, if (tablet) 34 else 28).apply {
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+            }.lp(0, weight = 1f))
         }
-        hero.addView(FrameLayout(this).apply {
-            background = chunky(Palette.WHITE, 99, shadowDp = 3)
-            addView(icon(R.drawable.ic_back, 26), FrameLayout.LayoutParams(dp(26), dp(26), Gravity.CENTER).apply {
-                rightMargin = dp(3); bottomMargin = dp(3)
-            })
-            contentDescription = "Back"
-            setOnClickListener { finish() }
-        }, LinearLayout.LayoutParams(dp(56), dp(56)).apply { gravity = Gravity.START })
-        val size = dp(if (tablet) 150 else 128)
-        hero.addView(SquareFrame(this).apply {
-            background = chunky(Palette.WHITE, 34, shadowDp = 6, pressable = false)
-            setPadding(0, 0, dp(6), dp(6))
-            rotation = -5f
-            fillIcon(this, game, store, size - dp(6))
-            addView(progressOverlay(game.packageName, progressLabels))
-        }, LinearLayout.LayoutParams(size, size))
-        hero.addView(title(game.name, if (tablet) 52 else 44).apply { gravity = Gravity.CENTER })
-        game.listing?.summary?.takeIf { it.isNotBlank() }?.let {
-            hero.addView(text(it, 17).apply { gravity = Gravity.CENTER })
-        }
-        root.addView(hero)
 
         val sheet = column(20).apply {
-            setPadding(dp(20), dp(24), dp(20), dp(20))
-            addView(row(10).apply {
-                addView(sticker("Free", Palette.YELLOW, -3f).apply { textSize = 15f })
-                addView(sticker("No ads", 0xFFFF9EBB.toInt(), 2f).apply { textSize = 15f })
-                addView(sticker("Plays offline", Palette.MINT, -1f).apply { textSize = 15f })
-            })
-            game.listing?.screenshotUrls?.takeIf { it.isNotEmpty() }?.let { addView(screenshots(it)) }
-            game.listing?.description?.takeIf { it.isNotBlank() }?.let {
-                addView(text(it, 17, color = 0xFF2A2238.toInt()).apply { setLineSpacing(0f, 1.4f) })
-            }
-        }
-        root.addView(ScrollView(this).apply {
             background = GradientDrawable().apply {
                 val r = dp(32).toFloat()
                 cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
                 setColor(Palette.WHITE)
                 setStroke(dp(3), Palette.INK)
             }
-            addView(sheet)
-        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+            setPadding(dp(20), dp(24), dp(20), dp(20))
+            game.listing?.summary?.takeIf { it.isNotBlank() }?.let { addView(text(it, 19, Fonts.heavy)) }
+            game.listing?.screenshotUrls?.takeIf { it.isNotEmpty() }?.let { addView(screenshots(it)) }
+            game.listing?.description?.takeIf { it.isNotBlank() }?.let {
+                addView(text(it, 17, color = 0xFF2A2238.toInt()).apply { setLineSpacing(0f, 1.4f) })
+            }
+        }
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            addView(column().apply {
+                addView(header)
+                addView(sheet, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            })
+        }
+        this.scroll = scroll
+        root.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        // render() runs again on install progress; keep the reader where they were.
+        scroll.post { scroll.scrollTo(0, keptScroll) }
 
         root.addView(row(12, *actions(game)).apply {
             setBackgroundColor(Palette.WHITE)
             setPadding(dp(16), dp(14), dp(16), dp(14) + insetBottom)
         })
+    }
+
+    private fun backButton() = FrameLayout(this).apply {
+        background = chunky(Palette.WHITE, 99, shadowDp = 3)
+        addView(icon(R.drawable.ic_back, 26), FrameLayout.LayoutParams(dp(26), dp(26), Gravity.CENTER).apply {
+            rightMargin = dp(3); bottomMargin = dp(3)
+        })
+        contentDescription = "Back"
+        setOnClickListener { finish() }
     }
 
     private fun screenshots(urls: List<String>): View {

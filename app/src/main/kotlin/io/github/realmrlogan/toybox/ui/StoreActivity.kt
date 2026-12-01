@@ -154,7 +154,6 @@ class StoreActivity : Activity() {
         if (!store.apps.canInstall()) content.addView(setupCard())
 
         if (store.online && shelf.newCount > 0) content.addView(newGamesStrip(shelf.newCount))
-        shelf.myGames.firstOrNull()?.let { content.addView(lastPlayedCard(it)) }
 
         if (shelf.myGames.isEmpty()) {
             content.addView(messageCard("No games yet!", if (store.catalog != null) "Pick one to start." else
@@ -223,31 +222,6 @@ class StoreActivity : Activity() {
         }, LinearLayout.LayoutParams(dp(40), dp(40)))
         contentDescription = "$count new games. Open Get games."
         setOnClickListener { switchTo(Tab.GET) }
-    }
-
-    private fun lastPlayedCard(game: Game) = row(14).apply {
-        background = chunky(Palette.WHITE, 28)
-        setPadding(dp(14), dp(14), dp(14) + dp(SHADOW_DP), dp(14) + dp(SHADOW_DP))
-        val size = dp(if (tablet) 104 else 88)
-        addView(SquareFrame(context).apply {
-            background = chunky(Palette.tileFor(game.packageName), 22, shadowDp = 0, pressable = false)
-            rotation = -4f
-            fillIcon(this, game, store, size)
-        }, LinearLayout.LayoutParams(size, size))
-        addView(column(2).apply {
-            addView(text("READY TO PLAY", 13, Fonts.heavy, Palette.LABEL).apply { letterSpacing = 0.08f })
-            addView(title(game.name, if (tablet) 36 else 30))
-        }.lp(0, weight = 1f))
-        addView(FrameLayout(context).apply {
-            background = chunky(Palette.PINK, 99, shadowDp = 3)
-            addView(icon(R.drawable.ic_play, 30), FrameLayout.LayoutParams(dp(30), dp(30), Gravity.CENTER).apply {
-                rightMargin = dp(3); bottomMargin = dp(3)
-            })
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, LinearLayout.LayoutParams(dp(68), dp(68)))
-        contentDescription = "Play ${game.name}"
-        setOnClickListener { play(game) }
-        setOnLongClickListener { openGame(game); true }
     }
 
     // ---- Get games ------------------------------------------------------------------------------
