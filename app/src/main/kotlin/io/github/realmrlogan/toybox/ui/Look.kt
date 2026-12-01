@@ -38,7 +38,7 @@ object Palette {
 
     /** Tile colours a game without its own icon gets, picked by package name. */
     val TILES = intArrayOf(0xFF8FD3FF.toInt(), 0xFFFF9EBB.toInt(), 0xFFB9A4FF.toInt(), 0xFFFFB86B.toInt(),
-        MINT, 0xFFFFD166.toInt())
+        WHITE, 0xFFFFD166.toInt()) // no mint: it would vanish on the Get games ground
 
     fun tileFor(pkg: String) = TILES[Math.floorMod(pkg.hashCode(), TILES.size)]
 }

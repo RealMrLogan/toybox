@@ -139,7 +139,6 @@ class StoreActivity : Activity() {
         progressLabels.clear()
         content.removeAllViews()
         scroll.background = DotsDrawable(this, if (tab == Tab.MINE) Palette.YELLOW else Palette.MINT)
-        window.statusBarColor = android.graphics.Color.TRANSPARENT
         if (tab == Tab.MINE) renderMine(shelf) else renderGet(shelf)
         renderNav(shelf)
         scroll.post { scroll.scrollTo(0, y) }
@@ -148,7 +147,7 @@ class StoreActivity : Activity() {
     // ---- My games -------------------------------------------------------------------------------
 
     private fun renderMine(shelf: Shelf) {
-        content.addView(header(if (tablet) 52 else 40, "Let's play!", onlineSticker()).apply {
+        content.addView(header(if (tablet) 52 else 40, "Let's play!", onlineSticker() ?: View(this)).apply {
             // Admin corner: long-press the title for the settings the store needs.
             getChildAt(0).setOnLongClickListener { showAdmin(); true }
         })
@@ -181,8 +180,9 @@ class StoreActivity : Activity() {
         }
     }
 
-    private fun onlineSticker(): View {
-        val online = store.online
+    /** Online/Offline, or nothing until the first catalog check finishes. */
+    private fun onlineSticker(): View? {
+        val online = store.reachable ?: return null
         return row(6).apply {
             background = chunky(if (online) Palette.WHITE else Palette.GREY, 99, shadowDp = 3, pressable = false)
             setPadding(dp(12), dp(6), dp(12) + dp(3), dp(6) + dp(3))
@@ -235,7 +235,7 @@ class StoreActivity : Activity() {
             fillIcon(this, game, store, size)
         }, LinearLayout.LayoutParams(size, size))
         addView(column(2).apply {
-            addView(text("LAST PLAYED", 13, Fonts.heavy, Palette.LABEL).apply { letterSpacing = 0.08f })
+            addView(text("READY TO PLAY", 13, Fonts.heavy, Palette.LABEL).apply { letterSpacing = 0.08f })
             addView(title(game.name, if (tablet) 36 else 30))
         }.lp(0, weight = 1f))
         addView(FrameLayout(context).apply {
@@ -272,11 +272,11 @@ class StoreActivity : Activity() {
 
     private fun featuredCard(game: Game) = column().apply {
         background = chunky(Palette.WHITE, 28)
-        setPadding(0, 0, dp(SHADOW_DP), dp(SHADOW_DP))
+        setPadding(dp(3), dp(3), dp(3) + dp(SHADOW_DP), dp(3) + dp(SHADOW_DP)) // inside the 3dp outline
         val heroHeight = dp(if (tablet) 190 else 150)
         addView(FrameLayout(context).apply {
             background = GradientDrawable().apply {
-                val r = dp(26).toFloat()
+                val r = dp(25).toFloat()
                 cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
                 setColor(Palette.tileFor(game.packageName))
             }

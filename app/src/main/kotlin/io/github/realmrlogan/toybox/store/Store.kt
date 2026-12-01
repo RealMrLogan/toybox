@@ -43,9 +43,12 @@ class Store(
     @Volatile var catalog: Catalog? = catalogSource.cached()
         private set
 
-    /** Whether the last catalog refresh reached the server. */
-    @Volatile var online = false
+    /** Whether the last catalog refresh reached the server; null until the first one finishes. */
+    @Volatile var reachable: Boolean? = null
         private set
+
+    /** Treat "not checked yet" as online: a failed download says so, and screens don't flash "Offline" on launch. */
+    val online get() = reachable != false
 
     val canArchive get() = installer.canArchive
 
@@ -69,19 +72,20 @@ class Store(
 
     /** Blocking. Fetches the catalog and its icons; returns whether the server answered. */
     fun refresh(): Boolean {
-        online = try {
+        val ok = try {
             catalog = catalogSource.refresh()
             true
         } catch (e: Exception) {
             false
         }
+        reachable = ok
         val current = catalog
-        if (online && current != null) {
+        if (ok && current != null) {
             current.apps.mapNotNull { it.iconUrl }.forEach { runCatching { images.fetch(it) } }
             images.keepOnly(current.apps.flatMap { listOfNotNull(it.iconUrl) + it.screenshotUrls })
         }
         StoreEvents.changed()
-        return online
+        return ok
     }
 
     fun markSeen(pkgs: Collection<String>) {

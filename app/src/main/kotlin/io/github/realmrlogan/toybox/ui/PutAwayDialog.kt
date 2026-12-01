@@ -12,11 +12,15 @@ import io.github.realmrlogan.toybox.R
 import io.github.realmrlogan.toybox.library.Game
 import io.github.realmrlogan.toybox.store.Store
 
-/** "Put away X?" with Put away / Keep it. Says plainly whether the game's progress survives. */
+/**
+ * "Put away X?" with Put away / Keep it. Android 15+ archives (progress kept); older versions can only
+ * remove the game, so there the dialog says "Remove" and that its progress goes too.
+ */
 object PutAwayDialog {
     fun show(activity: Activity, store: Store, game: Game, fromTidy: Boolean, onDone: () -> Unit) = with(activity) {
         val dialog = Dialog(this)
         val keepsData = store.canArchive
+        val verb = if (keepsData) "Put away" else "Remove"
         val card = column(14).apply {
             gravity = Gravity.CENTER_HORIZONTAL
             background = chunky(Palette.WHITE, 34, shadowDp = 6, pressable = false)
@@ -28,17 +32,17 @@ object PutAwayDialog {
                 rotation = -6f
                 fillIcon(this, game, store, size - dp(SHADOW_DP))
             }, LinearLayout.LayoutParams(size, size))
-            addView(title("Put away ${game.name}?", 32).apply { gravity = Gravity.CENTER })
+            addView(title("$verb ${game.name}?", 32).apply { gravity = Gravity.CENTER })
             if (fromTidy) addView(text(if (game.listing == null) "It's not in the store any more." else
                 "You haven't played it in a while.", 18, color = Palette.TEXT_SOFT).apply { gravity = Gravity.CENTER })
             addView(row(8).apply {
                 background = chunky(if (keepsData) Palette.MINT else Palette.PINK, 99, shadowDp = 0, pressable = false)
                 setPadding(dp(14), dp(8), dp(14), dp(8))
-                addView(icon(R.drawable.ic_shield, 18))
+                addView(icon(if (keepsData) R.drawable.ic_shield else R.drawable.ic_put_away, 18))
                 addView(text(if (keepsData) "Your progress stays safe" else "Its progress will be deleted", 15, Fonts.heavy))
             }.lp(LinearLayout.LayoutParams.WRAP_CONTENT))
             addView(column(12).apply {
-                addView(pill("Put away", R.drawable.ic_put_away, Palette.PURPLE, Palette.WHITE, heightDp = 68, sizeSp = 26) {
+                addView(pill(verb, R.drawable.ic_put_away, Palette.PURPLE, Palette.WHITE, heightDp = 68, sizeSp = 26) {
                     store.putAway(game.packageName)
                     dialog.dismiss()
                 })
