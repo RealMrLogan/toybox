@@ -1,0 +1,50 @@
+plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android' }
+
+// Release key lives outside the repo; without it, assembleRelease yields an unsigned APK rather than a debug-signed one.
+def keyProps = new Properties()
+def keyFile = new File(System.getProperty('user.home'), '.config/toybox-signing/keystore.properties')
+if (keyFile.exists()) keyFile.withInputStream { keyProps.load(it) }
+
+// Where the store reads its catalog. Override with -PtoyboxCatalogUrl=... or in ~/.gradle/gradle.properties.
+def catalogUrl = findProperty('toyboxCatalogUrl') ?: 'https://realmrlogan.github.io/toybox-catalog/index.json'
+
+android {
+    namespace 'io.github.realmrlogan.toybox'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'io.github.realmrlogan.toybox'
+        minSdk 33
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        if (keyFile.exists()) release {
+            storeFile file(keyProps.storeFile)
+            storePassword keyProps.storePassword
+            keyAlias keyProps.keyAlias
+            keyPassword keyProps.keyPassword
+        }
+    }
+    buildTypes {
+        debug {
+            // The emulator reaches the dev machine's `python -m http.server` at 10.0.2.2.
+            buildConfigField 'String', 'CATALOG_URL', '"http://10.0.2.2:8000/index.json"'
+        }
+        release {
+            buildConfigField 'String', 'CATALOG_URL', "\"$catalogUrl\""
+            minifyEnabled true
+            shrinkResources true
+            signingConfig signingConfigs.findByName('release')
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    kotlinOptions { jvmTarget = '17' }
+    testOptions { unitTests.returnDefaultValues = false }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303' // android.jar's org.json is a stub on the JVM
+}
