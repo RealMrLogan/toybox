@@ -1,5 +1,6 @@
 package io.github.realmrlogan.toybox.device
 
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -21,7 +22,16 @@ private fun get(url: String): HttpURLConnection {
 fun fetchText(url: String, maxBytes: Int = 2 shl 20): String {
     val c = get(url)
     try {
-        val bytes = c.inputStream.use { it.readNBytes(maxBytes + 1) }
+        val bytes = c.inputStream.use { input ->
+            val out = ByteArrayOutputStream()
+            val buf = ByteArray(8192)
+            while (out.size() <= maxBytes) {
+                val n = input.read(buf)
+                if (n < 0) break
+                out.write(buf, 0, n)
+            }
+            out.toByteArray()
+        }
         if (bytes.size > maxBytes) throw IOException("$url is over $maxBytes bytes")
         return bytes.toString(Charsets.UTF_8)
     } finally {

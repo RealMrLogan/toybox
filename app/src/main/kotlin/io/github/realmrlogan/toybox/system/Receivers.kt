@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
+import android.os.Build
 import io.github.realmrlogan.toybox.Toybox
 import io.github.realmrlogan.toybox.device.InstallPrompt
 import io.github.realmrlogan.toybox.device.Installer
@@ -18,7 +19,9 @@ class InstallReceiver : BroadcastReceiver() {
         val status = Installer.status(intent.getIntExtra(key, PackageInstaller.STATUS_FAILURE))
         val operation = Installer.operation(intent.action) ?: return
         val toybox = Toybox.of(context)
-        val prompt = intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)?.let {
+        val confirm = if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
+            else @Suppress("DEPRECATION") intent.getParcelableExtra(Intent.EXTRA_INTENT)
+        val prompt = confirm?.let {
             InstallPrompt(context.applicationContext, toybox.notifier, pkg, it)
         }
         val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)

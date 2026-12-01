@@ -42,7 +42,7 @@ game repo: push to main ─► release workflow ─► GitHub Release (one .apk)
 | Its own package name (e.g. `io.github.<you>.<game>`), never changed | The package name is the game's identity on every device. |
 | Signed with one release key, forever | Android refuses updates signed by a different key. The catalog refuses them too. |
 | `versionCode` higher on every release | Android only installs a higher version. Equal or lower versions are refused. |
-| `minSdk` 33 or lower; `targetSdk` 34 or newer | Toybox runs on Android 13+. Android only allows silent updates for apps that target a recent API level. |
+| `minSdk` 30 or lower; `targetSdk` 34 or newer | Toybox runs on Android 11+ (including Fire OS 8). Android 12+ only allows silent updates for apps that target a recent API level; on Android 11 every update asks first. |
 | A launcher activity (`MAIN` + `LAUNCHER`) | Toybox opens the game with it. |
 | Works fully offline | Toybox is a launcher when there's no internet, so any online feature must be optional. |
 | No in-app purchases, no ads | The catalog refuses `com.android.vending.BILLING` and `com.google.android.gms.permission.AD_ID`. |

@@ -52,8 +52,9 @@ class Installer(private val context: Context, private val statusReceiver: Class<
             setAppPackageName(pkg)
             setSize(apk.length())
             setInstallReason(PackageManager.INSTALL_REASON_USER)
-            setPackageSource(PackageInstaller.PACKAGE_SOURCE_STORE)
-            setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+            if (Build.VERSION.SDK_INT >= 33) setPackageSource(PackageInstaller.PACKAGE_SOURCE_STORE)
+            // Below Android 12 there are no silent updates: every install and update asks for confirmation.
+            if (Build.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
             if (unarchiveId != null && Build.VERSION.SDK_INT >= 35) setUnarchiveId(unarchiveId)
         }
         val sessionId = installer.createSession(params)

@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.Gravity
@@ -250,6 +251,7 @@ class StoreActivity : Activity() {
     }
 
     private fun askForNotifications() {
+        if (Build.VERSION.SDK_INT < 33) return // granted at install before Android 13
         val prefs = getPreferences(MODE_PRIVATE)
         if (prefs.getBoolean("askedNotifications", false)) return
         if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return

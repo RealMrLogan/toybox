@@ -64,7 +64,7 @@ fun Context.fillIcon(box: FrameLayout, game: Game, store: Store, sizePx: Int, gr
 
 /** The game's own launcher icon, or null when it has none. */
 private fun Context.launcherIcon(pkg: String): Drawable? = try {
-    val app = packageManager.getApplicationInfo(pkg, PackageManager.ApplicationInfoFlags.of(0))
+    @Suppress("DEPRECATION") val app = packageManager.getApplicationInfo(pkg, 0)
     if (app.icon == 0) null else packageManager.getApplicationIcon(app)
 } catch (e: PackageManager.NameNotFoundException) {
     null

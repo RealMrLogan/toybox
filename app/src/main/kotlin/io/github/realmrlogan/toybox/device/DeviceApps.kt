@@ -18,9 +18,13 @@ class DeviceApps(private val context: Context, private val prefs: StorePrefs) : 
     private val self = context.packageName
 
     override fun list(catalogPackages: Set<String>): List<InstalledApp> {
-        val flags = if (Build.VERSION.SDK_INT >= 35) PackageManager.MATCH_ARCHIVED_PACKAGES else 0L
         val usage = lastUsedTimes()
-        return pm.getInstalledPackages(PackageManager.PackageInfoFlags.of(flags))
+        val packages = if (Build.VERSION.SDK_INT >= 35) {
+            pm.getInstalledPackages(PackageManager.PackageInfoFlags.of(PackageManager.MATCH_ARCHIVED_PACKAGES))
+        } else {
+            @Suppress("DEPRECATION") pm.getInstalledPackages(0)
+        }
+        return packages
             .filter { it.packageName in catalogPackages || it.packageName == self || isOurs(it) }
             .map { info ->
                 val pkg = info.packageName
