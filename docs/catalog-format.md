@@ -1,0 +1,59 @@
+# Catalog format
+
+The store reads one `index.json`. Every path in it is relative to the index's own URL, so the whole site can be hosted anywhere static (GitHub Pages, any web server).
+
+```json
+{
+  "format": 1,
+  "apps": [{
+    "packageName": "io.github.realmrlogan.hopper",
+    "name": "Hopper",
+    "versionCode": 1,
+    "versionName": "1.0",
+    "summary": "One line for tiles and cards.",
+    "description": "Full text for the game page.",
+    "icon": "apps/io.github.realmrlogan.hopper/icon.png",
+    "screenshots": ["apps/io.github.realmrlogan.hopper/screenshots/1.png"],
+    "apk": "apps/io.github.realmrlogan.hopper/io.github.realmrlogan.hopper-1.apk",
+    "sha256": "<sha-256 of the apk, lowercase hex>",
+    "size": 282107,
+    "added": "2026-11-30",
+    "signer": "<sha-256 of the signing certificate, lowercase hex>"
+  }]
+}
+```
+
+- `icon` may be `null`; `screenshots` may be empty.
+- `added` is the first publish date and survives updates.
+- The store must check `sha256` before installing.
+
+## What a game ships
+
+Each game keeps its store page in its own repo, using the fastlane layout:
+
+```
+fastlane/metadata/android/en-US/
+  title.txt                 # falls back to the APK's label
+  short_description.txt
+  full_description.txt
+  images/icon.png           # optional
+  images/phoneScreenshots/*.png   # sorted by name
+```
+
+## Publishing
+
+```sh
+python3 -I tools/publish.py add <site> <release.apk> --metadata <repo>/fastlane/metadata/android
+python3 -I tools/publish.py remove <site> <packageName>
+python3 -I tools/test_publish.py
+```
+
+`add` refuses, leaving the index untouched, when the APK:
+
+- fails `apksigner verify`, or has more than one signer
+- is signed with the Android debug key, or is debuggable
+- asks for `com.android.vending.BILLING` (purchases) or `com.google.android.gms.permission.AD_ID` (ads)
+- has a versionCode no higher than the published one
+- is signed by a different key than the published version
+
+Local testing: `cd build-site && python3 -m http.server 8000`; debug builds of the store read `http://10.0.2.2:8000/index.json` from the emulator.
