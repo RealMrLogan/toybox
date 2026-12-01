@@ -3,10 +3,11 @@ package io.github.realmrlogan.toybox.device
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.LruCache
+import io.github.realmrlogan.toybox.store.Artwork
 import java.io.File
 
 /** Icons and screenshots, kept in app storage (not the cache dir) so they show offline. */
-class ImageCache(private val dir: File) {
+class ImageCache(private val dir: File) : Artwork {
     init { dir.mkdirs() }
 
     /** Decoded images, so redrawing a screen doesn't flicker or decode again. */
@@ -36,7 +37,7 @@ class ImageCache(private val dir: File) {
     }
 
     /** Downloads [url] if missing; a file that isn't an image is thrown away. Network errors propagate. */
-    fun fetch(url: String) {
+    override fun fetch(url: String) {
         val f = fileFor(url)
         if (f.exists()) return
         download(url, f, maxBytes = 8L shl 20)
@@ -46,7 +47,7 @@ class ImageCache(private val dir: File) {
     }
 
     /** Deletes images no longer referenced by the catalog. */
-    fun keepOnly(urls: Collection<String>) {
+    override fun keepOnly(urls: Collection<String>) {
         val keep = urls.map { sha256Hex(it) }.toSet()
         dir.listFiles()?.filter { it.name !in keep }?.forEach { it.delete() }
     }

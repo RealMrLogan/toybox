@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import io.github.realmrlogan.toybox.Toybox
+import io.github.realmrlogan.toybox.device.InstallPrompt
 import io.github.realmrlogan.toybox.device.Installer
 
 /** Receives PackageInstaller results for the requests [Installer] made. Not exported: only our PendingIntents reach it. */
@@ -14,10 +15,14 @@ class InstallReceiver : BroadcastReceiver() {
         // Unarchive answers in EXTRA_UNARCHIVE_STATUS; its -1/0 match STATUS_PENDING_USER_ACTION/STATUS_SUCCESS.
         val key = if (intent.hasExtra(PackageInstaller.EXTRA_STATUS)) PackageInstaller.EXTRA_STATUS
             else PackageInstaller.EXTRA_UNARCHIVE_STATUS
-        val status = intent.getIntExtra(key, PackageInstaller.STATUS_FAILURE)
-        val confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
+        val status = Installer.status(intent.getIntExtra(key, PackageInstaller.STATUS_FAILURE))
+        val operation = Installer.operation(intent.action) ?: return
+        val toybox = Toybox.of(context)
+        val prompt = intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)?.let {
+            InstallPrompt(context.applicationContext, toybox.notifier, pkg, it)
+        }
         val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
-        Toybox.store(context).onStatus(intent.action ?: return, pkg, status, message, confirm)
+        toybox.store.onStatus(operation, pkg, status, message, prompt)
     }
 }
 

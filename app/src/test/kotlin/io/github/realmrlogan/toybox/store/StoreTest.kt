@@ -1,0 +1,182 @@
+package io.github.realmrlogan.toybox.store
+
+import io.github.realmrlogan.toybox.catalog.Catalog
+import io.github.realmrlogan.toybox.catalog.CatalogApp
+import io.github.realmrlogan.toybox.library.InstalledApp
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import java.io.IOException
+import java.nio.file.Files
+import java.util.concurrent.AbstractExecutorService
+import java.util.concurrent.TimeUnit
+
+class StoreTest {
+    private val day = 86_400_000L
+    private val now = 100 * day
+    private val self = "store.self"
+    private val dir: File = Files.createTempDirectory("store-test").toFile()
+
+    /** Everything the fakes did, in order. */
+    private val log = mutableListOf<String>()
+
+    private fun app(pkg: String, version: Long = 2) =
+        CatalogApp(pkg, "Game $pkg", version, "", "", "", null, emptyList(), "https://x/$pkg.apk", "0".repeat(64), 10, "2026-01-01")
+
+    private fun installed(pkg: String, version: Long = 1) = InstalledApp(pkg, pkg, version, false, now)
+
+    private var catalog = Catalog(emptyList())
+    private var online = true
+    private var onDevice = listOf<InstalledApp>()
+    private val memory = FakeMemory()
+    private val events = StoreEvents { it.run() }
+
+    private val store by lazy {
+        Store(
+            self = self,
+            catalogFeed = object : CatalogFeed {
+                override fun cached() = null
+                override fun refresh() = if (online) catalog else throw IOException("offline")
+            },
+            artwork = object : Artwork {
+                override fun fetch(url: String) {}
+                override fun keepOnly(urls: Collection<String>) {}
+            },
+            apps = object : Apps {
+                override fun list(catalogPackages: Set<String>) = onDevice
+                override fun launch(pkg: String) = true
+                override fun canInstall() = true
+                override fun hasUsageAccess() = false
+            },
+            packages = object : Packages {
+                override val canArchive = true
+                override fun install(pkg: String, apk: File, unarchiveId: Int?) { log += "install $pkg" + (unarchiveId?.let { " #$it" } ?: "") }
+                override fun uninstall(pkg: String) { log += "uninstall $pkg" }
+                override fun archive(pkg: String) { log += "archive $pkg" }
+                override fun requestUnarchive(pkg: String) { log += "unarchive $pkg" }
+                override fun reportUnarchival(unarchiveId: Int, result: Unarchival) { log += "report #$unarchiveId $result" }
+            },
+            memory = memory,
+            notifications = object : Notifications {
+                override fun newGames(names: List<String>) { log += "notify new $names" }
+                override fun tidy(pkg: String, name: String) { log += "notify tidy $pkg" }
+                override fun clearConfirm(pkg: String) { log += "clear $pkg" }
+            },
+            downloader = Downloader { url, dest, _, _, _ -> log += "download $url"; dest.writeText("apk") },
+            downloads = dir,
+            events = events,
+            logger = Logger { _, _ -> },
+            now = { now },
+            newExecutor = ::DirectExecutor,
+        )
+    }
+
+    @After fun cleanUp() { dir.deleteRecursively() }
+
+    @Test fun `background sync notifies before updating, and updates the store last`() {
+        catalog = Catalog(listOf(app(self), app("a.game"), app("new.game")))
+        onDevice = listOf(installed(self), installed("a.game"))
+        store.backgroundSync()
+        assertEquals(listOf("notify new [Game new.game]", "download https://x/a.game.apk", "install a.game",
+            "download https://x/store.self.apk", "install store.self"), log)
+        assertEquals(setOf("new.game"), memory.announced)
+    }
+
+    @Test fun `background sync does nothing offline`() {
+        online = false
+        store.backgroundSync()
+        assertEquals(emptyList<String>(), log)
+    }
+
+    @Test fun `a confirm opens straight away on screen, otherwise as a notification`() {
+        val prompt = FakePrompt()
+        events.visibleScreens = 1
+        store.onStatus(Operation.INSTALL, "a.game", InstallStatus.NEEDS_USER, null, prompt)
+        events.visibleScreens = 0
+        store.onStatus(Operation.INSTALL, "a.game", InstallStatus.NEEDS_USER, null, prompt)
+        assertEquals(listOf("show", "notify a.game"), prompt.calls)
+    }
+
+    @Test fun `a failed install says so, a cancelled one doesn't`() {
+        events.setProgress("a.game", 0.5f)
+        store.onStatus(Operation.INSTALL, "a.game", InstallStatus.ABORTED, null, null)
+        assertNull(events.message)
+        assertFalse(events.progress.containsKey("a.game"))
+
+        store.onStatus(Operation.INSTALL, "a.game", InstallStatus.FAILED, null, null)
+        assertEquals("Couldn't get a.game. Try again later.", events.message)
+        events.message = null
+        store.onStatus(Operation.ARCHIVE, "a.game", InstallStatus.FAILED, null, null)
+        assertNull(events.message)
+    }
+
+    @Test fun `success clears the progress and any confirm notification`() {
+        events.setProgress("a.game", 1f)
+        store.onStatus(Operation.INSTALL, "a.game", InstallStatus.SUCCESS, null, null)
+        assertFalse(events.progress.containsKey("a.game"))
+        assertEquals(listOf("clear a.game"), log)
+    }
+
+    @Test fun `restoring a game the catalog lacks reports why`() {
+        online = false
+        store.restore("gone.game", 7)
+        assertEquals(listOf("report #7 NO_CONNECTIVITY"), log)
+        log.clear()
+        online = true
+        store.restore("gone.game", 8)
+        assertEquals(listOf("report #8 FAILED"), log)
+    }
+
+    @Test fun `restoring a listed game reinstalls it under the unarchive id`() {
+        catalog = Catalog(listOf(app("a.game")))
+        store.refresh()
+        store.restore("a.game", 9)
+        assertEquals(listOf("report #9 OK", "download https://x/a.game.apk", "install a.game #9"), log)
+    }
+
+    @Test fun `getting a game that is already downloading does nothing`() {
+        events.setProgress("a.game", 0.3f)
+        store.get(app("a.game"))
+        assertEquals(emptyList<String>(), log)
+        events.progress.clear()
+        store.get(app("a.game"))
+        assertEquals(listOf("download https://x/a.game.apk", "install a.game"), log)
+        assertTrue(events.progress.containsKey("a.game")) // until Android reports back
+    }
+
+    @Test fun `putting away archives where Android can`() {
+        store.putAway("a.game")
+        assertEquals(listOf("archive a.game"), log)
+    }
+
+    private class FakePrompt : Prompt {
+        val calls = mutableListOf<String>()
+        override fun show() { calls += "show" }
+        override fun notify(name: String) { calls += "notify $name" }
+    }
+
+    private class FakeMemory : Memory {
+        override var seen = emptySet<String>()
+        override var announced = emptySet<String>()
+        private val kept = mutableMapOf<String, Long>()
+        private val nudged = mutableMapOf<String, Long>()
+        override fun keptAt(pkg: String) = kept[pkg] ?: 0
+        override fun recordKept(pkg: String, at: Long) { kept[pkg] = at }
+        override fun lastTidyNudge(pkg: String) = nudged[pkg] ?: 0
+        override fun recordTidyNudge(pkg: String, at: Long) { nudged[pkg] = at }
+    }
+
+    /** Runs every task on the calling thread, so tests see its effects straight away. */
+    private class DirectExecutor : AbstractExecutorService() {
+        override fun execute(command: Runnable) = command.run()
+        override fun shutdown() {}
+        override fun shutdownNow() = mutableListOf<Runnable>()
+        override fun isShutdown() = false
+        override fun isTerminated() = false
+        override fun awaitTermination(timeout: Long, unit: TimeUnit) = true
+    }
+}

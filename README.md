@@ -47,10 +47,10 @@ At the repo root: `catalog/` (the game list), `tools/` (the publish and catalog-
 
 - `catalog/` (Kotlin): parses and validates `index.json` (the trust boundary).
 - `library/`: pure policy. `arrangeShelf` sorts the catalog and the device into My games, Put away, Get games, Tidy and Updates. `planSync` decides what a background sync does.
-- `store/`: use cases (refresh, get, update, put away, bring back, sync) and `StoreEvents` for screens.
-- `device/`: Android adapters: HTTP downloads with sha256 checks, catalog and image caches, installed apps and usage, PackageInstaller, notifications, prefs.
+- `store/`: use cases (refresh, get, update, put away, bring back, sync), `StoreEvents` for screens, and `Ports.kt`: the interfaces the store needs from the device.
+- `device/`: Android adapters implementing those ports: HTTP downloads with sha256 checks, catalog and image caches, installed apps and usage, PackageInstaller, notifications, prefs.
 - `system/`: Android entry points: install and unarchive receivers, and the periodic `SyncJob`.
-- `ui/`: the two-tab home (`StoreActivity`), the game page, the put-away dialog, and the toy-box look.
+- `ui/`: the home screen (`StoreActivity`, with one file per tab), the game page, the put-away dialog, and the toy-box look.
 - `Toybox.kt`: the composition root.
 
-`catalog/` and `library/` import nothing from Android. Their tests run on the JVM.
+`catalog/`, `library/` and `store/` import nothing from Android. Their tests run on the JVM.

@@ -1,20 +1,23 @@
 package io.github.realmrlogan.toybox.device
 
-import android.app.Activity
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import io.github.realmrlogan.toybox.store.Notifications
 
-/** Short, kid-readable notifications. Tapping one opens [screen] with the extras below, or Android's confirm dialog. */
-class Notifier(private val context: Context, private val screen: Class<out Activity>) {
+/**
+ * Short, kid-readable notifications. Tapping one opens the screen [openGetGames] or [openTidy] builds, or Android's
+ * confirm dialog.
+ */
+class Notifier(
+    private val context: Context,
+    private val openGetGames: () -> Intent,
+    private val openTidy: (pkg: String) -> Intent,
+) : Notifications {
     companion object {
-        const val EXTRA_OPEN = "io.github.realmrlogan.toybox.OPEN"
-        const val OPEN_GET_GAMES = "get"
-        const val OPEN_TIDY = "tidy"
-        const val EXTRA_PACKAGE = "io.github.realmrlogan.toybox.NOTIFIED_PACKAGE"
         private const val CHANNEL = "games"
         private const val ID_NEW = 1
         private const val ID_TIDY = 2
@@ -26,13 +29,13 @@ class Notifier(private val context: Context, private val screen: Class<out Activ
         manager.createNotificationChannel(NotificationChannel(CHANNEL, "Games", NotificationManager.IMPORTANCE_DEFAULT))
     }
 
-    fun newGames(names: List<String>) {
+    override fun newGames(names: List<String>) {
         val title = if (names.size == 1) "New game: ${names[0]}" else "${names.size} new games!"
-        post(ID_NEW, title, "Tap to have a look", open(OPEN_GET_GAMES, null))
+        post(ID_NEW, title, "Tap to have a look", open(ID_NEW, openGetGames()))
     }
 
-    fun tidy(pkg: String, name: String) =
-        post(ID_TIDY, "Put away $name?", "You haven't played it in a while", open(OPEN_TIDY, pkg))
+    override fun tidy(pkg: String, name: String) =
+        post(ID_TIDY, "Put away $name?", "You haven't played it in a while", open(ID_TIDY, openTidy(pkg)))
 
     /** Android needs a tap to finish installing or updating [name]. */
     fun confirm(pkg: String, name: String, confirm: Intent) {
@@ -41,16 +44,13 @@ class Notifier(private val context: Context, private val screen: Class<out Activ
         post(confirmId(pkg), "$name is ready", "Tap to finish", tap)
     }
 
-    fun clearConfirm(pkg: String) = manager.cancel(confirmId(pkg))
+    override fun clearConfirm(pkg: String) = manager.cancel(confirmId(pkg))
 
     private fun confirmId(pkg: String) = 1000 + (pkg.hashCode() and 0xFFFF)
 
-    private fun open(what: String, pkg: String?): PendingIntent {
-        val intent = Intent(context, screen).putExtra(EXTRA_OPEN, what).putExtra(EXTRA_PACKAGE, pkg)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        return PendingIntent.getActivity(context, what.hashCode(), intent,
+    private fun open(requestCode: Int, intent: Intent): PendingIntent =
+        PendingIntent.getActivity(context, requestCode, intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-    }
 
     private fun post(id: Int, title: String, text: String, tap: PendingIntent) {
         if (!manager.areNotificationsEnabled()) return

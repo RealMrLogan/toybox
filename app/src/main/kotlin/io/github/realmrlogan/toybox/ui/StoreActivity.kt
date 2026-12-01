@@ -3,6 +3,7 @@ package io.github.realmrlogan.toybox.ui
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.drawable.GradientDrawable
@@ -19,25 +20,36 @@ import android.widget.TextView
 import android.widget.Toast
 import io.github.realmrlogan.toybox.R
 import io.github.realmrlogan.toybox.Toybox
-import io.github.realmrlogan.toybox.device.Notifier
 import io.github.realmrlogan.toybox.library.Game
 import io.github.realmrlogan.toybox.library.Shelf
 import io.github.realmrlogan.toybox.store.Store
-import io.github.realmrlogan.toybox.store.StoreEvents
 
 /** Home: "My games" (the launcher) and "Get games" (the store), switched by two big tabs. */
 class StoreActivity : Activity() {
-    private enum class Tab { MINE, GET }
+    companion object {
+        private const val EXTRA_OPEN = "io.github.realmrlogan.toybox.OPEN"
+        private const val OPEN_GET_GAMES = "get"
+        private const val OPEN_TIDY = "tidy"
+        private const val EXTRA_PACKAGE = "io.github.realmrlogan.toybox.NOTIFIED_PACKAGE"
 
-    private lateinit var store: Store
+        fun openGetGames(context: Context): Intent = Intent(context, StoreActivity::class.java).putExtra(EXTRA_OPEN, OPEN_GET_GAMES)
+
+        /** Opens My games and asks about putting [pkg] away. */
+        fun openTidy(context: Context, pkg: String): Intent =
+            Intent(context, StoreActivity::class.java).putExtra(EXTRA_OPEN, OPEN_TIDY).putExtra(EXTRA_PACKAGE, pkg)
+    }
+
+    internal enum class Tab { MINE, GET }
+
+    internal lateinit var store: Store
     private lateinit var scroll: ScrollView
-    private lateinit var content: LinearLayout
+    internal lateinit var content: LinearLayout
     private lateinit var nav: LinearLayout
     private var tab = Tab.MINE
     private var shelf: Shelf? = null
     private var tidyFor: String? = null
-    private val progressLabels = mutableMapOf<String, TextView>()
-    private val tablet get() = resources.configuration.smallestScreenWidthDp >= 600
+    internal val progressLabels = mutableMapOf<String, TextView>()
+    internal val tablet get() = resources.configuration.smallestScreenWidthDp >= 600
     private val onEvent: (Boolean) -> Unit = { reload -> if (reload) reload() else updateProgress() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -73,17 +85,17 @@ class StoreActivity : Activity() {
 
     /** Notifications open a tab, or the put-away question for one game. */
     private fun handleOpen(intent: Intent) {
-        when (intent.getStringExtra(Notifier.EXTRA_OPEN)) {
-            Notifier.OPEN_GET_GAMES -> tab = Tab.GET
-            Notifier.OPEN_TIDY -> { tab = Tab.MINE; tidyFor = intent.getStringExtra(Notifier.EXTRA_PACKAGE) }
+        when (intent.getStringExtra(EXTRA_OPEN)) {
+            OPEN_GET_GAMES -> tab = Tab.GET
+            OPEN_TIDY -> { tab = Tab.MINE; tidyFor = intent.getStringExtra(EXTRA_PACKAGE) }
         }
-        intent.removeExtra(Notifier.EXTRA_OPEN)
+        intent.removeExtra(EXTRA_OPEN)
     }
 
     override fun onResume() {
         super.onResume()
-        StoreEvents.visibleScreens++
-        StoreEvents.listen(onEvent)
+        store.events.visibleScreens++
+        store.events.listen(onEvent)
         reload()
         store.io.execute {
             if (store.refresh()) store.updateGames(store.shelf())
@@ -92,8 +104,8 @@ class StoreActivity : Activity() {
 
     override fun onPause() {
         super.onPause()
-        StoreEvents.visibleScreens--
-        StoreEvents.unlisten(onEvent)
+        store.events.visibleScreens--
+        store.events.unlisten(onEvent)
         if (tab == Tab.GET) markSeen()
     }
 
@@ -108,8 +120,8 @@ class StoreActivity : Activity() {
                 if (isDestroyed) return@runOnUiThread
                 shelf = next
                 render()
-                StoreEvents.message?.let {
-                    StoreEvents.message = null
+                store.events.message?.let {
+                    store.events.message = null
                     Toast.makeText(this, it, Toast.LENGTH_LONG).show()
                 }
                 tidyFor?.let { pkg ->
@@ -121,11 +133,11 @@ class StoreActivity : Activity() {
     }
 
     private fun updateProgress() {
-        if (StoreEvents.progress.keys.any { it !in progressLabels }) return render()
-        progressLabels.forEach { (pkg, label) -> showProgress(label, StoreEvents.progress[pkg]) }
+        if (store.events.progress.keys.any { it !in progressLabels }) return render()
+        progressLabels.forEach { (pkg, label) -> showProgress(label, store.events.progress[pkg]) }
     }
 
-    private fun switchTo(next: Tab) {
+    internal fun switchTo(next: Tab) {
         if (tab == next) return
         if (tab == Tab.GET) markSeen()
         tab = next
@@ -144,164 +156,19 @@ class StoreActivity : Activity() {
         scroll.post { scroll.scrollTo(0, y) }
     }
 
-    // ---- My games -------------------------------------------------------------------------------
-
-    private fun renderMine(shelf: Shelf) {
-        content.addView(header(if (tablet) 52 else 40, "Let's play!", onlineSticker() ?: View(this)).apply {
-            // Admin corner: long-press the title for the settings the store needs.
-            getChildAt(0).setOnLongClickListener { showAdmin(); true }
-        })
-        if (!store.apps.canInstall()) content.addView(setupCard())
-
-        if (store.online && shelf.newCount > 0) content.addView(newGamesStrip(shelf.newCount))
-
-        if (shelf.myGames.isEmpty()) {
-            content.addView(messageCard("No games yet!", if (store.catalog != null) "Pick one to start." else
-                "Connect to the internet to find games.", if (store.catalog != null) "Get games" else null) { switchTo(Tab.GET) })
-        } else {
-            val tidy = if (shelf.tidy.isEmpty()) null else pill("Tidy up", R.drawable.ic_put_away, Palette.WHITE,
-                heightDp = 48, sizeSp = 17) { askPutAway(shelf.tidy, fromTidy = true) }
-            content.addView(sectionHeader("All my games", tidy))
-            content.addView(grid(shelf.myGames, TileKind.PLAY))
-        }
-
-        if (shelf.putAway.isNotEmpty()) {
-            content.addView(column(14).apply {
-                background = chunky(0x73FFFFFF, 26, shadowDp = 0, dashed = true, pressable = false)
-                setPadding(dp(16), dp(16), dp(16), dp(20))
-                addView(column(2).apply {
-                    addView(title("Put away", 22))
-                    addView(text(if (store.online) "Tap one to bring it back" else "Needs internet to bring back", 14,
-                        color = Palette.TEXT_SOFT))
-                })
-                addView(grid(shelf.putAway, TileKind.AWAY, inset = 32))
-            })
-        }
-    }
-
-    /** Online/Offline, or nothing until the first catalog check finishes. */
-    private fun onlineSticker(): View? {
-        val online = store.reachable ?: return null
-        return row(6).apply {
-            background = chunky(if (online) Palette.WHITE else Palette.GREY, 99, shadowDp = 3, pressable = false)
-            setPadding(dp(12), dp(6), dp(12) + dp(3), dp(6) + dp(3))
-            if (online) addView(View(context).apply {
-                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Palette.GREEN) }
-            }, LinearLayout.LayoutParams(dp(10), dp(10)))
-            else addView(icon(R.drawable.ic_offline, 16))
-            addView(text(if (online) "Online" else "Offline", 14, Fonts.heavy))
-            rotation = 4f
-        }
-    }
-
-    private fun setupCard() = column(12).apply {
-        background = chunky(Palette.WHITE, 24, pressable = false)
-        setPadding(dp(18), dp(16), dp(18) + dp(SHADOW_DP), dp(18) + dp(SHADOW_DP))
-        addView(title("For admins", 22))
-        addView(text("Let Toybox install games on this device. You only need to do this once.", 16))
-        addView(pill("Allow", null, Palette.YELLOW, heightDp = 52, sizeSp = 19) {
-            startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
-        }.lp(LinearLayout.LayoutParams.WRAP_CONTENT))
-    }
-
-    private fun newGamesStrip(count: Int) = row(14).apply {
-        background = chunky(Palette.PURPLE, 24)
-        setPadding(dp(16), dp(14), dp(16) + dp(SHADOW_DP), dp(14) + dp(SHADOW_DP))
-        val stack = FrameLayout(context)
-        Palette.TILES.take(3).forEachIndexed { i, color ->
-            stack.addView(View(context).apply {
-                background = chunky(color, 12, shadowDp = 0, pressable = false)
-                rotation = floatArrayOf(-8f, 4f, -3f)[i]
-            }, FrameLayout.LayoutParams(dp(38), dp(38)).apply { leftMargin = dp(26) * i })
-        }
-        addView(stack, LinearLayout.LayoutParams(dp(38 + 26 * 2), dp(40)))
-        addView(title(if (count == 1) "1 new game!" else "$count new games!", 23, Palette.WHITE).lp(0, weight = 1f))
-        addView(FrameLayout(context).apply {
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Palette.WHITE); setStroke(dp(3), Palette.INK) }
-            addView(icon(R.drawable.ic_next, 20), FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER))
-        }, LinearLayout.LayoutParams(dp(40), dp(40)))
-        contentDescription = "$count new games. Open Get games."
-        setOnClickListener { switchTo(Tab.GET) }
-    }
-
-    // ---- Get games ------------------------------------------------------------------------------
-
-    private fun renderGet(shelf: Shelf) {
-        content.addView(header(if (tablet) 52 else 40, "Get games", sticker("All free · no ads", Palette.WHITE, -4f).apply {
-            textSize = 14f
-            setPadding(dp(12), dp(6), dp(12), dp(6))
-        }))
-        if (!store.online) content.addView(messageCard("You're offline", "Connect to the internet to get new games.", null) {})
-        if (store.catalog != null && shelf.toGet.isEmpty()) {
-            content.addView(messageCard("You have every game!", "New ones will show up here.", null) {})
-        }
-        val featured = shelf.toGet.firstOrNull() ?: return
-        content.addView(featuredCard(featured))
-        val rest = shelf.toGet.drop(1)
-        if (rest.isNotEmpty()) {
-            content.addView(sectionHeader("More to try", null))
-            content.addView(grid(rest, TileKind.GET))
-        }
-    }
-
-    private fun featuredCard(game: Game) = column().apply {
-        background = chunky(Palette.WHITE, 28)
-        setPadding(dp(3), dp(3), dp(3) + dp(SHADOW_DP), dp(3) + dp(SHADOW_DP)) // inside the 3dp outline
-        val heroHeight = dp(if (tablet) 190 else 150)
-        addView(FrameLayout(context).apply {
-            background = GradientDrawable().apply {
-                val r = dp(25).toFloat()
-                cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
-                setColor(Palette.tileFor(game.packageName))
-            }
-            val size = dp(if (tablet) 120 else 96)
-            addView(SquareFrame(context).apply {
-                background = chunky(Palette.WHITE, 24, pressable = false)
-                setPadding(0, 0, dp(SHADOW_DP), dp(SHADOW_DP))
-                rotation = -5f
-                fillIcon(this, game, store, size - dp(SHADOW_DP))
-            }, FrameLayout.LayoutParams(size, size, Gravity.CENTER))
-            if (game.isNew) addView(sticker("Just added!", Palette.PINK, -6f).apply { textSize = 15f },
-                FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT).apply {
-                    leftMargin = dp(14); topMargin = dp(14)
-                })
-            addView(progressOverlay(game.packageName, progressLabels))
-        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, heroHeight))
-        addView(View(context).apply { setBackgroundColor(Palette.INK) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(3)))
-        addView(row(12).apply {
-            setPadding(dp(16), dp(14), dp(16), dp(16))
-            addView(column(2).apply {
-                addView(title(game.name, 26))
-                game.listing?.summary?.takeIf { it.isNotBlank() }?.let { addView(text(it, 15, color = Palette.TEXT_SOFT)) }
-            }.lp(0, weight = 1f))
-            addView(getButton(game))
-        })
-        contentDescription = game.name
-        setOnClickListener { openGame(game) }
-    }
-
-    private fun getButton(game: Game): View {
-        val busy = StoreEvents.progress.containsKey(game.packageName)
-        return when {
-            busy -> pill("Getting…", null, null, heightDp = 56, onClick = null)
-            store.online -> pill("Get", R.drawable.ic_get, Palette.INK, Palette.WHITE, heightDp = 56) { store.get(game.listing!!) }
-            else -> pill("Get", R.drawable.ic_get, null, heightDp = 56, onClick = null)
-        }
-    }
-
     // ---- Shared pieces --------------------------------------------------------------------------
 
-    private fun header(sizeSp: Int, label: String, side: View) = row().apply {
+    internal fun header(sizeSp: Int, label: String, side: View) = row().apply {
         addView(title(label, sizeSp).lp(0, weight = 1f))
         addView(side)
     }
 
-    private fun sectionHeader(label: String, action: View?) = row().apply {
+    internal fun sectionHeader(label: String, action: View?) = row().apply {
         addView(title(label, 26).lp(0, weight = 1f))
         action?.let { addView(it) }
     }
 
-    private fun messageCard(heading: String, body: String, action: String?, onAction: () -> Unit) = column(10).apply {
+    internal fun messageCard(heading: String, body: String, action: String?, onAction: () -> Unit) = column(10).apply {
         background = chunky(0x8CFFFFFF.toInt(), 26, shadowDp = 0, dashed = true, pressable = false)
         setPadding(dp(20), dp(18), dp(20), dp(20))
         addView(title(heading, 24))
@@ -310,7 +177,7 @@ class StoreActivity : Activity() {
     }
 
     /** Games in rows; tiles are about 96dp on a phone and 140dp on a tablet, at least three across. */
-    private fun grid(games: List<Game>, kind: TileKind, inset: Int = 0): View {
+    internal fun grid(games: List<Game>, kind: TileKind, inset: Int = 0): View {
         val widthDp = resources.configuration.screenWidthDp - (if (tablet) 64 else 40) - inset
         val gap = 14
         val target = if (tablet) 140 else 96
@@ -372,12 +239,12 @@ class StoreActivity : Activity() {
     // ---- Actions --------------------------------------------------------------------------------
 
     private fun play(game: Game) {
-        if (!store.apps.launch(game.packageName)) Toast.makeText(this, "Can't open ${game.name}", Toast.LENGTH_SHORT).show()
+        if (!store.launch(game.packageName)) Toast.makeText(this, "Can't open ${game.name}", Toast.LENGTH_SHORT).show()
     }
 
-    private fun openGame(game: Game) = startActivity(GameActivity.intent(this, game.packageName))
+    internal fun openGame(game: Game) = startActivity(GameActivity.intent(this, game.packageName))
 
-    private fun askPutAway(games: List<Game>, fromTidy: Boolean) {
+    internal fun askPutAway(games: List<Game>, fromTidy: Boolean) {
         val game = games.firstOrNull() ?: return
         PutAwayDialog.show(this, store, game, fromTidy) { askPutAway(games.drop(1), fromTidy) }
     }
@@ -391,10 +258,10 @@ class StoreActivity : Activity() {
     }
 
     /** Settings an admin sets once, hidden behind a long-press on the title. */
-    private fun showAdmin() {
+    internal fun showAdmin() {
         val items = arrayOf(
-            "Install games: " + if (store.apps.canInstall()) "allowed" else "not allowed yet",
-            "Usage access: " + if (store.apps.hasUsageAccess()) "on" else "off (tidy up only counts games opened here)",
+            "Install games: " + if (store.canInstall()) "allowed" else "not allowed yet",
+            "Usage access: " + if (store.hasUsageAccess()) "on" else "off (tidy up only counts games opened here)",
             "Notifications",
         )
         AlertDialog.Builder(this)

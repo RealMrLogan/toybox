@@ -1,15 +1,12 @@
 package io.github.realmrlogan.toybox.store
 
-import android.os.Handler
-import android.os.Looper
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * What screens watch. Listeners run on the main thread and get `true` when games or the catalog changed
- * (reload the shelf) or `false` when only download progress moved (update the progress labels).
+ * What screens watch. Listeners run through [post] (the main thread in the app) and get `true` when games or the
+ * catalog changed (reload the shelf) or `false` when only download progress moved (update the progress labels).
  */
-object StoreEvents {
-    private val main = Handler(Looper.getMainLooper())
+class StoreEvents(private val post: (Runnable) -> Unit) {
     private val listeners = mutableSetOf<(Boolean) -> Unit>()
 
     /** 0..1 while a game downloads; present until Android reports the install finished. */
@@ -26,7 +23,7 @@ object StoreEvents {
 
     fun changed() = notify(true)
 
-    private fun notify(reload: Boolean) = main.post { listeners.toList().forEach { it(reload) } }
+    private fun notify(reload: Boolean) = post { listeners.toList().forEach { it(reload) } }
 
     fun say(text: String) {
         message = text

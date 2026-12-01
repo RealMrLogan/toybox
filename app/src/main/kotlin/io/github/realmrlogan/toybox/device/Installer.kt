@@ -8,6 +8,10 @@ import android.content.IntentSender
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.os.Build
+import io.github.realmrlogan.toybox.store.InstallStatus
+import io.github.realmrlogan.toybox.store.Operation
+import io.github.realmrlogan.toybox.store.Packages
+import io.github.realmrlogan.toybox.store.Unarchival
 import java.io.File
 
 /**
@@ -15,19 +19,35 @@ import java.io.File
  * Every call reports back to [statusReceiver] with one of the actions below; Android asks the user to confirm whatever
  * it requires (first installs, removals), while updates to games we installed go through silently.
  */
-class Installer(private val context: Context, private val statusReceiver: Class<out BroadcastReceiver>) {
+class Installer(private val context: Context, private val statusReceiver: Class<out BroadcastReceiver>) : Packages {
     companion object {
         const val INSTALL = "io.github.realmrlogan.toybox.INSTALL"
         const val UNINSTALL = "io.github.realmrlogan.toybox.UNINSTALL"
         const val ARCHIVE = "io.github.realmrlogan.toybox.ARCHIVE"
         const val UNARCHIVE = "io.github.realmrlogan.toybox.UNARCHIVE"
         const val EXTRA_PACKAGE = "io.github.realmrlogan.toybox.PACKAGE"
+
+        fun operation(action: String?) = when (action) {
+            INSTALL -> Operation.INSTALL
+            UNINSTALL -> Operation.UNINSTALL
+            ARCHIVE -> Operation.ARCHIVE
+            UNARCHIVE -> Operation.UNARCHIVE
+            else -> null
+        }
+
+        /** PackageInstaller's status codes; unarchive statuses use the same -1 and 0. */
+        fun status(code: Int) = when (code) {
+            PackageInstaller.STATUS_SUCCESS -> InstallStatus.SUCCESS
+            PackageInstaller.STATUS_PENDING_USER_ACTION -> InstallStatus.NEEDS_USER
+            PackageInstaller.STATUS_FAILURE_ABORTED -> InstallStatus.ABORTED
+            else -> InstallStatus.FAILED
+        }
     }
 
     private val installer = context.packageManager.packageInstaller
 
     /** Installs a downloaded, already-verified [apk]. Blocking; call off the main thread. */
-    fun install(pkg: String, apk: File, unarchiveId: Int? = null) {
+    override fun install(pkg: String, apk: File, unarchiveId: Int?) {
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
             setAppPackageName(pkg)
             setSize(apk.length())
@@ -52,24 +72,30 @@ class Installer(private val context: Context, private val statusReceiver: Class<
     }
 
     /** Asks Android to remove [pkg]; the user confirms in a system dialog. */
-    fun uninstall(pkg: String) = installer.uninstall(pkg, statusSender(UNINSTALL, pkg, pkg.hashCode()))
+    override fun uninstall(pkg: String) = installer.uninstall(pkg, statusSender(UNINSTALL, pkg, pkg.hashCode()))
 
     /** Android 15+: removes the code but keeps the game's data and home-screen icon. */
-    val canArchive get() = Build.VERSION.SDK_INT >= 35
+    override val canArchive get() = Build.VERSION.SDK_INT >= 35
 
-    fun archive(pkg: String) {
+    override fun archive(pkg: String) {
         if (Build.VERSION.SDK_INT < 35) error("archiving needs Android 15")
         installer.requestArchive(pkg, statusSender(ARCHIVE, pkg, pkg.hashCode()))
     }
 
     /** Starts restoring an archived game; Android answers with an ACTION_UNARCHIVE_PACKAGE broadcast. */
-    fun requestUnarchive(pkg: String) {
+    override fun requestUnarchive(pkg: String) {
         if (Build.VERSION.SDK_INT < 35) error("archiving needs Android 15")
         installer.requestUnarchive(pkg, statusSender(UNARCHIVE, pkg, pkg.hashCode()))
     }
 
-    fun reportUnarchival(unarchiveId: Int, status: Int) {
-        if (Build.VERSION.SDK_INT >= 35) installer.reportUnarchivalStatus(unarchiveId, status, 0, null)
+    override fun reportUnarchival(unarchiveId: Int, result: Unarchival) {
+        if (Build.VERSION.SDK_INT < 35) return
+        val status = when (result) {
+            Unarchival.OK -> PackageInstaller.UNARCHIVAL_OK
+            Unarchival.NO_CONNECTIVITY -> PackageInstaller.UNARCHIVAL_ERROR_NO_CONNECTIVITY
+            Unarchival.FAILED -> PackageInstaller.UNARCHIVAL_GENERIC_ERROR
+        }
+        installer.reportUnarchivalStatus(unarchiveId, status, 0, null)
     }
 
     private fun statusSender(action: String, pkg: String, requestCode: Int): IntentSender {

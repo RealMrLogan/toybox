@@ -1,28 +1,16 @@
 package io.github.realmrlogan.toybox.store
 
-import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageInstaller
-import android.util.Log
 import io.github.realmrlogan.toybox.catalog.Catalog
 import io.github.realmrlogan.toybox.catalog.CatalogApp
-import io.github.realmrlogan.toybox.device.CatalogSource
-import io.github.realmrlogan.toybox.device.DeviceApps
-import io.github.realmrlogan.toybox.device.ImageCache
-import io.github.realmrlogan.toybox.device.Installer
-import io.github.realmrlogan.toybox.device.Notifier
-import io.github.realmrlogan.toybox.device.StorePrefs
-import io.github.realmrlogan.toybox.device.download
 import io.github.realmrlogan.toybox.library.Shelf
 import io.github.realmrlogan.toybox.library.arrangeShelf
 import io.github.realmrlogan.toybox.library.planSync
 import java.io.File
+import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 /** How long a game sits unplayed before the store offers to put it away. */
 const val TIDY_AFTER_MILLIS = 30L * 86_400_000L
-
-private const val TAG = "Toybox"
 
 /**
  * The store's use cases: refresh the catalog, get, update, put away and restore games.
@@ -30,21 +18,26 @@ private const val TAG = "Toybox"
  * or [installs] (one download at a time), so a long job never stalls a screen.
  */
 class Store(
-    private val context: Context,
-    private val catalogSource: CatalogSource,
-    val images: ImageCache,
-    val apps: DeviceApps,
-    private val installer: Installer,
-    private val prefs: StorePrefs,
-    private val notifier: Notifier,
+    /** The store's own package name. */
+    private val self: String,
+    private val catalogFeed: CatalogFeed,
+    private val artwork: Artwork,
+    private val apps: Apps,
+    private val packages: Packages,
+    private val memory: Memory,
+    private val notifications: Notifications,
+    private val downloader: Downloader,
     private val downloads: File,
+    val events: StoreEvents,
+    private val logger: Logger,
+    private val now: () -> Long = System::currentTimeMillis,
+    newExecutor: () -> ExecutorService = Executors::newSingleThreadExecutor,
 ) {
-    private val self = context.packageName
-    val io = Executors.newSingleThreadExecutor()
-    val background = Executors.newSingleThreadExecutor()
-    private val installs = Executors.newSingleThreadExecutor()
+    val io = newExecutor()
+    val background = newExecutor()
+    private val installs = newExecutor()
 
-    @Volatile var catalog: Catalog? = catalogSource.cached()
+    @Volatile var catalog: Catalog? = catalogFeed.cached()
         private set
 
     /** Whether the last catalog refresh reached the server; null until the first one finishes. */
@@ -54,22 +47,28 @@ class Store(
     /** Treat "not checked yet" as online: a failed download says so, and screens don't flash "Offline" on launch. */
     val online get() = reachable != false
 
-    val canArchive get() = installer.canArchive
+    val canArchive get() = packages.canArchive
 
     init { downloads.mkdirs() }
 
+    fun canInstall() = apps.canInstall()
+    fun hasUsageAccess() = apps.hasUsageAccess()
+
+    /** Opens [pkg]; false if it can't be opened. */
+    fun launch(pkg: String) = apps.launch(pkg)
+
     /** Blocking. Sorts the catalog and the device into shelves. */
     fun shelf(): Shelf {
-        val now = System.currentTimeMillis()
+        val now = now()
         val installed = apps.list(catalog?.apps.orEmpty().map { it.packageName }.toSet())
-        val kept = installed.map { it.packageName }.filter { now - prefs.keptAt(it) < TIDY_AFTER_MILLIS }.toSet()
-        return arrangeShelf(catalog?.apps.orEmpty(), installed, prefs.seen, kept, now, TIDY_AFTER_MILLIS, self)
+        val kept = installed.map { it.packageName }.filter { now - memory.keptAt(it) < TIDY_AFTER_MILLIS }.toSet()
+        return arrangeShelf(catalog?.apps.orEmpty(), installed, memory.seen, kept, now, TIDY_AFTER_MILLIS, self)
     }
 
     /** The user chose to keep [pkg]; tidy stops offering it for a while. */
     fun keep(pkg: String) {
-        prefs.recordKept(pkg, System.currentTimeMillis())
-        StoreEvents.changed()
+        memory.recordKept(pkg, now())
+        events.changed()
     }
 
     fun listing(pkg: String) = catalog?.apps?.firstOrNull { it.packageName == pkg }
@@ -77,30 +76,30 @@ class Store(
     /** Blocking. Fetches the catalog and its icons; returns whether the server answered. */
     fun refresh(): Boolean {
         val ok = try {
-            catalog = catalogSource.refresh()
+            catalog = catalogFeed.refresh()
             true
         } catch (e: Exception) {
-            Log.i(TAG, "catalog refresh failed: $e")
+            logger.log("catalog refresh failed: $e", null)
             false
         }
         reachable = ok
         val current = catalog
         if (ok && current != null) {
-            current.apps.mapNotNull { it.iconUrl }.forEach { runCatching { images.fetch(it) } }
-            images.keepOnly(current.apps.flatMap { listOfNotNull(it.iconUrl) + it.screenshotUrls })
+            current.apps.mapNotNull { it.iconUrl }.forEach { runCatching { artwork.fetch(it) } }
+            artwork.keepOnly(current.apps.flatMap { listOfNotNull(it.iconUrl) + it.screenshotUrls })
         }
-        StoreEvents.changed()
+        events.changed()
         return ok
     }
 
     fun markSeen(pkgs: Collection<String>) {
-        if (!prefs.seen.containsAll(pkgs)) prefs.seen = prefs.seen + pkgs
+        if (!memory.seen.containsAll(pkgs)) memory.seen = memory.seen + pkgs
     }
 
     /** Downloads and installs [app] in the background. A first install asks the user to confirm. */
     fun get(app: CatalogApp) {
-        if (StoreEvents.progress.containsKey(app.packageName)) return
-        StoreEvents.setProgress(app.packageName, 0f)
+        if (events.progress.containsKey(app.packageName)) return
+        events.setProgress(app.packageName, 0f)
         installs.execute { getNow(app, null) }
     }
 
@@ -109,13 +108,13 @@ class Store(
         val pkg = app.packageName
         val apk = File(downloads, "$pkg.apk")
         try {
-            StoreEvents.setProgress(pkg, 0f)
-            download(app.apkUrl, apk, app.size, app.sha256) { StoreEvents.setProgress(pkg, it.toFloat() / app.size) }
-            installer.install(pkg, apk, unarchiveId)
+            events.setProgress(pkg, 0f)
+            downloader.download(app.apkUrl, apk, app.size, app.sha256) { events.setProgress(pkg, it.toFloat() / app.size) }
+            packages.install(pkg, apk, unarchiveId)
         } catch (e: Exception) {
-            Log.w(TAG, "getting $pkg failed", e)
-            StoreEvents.clearProgress(pkg)
-            StoreEvents.say("Couldn't get ${app.name}. Try again later.")
+            logger.log("getting $pkg failed", e)
+            events.clearProgress(pkg)
+            events.say("Couldn't get ${app.name}. Try again later.")
         } finally {
             apk.delete() // the install session holds its own copy
         }
@@ -124,21 +123,21 @@ class Store(
     /** Puts a game away: archived where Android supports it (data kept), otherwise removed. */
     fun putAway(pkg: String) {
         try {
-            if (installer.canArchive) installer.archive(pkg) else installer.uninstall(pkg)
+            if (packages.canArchive) packages.archive(pkg) else packages.uninstall(pkg)
         } catch (e: Exception) {
-            Log.w(TAG, "putting $pkg away failed", e)
-            StoreEvents.say("Couldn't put that game away.")
+            logger.log("putting $pkg away failed", e)
+            events.say("Couldn't put that game away.")
         }
     }
 
     /** Brings an archived game back; Android calls [restore] once it agrees. */
     fun bringBack(pkg: String) {
-        if (!online) return StoreEvents.say("Needs internet to bring it back.")
+        if (!online) return events.say("Needs internet to bring it back.")
         try {
-            installer.requestUnarchive(pkg)
+            packages.requestUnarchive(pkg)
         } catch (e: Exception) {
-            Log.w(TAG, "unarchiving $pkg failed", e)
-            StoreEvents.say("Couldn't bring that game back.")
+            logger.log("unarchiving $pkg failed", e)
+            events.say("Couldn't bring that game back.")
         }
     }
 
@@ -147,37 +146,35 @@ class Store(
      * it looks the game up, so the broadcast that calls it finishes quickly; the download carries on in [installs].
      */
     fun restore(pkg: String, unarchiveId: Int) {
-        Log.i(TAG, "unarchive request $unarchiveId for $pkg")
+        logger.log("unarchive request $unarchiveId for $pkg", null)
         val app = listing(pkg) ?: run { refresh(); listing(pkg) }
         if (app == null) {
-            val error = if (online) PackageInstaller.UNARCHIVAL_GENERIC_ERROR else PackageInstaller.UNARCHIVAL_ERROR_NO_CONNECTIVITY
-            return installer.reportUnarchival(unarchiveId, error)
+            return packages.reportUnarchival(unarchiveId, if (online) Unarchival.FAILED else Unarchival.NO_CONNECTIVITY)
         }
-        installer.reportUnarchival(unarchiveId, PackageInstaller.UNARCHIVAL_OK)
-        StoreEvents.setProgress(pkg, 0f)
+        packages.reportUnarchival(unarchiveId, Unarchival.OK)
+        events.setProgress(pkg, 0f)
         installs.execute { getNow(app, unarchiveId) }
     }
 
     /** Android's answer to an install, removal or archive. */
-    fun onStatus(action: String, pkg: String, status: Int, message: String?, confirm: Intent?) {
+    fun onStatus(operation: Operation, pkg: String, status: InstallStatus, message: String?, prompt: Prompt?) {
         val name = listing(pkg)?.name ?: pkg
-        if (status != PackageInstaller.STATUS_SUCCESS) Log.i(TAG, "$action $pkg: status $status $message")
+        if (status != InstallStatus.SUCCESS) logger.log("$operation $pkg: $status $message", null)
         when (status) {
-            PackageInstaller.STATUS_PENDING_USER_ACTION -> if (confirm != null) {
-                if (StoreEvents.visibleScreens > 0) context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                else notifier.confirm(pkg, name, confirm)
+            InstallStatus.NEEDS_USER -> if (prompt != null) {
+                if (events.visibleScreens > 0) prompt.show() else prompt.notify(name)
             }
-            PackageInstaller.STATUS_SUCCESS -> {
-                notifier.clearConfirm(pkg)
-                StoreEvents.clearProgress(pkg)
+            InstallStatus.SUCCESS -> {
+                notifications.clearConfirm(pkg)
+                events.clearProgress(pkg)
             }
-            PackageInstaller.STATUS_FAILURE_ABORTED -> StoreEvents.clearProgress(pkg) // the user said no
-            else -> {
-                StoreEvents.clearProgress(pkg)
-                if (action == Installer.INSTALL) StoreEvents.say("Couldn't get $name. Try again later.")
+            InstallStatus.ABORTED -> events.clearProgress(pkg) // the user said no
+            InstallStatus.FAILED -> {
+                events.clearProgress(pkg)
+                if (operation == Operation.INSTALL) events.say("Couldn't get $name. Try again later.")
             }
         }
-        StoreEvents.changed()
+        events.changed()
     }
 
     /** Starts updating games that have a newer version. Skips the store itself while a screen of ours is open. */
@@ -191,14 +188,14 @@ class Store(
      */
     fun backgroundSync() {
         if (!refresh()) return
-        val plan = planSync(shelf(), self, prefs.announced, prefs::lastTidyNudge, System.currentTimeMillis(), TIDY_AFTER_MILLIS)
+        val plan = planSync(shelf(), self, memory.announced, memory::lastTidyNudge, now(), TIDY_AFTER_MILLIS)
         if (plan.announce.isNotEmpty()) {
-            notifier.newGames(plan.announce.map { it.name })
-            prefs.announced = prefs.announced + plan.announce.map { it.packageName }
+            notifications.newGames(plan.announce.map { it.name })
+            memory.announced = memory.announced + plan.announce.map { it.packageName }
         }
         plan.nudge?.let {
-            notifier.tidy(it.packageName, it.name)
-            prefs.recordTidyNudge(it.packageName, System.currentTimeMillis())
+            notifications.tidy(it.packageName, it.name)
+            memory.recordTidyNudge(it.packageName, now())
         }
         // Last: updating the store itself ends this process.
         plan.updates.forEach { app -> installs.submit { getNow(app, null) }.get() }

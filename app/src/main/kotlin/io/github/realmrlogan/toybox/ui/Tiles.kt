@@ -1,6 +1,8 @@
 package io.github.realmrlogan.toybox.ui
 
 import android.content.Context
+import android.content.pm.PackageManager
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.text.TextUtils
 import android.util.TypedValue
@@ -11,9 +13,9 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import io.github.realmrlogan.toybox.R
+import io.github.realmrlogan.toybox.Toybox
 import io.github.realmrlogan.toybox.library.Game
 import io.github.realmrlogan.toybox.store.Store
-import io.github.realmrlogan.toybox.store.StoreEvents
 
 /** A FrameLayout as tall as it is wide. */
 class SquareFrame(context: Context) : FrameLayout(context) {
@@ -34,12 +36,13 @@ fun Context.fillIcon(box: FrameLayout, game: Game, store: Store, sizePx: Int, gr
     }
     val inset = sizePx / 8
     val fit = FrameLayout.LayoutParams(sizePx - 2 * inset, sizePx - 2 * inset, Gravity.CENTER)
-    val cached = url?.let { store.images.inMemory(it, sizePx) }
-    val own = if (url == null && game.installed != null && !game.installed.archived) store.apps.icon(game.packageName) else null
+    val images = Toybox.of(this).images
+    val cached = url?.let { images.inMemory(it, sizePx) }
+    val own = if (url == null && game.installed != null && !game.installed.archived) launcherIcon(game.packageName) else null
     when {
         cached != null -> image.setImageBitmap(cached)
-        url != null && store.images.has(url) -> store.io.execute {
-            val bitmap = store.images.load(url, sizePx)
+        url != null && images.has(url) -> store.io.execute {
+            val bitmap = images.load(url, sizePx)
             box.post { if (bitmap != null) image.setImageBitmap(bitmap) }
         }
         own != null -> image.setImageDrawable(own)
@@ -57,6 +60,14 @@ fun Context.fillIcon(box: FrameLayout, game: Game, store: Store, sizePx: Int, gr
         }
     }
     box.addView(image, fit)
+}
+
+/** The game's own launcher icon, or null when it has none. */
+private fun Context.launcherIcon(pkg: String): Drawable? = try {
+    val app = packageManager.getApplicationInfo(pkg, PackageManager.ApplicationInfoFlags.of(0))
+    if (app.icon == 0) null else packageManager.getApplicationIcon(app)
+} catch (e: PackageManager.NameNotFoundException) {
+    null
 }
 
 enum class TileKind { PLAY, AWAY, GET }
@@ -99,7 +110,7 @@ fun Context.gameTile(
             setMargins(0, 0, dp(2), dp(2))
         })
     }
-    val progress = progressOverlay(game.packageName, progressLabels)
+    val progress = progressOverlay(game.packageName, progressLabels, store.events.progress[game.packageName])
     box.addView(progress, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
 
     val name = text(game.name, 15, Fonts.heavy, if (away) Palette.TEXT_SOFT else Palette.INK).apply {
@@ -132,12 +143,12 @@ fun Context.sticker(label: String, fill: Int, tilt: Float) = text(label, 13, Fon
 }
 
 /** A white veil with a percentage, shown while [pkg] downloads or installs. */
-fun Context.progressOverlay(pkg: String, labels: MutableMap<String, TextView>): TextView =
+fun Context.progressOverlay(pkg: String, labels: MutableMap<String, TextView>, fraction: Float?): TextView =
     text("", 22, Fonts.display).apply {
         gravity = Gravity.CENTER
         background = GradientDrawable().apply { cornerRadius = dp(22).toFloat(); setColor(0xD9FFFFFF.toInt()) }
         labels[pkg] = this
-        showProgress(this, StoreEvents.progress[pkg])
+        showProgress(this, fraction)
     }
 
 fun showProgress(label: TextView, fraction: Float?) {

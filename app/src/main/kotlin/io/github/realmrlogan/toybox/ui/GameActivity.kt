@@ -18,9 +18,9 @@ import android.widget.TextView
 import android.widget.Toast
 import io.github.realmrlogan.toybox.R
 import io.github.realmrlogan.toybox.Toybox
+import io.github.realmrlogan.toybox.device.ImageCache
 import io.github.realmrlogan.toybox.library.Game
 import io.github.realmrlogan.toybox.store.Store
-import io.github.realmrlogan.toybox.store.StoreEvents
 
 /** One game's page: its own pictures and words from the catalog, and the one action that fits (Get, Play, Bring back). */
 class GameActivity : Activity() {
@@ -30,6 +30,7 @@ class GameActivity : Activity() {
     }
 
     private lateinit var store: Store
+    private lateinit var images: ImageCache
     private lateinit var pkg: String
     private lateinit var root: LinearLayout
     private var game: Game? = null
@@ -44,6 +45,7 @@ class GameActivity : Activity() {
         super.onCreate(savedInstanceState)
         Fonts.load(assets)
         store = Toybox.store(this)
+        images = Toybox.of(this).images
         pkg = intent.getStringExtra(EXTRA_PACKAGE) ?: return finish()
         drawEdgeToEdge()
         root = column()
@@ -60,22 +62,22 @@ class GameActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        StoreEvents.visibleScreens++
-        StoreEvents.listen(onEvent)
+        store.events.visibleScreens++
+        store.events.listen(onEvent)
         reload()
     }
 
     override fun onPause() {
         super.onPause()
-        StoreEvents.visibleScreens--
-        StoreEvents.unlisten(onEvent)
+        store.events.visibleScreens--
+        store.events.unlisten(onEvent)
     }
 
     private fun reload() {
         store.io.execute {
             val shelf = store.shelf()
             val found = (shelf.myGames + shelf.putAway + shelf.toGet).firstOrNull { it.packageName == pkg }
-            found?.listing?.screenshotUrls?.forEach { runCatching { store.images.fetch(it) } }
+            found?.listing?.screenshotUrls?.forEach { runCatching { images.fetch(it) } }
             runOnUiThread {
                 if (isDestroyed) return@runOnUiThread
                 if (found == null) return@runOnUiThread finish() // removed, or left the catalog uninstalled
@@ -101,7 +103,7 @@ class GameActivity : Activity() {
                 setPadding(0, 0, dp(3), dp(3))
                 rotation = -3f
                 fillIcon(this, game, store, size - dp(3))
-                addView(progressOverlay(game.packageName, progressLabels))
+                addView(progressOverlay(game.packageName, progressLabels, store.events.progress[game.packageName]))
             }, LinearLayout.LayoutParams(dp(56), dp(56)))
             addView(title(game.name, if (tablet) 34 else 28).apply {
                 maxLines = 1
@@ -162,10 +164,10 @@ class GameActivity : Activity() {
                 contentDescription = "Screenshot ${i + 1} of ${urls.size}"
                 rotation = floatArrayOf(-1.5f, 1f, 0f)[i % 3]
             }
-            val bitmap = store.images.inMemory(url, height * 2)
+            val bitmap = images.inMemory(url, height * 2)
             if (bitmap != null) image.setImageBitmap(bitmap)
             else store.io.execute {
-                val loaded = store.images.load(url, height * 2)
+                val loaded = images.load(url, height * 2)
                 image.post { if (loaded != null) image.setImageBitmap(loaded) }
             }
             strip.addView(image, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, height))
@@ -179,7 +181,7 @@ class GameActivity : Activity() {
 
     private fun actions(game: Game): Array<View> {
         val installed = game.installed
-        val busy = StoreEvents.progress.containsKey(game.packageName)
+        val busy = store.events.progress.containsKey(game.packageName)
         val online = store.online
         return when {
             installed != null && !installed.archived -> arrayOf(
@@ -193,7 +195,7 @@ class GameActivity : Activity() {
                 }.lp(dp(72), dp(72)),
                 if (busy) pill("Updating…", null, null, heightDp = 72, sizeSp = 28, onClick = null).lp(0, weight = 1f)
                 else pill("Play", R.drawable.ic_play, Palette.PINK, heightDp = 72, sizeSp = 30) {
-                    if (!store.apps.launch(game.packageName)) Toast.makeText(this, "Can't open ${game.name}", Toast.LENGTH_SHORT).show()
+                    if (!store.launch(game.packageName)) Toast.makeText(this, "Can't open ${game.name}", Toast.LENGTH_SHORT).show()
                 }.lp(0, weight = 1f),
             )
             installed != null -> arrayOf(

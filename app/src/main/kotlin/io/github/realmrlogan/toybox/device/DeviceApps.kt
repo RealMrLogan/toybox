@@ -7,17 +7,17 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
-import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Process
 import io.github.realmrlogan.toybox.library.InstalledApp
+import io.github.realmrlogan.toybox.store.Apps
 
 /** What is on the device: the catalog's games, plus any game this store installed that left the catalog. */
-class DeviceApps(private val context: Context, private val prefs: StorePrefs) {
+class DeviceApps(private val context: Context, private val prefs: StorePrefs) : Apps {
     private val pm = context.packageManager
     private val self = context.packageName
 
-    fun list(catalogPackages: Set<String>): List<InstalledApp> {
+    override fun list(catalogPackages: Set<String>): List<InstalledApp> {
         val flags = if (Build.VERSION.SDK_INT >= 35) PackageManager.MATCH_ARCHIVED_PACKAGES else 0L
         val usage = lastUsedTimes()
         return pm.getInstalledPackages(PackageManager.PackageInfoFlags.of(flags))
@@ -48,7 +48,7 @@ class DeviceApps(private val context: Context, private val prefs: StorePrefs) {
         Build.VERSION.SDK_INT >= 35 && info.applicationInfo?.isArchived == true
 
     /** Whether an admin has turned on Usage access for the store; without it only store launches count as play. */
-    fun hasUsageAccess(): Boolean {
+    override fun hasUsageAccess(): Boolean {
         val ops = context.getSystemService(AppOpsManager::class.java)
         return ops.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), self) ==
             AppOpsManager.MODE_ALLOWED
@@ -61,21 +61,13 @@ class DeviceApps(private val context: Context, private val prefs: StorePrefs) {
         return usm.queryAndAggregateUsageStats(now - 365L * 86_400_000L, now).mapValues { it.value.lastTimeUsed }
     }
 
-    /** The game's own launcher icon, or null when it has none. */
-    fun icon(pkg: String): Drawable? = try {
-        val app = pm.getApplicationInfo(pkg, PackageManager.ApplicationInfoFlags.of(0))
-        if (app.icon == 0) null else pm.getApplicationIcon(app)
-    } catch (e: PackageManager.NameNotFoundException) {
-        null
-    }
-
     /** Opens the game; returns false if it has no launcher screen (or vanished). */
-    fun launch(pkg: String): Boolean {
+    override fun launch(pkg: String): Boolean {
         val intent = pm.getLaunchIntentForPackage(pkg) ?: return false
         context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         prefs.recordLaunch(pkg, System.currentTimeMillis())
         return true
     }
 
-    fun canInstall() = pm.canRequestPackageInstalls()
+    override fun canInstall() = pm.canRequestPackageInstalls()
 }
