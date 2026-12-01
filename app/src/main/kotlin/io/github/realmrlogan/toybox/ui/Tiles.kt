@@ -3,12 +3,14 @@ package io.github.realmrlogan.toybox.ui
 import android.content.Context
 import android.graphics.drawable.GradientDrawable
 import android.text.TextUtils
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import io.github.realmrlogan.toybox.R
 import io.github.realmrlogan.toybox.library.Game
 import io.github.realmrlogan.toybox.store.Store
 import io.github.realmrlogan.toybox.store.StoreEvents
@@ -42,11 +44,15 @@ fun Context.fillIcon(box: FrameLayout, game: Game, store: Store, sizePx: Int, gr
         }
         own != null -> image.setImageDrawable(own)
         else -> {
-            box.addView(title(game.name.take(1).uppercase(), 0, if (greyed) Palette.GREY_INK else Palette.INK).apply {
+            val initial = TextView(this).apply {
+                text = game.name.take(1).uppercase()
+                typeface = Fonts.display
+                setTextColor(if (greyed) Palette.GREY_INK else Palette.INK)
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, sizePx * 0.42f)
                 gravity = Gravity.CENTER
-                setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, sizePx * 0.42f)
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            }, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+            }
+            box.addView(initial, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
             return
         }
     }
@@ -85,7 +91,7 @@ fun Context.gameTile(
                 setColor(if (enabled && kind == TileKind.GET) Palette.INK else Palette.WHITE)
                 setStroke(dp(3), Palette.INK)
             }
-            addView(icon(io.github.realmrlogan.toybox.R.drawable.ic_get, 18,
+            addView(icon(R.drawable.ic_get, 18,
                 if (enabled && kind == TileKind.GET) Palette.WHITE else Palette.INK),
                 FrameLayout.LayoutParams(dp(18), dp(18), Gravity.CENTER))
         }

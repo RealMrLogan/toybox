@@ -1,5 +1,6 @@
 package io.github.realmrlogan.toybox.ui
 
+import android.app.Activity
 import android.content.Context
 import android.content.res.AssetManager
 import android.graphics.Canvas
@@ -57,6 +58,10 @@ object Fonts {
         heavy = nunito(900)
     }
 }
+
+/** Draws behind the system bars on every version; Android 15 does this by default, 13–14 need asking. */
+@Suppress("DEPRECATION")
+fun Activity.drawEdgeToEdge() = window.setDecorFitsSystemWindows(false)
 
 fun Context.dp(value: Number) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value.toFloat(), resources.displayMetrics).toInt()
 
@@ -151,7 +156,7 @@ fun Context.column(gapDp: Int = 0) = LinearLayout(this).apply {
 fun Context.pill(label: String, iconRes: Int?, fill: Int?, textColor: Int = Palette.INK, heightDp: Int = 64,
                  sizeSp: Int = 22, onClick: (() -> Unit)?): LinearLayout {
     val enabled = fill != null && onClick != null
-    val view = row(8).apply {
+    return row(8).apply {
         gravity = Gravity.CENTER
         background = if (fill != null) chunky(fill, 22) else chunky(Palette.GREY, 22, shadowDp = 0, dashed = true,
             outline = Palette.GREY_INK, pressable = false)
@@ -167,7 +172,6 @@ fun Context.pill(label: String, iconRes: Int?, fill: Int?, textColor: Int = Pale
         isEnabled = enabled
         if (enabled) setOnClickListener { onClick!!() }
     }
-    return view
 }
 
 fun View.lp(width: Int = ViewGroup.LayoutParams.MATCH_PARENT, height: Int = ViewGroup.LayoutParams.WRAP_CONTENT,

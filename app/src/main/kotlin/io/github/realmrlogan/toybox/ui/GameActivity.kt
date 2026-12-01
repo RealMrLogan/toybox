@@ -43,7 +43,7 @@ class GameActivity : Activity() {
         Fonts.load(assets)
         store = Toybox.store(this)
         pkg = intent.getStringExtra(EXTRA_PACKAGE) ?: return finish()
-        window.setDecorFitsSystemWindows(false)
+        drawEdgeToEdge()
         root = column()
         root.setOnApplyWindowInsetsListener { v, insets ->
             val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
@@ -153,7 +153,6 @@ class GameActivity : Activity() {
                 adjustViewBounds = true
                 background = chunky(0xFFE8F6FF.toInt(), 18, pressable = false)
                 setPadding(dp(3), dp(3), dp(3) + dp(SHADOW_DP), dp(3) + dp(SHADOW_DP))
-                clipToOutline = false
                 contentDescription = "Screenshot ${i + 1} of ${urls.size}"
                 rotation = floatArrayOf(-1.5f, 1f, 0f)[i % 3]
             }

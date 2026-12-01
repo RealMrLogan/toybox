@@ -44,7 +44,7 @@ class StoreActivity : Activity() {
         super.onCreate(savedInstanceState)
         Fonts.load(assets)
         store = Toybox.store(this)
-        window.setDecorFitsSystemWindows(false)
+        drawEdgeToEdge()
 
         content = column(22)
         scroll = ScrollView(this).apply { isFillViewport = true; addView(content) }
