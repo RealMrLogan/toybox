@@ -26,7 +26,7 @@ Merging to `main` releases. `.github/workflows/release.yml` tests, builds and si
 
 ## Catalog
 
-`catalog/` lists the games, one JSON file per game repo. `.github/workflows/catalog.yml` builds the store site from each game's latest GitHub Release and deploys it to GitHub Pages. It runs when a game releases, when `catalog/` changes, after Toybox releases, or by hand. Each release is checked before it ships: same signer, higher version, matching package, no purchases or ads, not a debug build.
+`catalog/` lists the games, one JSON file per game repo. `.github/workflows/catalog.yml` builds the store site from each game's latest GitHub Release and deploys it to GitHub Pages. It runs when a game releases, when `catalog/` changes, after Toybox releases, once a day, or by hand. Each release is checked before it ships: same signer, higher version, matching package, no purchases or ads, not a debug build.
 
 - To add a game, see [docs/adding-a-game.md](docs/adding-a-game.md).
 - For the file format and a hand-built catalog for local testing, see [docs/catalog-format.md](docs/catalog-format.md).

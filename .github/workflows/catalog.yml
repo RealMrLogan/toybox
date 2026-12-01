@@ -2,13 +2,15 @@ name: Catalog
 
 # Rebuilds the store catalog (index.json + APKs + store pages) and deploys it to GitHub Pages.
 # Runs when a game publishes a release (repository_dispatch "game-released"), when catalog/ or the
-# tools change, after Toybox's own release, or by hand.
+# tools change, after Toybox's own release, once a day (for games that don't notify it), or by hand.
 on:
   repository_dispatch:
     types: [game-released]
   push:
     branches: [main]
     paths: ['catalog/**', 'tools/**']
+  schedule:
+    - cron: '17 9 * * *'
   workflow_call:
   workflow_dispatch:
 

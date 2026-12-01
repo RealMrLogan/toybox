@@ -53,7 +53,7 @@ Without `icon.png`, Toybox shows the game's own launcher icon once it's installe
             -F "client_payload[repo]=$GITHUB_REPOSITORY" -F "client_payload[tag]=$TAG"
 ```
 
-`TOYBOX_DISPATCH_TOKEN` is a fine-grained personal access token with **Contents: read and write** on `RealMrLogan/toybox`; that's the permission the dispatch API needs. Without it, the game still appears at Toybox's next catalog run. A maintainer can also run the Catalog workflow by hand.
+`TOYBOX_DISPATCH_TOKEN` is a fine-grained personal access token with **Contents: read and write** on `RealMrLogan/toybox`; that's the permission the dispatch API needs. Without it, the game still appears at Toybox's next catalog run, which happens at least once a day. A maintainer can also run the Catalog workflow by hand.
 
 ## 4. List it in the catalog
 
