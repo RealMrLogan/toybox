@@ -16,8 +16,9 @@ class ShelfTest {
     private fun device(pkg: String, version: Long = 1, archived: Boolean = false, lastUsed: Long = now) =
         InstalledApp(pkg, "label $pkg", version, archived, lastUsed)
 
-    private fun arrange(catalog: List<CatalogApp>, installed: List<InstalledApp>, seen: Set<String> = emptySet()) =
-        arrangeShelf(catalog, installed, seen, now, tidyAfterMillis = 30 * day, selfPackage = self)
+    private fun arrange(catalog: List<CatalogApp>, installed: List<InstalledApp>, seen: Set<String> = emptySet(),
+                        kept: Set<String> = emptySet()) =
+        arrangeShelf(catalog, installed, seen, kept, now, tidyAfterMillis = 30 * day, selfPackage = self)
 
     @Test fun `splits device games into playable and put away, most recent first`() {
         val shelf = arrange(
@@ -66,5 +67,10 @@ class ShelfTest {
         )
         assertEquals(listOf("staler.c", "stale.b", "gone.d"), shelf.tidy.map { it.packageName })
         assertEquals("label gone.d", shelf.myGames.first { it.packageName == "gone.d" }.name)
+    }
+
+    @Test fun `games the user chose to keep are not offered for tidying`() {
+        val shelf = arrange(listOf(listing("stale.b")), listOf(device("stale.b", lastUsed = now - 40 * day)), kept = setOf("stale.b"))
+        assertTrue(shelf.tidy.isEmpty())
     }
 }

@@ -43,12 +43,14 @@ data class Shelf(
 /**
  * The store's one piece of policy: sorts the catalog and the device into shelves.
  * [selfPackage] is the store itself: it can update itself but never shows as a game.
- * [seen] holds packages the child has already been shown in Get games.
+ * [seen] holds packages the user has already been shown in Get games;
+ * [kept] holds games the user recently chose to keep, which tidy leaves alone for now.
  */
 fun arrangeShelf(
     catalog: List<CatalogApp>,
     installed: List<InstalledApp>,
     seen: Set<String>,
+    kept: Set<String>,
     now: Long,
     tidyAfterMillis: Long,
     selfPackage: String,
@@ -75,6 +77,7 @@ fun arrangeShelf(
         .sortedWith(compareByDescending<Game> { it.listing!!.added }.thenBy { it.name.lowercase() })
 
     val tidy = myGames
+        .filter { it.packageName !in kept }
         .filter { it.listing == null || now - it.installed!!.lastUsed > tidyAfterMillis }
         .sortedBy { it.installed!!.lastUsed }
 
