@@ -11,9 +11,13 @@ import io.github.realmrlogan.toybox.device.Installer
 class InstallReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val pkg = intent.getStringExtra(Installer.EXTRA_PACKAGE) ?: return
-        val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
+        // Unarchive answers in EXTRA_UNARCHIVE_STATUS; its -1/0 match STATUS_PENDING_USER_ACTION/STATUS_SUCCESS.
+        val key = if (intent.hasExtra(PackageInstaller.EXTRA_STATUS)) PackageInstaller.EXTRA_STATUS
+            else PackageInstaller.EXTRA_UNARCHIVE_STATUS
+        val status = intent.getIntExtra(key, PackageInstaller.STATUS_FAILURE)
         val confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
-        Toybox.store(context).onStatus(intent.action ?: return, pkg, status, confirm)
+        val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
+        Toybox.store(context).onStatus(intent.action ?: return, pkg, status, message, confirm)
     }
 }
 

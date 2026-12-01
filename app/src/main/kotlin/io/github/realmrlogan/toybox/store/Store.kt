@@ -3,6 +3,7 @@ package io.github.realmrlogan.toybox.store
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
+import android.util.Log
 import io.github.realmrlogan.toybox.catalog.Catalog
 import io.github.realmrlogan.toybox.catalog.CatalogApp
 import io.github.realmrlogan.toybox.device.CatalogSource
@@ -19,6 +20,8 @@ import java.util.concurrent.Executors
 
 /** How long a game sits unplayed before the store offers to put it away. */
 const val TIDY_AFTER_MILLIS = 30L * 86_400_000L
+
+private const val TAG = "Toybox"
 
 /**
  * The store's use cases: refresh the catalog, get, update, put away and restore games.
@@ -76,6 +79,7 @@ class Store(
             catalog = catalogSource.refresh()
             true
         } catch (e: Exception) {
+            Log.i(TAG, "catalog refresh failed: $e")
             false
         }
         reachable = ok
@@ -108,6 +112,7 @@ class Store(
             download(app.apkUrl, apk, app.size, app.sha256) { StoreEvents.setProgress(pkg, it.toFloat() / app.size) }
             installer.install(pkg, apk, unarchiveId)
         } catch (e: Exception) {
+            Log.w(TAG, "getting $pkg failed", e)
             StoreEvents.clearProgress(pkg)
             StoreEvents.say("Couldn't get ${app.name}. Try again later.")
         } finally {
@@ -120,6 +125,7 @@ class Store(
         try {
             if (installer.canArchive) installer.archive(pkg) else installer.uninstall(pkg)
         } catch (e: Exception) {
+            Log.w(TAG, "putting $pkg away failed", e)
             StoreEvents.say("Couldn't put that game away.")
         }
     }
@@ -130,6 +136,7 @@ class Store(
         try {
             installer.requestUnarchive(pkg)
         } catch (e: Exception) {
+            Log.w(TAG, "unarchiving $pkg failed", e)
             StoreEvents.say("Couldn't bring that game back.")
         }
     }
@@ -139,6 +146,7 @@ class Store(
      * it looks the game up, so the broadcast that calls it finishes quickly; the download carries on in [installs].
      */
     fun restore(pkg: String, unarchiveId: Int) {
+        Log.i(TAG, "unarchive request $unarchiveId for $pkg")
         val app = listing(pkg) ?: run { refresh(); listing(pkg) }
         if (app == null) {
             val error = if (online) PackageInstaller.UNARCHIVAL_GENERIC_ERROR else PackageInstaller.UNARCHIVAL_ERROR_NO_CONNECTIVITY
@@ -150,8 +158,9 @@ class Store(
     }
 
     /** Android's answer to an install, removal or archive. */
-    fun onStatus(action: String, pkg: String, status: Int, confirm: Intent?) {
+    fun onStatus(action: String, pkg: String, status: Int, message: String?, confirm: Intent?) {
         val name = listing(pkg)?.name ?: pkg
+        if (status != PackageInstaller.STATUS_SUCCESS) Log.i(TAG, "$action $pkg: status $status $message")
         when (status) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> if (confirm != null) {
                 if (StoreEvents.visibleScreens > 0) context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
