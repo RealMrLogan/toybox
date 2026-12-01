@@ -1,0 +1,86 @@
+name: Release
+
+# Every push to main builds a signed release, publishes it as a GitHub Release, then rebuilds the
+# catalog so devices pick the new store up. versionCode = 1000 + run number: always higher, never reused.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'catalog/**']
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION_NAME: 1.${{ github.run_number }}
+      # Toybox's signing certificate. A build signed by anything else could never update installed copies.
+      EXPECTED_SIGNER: ef936b3370070d12f719e4bffffead3d0ec473c7d574c13d8832073cce798015
+    steps:
+      - name: Version code
+        run: echo "VERSION_CODE=$((1000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: gradle/actions/wrapper-validation@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Tests and lint
+        run: |
+          ./gradlew testDebugUnitTest lintDebug
+          python3 -I tools/test_publish.py
+          python3 -I tools/test_build_catalog.py
+
+      - name: Skip if this run already released
+        id: existing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v$VERSION_NAME" >/dev/null 2>&1; then echo "skip=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Build signed release
+        if: steps.existing.outputs.skip != 'true'
+        env:
+          TOYBOX_KEYSTORE_B64: ${{ secrets.TOYBOX_KEYSTORE_B64 }}
+          TOYBOX_KEYSTORE_PASSWORD: ${{ secrets.TOYBOX_KEYSTORE_PASSWORD }}
+          TOYBOX_KEY_ALIAS: ${{ secrets.TOYBOX_KEY_ALIAS }}
+          TOYBOX_KEY_PASSWORD: ${{ secrets.TOYBOX_KEY_PASSWORD }}
+        run: |
+          export TOYBOX_KEYSTORE_PATH="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$TOYBOX_KEYSTORE_PATH"' EXIT
+          printf '%s' "$TOYBOX_KEYSTORE_B64" | base64 -d > "$TOYBOX_KEYSTORE_PATH"
+          ./gradlew assembleRelease -PversionCode="$VERSION_CODE" -PversionName="$VERSION_NAME"
+
+      - name: Check the signer
+        if: steps.existing.outputs.skip != 'true'
+        run: |
+          apk=app/build/outputs/apk/release/app-release.apk
+          apksigner="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)/apksigner"
+          signer=$("$apksigner" verify --print-certs "$apk" | sed -n 's/.*SHA-256 digest: //p' | head -1)
+          if [ "$signer" != "$EXPECTED_SIGNER" ]; then echo "::error::release is signed by $signer, expected $EXPECTED_SIGNER"; exit 1; fi
+
+      - name: Publish GitHub Release
+        if: steps.existing.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk "toybox-$VERSION_NAME.apk"
+          gh release create "v$VERSION_NAME" "toybox-$VERSION_NAME.apk" --target "$GITHUB_SHA" \
+            --title "Toybox $VERSION_NAME" --generate-notes
+
+  catalog:
+    needs: release
+    uses: ./.github/workflows/catalog.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    secrets: inherit

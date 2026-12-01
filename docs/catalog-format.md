@@ -18,7 +18,8 @@ The store reads one `index.json`. Every path in it is relative to the index's ow
     "sha256": "<sha-256 of the apk, lowercase hex>",
     "size": 282107,
     "added": "2026-11-30",
-    "signer": "<sha-256 of the signing certificate, lowercase hex>"
+    "signer": "<sha-256 of the signing certificate, lowercase hex>",
+    "release": "owner/repo@v1.4"
   }]
 }
 ```
@@ -26,6 +27,9 @@ The store reads one `index.json`. Every path in it is relative to the index's ow
 - `icon` may be `null`; `screenshots` may be empty.
 - `added` is the first publish date and survives updates.
 - The store must check `sha256` before installing.
+- `signer` and `release` are for the catalog tools. The app ignores them. `release` is the GitHub Release the entry came from.
+
+The published catalog is built by `.github/workflows/catalog.yml` with `tools/build_catalog.py`, from `catalog/*.json` and each game's latest GitHub Release. To add a game, see [adding-a-game.md](adding-a-game.md). `publish.py` below is the same check-and-copy step for building a catalog by hand.
 
 ## What a game ships
 
@@ -46,6 +50,7 @@ fastlane/metadata/android/en-US/
 python3 -I tools/publish.py add <site> <release.apk> --metadata <repo>/fastlane/metadata/android
 python3 -I tools/publish.py remove <site> <packageName>
 python3 -I tools/test_publish.py
+python3 -I tools/test_build_catalog.py
 ```
 
 `add` refuses, leaving the index untouched, when the APK:
@@ -53,7 +58,7 @@ python3 -I tools/test_publish.py
 - fails `apksigner verify`, or has more than one signer
 - is signed with the Android debug key, or is debuggable
 - asks for `com.android.vending.BILLING` (purchases) or `com.google.android.gms.permission.AD_ID` (ads)
-- has a versionCode no higher than the published one
+- has a versionCode no higher than the published one (re-adding the identical APK is allowed)
 - is signed by a different key than the published version
 
 Local testing: `cd build-site && python3 -m http.server 8000`; debug builds of the store read `http://10.0.2.2:8000/index.json` from the emulator.

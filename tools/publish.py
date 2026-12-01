@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Add or remove apps in a Toybox catalog site (index.json + files). See docs/catalog-format.md."""
+"""Add or remove apps in a Toybox catalog site (index.json + files). See docs/catalog-format.md.
+
+Re-adding the exact APK already published is allowed: it refreshes the files and store text.
+"""
 import argparse
 import datetime
 import hashlib
@@ -113,7 +116,8 @@ def add(site, apk, metadata=None, today=None):
     index = load_index(site)
     old = next((a for a in index["apps"] if a["packageName"] == pkg), None)
     if old:
-        if info["versionCode"] <= old["versionCode"]:
+        same_apk = info["versionCode"] == old["versionCode"] and sha256(apk) == old["sha256"]
+        if info["versionCode"] <= old["versionCode"] and not same_apk:
             raise Refused(f"versionCode {info['versionCode']} is not higher than published {old['versionCode']}")
         if info["signer"] != old["signer"]:
             raise Refused("signing key differs from the published version; devices would refuse the update")

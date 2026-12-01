@@ -1,0 +1,68 @@
+name: Catalog
+
+# Rebuilds the store catalog (index.json + APKs + store pages) and deploys it to GitHub Pages.
+# Runs when a game publishes a release (repository_dispatch "game-released"), when catalog/ or the
+# tools change, after Toybox's own release, or by hand.
+on:
+  repository_dispatch:
+    types: [game-released]
+  push:
+    branches: [main]
+    paths: ['catalog/**', 'tools/**']
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: catalog
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      problems: ${{ steps.build.outputs.problems }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: android-actions/setup-android@v3
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build catalog site
+        id: build
+        env:
+          # CATALOG_TOKEN: a fine-grained token with read access to private game repos. Public repos need none.
+          GITHUB_TOKEN: ${{ secrets.CATALOG_TOKEN || github.token }}
+        run: |
+          python3 -I tools/build_catalog.py catalog site \
+            --previous-url "https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/index.json" \
+            --problems "$RUNNER_TEMP/problems.txt"
+          echo "problems=$(wc -l < "$RUNNER_TEMP/problems.txt")" >> "$GITHUB_OUTPUT"
+          { echo '### Catalog'; echo '```'; jq -r '.apps[] | "\(.packageName) \(.versionName) (\(.versionCode)) \(.release)"' site/index.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}index.json
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  # The catalog still deploys when one game is refused; this marks the run red so someone looks.
+  report:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    if: needs.build.outputs.problems != '0'
+    steps:
+      - run: |
+          echo "::error::${{ needs.build.outputs.problems }} catalog problem(s); see the build job's annotations"
+          exit 1

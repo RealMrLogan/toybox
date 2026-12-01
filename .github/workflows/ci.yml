@@ -1,0 +1,29 @@
+name: CI
+
+# Checks every pull request and branch push. No secrets, so pull requests from forks work too.
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: gradle/actions/wrapper-validation@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - name: App tests, lint and build
+        run: ./gradlew testDebugUnitTest lintDebug assembleDebug
+      - name: Catalog tool tests
+        run: |
+          python3 -I tools/test_publish.py
+          python3 -I tools/test_build_catalog.py

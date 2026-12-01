@@ -5,3 +5,5 @@ app/build/
 local.properties
 build-site/
 __pycache__/
+*.jks
+*.keystore
