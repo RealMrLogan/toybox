@@ -28,7 +28,7 @@ jobs:
       problems: ${{ steps.build.outputs.problems }}
     steps:
       - uses: actions/checkout@v4
-      - uses: android-actions/setup-android@v3
+      # The runner image ships the Android SDK (ANDROID_HOME) with build-tools for aapt2 and apksigner.
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
