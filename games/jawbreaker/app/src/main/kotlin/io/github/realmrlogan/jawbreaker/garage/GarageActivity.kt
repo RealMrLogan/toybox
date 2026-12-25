@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
+import io.github.realmrlogan.gamekit.exitToToybox
 import io.github.realmrlogan.jawbreaker.JawbreakerActivity
 import io.github.realmrlogan.jawbreaker.Sounds
 
@@ -21,7 +22,7 @@ class GarageActivity : JawbreakerActivity() {
         val store = PrefsGarageStore(this)
         val garage = Garage(store)
         sounds = Sounds(this, store.muted)
-        view = GarageView(this, garage, Career(store, garage), store, sounds) { startActivity(Intent(this, MapActivity::class.java)) }
+        view = GarageView(this, garage, Career(store, garage), store, sounds, ::exitToToybox) { startActivity(Intent(this, MapActivity::class.java)) }
         setContentView(view)
     }
 
@@ -42,6 +43,7 @@ private class GarageView(
     private val career: Career,
     private val store: GarageStore,
     private val sounds: Sounds,
+    private val onExit: () -> Unit,
     private val onDrive: () -> Unit,
 ) : View(context) {
     private var scene: GarageScene? = null
@@ -68,6 +70,7 @@ private class GarageView(
         if (e.actionMasked != MotionEvent.ACTION_DOWN) return true
         when {
             scene.driveAt(e.x, e.y) -> onDrive()
+            scene.exitAt(e.x, e.y) -> onExit()
             scene.soundAt(e.x, e.y) -> { store.muted = !store.muted; sounds.muted = store.muted }
             scene.swapAt(e.x, e.y) -> if (career.canSwap) { career.swap(); scene.changed() }
             else -> scene.partAt(e.x, e.y)?.let { if (garage.buy(it)) { sounds.bought(); scene.changed() } }

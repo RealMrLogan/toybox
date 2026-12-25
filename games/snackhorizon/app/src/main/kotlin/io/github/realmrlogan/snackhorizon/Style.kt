@@ -71,6 +71,7 @@ enum class Icon(private val shape: Shape, private val filled: Boolean = false) {
     AGAIN(Shapes.AGAIN),
     PAUSE(Shapes.PAUSE),
     HOME(Shapes.HOME),
+    EXIT(Shapes.EXIT),
     LOCK(Shapes.LOCK),
     DRIFT({ addCircle(12f, 12f, 4.5f, Path.Direction.CW); addArc(2.5f, 7.5f, 21.5f, 16.5f, 20f, 300f) }),
     CROWN({

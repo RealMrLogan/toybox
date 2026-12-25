@@ -20,6 +20,7 @@ import io.github.realmrlogan.flapjack.cosmetics.Shop
 import io.github.realmrlogan.flapjack.Slot
 import io.github.realmrlogan.flapjack.cosmetics.SpriteView
 import io.github.realmrlogan.gamekit.dp
+import io.github.realmrlogan.gamekit.exitToToybox
 import io.github.realmrlogan.flapjack.Outfit
 import io.github.realmrlogan.flapjack.drawFlapjack
 import io.github.realmrlogan.flapjack.pill
@@ -101,7 +102,7 @@ class MenuActivity : FlapjackActivity() {
             addView(button("Play", ButtonStyle.PRIMARY, 34f) { open(GameActivity::class.java) }
                 .apply { leadingIcon(Icon.PLAY, 32) })
             addView(button("Cosmetics", ButtonStyle.SECONDARY, 26f) { open(CosmeticsActivity::class.java) })
-            addView(button("Exit", ButtonStyle.SECONDARY, 22f) { finishAndRemoveTask() }) // back to the parent launcher
+            addView(button("Exit", ButtonStyle.SECONDARY, 22f) { exitToToybox() })
         }
         column = LinearLayout(this).apply {
             gravity = Gravity.CENTER

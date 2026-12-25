@@ -30,7 +30,7 @@ Merging to `main` releases what changed. Games are released by `.github/workflow
 
 `catalog/` lists what the store offers, one JSON file per app. `.github/workflows/catalog.yml` builds the store site from each app's latest GitHub Release and deploys it to GitHub Pages. It runs after every release, when `catalog/` changes, once a day, or by hand. Each release is checked before it ships: same signer, higher version, matching package, no purchases or ads, not a debug build.
 
-- To add a game, see [docs/adding-a-game.md](docs/adding-a-game.md).
+- To add a game, see [docs/adding-a-game.md](docs/adding-a-game.md). What every game does the same way, such as the Exit button back to Toybox, is in [docs/game-conventions.md](docs/game-conventions.md).
 - For the file format and a hand-built catalog for local testing, see [docs/catalog-format.md](docs/catalog-format.md).
 
 ## Setting up a device (admin)

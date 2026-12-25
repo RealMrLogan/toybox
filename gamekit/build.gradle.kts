@@ -8,5 +8,6 @@ android {
 
 dependencies {
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
     testImplementation(libs.json) // the real one: Android's is a stub in unit tests
 }
