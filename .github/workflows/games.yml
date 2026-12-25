@@ -1,0 +1,128 @@
+name: Games
+
+# Releases every game that is listed in catalog/ and has changed since its last release, then rebuilds the
+# catalog. One run can release several games; each gets its own GitHub Release, <game>-v1.<version>.
+# All of them are signed with Toybox's key, so a new game needs no secrets.
+on:
+  push:
+    branches: [main]
+    paths: ['games/**', 'catalog/**']
+  workflow_dispatch:
+    inputs:
+      game:
+        description: Release this game even if it hasn't changed (a folder under games/)
+        type: string
+
+concurrency:
+  group: games
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    if: github.repository == 'RealMrLogan/toybox' # forks have no signing key
+    runs-on: ubuntu-latest
+    outputs:
+      games: ${{ steps.plan.outputs.games }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the last releases' tags say what changed
+      - id: plan
+        env:
+          GAME: ${{ inputs.game }}
+        run: |
+          games=$(python3 -I tools/games.py release "$GAME")
+          echo "To release: $games" >> "$GITHUB_STEP_SUMMARY"
+          echo "games=$games" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: plan
+    if: needs.plan.outputs.games != '[]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false # one broken game doesn't hold up the others
+      matrix:
+        game: ${{ fromJSON(needs.plan.outputs.games) }}
+    env:
+      GAME: ${{ matrix.game }}
+      # Toybox's signing certificate. Installed copies only update to the same key.
+      EXPECTED_SIGNER: ef936b3370070d12f719e4bffffead3d0ec473c7d574c13d8832073cce798015
+    steps:
+      # Every game's versionCode is 1100 + this workflow's run number: always higher, never reused. It starts at
+      # 1100 because Flapjack had reached 1010 in its own repo. Changing the scheme would stop updates.
+      - name: Version
+        run: |
+          echo "VERSION_CODE=$((1100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+          echo "VERSION_NAME=1.$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+          echo "TAG=$GAME-v1.$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: gradle/actions/wrapper-validation@v6
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      # The runner image's SDK lags; this installs platform 37 and current build-tools.
+      - uses: android-actions/setup-android@v4
+        with:
+          log-accepted-android-sdk-licenses: false
+
+      - name: Test and build
+        run: ./gradlew ":$GAME:testDebugUnitTest" ":$GAME:lintDebug" ":$GAME:assembleRelease" -PversionCode="$VERSION_CODE"
+
+      - name: Sign
+        env:
+          TOYBOX_KEYSTORE_B64: ${{ secrets.TOYBOX_KEYSTORE_B64 }}
+          TOYBOX_KEYSTORE_PASSWORD: ${{ secrets.TOYBOX_KEYSTORE_PASSWORD }}
+          TOYBOX_KEY_ALIAS: ${{ secrets.TOYBOX_KEY_ALIAS }}
+          TOYBOX_KEY_PASSWORD: ${{ secrets.TOYBOX_KEY_PASSWORD }}
+        run: |
+          keystore="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$keystore"' EXIT
+          printf '%s' "$TOYBOX_KEYSTORE_B64" | base64 -d > "$keystore"
+          apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
+          # A game first released with another key carries that key's proof that it handed over to Toybox's.
+          # Only signature scheme v3 can hold the proof; every device Toybox supports reads it.
+          handover=()
+          lineage="games/$GAME/signing-lineage"
+          if [ -f "$lineage" ]; then
+            handover=(--lineage "$lineage" --rotation-min-sdk-version 28 --v1-signing-enabled false --v2-signing-enabled false)
+          fi
+          "$apksigner" sign --ks "$keystore" --ks-key-alias "$TOYBOX_KEY_ALIAS" \
+            --ks-pass env:TOYBOX_KEYSTORE_PASSWORD --key-pass env:TOYBOX_KEY_PASSWORD "${handover[@]}" \
+            --out "$GAME-$VERSION_NAME.apk" "games/$GAME/app/build/outputs/apk/release/$GAME-release-unsigned.apk"
+          signer=$("$apksigner" verify --print-certs "$GAME-$VERSION_NAME.apk" | sed -nE 's/.*certificate SHA-256 digest: //p' | sort -u)
+          if [ "$signer" != "$EXPECTED_SIGNER" ]; then echo "::error::signed by $signer, expected $EXPECTED_SIGNER"; exit 1; fi
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then echo "$TAG is already released"; exit 0; fi
+          title=$(cat "games/$GAME/fastlane/metadata/android/en-US/title.txt" 2> /dev/null || echo "$GAME")
+          last=$(python3 -I tools/games.py last "$GAME")
+          if [ -n "$last" ]; then
+            git log --format='- %s' "$last..HEAD" -- "games/$GAME" > "$RUNNER_TEMP/notes.md"
+          else
+            echo "First release from this repository." > "$RUNNER_TEMP/notes.md"
+          fi
+          # Never "latest": the repo's latest release is Toybox itself, which the catalog and new users rely on.
+          gh release create "$TAG" "$GAME-$VERSION_NAME.apk" --target "$GITHUB_SHA" --latest=false \
+            --title "$title $VERSION_NAME" --notes-file "$RUNNER_TEMP/notes.md"
+
+  catalog:
+    needs: [plan, release]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    uses: ./.github/workflows/catalog.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    secrets: inherit

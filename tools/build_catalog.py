@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the catalog site from catalog/*.json and each game's latest GitHub release.
+"""Builds the catalog site from catalog/*.json and each app's latest GitHub release.
 
     build_catalog.py <catalog_dir> <site_dir> --previous-url <live index.json> --problems <file>
 
@@ -29,22 +29,44 @@ import publish  # noqa: E402
 REPO_RE = re.compile(r"^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$")
 MAX_APK_BYTES = 200 << 20
 MAX_TARBALL_BYTES = 200 << 20
+MAX_RELEASE_PAGES = 50
 METADATA_DIR = "fastlane/metadata/android/"
+GAME_RE = re.compile(r"^[a-z][a-z0-9]*$")
 
 
 def load_entries(catalog_dir):
-    """Reads catalog/*.json: {"repo": "owner/name", "package": "app.id"}, one file per game."""
+    """Reads catalog/*.json: {"repo": "owner/name", "package": "app.id", "game": "folder"}, one file per app.
+
+    "game" names a folder under games/ in that repo, whose releases are tagged <game>-v<version>.
+    Without it, the repo holds one app and its latest release is the one to publish."""
     entries = []
     for path in sorted(Path(catalog_dir).glob("*.json")):
         entry = json.loads(path.read_text())
         repo, pkg = entry.get("repo", ""), entry.get("package", "")
         if not REPO_RE.match(repo) or not publish.PACKAGE_RE.match(pkg):
             raise publish.Refused(f"{path.name}: needs a valid \"repo\" (owner/name) and \"package\"")
-        entries.append({"repo": repo, "package": pkg})
+        loaded = {"repo": repo, "package": pkg}
+        if "game" in entry:
+            if not GAME_RE.match(str(entry["game"])):
+                raise publish.Refused(f"{path.name}: \"game\" must be the name of a folder under games/")
+            loaded["game"] = entry["game"]
+        entries.append(loaded)
     packages = [e["package"] for e in entries]
     if len(set(packages)) != len(packages):
         raise publish.Refused("a package is listed twice in the catalog")
     return entries
+
+
+def release_version(game, tag):
+    """(1, 104) for "scamper-v1.104", or None when [tag] isn't one of [game]'s releases."""
+    m = re.fullmatch(re.escape(game) + r"-v(\d+(?:\.\d+)*)", tag)
+    return tuple(int(n) for n in m.group(1).split(".")) if m else None
+
+
+def newest_release(releases, game):
+    """The published release of [game] with the highest version, or None."""
+    ours = [(release_version(game, r["tag_name"]), r) for r in releases if not r["draft"] and not r["prerelease"]]
+    return max((x for x in ours if x[0]), key=lambda x: x[0], default=(None, None))[1]
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -73,18 +95,32 @@ class GitHub:
                 raise publish.Refused(f"not found (or no access): {url}") from None
             raise
 
-    def release(self, repo, tag=None):
-        path = f"releases/tags/{tag}" if tag else "releases/latest"
-        with self._open(f"https://api.github.com/repos/{repo}/{path}") as r:
-            return json.load(r)
+    def release(self, repo, tag=None, game=None):
+        """The release at [tag]; without one, the newest release of [game], or of the whole repo."""
+        if tag or not game:
+            path = f"releases/tags/{tag}" if tag else "releases/latest"
+            with self._open(f"https://api.github.com/repos/{repo}/{path}") as r:
+                return json.load(r)
+        releases = []
+        for page in range(1, MAX_RELEASE_PAGES + 1):
+            with self._open(f"https://api.github.com/repos/{repo}/releases?per_page=100&page={page}") as r:
+                found = json.load(r)
+            releases += found
+            if len(found) < 100:
+                break
+        newest = newest_release(releases, game)
+        if not newest:
+            raise publish.Refused(f"no {game}-v* release yet")
+        return newest
 
     def download_asset(self, repo, asset_id, dest):
         url = f"https://api.github.com/repos/{repo}/releases/assets/{asset_id}"
         with self._open(url, accept="application/octet-stream") as r:
             _copy_capped(r, dest, MAX_APK_BYTES)
 
-    def download_metadata(self, repo, tag, dest):
-        """Extracts the repo's fastlane/metadata/android/ at [tag] into [dest]; returns it, or None if absent."""
+    def download_metadata(self, repo, tag, dest, game=None):
+        """Extracts the app's fastlane/metadata/android/ at [tag] into [dest]; returns it, or None if absent."""
+        folder = f"games/{game}/{METADATA_DIR}" if game else METADATA_DIR
         tarball = Path(dest) / "source.tar.gz"
         with self._open(f"https://api.github.com/repos/{repo}/tarball/{tag}") as r:
             _copy_capped(r, tarball, MAX_TARBALL_BYTES)
@@ -93,8 +129,8 @@ class GitHub:
             members = []
             for m in tar.getmembers():
                 _, _, inner = m.name.partition("/")  # drop GitHub's "owner-repo-sha/" prefix
-                if inner.startswith(METADATA_DIR) and (m.isfile() or m.isdir()):
-                    m.name = inner[len(METADATA_DIR):]
+                if inner.startswith(folder) and (m.isfile() or m.isdir()):
+                    m.name = inner[len(folder):]
                     if m.name:
                         members.append(m)
             tar.extractall(out, members=members, filter="data")
@@ -120,20 +156,33 @@ def single_apk(release):
 
 def publish_release(github, site, entry, tag, work):
     """Downloads one release of one game and adds it to [site]; returns the index entry."""
-    release = github.release(entry["repo"], tag)
+    game = entry.get("game")
+    release = github.release(entry["repo"], tag, game)
     tag = release["tag_name"]
     apk = Path(work) / "app.apk"
     github.download_asset(entry["repo"], single_apk(release)["id"], apk)
     pkg = publish.inspect_apk(apk)["packageName"]
     if pkg != entry["package"]:
         raise publish.Refused(f"release APK is {pkg}, but the catalog lists {entry['package']}")
-    metadata = github.download_metadata(entry["repo"], tag, work)
+    metadata = github.download_metadata(entry["repo"], tag, work, game)
     added = publish.add(site, apk, metadata)
     added["release"] = f"{entry['repo']}@{tag}"
     index = publish.load_index(site)
     index["apps"] = [added if a["packageName"] == pkg else a for a in index["apps"]]
     publish.write_index(site, index)
     return added
+
+
+def kept_source(entry, old):
+    """Where the published version of [entry] came from, which is another repo just after a game moves.
+    Returns (entry to fetch it with, tag), or None when nothing was published."""
+    if not old or "release" not in old:
+        return None
+    repo, _, tag = old["release"].partition("@")
+    source = {"repo": repo, "package": entry["package"]}
+    if entry.get("game") and release_version(entry["game"], tag):
+        source["game"] = entry["game"]
+    return source, tag
 
 
 def build(entries, site, previous, github):
@@ -148,22 +197,22 @@ def build(entries, site, previous, github):
 
     for entry in entries:
         old = before.get(entry["package"])
-        old_tag = old["release"].partition("@")[2] if old and "release" in old else None
-        for tag in [None] + ([old_tag] if old_tag else []):
+        kept_release = kept_source(entry, old)
+        for source, tag in [(entry, None)] + ([kept_release] if kept_release else []):
             with tempfile.TemporaryDirectory() as work:
                 try:
-                    published = publish_release(github, site, entry, tag, work)
+                    published = publish_release(github, site, source, tag, work)
                     print(f"{entry['package']}: {published['versionName']} ({published['versionCode']})")
                     break
                 except (publish.Refused, urllib.error.URLError, OSError, tarfile.TarError, KeyError) as e:
                     which = "latest release" if tag is None else f"kept release {tag}"
-                    problems.append(f"{entry['repo']} ({which}): {e}")
+                    problems.append(f"{entry['package']} from {source['repo']} ({which}): {e}")
         else:
             if old:  # its APK isn't in this rebuild, so the entry can't stay
                 index = publish.load_index(site)
                 index["apps"] = [a for a in index["apps"] if a["packageName"] != entry["package"]]
                 publish.write_index(site, index)
-                problems.append(f"{entry['repo']}: dropped from the catalog until a release publishes")
+                problems.append(f"{entry['package']}: dropped from the catalog until a release publishes")
     return problems
 
 

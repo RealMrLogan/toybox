@@ -1,14 +1,11 @@
 name: Catalog
 
 # Rebuilds the store catalog (index.json + APKs + store pages) and deploys it to GitHub Pages.
-# Runs when a game publishes a release (repository_dispatch "game-released"), when catalog/ or the
-# tools change, after Toybox's own release, once a day (for games that don't notify it), or by hand.
+# Runs after games.yml or release.yml releases something, when the tools change, once a day, or by hand.
 on:
-  repository_dispatch:
-    types: [game-released]
   push:
     branches: [main]
-    paths: ['catalog/**', 'tools/**']
+    paths: ['tools/**'] # games.yml handles catalog/
   schedule:
     - cron: '17 9 * * *'
   workflow_call:
@@ -37,7 +34,7 @@ jobs:
       - name: Build catalog site
         id: build
         env:
-          # CATALOG_TOKEN: a fine-grained token with read access to private game repos. Public repos need none.
+          # CATALOG_TOKEN: a fine-grained token with read access to private repos in catalog/. Public ones need none.
           GITHUB_TOKEN: ${{ secrets.CATALOG_TOKEN || github.token }}
         run: |
           python3 -I tools/build_catalog.py catalog site \

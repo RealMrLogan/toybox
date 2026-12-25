@@ -58,6 +58,9 @@ def inspect_apk(apk):
     digests = re.findall(r"certificate SHA-256 digest: ([0-9a-f]{64})", certs)
     if len(digests) != 1:
         raise Refused(f"expected exactly one signer, found {len(digests)}")
+    lineage = subprocess.run([str(build_tools() / "apksigner"), "lineage", "--in", str(apk), "--print-certs"],
+                             capture_output=True, text=True)  # fails when the key never changed
+    past = re.findall(r"in lineage certificate SHA-256 digest: ([0-9a-f]{64})", lineage.stdout)
     return {
         "packageName": package,
         "versionCode": version_code,
@@ -67,6 +70,7 @@ def inspect_apk(apk):
         "debuggable": re.search(r"^application-debuggable", badging, re.M) is not None,
         "debugCert": "CN=Android Debug" in subjects[0],
         "signer": digests[0],
+        "pastSigners": set(past) if lineage.returncode == 0 else set(),
     }
 
 
@@ -119,7 +123,8 @@ def add(site, apk, metadata=None, today=None):
         same_apk = info["versionCode"] == old["versionCode"] and sha256(apk) == old["sha256"]
         if info["versionCode"] <= old["versionCode"] and not same_apk:
             raise Refused(f"versionCode {info['versionCode']} is not higher than published {old['versionCode']}")
-        if info["signer"] != old["signer"]:
+        # A new key is fine when the APK carries the old key's signed proof that it handed over; Android checks the same.
+        if info["signer"] != old["signer"] and old["signer"] not in info["pastSigners"]:
             raise Refused("signing key differs from the published version; devices would refuse the update")
 
     lang = metadata / "en-US" if metadata else None

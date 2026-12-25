@@ -29,14 +29,14 @@ The store reads one `index.json`. Every path in it is relative to the index's ow
 - The store must check `sha256` before installing.
 - `signer` and `release` are for the catalog tools. The app ignores them. `release` is the GitHub Release the entry came from.
 
-The published catalog is built by `.github/workflows/catalog.yml` with `tools/build_catalog.py`, from `catalog/*.json` and each game's latest GitHub Release. To add a game, see [adding-a-game.md](adding-a-game.md). `publish.py` below is the same check-and-copy step for building a catalog by hand.
+The published catalog is built by `.github/workflows/catalog.yml` with `tools/build_catalog.py`, from `catalog/*.json` and each app's latest GitHub Release. An entry with a `"game"` takes that game's own releases, tagged `<game>-v<version>`; one without takes the repo's latest release. To add a game, see [adding-a-game.md](adding-a-game.md). `publish.py` below is the same check-and-copy step for building a catalog by hand.
 
 ## What a game ships
 
-Each game keeps its store page in its own repo, using the fastlane layout:
+Each game keeps its store page in its own folder, using the fastlane layout:
 
 ```
-fastlane/metadata/android/en-US/
+games/<game>/fastlane/metadata/android/en-US/
   title.txt                 # falls back to the APK's label
   short_description.txt
   full_description.txt
@@ -47,10 +47,11 @@ fastlane/metadata/android/en-US/
 ## Publishing
 
 ```sh
-python3 -I tools/publish.py add <site> <release.apk> --metadata <repo>/fastlane/metadata/android
+python3 -I tools/publish.py add <site> <release.apk> --metadata games/<game>/fastlane/metadata/android
 python3 -I tools/publish.py remove <site> <packageName>
 python3 -I tools/test_publish.py
 python3 -I tools/test_build_catalog.py
+python3 -I tools/test_games.py
 ```
 
 `add` refuses, leaving the index untouched, when the APK:
@@ -59,6 +60,6 @@ python3 -I tools/test_build_catalog.py
 - is signed with the Android debug key, or is debuggable
 - asks for `com.android.vending.BILLING` (purchases) or `com.google.android.gms.permission.AD_ID` (ads)
 - has a versionCode no higher than the published one (re-adding the identical APK is allowed)
-- is signed by a different key than the published version
+- is signed by a different key than the published version, without proof that the old key handed over to it
 
 Local testing: `cd build-site && python3 -m http.server 8000`; debug builds of the store read `http://10.0.2.2:8000/index.json` from the emulator.

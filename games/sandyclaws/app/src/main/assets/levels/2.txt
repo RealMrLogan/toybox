@@ -1,0 +1,154 @@
+# Rock Pools: soak then hit, sea glass, bucket crabs, and the drill whelk.
+# One thing per line, bottom to top. See Level.kt for the format.
+
+level # 1: a fat tower: soak it and its own weight brings it down
+throws balloon cockle balloon cockle
+sand block 10
+sand block 11.1
+sand block 10
+sand block 11.1
+sand slab 10.55
+sand block 10.55
+crab 10.55
+star 13.4
+
+level # 2: soak the legs of a heavy roof
+throws balloon cockle balloon cockle
+sand block 9.4
+sand block 12
+crab 10.7
+sand slab 10.7
+sand block 10.15
+sand block 11.25
+crab 10.7
+star 13.8
+
+level # 3: driftwood stays dry, sand doesn't: pick the right tower
+throws balloon cockle cockle balloon
+wood pillar 8.8
+wood pillar 8.8
+crab 8.8
+sand block 11
+sand block 11
+sand block 11
+sand turret 11
+crab 11
+sand block 13.8
+star 13.8
+
+level # 4: sea glass breaks at a touch
+throws cockle cockle cockle
+glass block 9.2
+glass block 9.2
+crab 9.2
+glass pillar 11
+glass pillar 12.9
+crab 11.95
+wood slab 11.95
+star 11.95
+
+level # 5: glass legs under wet sand
+throws balloon cockle scallop
+glass pillar 9.6
+glass pillar 11.5
+crab 10.55
+sand slab 10.55
+sand block 10
+sand block 11.1
+star 10.55
+sand block 13.6
+sand block 13.6
+crab 13.6
+
+level # 6: a bucket crab needs two bumps
+throws cockle scallop cockle
+sand block 9.4
+bucket 9.4
+sand block 12.2
+sand block 12.2
+crab 12.2
+star 14.2
+
+level # 7: the whelk drills through driftwood
+throws whelk whelk whelk
+wood pillar 9
+wood pillar 9
+crab 10.2
+wood pillar 11.4
+wood pillar 11.4
+crab 12.6
+star 14.4
+
+level # 8: a driftwood tower: drill its legs
+throws whelk cockle whelk
+wood pillar 10
+wood pillar 11.9
+crab 10.95
+wood slab 10.95
+wood pillar 10
+wood pillar 11.9
+crab 10.95 @1.64
+wood slab 10.95
+sand turret 10.95
+star 10.95
+
+level # 9: soak one side, drill the other
+throws balloon whelk cockle whelk cockle
+sand block 8.8
+sand block 8.8
+sand turret 8.8
+crab 8.8
+wood pillar 11.4
+wood pillar 13.3
+bucket 12.35
+wood slab 12.35
+sand block 12.35
+star 12.35
+
+level # 10: a glass house behind a fence
+throws whelk scallop balloon cockle
+wood pillar 8.4
+wood pillar 8.4
+glass block 10.2
+crab 10.2
+glass pillar 11.8
+glass pillar 13.7
+bucket 12.75
+sand slab 12.75
+sand block 12.75
+star 12.75
+
+level # 11: everything at once
+throws balloon whelk scallop cockle cockle
+sand block 8.4
+sand block 8.4
+crab 8.4
+wood pillar 10.2
+wood pillar 12.1
+bucket 11.15
+wood slab 11.15
+glass block 11.15
+crab 11.15
+sand block 13.8
+sand block 13.8
+sand turret 13.8
+star 13.8
+
+level # 12: the king's rock pool palace
+throws balloon whelk cockle scallop
+sand block 8.2
+sand block 8.2
+bucket 8.2
+wood pillar 10
+wood pillar 11.9
+crab 10.95
+wood slab 10.95
+sand block 10.4
+sand block 11.5
+sand slab 10.95
+king 10.95
+glass block 13.6
+glass block 13.6
+sand block 13.6
+crab 13.6
+star 15.2

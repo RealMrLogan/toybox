@@ -1,0 +1,21 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- appCategory game: large screens ignore screenOrientation for other apps. -->
+    <application android:label="${appLabel}" android:icon="@mipmap/ic_launcher" android:appCategory="game"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar.Fullscreen">
+        <!-- Started by Toybox via getLaunchIntentForPackage("io.github.realmrlogan.sandyclaws"). -->
+        <activity android:name=".map.MapActivity" android:exported="true"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".play.PlayActivity" android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
+        <activity android:name=".map.RewardsActivity" android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
+    </application>
+</manifest>

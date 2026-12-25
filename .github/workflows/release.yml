@@ -5,7 +5,7 @@ name: Release
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'docs/**', 'catalog/**']
+    paths-ignore: ['**.md', 'docs/**', 'catalog/**', 'games/**'] # games.yml releases the games
   workflow_dispatch:
 
 concurrency:
@@ -38,7 +38,7 @@ jobs:
 
       - name: Tests and lint
         run: |
-          ./gradlew testDebugUnitTest lintDebug
+          ./gradlew :app:testDebugUnitTest :app:lintDebug
           python3 -I tools/test_publish.py
           python3 -I tools/test_build_catalog.py
 
@@ -60,7 +60,7 @@ jobs:
           export TOYBOX_KEYSTORE_PATH="$RUNNER_TEMP/release.jks"
           trap 'rm -f "$TOYBOX_KEYSTORE_PATH"' EXIT
           printf '%s' "$TOYBOX_KEYSTORE_B64" | base64 -d > "$TOYBOX_KEYSTORE_PATH"
-          ./gradlew assembleRelease -PversionCode="$VERSION_CODE"
+          ./gradlew :app:assembleRelease -PversionCode="$VERSION_CODE"
 
       - name: Check the signer
         if: steps.existing.outputs.skip != 'true'
@@ -76,8 +76,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/release/app-release.apk "toybox-$VERSION_NAME.apk"
-          gh release create "v$VERSION_NAME" "toybox-$VERSION_NAME.apk" --target "$GITHUB_SHA" \
-            --title "Toybox $VERSION_NAME" --generate-notes
+          # Games release here too, so name the store's own last release for the notes and keep this one "latest".
+          last=$(gh release view --json tagName --jq .tagName)
+          gh release create "v$VERSION_NAME" "toybox-$VERSION_NAME.apk" --target "$GITHUB_SHA" --latest \
+            --title "Toybox $VERSION_NAME" --generate-notes --notes-start-tag "$last"
 
   catalog:
     needs: release

@@ -22,6 +22,7 @@ def apk_info(**overrides):
     info = {
         "packageName": PKG, "versionCode": 1, "versionName": "1.0", "label": "Label",
         "permissions": set(), "debuggable": False, "debugCert": False, "signer": SIGNER,
+        "pastSigners": set(),
     }
     return {**info, **overrides}
 
@@ -106,6 +107,12 @@ class PublishTest(unittest.TestCase):
             self.add(apk_info(permissions={"com.android.vending.BILLING"}))
         with self.assertRaisesRegex(publish.Refused, "advertising"):
             self.add(apk_info(permissions={"com.google.android.gms.permission.AD_ID"}))
+
+    def test_signer_change_with_proof_of_handover_accepted(self):
+        self.add()
+        self.apk.write_bytes(b"apk v2")
+        e = self.add(apk_info(versionCode=2, signer="b" * 64, pastSigners={SIGNER, "b" * 64}))
+        self.assertEqual(e["signer"], "b" * 64)
 
     def test_signer_change_refused(self):
         self.add()

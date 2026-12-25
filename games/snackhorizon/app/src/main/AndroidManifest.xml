@@ -1,0 +1,14 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-feature android:glEsVersion="0x00030000" android:required="true" />
+    <application android:enableOnBackInvokedCallback="true" android:label="${appLabel}" android:icon="@mipmap/ic_launcher" android:appCategory="game"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar.Fullscreen">
+        <!-- Started by Toybox via getLaunchIntentForPackage("io.github.realmrlogan.snackhorizon"). -->
+        <activity android:name=".screens.PlayActivity" android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

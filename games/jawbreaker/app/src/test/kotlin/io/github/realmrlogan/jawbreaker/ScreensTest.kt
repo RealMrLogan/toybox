@@ -1,0 +1,86 @@
+package io.github.realmrlogan.jawbreaker
+
+import android.app.Activity
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.os.SystemClock
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import io.github.realmrlogan.jawbreaker.garage.GarageActivity
+import io.github.realmrlogan.jawbreaker.garage.MapActivity
+import io.github.realmrlogan.jawbreaker.run.RunActivity
+import io.github.realmrlogan.jawbreaker.run.Scrapyard
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowLooper
+import java.io.File
+import java.util.concurrent.TimeUnit
+
+/** Opens every screen with Android's own drawing code, to catch what the pure tests can't: crashes and blank paint. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "w1280dp-h800dp-land-mdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class ScreensTest {
+    private fun screenOf(a: Activity): View = a.findViewById<ViewGroup>(android.R.id.content).getChildAt(0)
+
+    private fun View.touch(action: Int, x: Float, y: Float) {
+        val now = SystemClock.uptimeMillis()
+        dispatchTouchEvent(MotionEvent.obtain(now, now, action, x, y, 0))
+    }
+
+    /** Draws [view] and checks that nothing was left unpainted. The picture is kept in build/screens. */
+    private fun picture(view: View, name: String): Bitmap {
+        val b = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(b))
+        File("build/screens").mkdirs()
+        File("build/screens/$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        for (x in 0 until b.width step 40) for (y in 0 until b.height step 40)
+            assertEquals("$name has a hole at $x,$y", 255, Color.alpha(b.getPixel(x, y)))
+        return b
+    }
+
+    @Test fun `the garage leads to the map`() {
+        val garage = Robolectric.buildActivity(GarageActivity::class.java).setup().get()
+        val view = screenOf(garage)
+        picture(view, "garage")
+        view.touch(MotionEvent.ACTION_DOWN, 100f, view.height - 80f)
+        assertEquals(MapActivity::class.java.name, shadowOf(garage).nextStartedActivity.component!!.className)
+    }
+
+    @Test fun `the map opens the first track and not a locked one`() {
+        val map = Robolectric.buildActivity(MapActivity::class.java).setup().get()
+        val view = screenOf(map)
+        picture(view, "map")
+        view.touch(MotionEvent.ACTION_UP, view.width * 0.4f, view.height * 0.35f)
+        assertEquals(null, shadowOf(map).nextStartedActivity)
+        view.touch(MotionEvent.ACTION_UP, view.width * 0.14f, view.height * 0.35f)
+        assertEquals(RunActivity::class.java.name, shadowOf(map).nextStartedActivity.component!!.className)
+    }
+
+    @Test fun `every track drives pauses and closes`() {
+        for (track in 0 until Scrapyard.size) {
+            val run = Robolectric.buildActivity(RunActivity::class.java, RunActivity.intent(RuntimeEnvironment.getApplication(), track)).setup()
+            val view = screenOf(run.get())
+            val start = picture(view, "track-${track + 1}-start")
+            view.touch(MotionEvent.ACTION_DOWN, view.width - 90f, view.height - 90f) // gas
+            repeat(240) {
+                ShadowLooper.idleMainLooper(16, TimeUnit.MILLISECONDS)
+                view.draw(Canvas(start)) // each frame asks for the next one
+            }
+            picture(view, "track-${track + 1}")
+            run.pause()
+            assertNotEquals(0, picture(view, "track-${track + 1}-paused").getPixel(view.width / 2, view.height / 2))
+            run.resume().pause().stop().destroy()
+        }
+    }
+}
