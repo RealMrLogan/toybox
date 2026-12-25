@@ -14,6 +14,7 @@ import io.github.realmrlogan.jawbreaker.run.RunActivity
 import io.github.realmrlogan.jawbreaker.run.Worlds
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -55,6 +56,13 @@ class ScreensTest {
         picture(view, "garage")
         view.touch(MotionEvent.ACTION_DOWN, 100f, view.height - 80f)
         assertEquals(MapActivity::class.java.name, shadowOf(garage).nextStartedActivity.component!!.className)
+    }
+
+    @Test fun `exit closes the game`() {
+        val garage = Robolectric.buildActivity(GarageActivity::class.java).setup().get()
+        val view = screenOf(garage)
+        view.touch(MotionEvent.ACTION_DOWN, view.width * 0.45f + 300f, 60f)
+        assertTrue(garage.isFinishing)
     }
 
     @Test fun `the map opens the first track and not a locked one`() {

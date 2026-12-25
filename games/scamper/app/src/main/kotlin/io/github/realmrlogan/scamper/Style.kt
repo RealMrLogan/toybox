@@ -68,6 +68,7 @@ enum class Icon(private val shape: Shape, private val filled: Boolean = false) {
     AGAIN(Shapes.AGAIN),
     PAUSE(Shapes.PAUSE),
     HOME(Shapes.HOME),
+    EXIT(Shapes.EXIT),
     LOCK(Shapes.LOCK),
     PAW({
         addOval(8.5f, 12.5f, 15.5f, 18.5f, Path.Direction.CW)

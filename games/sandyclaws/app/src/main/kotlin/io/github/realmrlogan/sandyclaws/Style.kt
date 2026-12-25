@@ -16,6 +16,7 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.LayerDrawable
 import android.widget.Button
+import io.github.realmrlogan.gamekit.Shapes
 import io.github.realmrlogan.gamekit.dp
 
 /** Heavy wax crayon colours, from the style board. */
@@ -47,7 +48,7 @@ object Fonts {
 }
 
 /** Drawn, not written, so non-readers can tell buttons apart. */
-enum class Icon { AGAIN, NEXT, SKIP, BACK, MAP, GIFT, SOUND_ON, SOUND_OFF }
+enum class Icon { AGAIN, NEXT, SKIP, BACK, MAP, GIFT, SOUND_ON, SOUND_OFF, EXIT }
 
 private class IconDrawable(private val icon: Icon) : Drawable() {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -98,6 +99,7 @@ private class IconDrawable(private val icon: Icon) : Drawable() {
                 path.moveTo(12f, 8f); path.lineTo(8f, 3.5f); path.moveTo(12f, 8f); path.lineTo(16f, 3.5f)
                 c.drawPath(path, p)
             }
+            Icon.EXIT -> { path.apply(Shapes.EXIT); c.drawPath(path, p) }
             Icon.SOUND_ON, Icon.SOUND_OFF -> {
                 p.style = Paint.Style.FILL_AND_STROKE
                 path.moveTo(3.5f, 10f); path.lineTo(6.5f, 10f); path.lineTo(11f, 6f); path.lineTo(11f, 18f)

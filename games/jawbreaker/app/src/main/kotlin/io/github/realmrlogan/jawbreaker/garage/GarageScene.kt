@@ -42,6 +42,7 @@ class GarageScene(
     private val drive = RectF(24 * u, h - 78 * u, split - 126 * u, h - 22 * u)
     private val swap = RectF(split - 112 * u, h - 78 * u, split - 28 * u, h - 22 * u)
     private val sound = RectF(split, 18 * u, split + 118 * u, 56 * u)
+    private val exit = RectF(split + 128 * u, 18 * u, split + 212 * u, 56 * u)
 
     private val wall = shaded().apply { shader = LinearGradient(0f, 0f, 0f, h.toFloat(), 0xFF3A4048.toInt(), 0xFF1A1D21.toInt(), Shader.TileMode.CLAMP) }
     private val seam = line(fade(Metal.SOOT, 0.7f), 2 * u)
@@ -68,7 +69,10 @@ class GarageScene(
 
     fun partAt(x: Float, y: Float) = cards.entries.firstOrNull { it.value.contains(x, y) }?.key
     fun swapAt(x: Float, y: Float) = swap.contains(x, y)
-    fun soundAt(x: Float, y: Float) = sound.contains(x, y)
+    fun soundAt(x: Float, y: Float) = topButton(sound, x, y)
+    fun exitAt(x: Float, y: Float) = topButton(exit, x, y)
+    /** The top row is thin on a phone, so a finger may land a little above or below it. */
+    private fun topButton(at: RectF, x: Float, y: Float) = x in at.left..at.right && y < at.bottom + 10 * u
     fun driveAt(x: Float, y: Float) = drive.contains(x, y)
 
     /** Refreshes the machine after a purchase or a swap, with a snap of the jaw to celebrate. */
@@ -123,6 +127,8 @@ class GarageScene(
         }
         dark.draw(c, sound, u, bolts = false)
         c.label(if (soundOn()) "Sound on" else "Sound off", sound.centerX(), sound.centerY(), 19 * u, white)
+        dark.draw(c, exit, u, bolts = false)
+        c.label("Exit", exit.centerX(), exit.centerY(), 19 * u, white)
 
         r.set(w - 24 * u - 130 * u, 18 * u, w - 24 * u, 56 * u)
         dark.draw(c, r, u, bolts = false)

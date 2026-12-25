@@ -17,6 +17,7 @@ import android.widget.TextView
 import io.github.realmrlogan.gamekit.BackListener
 import io.github.realmrlogan.gamekit.Music
 import io.github.realmrlogan.gamekit.dp
+import io.github.realmrlogan.gamekit.exitToToybox
 import io.github.realmrlogan.gamekit.goFullscreen
 import io.github.realmrlogan.gamekit.showIf
 import io.github.realmrlogan.scamper.ButtonStyle
@@ -144,9 +145,12 @@ class PlayActivity : Activity() {
             add(play, dp(if (roomy) 96 else 76))
             add(leafButton(this@PlayActivity, "", ButtonStyle.SECONDARY, Icon.MAP, says = "All trails") { openTrails() }, side)
         }
+        val exit = leafButton(this, if (roomy) "Exit" else "", ButtonStyle.PLAIN, Icon.EXIT, says = "Exit to Toybox") { exitToToybox() }
         return FrameLayout(this).apply {
             addView(OutlinedText(context, "Scamper", if (roomy) 104f else 68f), FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(if (roomy) 44 else 64) })
             addView(low, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(if (roomy) 32 else 20) })
+            // On a phone held upright the buttons fill the bottom, so it goes above them.
+            addView(exit, FrameLayout.LayoutParams(WRAP_CONTENT, dp(buttonDp), Gravity.BOTTOM or Gravity.START).apply { setMargins(dp(12), 0, 0, dp(if (narrow) 112 else 12)) })
         }
     }
 

@@ -18,8 +18,9 @@ For a game called `mygame`:
    ```
    Put the code in `games/mygame/app/src/`, and use `android:label="${appLabel}"` in the manifest. Gradle finds the folder by itself, as the module `:mygame`.
 2. **Try it.** `./gradlew :mygame:assembleDebug`, or take the APK from a pull request's `debug-apks` artifact. Debug builds install beside the release as "My Game Dev".
-3. **Store listing.** Add `games/mygame/fastlane/metadata/android/en-US/` (see [The store listing](#the-store-listing)).
-4. **Put it in the store.** When it's ready for players, add `catalog/mygame.json`. Until then, merging the game releases nothing.
+3. **Make it behave like the others.** Go through [game-conventions.md](game-conventions.md): the Exit button back to Toybox, Back, pausing, sound, running smoothly, and saved progress.
+4. **Store listing.** Add `games/mygame/fastlane/metadata/android/en-US/` (see [The store listing](#the-store-listing)).
+5. **Put it in the store.** When it's ready for players, add `catalog/mygame.json`. Until then, merging the game releases nothing.
    ```json
    { "repo": "RealMrLogan/toybox", "package": "io.github.realmrlogan.mygame", "game": "mygame" }
    ```
@@ -30,7 +31,8 @@ The build setup every game shares is in `buildSrc/`, and library versions are in
 
 `gamekit/` is a library every game can use. Look there before writing any of this again:
 
-- fullscreen, `dp`, Back handling, sound pools, and buttons that press down onto a lip
+- `exitToToybox()`, for the Exit button every game has
+- fullscreen, `dp`, Back handling, sound pools, music, and buttons that press down onto a lip
 - drawn icons: `Shapes` has the common ones, and a game adds its own as lines on a 24×24 grid
 - `gl/`: reading `.glb` models with animations, shaders, instanced drawing, and `GameSurface`, the view that runs a 3D game
 
@@ -42,6 +44,7 @@ Move something there once a second game needs it. Rules, colours, fonts and save
 |---|---|
 | A folder name in lowercase letters and digits, never changed after the first release | It names the package, which is the game's identity on every device. |
 | A launcher activity (`MAIN` + `LAUNCHER`) | Toybox opens the game with it. |
+| An Exit button on its first screen that calls `exitToToybox()` | Children can always get back to their other games. [How](game-conventions.md#exit) |
 | Works fully offline | Toybox is a launcher when there's no internet, so any online feature must be optional. |
 | No in-app purchases, no ads | The catalog refuses `com.android.vending.BILLING` and `com.google.android.gms.permission.AD_ID`. |
 | Suitable for kids | The store is for kids: simple screens, nothing to buy, no chat with strangers. |
@@ -62,6 +65,8 @@ Without `icon.png`, Toybox shows the game's own launcher icon once it's installe
 ## Releasing
 
 Merging to `main` releases every game that is listed in `catalog/` and has changed since its last release. Other games are left alone, and so is Toybox itself. Changes to `*.md` files don't count.
+
+The release notes are the titles of the commits that touched the game's folder, so write them for people who play it.
 
 - A run that fails is caught up by the next one, because each game is compared with its own last release.
 - Changes to `gamekit/` or the shared build setup don't release anything by themselves. To release a game anyway, run the Games workflow by hand and name it.

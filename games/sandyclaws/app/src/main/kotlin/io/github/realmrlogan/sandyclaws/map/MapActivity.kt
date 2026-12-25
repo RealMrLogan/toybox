@@ -16,6 +16,7 @@ import io.github.realmrlogan.sandyclaws.Icon
 import io.github.realmrlogan.sandyclaws.Palette
 import io.github.realmrlogan.sandyclaws.R
 import io.github.realmrlogan.gamekit.dp
+import io.github.realmrlogan.gamekit.exitToToybox
 import io.github.realmrlogan.gamekit.goFullscreen
 import io.github.realmrlogan.sandyclaws.look
 import io.github.realmrlogan.sandyclaws.play.PlayActivity
@@ -26,8 +27,6 @@ import io.github.realmrlogan.sandyclaws.progress.WINS_TO_MOVE_ON
 import io.github.realmrlogan.sandyclaws.roundButton
 import io.github.realmrlogan.gamekit.showIf
 
-private const val BUTTON = 72 // dp
-
 /** The first screen: straight to the beach, with the next level one tap away. */
 class MapActivity : Activity() {
     private lateinit var progress: Progress
@@ -37,6 +36,7 @@ class MapActivity : Activity() {
     private lateinit var needed: TextView
     private lateinit var total: TextView
     private lateinit var mute: Button
+    private val buttonDp by lazy { if (resources.configuration.smallestScreenWidthDp >= 600) 72 else 56 } // smaller on a phone, to clear the stones
     private var beach = 0
     private var leaving = false // a double tap would otherwise open two levels
 
@@ -60,6 +60,7 @@ class MapActivity : Activity() {
             addView(total)
             addView(button("Presents", Icon.GIFT) { leaveFor(Intent(this@MapActivity, RewardsActivity::class.java)) })
             addView(mute)
+            addView(button("Exit to Toybox", Icon.EXIT) { exitToToybox() })
         }
         setContentView(FrameLayout(this).apply {
             addView(map)
@@ -70,8 +71,8 @@ class MapActivity : Activity() {
 
     private fun corner(side: Int) = FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.TOP or side).apply { setMargins(dp(8), dp(8), dp(8), 0) }
 
-    private fun button(says: String, icon: Icon, onClick: () -> Unit) = roundButton(this, BUTTON, says, icon, onClick).apply {
-        layoutParams = LinearLayout.LayoutParams(dp(BUTTON), dp(BUTTON)).apply { setMargins(dp(8), dp(8), dp(8), dp(8)) }
+    private fun button(says: String, icon: Icon, onClick: () -> Unit) = roundButton(this, buttonDp, says, icon, onClick).apply {
+        layoutParams = LinearLayout.LayoutParams(dp(buttonDp), dp(buttonDp)).apply { setMargins(dp(8), dp(8), dp(8), dp(8)) }
     }
 
     private fun label() = TextView(this).apply {
@@ -98,10 +99,10 @@ class MapActivity : Activity() {
         val closed = beach < Beach.entries.lastIndex && !progress.isOpen(beach + 1)
         needed.showIf(closed)
         needed.text = getString(R.string.wins_of, progress.wins(beach), WINS_TO_MOVE_ON)
-        on.look(Icon.NEXT, BUTTON, if (closed) Palette.LOCKED else Palette.SUN)
+        on.look(Icon.NEXT, buttonDp, if (closed) Palette.LOCKED else Palette.SUN)
         total.text = "${progress.starfish}"
         total.contentDescription = resources.getQuantityString(R.plurals.starfish, progress.starfish, progress.starfish)
-        mute.look(if (progress.muted) Icon.SOUND_OFF else Icon.SOUND_ON, BUTTON, Palette.SUN)
+        mute.look(if (progress.muted) Icon.SOUND_OFF else Icon.SOUND_ON, buttonDp, Palette.SUN)
         mute.contentDescription = if (progress.muted) "Turn sound on" else "Turn sound off"
     }
 

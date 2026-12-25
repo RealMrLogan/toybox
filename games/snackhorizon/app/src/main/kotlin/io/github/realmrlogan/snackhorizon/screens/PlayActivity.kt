@@ -22,6 +22,7 @@ import android.widget.TextView
 import io.github.realmrlogan.gamekit.BackListener
 import io.github.realmrlogan.gamekit.Music
 import io.github.realmrlogan.gamekit.dp
+import io.github.realmrlogan.gamekit.exitToToybox
 import io.github.realmrlogan.gamekit.goFullscreen
 import io.github.realmrlogan.gamekit.showIf
 import io.github.realmrlogan.snackhorizon.ButtonStyle
@@ -62,6 +63,7 @@ class PlayActivity : Activity() {
     private lateinit var sound: Button
     private lateinit var music: Button
     private lateinit var openBook: Button
+    private lateinit var exit: Button
     private lateinit var corners: List<LinearLayout>
     private lateinit var picks: List<Button>
     private lateinit var skins: List<Button>
@@ -93,6 +95,7 @@ class PlayActivity : Activity() {
         sound = pill(this, "", ButtonStyle.SECONDARY, Icon.SOUND, says = "Sound") { progress.muted = !progress.muted; showSound() }
         music = pill(this, "", ButtonStyle.SECONDARY, Icon.MUSIC, says = "Music") { progress.musicOff = !progress.musicOff; showSound() }
         openBook = pill(this, "", ButtonStyle.SECONDARY, Icon.BOOK, says = "Collection book") { book.open(from); show(bookCard) }
+        exit = pill(this, if (roomy) "Exit" else "", ButtonStyle.SECONDARY, Icon.EXIT, says = "Exit to Toybox") { exitToToybox() }
         corners = listOf(row(listOf(dust, openBook)), row(listOf(music, sound)))
         val (left, right) = corners
         setContentView(FrameLayout(this).apply {
@@ -101,6 +104,8 @@ class PlayActivity : Activity() {
             for ((corner, side) in listOf(row(listOf(pause)) to Gravity.END, right to Gravity.END, left to Gravity.START)) {
                 addView(corner, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.TOP or side).apply { setMargins(dp(8), dp(8), dp(8), 0) })
             }
+            // At the bottom: on a phone the top corners are full.
+            addView(exit, FrameLayout.LayoutParams(WRAP_CONTENT, dp(buttonDp), Gravity.BOTTOM or Gravity.START).apply { setMargins(dp(12), 0, 0, dp(12)) })
             for (card in cards) {
                 addView(card, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER).apply { setMargins(dp(12), dp(8), dp(12), dp(8)) })
             }
@@ -253,6 +258,7 @@ class PlayActivity : Activity() {
         pause.showIf(card == null)
         dust.showIf(card === menu || card === skinCard)
         openBook.showIf(card === menu)
+        exit.showIf(card === menu)
         for (b in listOf(sound, music)) b.showIf(card === menu || card === pauseCard)
         backListener.listen(card !== menu)
     }

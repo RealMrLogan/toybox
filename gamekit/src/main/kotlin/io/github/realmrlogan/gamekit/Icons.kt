@@ -22,6 +22,11 @@ object Shapes {
         moveTo(3.5f, 11.5f); lineTo(12f, 4f); lineTo(20.5f, 11.5f)
         moveTo(6.5f, 10.5f); lineTo(6.5f, 19.5f); lineTo(17.5f, 19.5f); lineTo(17.5f, 10.5f)
     }
+    /** Out through a door: leaves the game for Toybox. */
+    val EXIT: Shape = {
+        moveTo(10.5f, 4f); lineTo(4.5f, 4f); lineTo(4.5f, 20f); lineTo(10.5f, 20f)
+        moveTo(10f, 12f); lineTo(20.5f, 12f); moveTo(15.5f, 7f); lineTo(20.5f, 12f); lineTo(15.5f, 17f)
+    }
     val LOCK: Shape = {
         addRoundRect(5f, 11f, 19f, 20.5f, 2.5f, 2.5f, Path.Direction.CW)
         addArc(8f, 3.5f, 16f, 12f, 180f, 180f); moveTo(8f, 8f); lineTo(8f, 11f); moveTo(16f, 8f); lineTo(16f, 11f)
