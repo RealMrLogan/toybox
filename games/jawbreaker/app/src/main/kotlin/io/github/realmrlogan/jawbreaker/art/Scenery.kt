@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.Shader
+import io.github.realmrlogan.jawbreaker.run.Theme
 import io.github.realmrlogan.jawbreaker.run.Track
 import kotlin.math.floor
 import kotlin.random.Random
@@ -14,25 +15,63 @@ import kotlin.random.Random
 private const val FAR_SPEED = 0.08f
 private const val NEAR_SPEED = 0.3f
 
-/** The scrapyard behind and under the machines. The skyline is painted once into tiles that slide at two speeds. */
-class Scenery(private val w: Int, private val h: Int) {
+/** The colours of one world. The far skyline takes [far]; what stands closer takes the three [near] shades. */
+private class Look(
+    val sky: IntArray, val sun: IntArray, val sunX: Float, val sunY: Float,
+    val far: Int, val lamp: Int, val near: IntArray,
+    val dirt: Int, val buried: IntArray, val rail: Int,
+)
+
+private fun lookOf(theme: Theme) = when (theme) {
+    Theme.SCRAPYARD -> Look( // dusk
+        colors(0xFF2B2A33, 0xFF7A4632, 0xFFE08A45), colors(0xFFFFE2A6, 0x88FFB45E, 0x00FF9040), 0.68f, 0.5f,
+        0xFF5E3B34.toInt(), 0xFFFFC070.toInt(), colors(0xFF38292A, 0xFF433030, 0xFF302426),
+        Metal.IRON, colors(0xFF2E343B, 0xFF3A2A22, 0xFF1B1E22), Metal.GUN_LIGHT,
+    )
+    Theme.FOUNDRY -> Look( // inside, lit from below by the furnaces
+        colors(0xFF15100F, 0xFF3A1614, 0xFF8E2C14), colors(0xFFFF9A3C, 0x66FF5A1E, 0x00FF4010), 0.4f, 0.78f,
+        0xFF4A1D18.toInt(), 0xFFFFB03C.toInt(), colors(0xFF241415, 0xFF321B1A, 0xFF1C0F10),
+        0xFF1D1819.toInt(), colors(0xFF33282A, 0xFF4A231A, 0xFF141011), 0xFF7A6A66.toInt(),
+    )
+    Theme.DEPOT -> Look( // a clear cold night
+        colors(0xFF0E1626, 0xFF22384F, 0xFF55778C), colors(0xFFF2F6E8, 0x44C8DCE8, 0x00A0C0D8), 0.78f, 0.24f,
+        0xFF2C4557.toInt(), 0xFFFFD98A.toInt(), colors(0xFF1B2A36, 0xFF243745, 0xFF15212B),
+        0xFF20262D.toInt(), colors(0xFF323C46, 0xFF3D3328, 0xFF171B20), 0xFF7F8D99.toInt(),
+    )
+    Theme.REFINERY -> Look( // a sour green dawn
+        colors(0xFF1C2B2B, 0xFF4E6B52, 0xFFC9BE6A), colors(0xFFFFF6C0, 0x77E6D878, 0x00D0C860), 0.55f, 0.56f,
+        0xFF3D5647.toInt(), 0xFFFFE08A.toInt(), colors(0xFF22332C, 0xFF2C4138, 0xFF1A2822),
+        0xFF20282A.toInt(), colors(0xFF33403F, 0xFF3F3A24, 0xFF161C1D), 0xFF74857C.toInt(),
+    )
+}
+
+private fun colors(vararg argb: Long) = IntArray(argb.size) { argb[it].toInt() }
+
+/** What is behind and under the machines. The skyline is painted once into tiles that slide at two speeds. */
+class Scenery(private val w: Int, private val h: Int, private val theme: Theme = Theme.SCRAPYARD) {
+    private val look = lookOf(theme)
     private val sky = shaded().apply {
-        shader = LinearGradient(0f, 0f, 0f, h * 0.85f, intArrayOf(0xFF2B2A33.toInt(), 0xFF7A4632.toInt(), 0xFFE08A45.toInt()), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+        shader = LinearGradient(0f, 0f, 0f, h * 0.85f, look.sky, floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
     }
     private val sun = shaded().apply {
-        shader = RadialGradient(w * 0.68f, h * 0.5f, h * 0.42f, intArrayOf(0xFFFFE2A6.toInt(), 0x88FFB45E.toInt(), 0x00FF9040), floatArrayOf(0.22f, 0.3f, 1f), Shader.TileMode.CLAMP)
+        shader = RadialGradient(w * look.sunX, h * look.sunY, h * if (theme == Theme.DEPOT) 0.24f else 0.42f, look.sun, floatArrayOf(0.22f, 0.3f, 1f), Shader.TileMode.CLAMP)
     }
     private val tileW = h * 2 // at least one more tile than the screen is wide is drawn
-    private val far = tile(::paintRefinery)
-    private val near = tile(::paintHeaps)
+    private val far = tile(if (theme == Theme.FOUNDRY) ::paintFurnaces else ::paintWorks)
+    private val near = tile(when (theme) {
+        Theme.SCRAPYARD -> ::paintHeaps
+        Theme.FOUNDRY -> ::paintMoulds
+        Theme.DEPOT -> ::paintWagons
+        Theme.REFINERY -> ::paintPipes
+    })
     private val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG)
 
     private val ground = Path()
-    private val dirt = solid(Metal.IRON)
+    private val dirt = solid(look.dirt)
     private val crust = line(Metal.SOOT, 0.42f).apply { strokeCap = Paint.Cap.BUTT }
-    private val rail = line(Metal.GUN_LIGHT, 0.2f).apply { strokeCap = Paint.Cap.BUTT }
+    private val rail = line(look.rail, 0.2f).apply { strokeCap = Paint.Cap.BUTT }
     private val shine = line(fade(Metal.STEEL_LIGHT, 0.6f), 0.05f).apply { strokeCap = Paint.Cap.BUTT }
-    private val buried = listOf(solid(0xFF2E343B.toInt()), solid(0xFF3A2A22.toInt()), solid(0xFF1B1E22.toInt()))
+    private val buried = look.buried.map(::solid)
     private val rivet = solid(Metal.STEEL)
     private val cogs = cog(0.8f, 10, 0.2f)
     private val pole = line(Metal.IRON, 0.16f)
@@ -108,16 +147,18 @@ class Scenery(private val w: Int, private val h: Int) {
         }
     }
 
-    private fun paintRefinery(c: Canvas, w: Float, h: Float) {
+    /** Chimneys, tanks, cranes and sheds. The refinery gets more tanks, the depot more cranes. */
+    private fun paintWorks(c: Canvas, w: Float, h: Float) {
         val rnd = Random(4)
-        val p = solid(0xFF5E3B34.toInt()); val thin = line(0xFF5E3B34.toInt(), h * 0.006f)
-        val lamp = solid(0xFFFFC070.toInt())
+        val p = solid(look.far); val thin = line(look.far, h * 0.006f)
+        val lamp = solid(look.lamp)
+        val picks = when (theme) { Theme.REFINERY -> intArrayOf(0, 1, 1, 0); Theme.DEPOT -> intArrayOf(2, 3, 2, 1); else -> intArrayOf(0, 1, 2, 3) }
         val base = h * 0.74f
         c.drawRect(0f, base, w, h, p)
         var x = h * 0.02f
         while (x < w - h * 0.2f) {
             val tall = h * (0.16f + rnd.nextFloat() * 0.24f)
-            when (rnd.nextInt(4)) {
+            when (picks[rnd.nextInt(4)]) {
                 0 -> { // chimney
                     c.drawPath(polygon(x, base, x + h * 0.015f, base - tall * 1.25f, x + h * 0.045f, base - tall * 1.25f, x + h * 0.06f, base), p)
                     c.drawCircle(x + h * 0.03f, base - tall * 1.25f, h * 0.005f, lamp)
@@ -152,9 +193,82 @@ class Scenery(private val w: Int, private val h: Int) {
         }
     }
 
+    /** The foundry hall: a row of blast furnaces under a trussed roof, each with a glowing mouth. */
+    private fun paintFurnaces(c: Canvas, w: Float, h: Float) {
+        val p = solid(look.far); val thin = line(look.far, h * 0.008f); val lamp = solid(look.lamp); val halo = solid(fade(look.lamp, 0.15f))
+        val base = h * 0.78f
+        c.drawRect(0f, base, w, h, p)
+        c.drawRect(0f, h * 0.1f, w, h * 0.125f, p); c.drawRect(0f, h * 0.2f, w, h * 0.21f, p)
+        val bay = w / 16
+        for (i in 0 until 16) { c.drawLine(i * bay, h * 0.12f, (i + 0.5f) * bay, h * 0.2f, thin); c.drawLine((i + 0.5f) * bay, h * 0.2f, (i + 1) * bay, h * 0.12f, thin) }
+        for (i in 0 until 4) {
+            val x = w * (i + 0.5f) / 4; val s = h * (0.9f + 0.18f * (i % 3))
+            c.drawRect(x - w / 8 - h * 0.012f, h * 0.12f, x - w / 8 + h * 0.012f, base, p)
+            c.drawPath(polygon(x - s * 0.11f, base, x - s * 0.14f, base - s * 0.16f, x - s * 0.06f, base - s * 0.34f, x + s * 0.06f, base - s * 0.34f, x + s * 0.14f, base - s * 0.16f, x + s * 0.11f, base), p)
+            c.drawRect(x - s * 0.02f, h * 0.2f, x + s * 0.02f, base - s * 0.3f, p)
+            c.drawLine(x + s * 0.05f, base - s * 0.3f, x + s * 0.2f, base - s * 0.3f, thin); c.drawLine(x + s * 0.2f, base - s * 0.3f, x + s * 0.2f, base, thin)
+            c.drawCircle(x, base - s * 0.07f, s * 0.11f, halo); c.drawCircle(x, base - s * 0.07f, s * 0.035f, lamp); c.drawRect(x - s * 0.035f, base - s * 0.07f, x + s * 0.035f, base, lamp)
+        }
+    }
+
+    /** Stacked ingots, casting moulds and chains with hooks. */
+    private fun paintMoulds(c: Canvas, w: Float, h: Float) {
+        val shades = look.near.map(::solid); val chain = line(look.near[1], h * 0.008f); val warm = solid(0xFF7A2A14.toInt())
+        val base = h * 0.86f
+        c.drawRect(0f, base, w, h, shades[0])
+        val s = h * 0.05f
+        for (k in 0 until 4) {
+            val x = w * (0.06f + k * 0.25f)
+            if (k % 2 == 0) for (row in 0 until 4) for (i in 0 until 4 - row) {
+                val ix = x + (i + row * 0.5f) * s * 1.9f; val iy = base - (row + 1) * s * 0.8f
+                c.drawPath(polygon(ix, iy + s * 0.8f, ix + s * 0.2f, iy, ix + s * 1.6f, iy, ix + s * 1.8f, iy + s * 0.8f), if (row == 3) warm else shades[(i + row) % 3])
+            } else {
+                c.drawPath(polygon(x, base, x - s * 0.3f, base - s * 2, x + s * 4.3f, base - s * 2, x + s * 4, base), shades[1])
+                c.drawRect(x + s * 0.1f, base - s * 2f, x + s * 3.9f, base - s * 1.75f, warm)
+            }
+            val cx = x + w * 0.17f; val long = h * (0.24f + 0.1f * (k % 3))
+            c.drawLine(cx, 0f, cx, long, chain); c.drawCircle(cx, long + h * 0.02f, h * 0.02f, line(look.near[1], h * 0.012f))
+        }
+    }
+
+    /** Goods wagons standing on a siding, and signals. */
+    private fun paintWagons(c: Canvas, w: Float, h: Float) {
+        val shades = look.near.map(::solid); val post = line(look.near[0], h * 0.01f)
+        val base = h * 0.85f; val wagon = w / 5
+        c.drawRect(0f, base, w, h, shades[0])
+        for (i in 0 until 5) {
+            val x = i * wagon; val p = shades[1 + i % 2]
+            for (k in 0..3) c.drawCircle(x + wagon * (0.16f + 0.1f * (k % 2) + 0.55f * (k / 2)), base - h * 0.012f, h * 0.02f, shades[0])
+            c.drawRect(x, base - h * 0.045f, x + wagon, base - h * 0.03f, shades[0])
+            when (i % 3) {
+                0 -> { c.drawRect(x + wagon * 0.06f, base - h * 0.17f, x + wagon * 0.94f, base - h * 0.04f, p); for (k in 1 until 8) c.drawRect(x + wagon * (0.06f + 0.11f * k), base - h * 0.16f, x + wagon * (0.07f + 0.11f * k), base - h * 0.05f, shades[0]) }
+                1 -> { c.drawRoundRect(x + wagon * 0.08f, base - h * 0.15f, x + wagon * 0.92f, base - h * 0.035f, h * 0.05f, h * 0.05f, p); c.drawRect(x + wagon * 0.46f, base - h * 0.175f, x + wagon * 0.54f, base - h * 0.14f, p) }
+                else -> { c.drawPath(polygon(x + wagon * 0.05f, base - h * 0.12f, x + wagon * 0.95f, base - h * 0.12f, x + wagon * 0.88f, base - h * 0.04f, x + wagon * 0.12f, base - h * 0.04f), p); for (k in 0 until 6) c.drawCircle(x + wagon * (0.18f + 0.13f * k), base - h * 0.12f, h * 0.025f, p) }
+            }
+            if (i % 2 == 0) { // signal
+                c.drawLine(x, base, x, base - h * 0.34f, post); c.drawRect(x, base - h * 0.34f, x + h * 0.09f, base - h * 0.32f, shades[1])
+                c.drawCircle(x, base - h * 0.3f, h * 0.013f, solid(if (i == 0) Metal.HOT else Metal.GREEN))
+            }
+        }
+    }
+
+    /** Racks of pipes with valves, and round tanks behind them. */
+    private fun paintPipes(c: Canvas, w: Float, h: Float) {
+        val shades = look.near.map(::solid); val pipe = line(look.near[1], h * 0.022f); val thin = line(look.near[2], h * 0.012f)
+        val base = h * 0.86f
+        c.drawRect(0f, base, w, h, shades[0])
+        for (k in 0 until 4) { val x = w * (k + 0.5f) / 4; val r = h * (0.07f + 0.02f * (k % 2)); c.drawCircle(x, base - r * 1.25f, r, shades[0]); c.drawLine(x - r * 0.7f, base, x - r * 0.7f, base - r, thin); c.drawLine(x + r * 0.7f, base, x + r * 0.7f, base - r, thin) }
+        for (row in 0 until 3) c.drawLine(0f, base - h * (0.03f + 0.04f * row), w, base - h * (0.03f + 0.04f * row), pipe)
+        for (k in 0 until 8) {
+            val x = w * k / 8
+            c.drawLine(x, base, x, base - h * 0.15f, thin)
+            if (k % 2 == 1) { val v = x + w / 16; c.drawLine(v, base - h * 0.11f, v, base - h * 0.16f, thin); c.drawPath(Path().apply { addPath(cog(h * 0.026f, 8, h * 0.006f), v, base - h * 0.17f) }, solid(0xFF7A3427.toInt())) }
+        }
+    }
+
     private fun paintHeaps(c: Canvas, w: Float, h: Float) {
         val rnd = Random(11)
-        val shades = listOf(solid(0xFF38292A.toInt()), solid(0xFF433030.toInt()), solid(0xFF302426.toInt()))
+        val shades = look.near.map(::solid)
         val base = h * 0.84f
         c.drawRect(0f, base, w, h, shades[0])
         for (heap in 0 until 4) {

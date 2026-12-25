@@ -96,14 +96,14 @@ class RunTest {
 
     @Test fun `the press can only be bitten while it is stuck`() {
         val run = Run(Scrapyard.track(7), specOf(Kind.BREAKER).copy(armour = 9999f))
-        val boss = run.boss!!
+        val boss = run.boss as Crusher
         run.start(); run.controls.gas = true
-        while (boss.pistons == Crusher.PISTONS && run.time < 200f) {
+        while (boss.hearts == Boss.HEARTS && run.time < 200f) {
             val before = boss.health
             run.step(DT)
-            if (boss.health < before && boss.pistons == Crusher.PISTONS) assertEquals(Crusher.State.STUCK, boss.state)
+            if (boss.health < before && boss.hearts == Boss.HEARTS) assertEquals(Crusher.State.STUCK, boss.state)
         }
-        assertEquals(Crusher.PISTONS - 1, boss.pistons)
+        assertEquals(Boss.HEARTS - 1, boss.hearts)
     }
 
     @Test fun `standing under the press hurts`() {

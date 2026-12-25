@@ -7,7 +7,7 @@ const val DT = 1f / 120
 
 /** Plays a whole run by [decide]-ing the controls every step. Now and then the driver lets go for a moment, at times set by [seed]. */
 fun play(track: Int, spec: Spec = specOf(Kind.BREAKER), seed: Int = 0, decide: Run.() -> Unit) =
-    Run(Scrapyard.track(track), spec).also { it.drive(seed, decide) }
+    Run(Worlds.track(track), spec).also { it.drive(seed, decide) }
 
 fun Run.drive(seed: Int, decide: Run.() -> Unit, limitS: Float = 240f) {
     val run = this
@@ -31,7 +31,7 @@ val gasOnly: Run.() -> Unit = { controls.gas = true }
 
 /** Lets chasers past, bites what is in front, mines what is behind, and keeps level in the air. */
 val goodDriver: Run.() -> Unit = {
-    val behind = enemies.any { it.kind != Kind.HAULER && player.x - it.x in 0.5f..4.6f }
+    val behind = enemies.any { !it.kind.leads && player.x - it.x in 0.5f..4.6f }
     val ahead = enemies.any { it.x - player.x in 1f..9f }
     if (player.airborne) {
         val lean = player.angle - atan(track.slope(player.x)) + player.spin * 0.4f
@@ -42,9 +42,32 @@ val goodDriver: Run.() -> Unit = {
     }
     controls.boost = ahead && !player.airborne
     if (enemies.any { player.x - it.x in 2.5f..4f } && mines.isEmpty()) dropMine()
-    boss?.let { b ->
-        val gap = b.pressX - Crusher.PRESS_HALF - player.worldX(player.spec.jawX, 0f)
-        if (b.state == Crusher.State.STUCK) { controls.gas = true; controls.brake = false; controls.boost = gap < 6f }
-        else if (gap < 3f) { controls.gas = false; controls.brake = true; controls.boost = false }
+    if (waitsForHazard()) { controls.gas = false; controls.brake = player.vx > 0.5f; controls.boost = false }
+    boss?.let(::meet)
+}
+
+private fun Run.waitsForHazard(): Boolean {
+    if (player.airborne) return false
+    val v = maxOf(player.vx, 4f)
+    val room = v * v / 20 + 2.5f
+    for (f in track.fixtures) {
+        if (f.rig == Rig.VENT) continue
+        val gap = f.x - f.rig.half - jawTip
+        if (gap !in 0f..room) continue
+        val arrive = gap / v; val leave = (gap + 2 * f.rig.half + 4.5f) / v
+        if ((0..6).any { f.stage(time + arrive + (leave - arrive) * it / 6) == Fixture.Stage.ACT }) return true
+    }
+    if (drums.any { it.charge && it.x - jawTip in -1f..room + 3 }) return true
+    return shots.any { s -> // something is about to land where this speed leads
+        s.load == Shot.Load.SLAG && !s.landed && s.vy > -4f && s.mark - player.x in -1f..v * 0.9f + 1
+    }
+}
+
+private fun Run.meet(b: Boss) {
+    val gap = b.wallX - jawTip
+    when {
+        b is Express -> { controls.gas = !controls.brake; controls.boost = b.tired || gap < 5f }
+        b.open -> { controls.gas = true; controls.brake = false; controls.boost = gap < 6f }
+        b is Crusher && b.pressX - Crusher.PRESS_HALF - jawTip < 3f || gap < 3f -> { controls.gas = false; controls.brake = true; controls.boost = false }
     }
 }

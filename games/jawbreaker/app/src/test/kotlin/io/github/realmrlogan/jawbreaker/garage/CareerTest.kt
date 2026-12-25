@@ -1,8 +1,7 @@
 package io.github.realmrlogan.jawbreaker.garage
 
-import io.github.realmrlogan.jawbreaker.run.Kind
 import io.github.realmrlogan.jawbreaker.run.Run
-import io.github.realmrlogan.jawbreaker.run.Scrapyard
+import io.github.realmrlogan.jawbreaker.run.Worlds
 import io.github.realmrlogan.jawbreaker.run.drive
 import io.github.realmrlogan.jawbreaker.run.gasOnly
 import io.github.realmrlogan.jawbreaker.run.goodDriver
@@ -14,13 +13,13 @@ import org.junit.Test
 /** One run by a scripted player who always buys the cheapest upgrade they can afford. */
 class Played(val track: Int, val run: Run, val outcome: Outcome)
 
-/** Plays the newest open track over and over until the world is finished or [limit] runs are used up. */
-fun playWorld(seed: Int, limit: Int, driver: Run.() -> Unit): List<Played> {
+/** Plays the newest open track over and over until the game is finished or [limit] runs are used up. */
+fun playCareer(seed: Int, limit: Int, driver: Run.() -> Unit): List<Played> {
     val store = MemoryStore()
     val garage = Garage(store)
     val career = Career(store, garage)
     val log = ArrayList<Played>()
-    while (career.stars(Scrapyard.size - 1) == 0 && log.size < limit) {
+    while (career.stars(Worlds.size - 1) == 0 && log.size < limit) {
         val track = career.newestOpen
         val run = career.newRun(track)
         run.drive(seed * 1000 + log.size, driver)
@@ -45,7 +44,6 @@ class CareerTest {
         val run = win()
         val first = career.finished(0, run)
         assertTrue(career.isOpen(1))
-        assertTrue(first.unlockedTrack)
         assertEquals(run.stars * Career.STAR_BONUS + Career.FIRST_FINISH_BONUS, garage.bolts)
         assertEquals(0, career.finished(0, run).bonus)
     }
@@ -67,24 +65,40 @@ class CareerTest {
     }
 
     @Test fun `the hopper waits for enough stars`() {
-        career.choose(Kind.HOPPER)
-        assertEquals(Kind.BREAKER, career.ride)
+        career.choose(Ride.HOPPER)
+        assertEquals(Ride.BREAKER, career.ride)
         for (i in 0 until 4) store.setStars(i, 3)
-        career.choose(Kind.HOPPER)
-        assertEquals(Kind.HOPPER, career.ride)
+        career.choose(Ride.HOPPER)
+        assertEquals(Ride.HOPPER, career.ride)
     }
 
-    @Test fun `a good driver finishes the world without grinding`() {
+    @Test fun `each machine opens at its stars and swapping goes round the open ones`() {
+        assertFalse(career.canSwap)
+        for (i in 0 until 9) store.setStars(i, 3)
+        assertEquals(listOf(Ride.HOPPER, Ride.DIGGER, Ride.BREAKER), List(3) { career.swap(); career.ride })
+        assertEquals(Ride.SHUNTER, career.nextRide)
+    }
+
+    @Test fun `beating a boss opens the next world once`() {
+        for (i in 0 until 7) store.setStars(i, 1)
+        val last = Worlds.TRACKS - 1
+        val run = win()
+        assertEquals("Foundry", career.finished(last, run).unlockedWorld)
+        assertTrue(career.isOpen(Worlds.TRACKS))
+        assertEquals(null, career.finished(last, run).unlockedWorld)
+    }
+
+    @Test fun `a good driver finishes the game without grinding`() {
         for (seed in 0 until 4) {
-            val log = playWorld(seed, 40, goodDriver)
-            assertTrue("seed $seed took ${log.size} runs", log.last().outcome.stars > 0 && log.last().track == Scrapyard.size - 1)
-            assertTrue("seed $seed took ${log.size} runs", log.size <= 20)
+            val log = playCareer(seed, 120, goodDriver)
+            assertTrue("seed $seed took ${log.size} runs", log.last().outcome.stars > 0 && log.last().track == Worlds.size - 1)
+            assertTrue("seed $seed took ${log.size} runs", log.size <= 80)
         }
     }
 
     @Test fun `a driver who only holds the gas can still finish in the end`() {
         for (seed in 0 until 4) {
-            val log = playWorld(seed, 60, gasOnly)
+            val log = playCareer(seed, 250, gasOnly)
             assertTrue("seed $seed stuck on track ${log.last().track}", log.last().outcome.stars > 0)
         }
     }

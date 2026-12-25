@@ -46,6 +46,56 @@ private fun shapeOf(kind: Kind) = when (kind) {
         lower = floatArrayOf(0.5f, -0.1f, 1.75f, -0.1f, 1.85f, 0f, 1.5f, 0.16f, 0.55f, 0.26f),
         lip = -0.1f, teethFrom = 0.8f, teethTo = 1.75f, teeth = 5,
         stacks = floatArrayOf(-0.95f, -0.3f), cogX = -0.72f, cogY = -0.02f, cogR = 0.24f)
+    Kind.DIGGER -> Shape(
+        Metal.YELLOW, Metal.YELLOW_DARK, Metal.GLOW,
+        chassis = floatArrayOf(-1.7f, -0.45f, 0.75f, -0.5f, 0.9f, 0.1f, 0.7f, 0.28f, -1.5f, 0.28f, -1.75f, 0.05f),
+        cab = floatArrayOf(-1.15f, -0.45f, -1.1f, -1.35f, -0.1f, -1.35f, 0.25f, -0.5f),
+        window = floatArrayOf(-0.5f, -1.2f, -0.18f, -1.2f, 0.05f, -0.75f, -0.5f, -0.75f),
+        hingeX = 0.45f, hingeY = -0.62f,
+        upper = floatArrayOf(-0.15f, -0.22f, 0.7f, -0.5f, 1.45f, -0.3f, 1.75f, 0.3f, 1.4f, 0.32f, 0f, 0.3f),
+        lower = floatArrayOf(0.65f, -0.14f, 2.1f, -0.14f, 2.35f, 0.05f, 1.9f, 0.4f, 0.75f, 0.34f),
+        lip = -0.14f, teethFrom = 1.05f, teethTo = 2.15f, teeth = 4,
+        stacks = floatArrayOf(-1.3f, -0.45f), cogX = -0.6f, cogY = -0.1f, cogR = 0.24f)
+    Kind.SHUNTER -> Shape(
+        Metal.YELLOW, Metal.YELLOW_DARK, Metal.GLOW,
+        chassis = floatArrayOf(-2.05f, -0.3f, 1f, -0.3f, 1.15f, 0.35f, 0.95f, 0.45f, -1.95f, 0.45f, -2.1f, 0.2f),
+        cab = floatArrayOf(-2f, -0.3f, -2f, -1.45f, -0.85f, -1.45f, -0.8f, -0.95f, 0.75f, -0.95f, 0.85f, -0.3f),
+        window = floatArrayOf(-1.55f, -1.28f, -1.05f, -1.28f, -1.05f, -0.8f, -1.55f, -0.8f),
+        hingeX = 0.7f, hingeY = -0.45f,
+        upper = floatArrayOf(-0.15f, -0.4f, 0.55f, -0.42f, 1.5f, -0.05f, 1.72f, 0.2f, 0f, 0.22f),
+        lower = floatArrayOf(0.85f, -0.12f, 2.25f, -0.12f, 2.55f, 0.4f, 2f, 0.42f, 0.9f, 0.32f),
+        lip = -0.12f, teethFrom = 1.2f, teethTo = 2.3f, teeth = 5,
+        stacks = floatArrayOf(0.1f, -0.92f), cogX = -1.35f, cogY = 0.02f, cogR = 0.26f)
+    Kind.TORCH -> Shape(
+        0xFFB5562B.toInt(), 0xFF3E1A12.toInt(), Metal.GLOW,
+        chassis = floatArrayOf(-1.65f, -0.3f, 0.7f, -0.38f, 0.8f, 0.35f, -1.45f, 0.42f, -1.7f, 0.1f),
+        cab = floatArrayOf(-0.35f, -0.3f, -0.3f, -0.9f, 0.2f, -0.92f, 0.52f, -0.36f),
+        window = floatArrayOf(-0.1f, -0.78f, 0.15f, -0.8f, 0.34f, -0.48f, -0.1f, -0.5f),
+        hingeX = 0.42f, hingeY = -0.46f,
+        upper = floatArrayOf(-0.12f, -0.16f, 0.75f, -0.26f, 1.45f, 0.2f, 0f, 0.22f),
+        lower = floatArrayOf(0.6f, -0.1f, 1.95f, -0.1f, 1.7f, 0.18f, 0.65f, 0.28f),
+        lip = -0.1f, teethFrom = 0.95f, teethTo = 1.8f, teeth = 4,
+        stacks = floatArrayOf(), cogX = -1.2f, cogY = 0.06f, cogR = 0.2f)
+    Kind.BUFFER -> Shape(
+        0xFF4F7387.toInt(), 0xFF1B2A34.toInt(), Metal.HOT,
+        chassis = floatArrayOf(-1.9f, -0.5f, 0.9f, -0.5f, 1f, 0.35f, -1.75f, 0.45f, -1.95f, 0.15f),
+        cab = floatArrayOf(-1.5f, -0.5f, -1.45f, -1.2f, -0.35f, -1.2f, 0.2f, -0.52f),
+        window = floatArrayOf(-0.85f, -1.02f, -0.45f, -1.02f, -0.12f, -0.66f, -0.85f, -0.7f),
+        hingeX = 0.5f, hingeY = -0.55f,
+        upper = floatArrayOf(-0.12f, -0.2f, 0.7f, -0.28f, 1.1f, 0f, 1.1f, 0.3f, 0f, 0.3f),
+        lower = floatArrayOf(0.6f, -0.1f, 1.7f, -0.1f, 1.7f, 0.3f, 0.65f, 0.3f),
+        lip = -0.1f, teethFrom = 0.9f, teethTo = 1.55f, teeth = 3,
+        stacks = floatArrayOf(-1.65f, -0.5f), cogX = -1.3f, cogY = -0.02f, cogR = 0.28f)
+    Kind.SAPPER -> Shape(
+        0xFF6E927E.toInt(), 0xFF25382F.toInt(), Metal.HOT,
+        chassis = floatArrayOf(-1.95f, -0.25f, 0.9f, -0.35f, 1f, 0.38f, -1.8f, 0.42f),
+        cab = floatArrayOf(-0.4f, -0.3f, -0.35f, -1.25f, 0.4f, -1.3f, 0.8f, -0.36f),
+        window = floatArrayOf(-0.02f, -1.08f, 0.32f, -1.1f, 0.55f, -0.62f, -0.02f, -0.66f),
+        hingeX = 0.7f, hingeY = -0.44f,
+        upper = floatArrayOf(-0.12f, -0.16f, 0.75f, -0.24f, 1.3f, 0.2f, 0f, 0.22f),
+        lower = floatArrayOf(0.8f, -0.1f, 2.1f, -0.1f, 1.9f, 0.2f, 0.85f, 0.28f),
+        lip = -0.1f, teethFrom = 1.2f, teethTo = 2f, teeth = 4,
+        stacks = floatArrayOf(-0.6f, -0.3f), cogX = -0.7f, cogY = 0.04f, cogR = 0.22f)
     Kind.MAGNET -> Shape(
         0xFF8C4A63.toInt(), 0xFF43202F.toInt(), Metal.HOT,
         chassis = floatArrayOf(-1.65f, -0.3f, 0.7f, -0.38f, 0.8f, 0.35f, -1.45f, 0.42f, -1.7f, 0.1f),
@@ -88,14 +138,19 @@ private fun shapeOf(kind: Kind) = when (kind) {
         stacks = floatArrayOf(0.02f, -0.9f), cogX = -0.5f, cogY = 0.08f, cogR = 0.24f)
 }
 
+/** A part looks finished at this level; past it, the plating turns to brass. */
+private const val FULL_LOOK = 5
+
 /** Draws one kind of machine. [levels] makes the player's upgrades visible. Reuse one instance per kind. */
 class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Part, Int> = emptyMap()) {
     private val shape = shapeOf(kind)
-    private val jawLevel = levels[Part.JAW] ?: 0
-    private val armourLevel = levels[Part.ARMOUR] ?: 0
-    private val boostLevel = levels[Part.BOOST] ?: 0
+    val length = spec.jawX - spec.tailX
+    private val jawLevel = minOf(levels[Part.JAW] ?: 0, FULL_LOOK + 2)
+    private val armourLevel = minOf(levels[Part.ARMOUR] ?: 0, FULL_LOOK)
+    private val brass = (levels[Part.ARMOUR] ?: 0) > FULL_LOOK
+    private val boostLevel = minOf(levels[Part.BOOST] ?: 0, FULL_LOOK)
     private val stacks = if (!kind.isPlayers) shape.stacks else shape.stacks[0].let { first ->
-        FloatArray(2 * (2 + (levels[Part.ENGINE] ?: 0) / 2)) { if (it % 2 == 0) first + 0.05f - 0.2f * (it / 2) else shape.stacks[1] }
+        FloatArray(2 * (2 + minOf(levels[Part.ENGINE] ?: 0, FULL_LOOK) / 2)) { if (it % 2 == 0) first + 0.05f - 0.2f * (it / 2) else shape.stacks[1] }
     }
 
     private val chassis = Plate(shape.chassis, shape.light, shape.dark)
@@ -104,7 +159,7 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
     private val lower = Plate(shape.lower, Metal.STEEL, Metal.GUN)
     private val armour = List((armourLevel + 1) / 2) { i ->
         val x = shape.chassis[0] + 0.15f + i * if (kind == Kind.HOPPER) 0.58f else 0.72f
-        Plate(floatArrayOf(x, -0.24f, x + 0.55f, -0.24f, x + 0.5f, 0.28f, x + 0.06f, 0.28f), Metal.STEEL, Metal.GUN, rivetGap = 0.2f)
+        Plate(floatArrayOf(x, -0.24f, x + 0.55f, -0.24f, x + 0.5f, 0.28f, x + 0.06f, 0.28f), if (brass) 0xFFE0A94A.toInt() else Metal.STEEL, if (brass) 0xFF6B4313.toInt() else Metal.GUN, rivetGap = 0.2f)
     }
     private val bin = if (kind != Kind.HAULER) null else
         Plate(floatArrayOf(-2.8f, -1.35f, -0.05f, -1.35f, -0.15f, -0.2f, -2.65f, -0.2f), Metal.RUST, Metal.RUST_DARK)
@@ -154,6 +209,7 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
         c.translate(m.x, m.y)
         c.rotate(m.angle * 180 / PI.toFloat())
         val jaw = (m.jawOpen * (1 - m.snap)).coerceIn(0f, 1f)
+        if (m.firing) blaze(c, time) else if (m.lighting) { flash.alpha = 255; c.drawCircle(1.95f, -0.75f, 0.14f + 0.07f * sin(time * 40), flash) }
         draw(c, jaw, m.wheelTurn, m.squash[0], m.squash[1], m.armour / m.spec.armour, m.hurt, time, gas, boosting)
         c.restore()
     }
@@ -188,7 +244,12 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
         hot.alpha = (90 + 165 * jaw).toInt()
         c.drawCircle(shape.teethFrom - 0.05f, shape.lip - 0.12f - 0.12f * jaw, 0.13f + 0.1f * jaw, hot)
 
-        if (kind == Kind.MAGNET) horseshoe(c)
+        when (kind) {
+            Kind.MAGNET -> horseshoe(c)
+            Kind.TORCH -> burner(c)
+            Kind.SAPPER -> for (i in 0 until 3) charges.charge(c, -1.6f + i * 0.5f, -0.6f - (i % 2) * 0.1f, time)
+            else -> {}
+        }
         c.drawPath(lowerTeeth, tooth); c.drawPath(lowerTeeth, outline)
         lower.draw(c)
         cab.draw(c)
@@ -226,8 +287,11 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
         if (health < 0.7f) crackAt(c, shape.chassis[0] * 0.35f, -0.05f)
         if (health < 0.4f) { crackAt(c, shape.chassis[0] * 0.75f, 0.1f); crackAt(c, shape.hingeX - 0.5f, shape.hingeY - 0.2f) }
 
-        wheel(c, -spec.wheelBase / 2, AXLE_Y - rear, turnDeg)
-        wheel(c, spec.wheelBase / 2, AXLE_Y - front, turnDeg + 20)
+        if (kind == Kind.BUFFER) bumper(c, jaw)
+        if (kind == Kind.DIGGER) crawler(c, turn, rear, front) else {
+            wheel(c, -spec.wheelBase / 2, AXLE_Y - rear, turnDeg)
+            wheel(c, spec.wheelBase / 2, AXLE_Y - front, turnDeg + 20)
+        }
         if (hurt > 0.6f) { flash.alpha = 200; c.drawCircle(shape.chassis[0] * 0.8f, -0.1f, 0.35f * hurt, flash) }
     }
 
@@ -272,6 +336,60 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
     private val magnetEdge = line(Metal.SOOT, 0.32f)
     private val magnet = line(0xFFD8402A.toInt(), 0.2f)
     private val magnetTip = line(Metal.STEEL_LIGHT, 0.2f)
+
+    private val charges = DrumArt()
+
+    /** A torch's gas bottle and long burner. */
+    private fun burner(c: Canvas) {
+        c.drawRoundRect(-1.6f, -0.95f, -0.45f, -0.3f, 0.3f, 0.3f, soot)
+        c.drawRoundRect(-1.53f, -0.88f, -0.52f, -0.37f, 0.24f, 0.24f, hot.apply { alpha = 255 })
+        c.drawRect(-1.2f, -0.9f, -1.08f, -0.35f, soot); c.drawRect(-0.9f, -0.9f, -0.78f, -0.35f, soot)
+        c.drawLine(-0.6f, -0.75f, 1.6f, -0.75f, rodDark); c.drawLine(-0.6f, -0.75f, 1.6f, -0.75f, rod)
+        c.drawRect(1.45f, -0.9f, 1.85f, -0.6f, soot); c.drawRect(1.5f, -0.86f, 1.8f, -0.64f, steel)
+    }
+
+    /** What the torch blows, as far as it reaches. */
+    private fun blaze(c: Canvas, time: Float) {
+        for (k in 0 until 12) {
+            val t = (time * 3 + k / 12f) % 1f
+            val paint = if (t < 0.4f) flash else hot
+            paint.alpha = (235 * (1 - t * 0.7f)).toInt()
+            c.drawCircle(1.9f + t * 4.4f, -0.72f + sin(k * 5f + time * 9) * 0.35f * t, 0.14f + 0.55f * t, paint)
+        }
+    }
+
+    /** Two sprung buffers that shove whatever is in front. */
+    private fun bumper(c: Canvas, open: Float) {
+        for (y in floatArrayOf(-0.42f, 0.2f)) {
+            c.drawLine(1f, y, 1.75f + 0.25f * open, y, rodDark); c.drawLine(1f, y, 1.75f + 0.25f * open, y, rod)
+            c.drawRoundRect(1.7f + 0.25f * open, y - 0.3f, 2f + 0.25f * open, y + 0.3f, 0.1f, 0.1f, soot)
+            c.drawRoundRect(1.75f + 0.25f * open, y - 0.24f, 1.94f + 0.25f * open, y + 0.24f, 0.08f, 0.08f, stripe)
+        }
+    }
+
+    /** One tread around both wheels. */
+    private fun crawler(c: Canvas, turn: Float, rear: Float, front: Float) {
+        val r = spec.wheelR; val half = spec.wheelBase / 2
+        val a = AXLE_Y - rear; val b = AXLE_Y - front
+        tread.strokeWidth = 2 * r; c.drawLine(-half, a, half, b, tread)
+        belly.strokeWidth = 2 * r - 0.26f; c.drawLine(-half, a, half, b, belly)
+        val gap = 0.32f; val slide = (turn * r) % gap
+        for (side in floatArrayOf(-1f, 1f)) { // the links run forwards on top and backwards underneath
+            var x = -half + if (side < 0) (slide + gap) % gap else (gap - slide) % gap
+            while (x < half) {
+                val y = a + (b - a) * (x + half) / (2 * half) + side * (r - 0.07f)
+                c.drawRect(x - 0.08f, y - 0.07f, x + 0.08f, y + 0.07f, steel)
+                x += gap
+            }
+        }
+        for (k in 0..2) {
+            c.save(); c.translate(-half + k * half, a + (b - a) * k / 2); c.rotate(turn * 57.3f)
+            c.drawPath(sprocket, steel); c.drawCircle(0f, 0f, 0.11f, soot); c.drawCircle(0.17f, 0f, 0.04f, soot)
+            c.restore()
+        }
+    }
+    private val tread = line(Metal.SOOT, 1f); private val belly = line(Metal.GUN, 0.7f)
+    private val sprocket = cog(0.31f, 8, 0.07f)
 
     private val fire = Path()
     private fun flame(c: Canvas, time: Float) {

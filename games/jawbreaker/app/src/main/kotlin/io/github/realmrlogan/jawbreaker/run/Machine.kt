@@ -6,11 +6,12 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** The first two are the player's machines; the rest are enemies. */
-enum class Kind {
-    BREAKER, HOPPER, NIPPER, RAM, HAULER, MAGNET;
+enum class Kind(val isPlayers: Boolean = false) {
+    BREAKER(true), HOPPER(true), DIGGER(true), SHUNTER(true),
+    NIPPER, RAM, HAULER, MAGNET, TORCH, BUFFER, SAPPER;
 
-    val isPlayers get() = this == BREAKER || this == HOPPER
+    /** Trundles along in front of the player instead of hunting from behind. */
+    val leads get() = this == HAULER || this == SAPPER
 }
 
 /** What a machine is made of. Metres and seconds; every machine has mass 1. */
@@ -29,12 +30,21 @@ data class Spec(
     val roofY: Float = -1.1f,
     val airSpin: Float = 18f,   // how fast the pedals tip it in the air
     val bolts: Int = 0,         // dropped when eaten
+    val grip: Float = 1f,
+    val heat: Float = 1f,       // share of the harm that molten metal and fire do to it
+    val boostBite: Float = 1.6f, // how much harder it bites while boosting
+    val flipBoost: Float = 0.5f, // share of a tank that a flip refills
+    val shove: Float = 0f,      // speed its bite throws the prey forward with
 )
 
 fun specOf(kind: Kind) = when (kind) {
     Kind.BREAKER -> Spec(topSpeed = 13f, pull = 11f, armour = 100f, bite = 18f, biteEvery = 0.45f, boost = 13f, boostSeconds = 2f)
     Kind.HOPPER -> Spec(topSpeed = 14.5f, pull = 14f, armour = 75f, bite = 15f, biteEvery = 0.38f, boost = 15f, boostSeconds = 2f,
-        wheelBase = 1.9f, wheelR = 0.58f, jawX = 1.8f, tailX = -1.5f, roofY = -1.1f, airSpin = 26f)
+        wheelBase = 1.9f, wheelR = 0.58f, jawX = 1.8f, tailX = -1.5f, roofY = -1.1f, airSpin = 26f, flipBoost = 1f)
+    Kind.DIGGER -> Spec(topSpeed = 12f, pull = 17f, armour = 120f, bite = 23f, biteEvery = 0.5f, boost = 12f, boostSeconds = 2f,
+        wheelBase = 2.1f, wheelR = 0.5f, jawX = 2.2f, tailX = -1.7f, roofY = -1.3f, airSpin = 14f, grip = 2f, heat = 0.35f)
+    Kind.SHUNTER -> Spec(topSpeed = 14f, pull = 10f, armour = 140f, bite = 18f, biteEvery = 0.45f, boost = 17f, boostSeconds = 2.2f,
+        wheelBase = 2.5f, wheelR = 0.5f, jawX = 2.4f, tailX = -2.1f, roofY = -1.4f, airSpin = 13f, boostBite = 2.4f)
     Kind.NIPPER -> Spec(topSpeed = 15f, pull = 13f, armour = 34f, bite = 10f, biteEvery = 1f,
         wheelBase = 1.5f, wheelR = 0.42f, jawX = 1.6f, tailX = -1.2f, roofY = -0.8f, bolts = 6)
     Kind.RAM -> Spec(topSpeed = 14f, pull = 10f, armour = 80f, bite = 18f, biteEvery = 1.2f,
@@ -43,6 +53,12 @@ fun specOf(kind: Kind) = when (kind) {
         wheelBase = 3.2f, wheelR = 0.6f, jawX = 2.6f, tailX = -2.8f, roofY = -1.7f, bolts = 22)
     Kind.MAGNET -> Spec(topSpeed = 14f, pull = 11f, armour = 55f, bite = 9f, biteEvery = 1.2f,
         wheelBase = 2f, wheelR = 0.5f, jawX = 1.9f, tailX = -1.7f, roofY = -1.6f, bolts = 16)
+    Kind.TORCH -> Spec(topSpeed = 14f, pull = 11f, armour = 60f, bite = 9f, biteEvery = 1.2f,
+        wheelBase = 2f, wheelR = 0.5f, jawX = 1.9f, tailX = -1.7f, roofY = -1.4f, bolts = 20, heat = 0f)
+    Kind.BUFFER -> Spec(topSpeed = 15f, pull = 13f, armour = 90f, bite = 8f, biteEvery = 1.8f,
+        wheelBase = 2.2f, wheelR = 0.55f, jawX = 2.1f, tailX = -1.9f, roofY = -1.2f, bolts = 20, shove = 8f)
+    Kind.SAPPER -> Spec(topSpeed = 9f, pull = 9f, armour = 80f, bite = 10f, biteEvery = 1.2f,
+        wheelBase = 2.4f, wheelR = 0.5f, jawX = 2.1f, tailX = -2f, roofY = -1.4f, bolts = 28)
 }
 
 private const val GRAVITY = 16f
@@ -50,6 +66,7 @@ private const val SPRING = 57f
 private const val DAMPING = 7f
 private const val MAX_SQUASH = 0.35f
 private const val GRIP = 1.6f
+private const val OIL_GRIP = 0.2f
 private const val BRAKE = 18f
 private const val INERTIA = 1.3f
 private const val HULL_SPRING = 160f
@@ -75,6 +92,13 @@ class Machine(val kind: Kind, val spec: Spec, var x: Float, track: Track) {
     var hurt = 0f
     /** A magnet dragging on the player right now. */
     var pulling = false
+    /** A torch about to blow flame, and one that is. */
+    var lighting = false
+    var firing = false
+    /** Seconds until a pour, a blast or a train can hurt it again. */
+    var spared = 0f
+    /** Seconds until a sapper drops its next charge. */
+    var loadWait = 1.5f
     var wheelTurn = 0f; private set
     val squash = FloatArray(2) // rear, front
     var airborne = false; private set
@@ -123,14 +147,16 @@ class Machine(val kind: Kind, val spec: Spec, var x: Float, track: Track) {
             if (depth > MAX_SQUASH) { x += nx * (depth - MAX_SQUASH); y += ny * (depth - MAX_SQUASH) }
             val wvx = vx - spin * oy; val wvy = vy + spin * ox
             val push = maxOf(0f, SPRING * minOf(depth, MAX_SQUASH) - DAMPING * (wvx * nx + wvy * ny))
-            val along = wvx * tx + wvy * ty
+            val patch = track.patchAt(x + ox)
+            val along = wvx * tx + wvy * ty - (patch?.speed ?: 0f)
             val drive = when {
                 throttle > 0f -> spec.pull * throttle * maxOf(0f, 1 - along / spec.topSpeed)
                 throttle < 0f && along > 0.5f -> BRAKE * throttle
                 throttle < 0f -> spec.pull * 0.6f * throttle * maxOf(0f, 1 + along / 5f)
                 else -> -0.4f * along
             } / 2
-            val grip = drive.coerceIn(-GRIP * push, GRIP * push)
+            val hold = GRIP * spec.grip * push * if (patch?.footing == Footing.OIL) OIL_GRIP else 1f
+            val grip = drive.coerceIn(-hold, hold)
             val fx = nx * push + tx * grip; val fy = ny * push + ty * grip
             ax += fx; ay += fy
             // Drive acts through a shortened lever, so gas lifts the nose a little without looping on the spot.
@@ -182,6 +208,7 @@ class Machine(val kind: Kind, val spec: Spec, var x: Float, track: Track) {
 
         steady = maxOf(0f, steady - dt)
         biteWait = maxOf(0f, biteWait - dt)
+        spared = maxOf(0f, spared - dt)
         snap = maxOf(0f, snap - dt * 5)
         hurt = maxOf(0f, hurt - dt * 4)
     }

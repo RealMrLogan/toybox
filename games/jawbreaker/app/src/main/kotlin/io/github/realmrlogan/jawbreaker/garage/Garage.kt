@@ -21,7 +21,8 @@ interface GarageStore {
     /** Losses in a row on a track. */
     fun losses(track: Int): Int
     fun setLosses(track: Int, losses: Int)
-    var hopperChosen: Boolean
+    /** The name of the chosen [Ride]; null before the player has chosen one. */
+    var ride: String?
     var muted: Boolean
 }
 
@@ -49,17 +50,25 @@ class Garage(private val store: GarageStore) {
     fun playerSpec(ride: Kind = Kind.BREAKER): Spec {
         val base = specOf(ride)
         return base.copy(
-            topSpeed = base.topSpeed + 0.7f * level(Part.ENGINE),
-            pull = base.pull + 0.8f * level(Part.ENGINE),
-            bite = base.bite + 5f * level(Part.JAW),
-            armour = base.armour + 25f * level(Part.ARMOUR),
-            boost = base.boost + 1f * level(Part.BOOST),
-            boostSeconds = base.boostSeconds + 0.4f * level(Part.BOOST),
+            topSpeed = base.topSpeed + 0.7f * gain(Part.ENGINE),
+            pull = base.pull + 0.8f * gain(Part.ENGINE),
+            bite = base.bite + 5f * gain(Part.JAW),
+            armour = base.armour + 25f * gain(Part.ARMOUR),
+            boost = base.boost + 1f * gain(Part.BOOST),
+            boostSeconds = base.boostSeconds + 0.4f * gain(Part.BOOST),
         )
     }
 
+    /** The first five levels count in full. The rest give less engine, so a finished machine still fits the tracks. */
+    private fun gain(part: Part): Float {
+        val level = level(part)
+        val late = maxOf(0, level - EARLY_LEVELS)
+        return minOf(level, EARLY_LEVELS) + late * if (part == Part.ENGINE) 0.4f else 1f
+    }
+
     companion object {
-        private val PRICES = intArrayOf(30, 60, 110, 180, 280)
+        private val PRICES = intArrayOf(30, 60, 110, 180, 280, 400, 540, 700, 880, 1100)
+        const val EARLY_LEVELS = 5
         val MAX_LEVEL = PRICES.size
     }
 }
