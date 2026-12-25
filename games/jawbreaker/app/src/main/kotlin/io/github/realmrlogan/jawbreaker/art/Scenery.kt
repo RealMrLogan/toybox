@@ -68,7 +68,7 @@ private fun lookOf(theme: Theme) = when (theme) {
 private fun colors(vararg argb: Long) = IntArray(argb.size) { argb[it].toInt() }
 
 /** What is behind and under the machines. The skyline is painted once into tiles that slide at two speeds. */
-class Scenery(private val w: Int, private val h: Int, private val theme: Theme = Theme.SCRAPYARD) {
+class Scenery(private val w: Int, private val h: Int, private val theme: Theme = Theme.SCRAPYARD, /** See [Sprite]. */ scale: Float = 0f) {
     private val look = lookOf(theme)
     private val sky = shaded().apply {
         shader = LinearGradient(0f, 0f, 0f, h * 0.85f, look.sky, floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
@@ -90,7 +90,8 @@ class Scenery(private val w: Int, private val h: Int, private val theme: Theme =
     })
     private val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG)
 
-    private val ground = Path()
+    private val soil = FloatArray(4 * (MOST_STEPS + 1))
+    private val crusts = FloatArray(4 * MOST_STEPS); private val rails = FloatArray(4 * MOST_STEPS); private val shines = FloatArray(4 * MOST_STEPS)
     private val dirt = solid(look.dirt)
     private val crust = line(Metal.SOOT, 0.42f).apply { strokeCap = Paint.Cap.BUTT }
     private val rail = line(look.rail, 0.2f).apply { strokeCap = Paint.Cap.BUTT }
@@ -98,15 +99,24 @@ class Scenery(private val w: Int, private val h: Int, private val theme: Theme =
     private val buried = look.buried.map(::solid)
     private val rivet = solid(Metal.STEEL)
     private val cogs = cog(0.8f, 10, 0.2f)
+    private val oldCogs = buried.map { p -> Sprite.round(0.85f, scale) { it.drawPath(cogs, p); it.drawCircle(0f, 0f, 0.3f, dirt) } }
     private val pole = line(Metal.IRON, 0.16f)
     private val flagA = solid(Metal.YELLOW); private val flagB = solid(Metal.SOOT)
 
     private fun tile(paint: (Canvas, Float, Float) -> Unit): Bitmap =
         Bitmap.createBitmap(tileW, h, Bitmap.Config.ARGB_8888).also { paint(Canvas(it), tileW.toFloat(), h.toFloat()) }
 
-    fun drawBackdrop(c: Canvas, cameraX: Float, metre: Float) {
+    /** Sky and sun don't move, so they are one picture without any see-through parts, which is the cheapest thing to fill a screen with. */
+    private val heaven: Bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also {
+        val c = Canvas(it)
         c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), sky)
         c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), sun)
+        it.setHasAlpha(false)
+        it.prepareToDraw()
+    }
+
+    fun drawBackdrop(c: Canvas, cameraX: Float, metre: Float) {
+        c.drawBitmap(heaven, 0f, 0f, null)
         slide(c, far, cameraX * metre * FAR_SPEED)
         slide(c, near, cameraX * metre * NEAR_SPEED)
     }
@@ -118,17 +128,17 @@ class Scenery(private val w: Int, private val h: Int, private val theme: Theme =
 
     /** In world metres, covering [left]..[right] down to [bottom]. */
     fun drawGround(c: Canvas, track: Track, left: Float, right: Float, bottom: Float) {
-        ground.rewind()
-        var x = floor(left / STEP) * STEP
-        ground.moveTo(x, track.groundY(x))
-        while (x < right + STEP) { x += STEP; ground.lineTo(x, track.groundY(x)) }
-        c.save()
-        c.translate(0f, 0.2f)
-        c.drawPath(ground, crust)
-        c.restore()
-        val end = x
-        ground.lineTo(end, bottom); ground.lineTo(floor(left / STEP) * STEP, bottom); ground.close()
-        c.drawPath(ground, dirt)
+        // A strip of triangles and batches of lines: a device draws those much faster than one path this wide that changes every frame.
+        val first = floor(left / STEP) * STEP
+        val n = minOf(MOST_STEPS, ((right - first) / STEP).toInt() + 2)
+        for (i in 0..n) {
+            val at = first + i * STEP; val y = track.groundY(at)
+            soil[4 * i] = at; soil[4 * i + 1] = y + 0.2f; soil[4 * i + 2] = at; soil[4 * i + 3] = bottom
+            if (i > 0) { segment(crusts, i - 1, at, y + 0.2f); segment(rails, i - 1, at, y + 0.12f); segment(shines, i - 1, at, y + 0.03f) }
+            if (i < n) { begin(crusts, i, at, y + 0.2f); begin(rails, i, at, y + 0.12f); begin(shines, i, at, y + 0.03f) }
+        }
+        c.drawLines(crusts, 0, 4 * n, crust)
+        c.drawVertices(Canvas.VertexMode.TRIANGLE_STRIP, 4 * (n + 1), soil, 0, null, 0, null, 0, null, 0, 0, dirt)
 
         // Scrap pressed into the ground, always the same piece at the same place.
         var i = floor(left / 2.2f).toInt() - 1
@@ -139,7 +149,7 @@ class Scenery(private val w: Int, private val h: Int, private val theme: Theme =
             val paint = buried[seed % 3]
             c.save(); c.translate(px, py); c.rotate((seed % 360).toFloat())
             when (seed % 4) {
-                0 -> { c.drawPath(cogs, paint); c.drawCircle(0f, 0f, 0.3f, dirt) }
+                0 -> oldCogs[seed % 3].draw(c)
                 1 -> c.drawRect(-1.1f, -0.16f, 1.1f, 0.16f, paint)
                 2 -> { c.drawCircle(0f, 0f, 0.62f, paint); c.drawCircle(0f, 0f, 0.32f, dirt) }
                 else -> c.drawRect(-0.6f, -0.5f, 0.6f, 0.5f, paint)
@@ -149,16 +159,15 @@ class Scenery(private val w: Int, private val h: Int, private val theme: Theme =
         }
 
         // Steel plating along the top, riveted every couple of metres.
-        x = floor(left / STEP) * STEP
-        while (x < right) {
-            val a = track.groundY(x); val b = track.groundY(x + STEP)
-            c.drawLine(x, a + 0.12f, x + STEP + 0.02f, b + 0.12f, rail)
-            c.drawLine(x, a + 0.03f, x + STEP + 0.02f, b + 0.03f, shine)
-            x += STEP
-        }
-        x = floor(left / 1.5f) * 1.5f
+        c.drawLines(rails, 0, 4 * n, rail)
+        c.drawLines(shines, 0, 4 * n, shine)
+        var x = floor(left / 1.5f) * 1.5f
         while (x < right) { c.drawCircle(x, track.groundY(x) + 0.13f, 0.055f, rivet); x += 1.5f }
     }
+
+    private fun begin(lines: FloatArray, i: Int, x: Float, y: Float) { lines[4 * i] = x; lines[4 * i + 1] = y }
+    /** Ends a little further on, so that there is no gap where two meet. */
+    private fun segment(lines: FloatArray, i: Int, x: Float, y: Float) { lines[4 * i + 2] = x + 0.02f; lines[4 * i + 3] = y }
 
     /** The finish: a gantry with a chequered sign. */
     fun drawFinish(c: Canvas, track: Track) {
@@ -433,5 +442,5 @@ class Scenery(private val w: Int, private val h: Int, private val theme: Theme =
         }
     }
 
-    private companion object { const val STEP = 0.5f }
+    private companion object { const val STEP = 0.5f; const val MOST_STEPS = 160 }
 }

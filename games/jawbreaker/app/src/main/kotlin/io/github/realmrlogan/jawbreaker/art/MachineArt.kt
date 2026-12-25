@@ -224,7 +224,7 @@ private fun shapeOf(kind: Kind) = when (kind) {
 private const val FULL_LOOK = 5
 
 /** Draws one kind of machine. [levels] makes the player's upgrades visible. Reuse one instance per kind. */
-class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Part, Int> = emptyMap(), coat: Coat = Coat.YELLOW) {
+class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Part, Int> = emptyMap(), coat: Coat = Coat.YELLOW, /** See [Sprite]. */ scale: Float = 0f) {
     private val shape = shapeOf(kind)
     val length = spec.jawX - spec.tailX
     private val jawLevel = minOf(levels[Part.JAW] ?: 0, FULL_LOOK + 2)
@@ -317,17 +317,8 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
 
         c.save(); c.translate(shape.chassis[0] + 1.7f, 0f)
         if (boosting) flame(c, time)
-        if (kind.isPlayers) nozzle(c)
         c.restore()
-        for (i in stacks.indices step 2) stack(c, stacks[i], stacks[i + 1] + shake * (i + 1))
-        bin?.let { b ->
-            for (i in 0 until 4) { // the load, poking out of the bin
-                c.save(); c.translate(-2.4f + i * 0.65f, -1.38f - (i % 2) * 0.12f); c.rotate(i * 37f)
-                c.drawPath(junk, if (i % 2 == 0) gun else steel); c.drawPath(junk, outline); c.drawCircle(0f, 0f, 0.14f, soot)
-                c.restore()
-            }
-            b.draw(c)
-        }
+        c.save(); c.translate(0f, shake * 2); back.draw(c); c.restore()
 
         // The furnace shows between the jaws as they open.
         val open = -(5f + 33f * jaw)
@@ -341,30 +332,14 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
         hot.alpha = (90 + 165 * jaw).toInt()
         c.drawCircle(shape.teethFrom - 0.05f, shape.lip - 0.12f - 0.12f * jaw, 0.13f + 0.1f * jaw, hot)
 
-        when (kind) {
-            Kind.MAGNET -> horseshoe(c)
-            Kind.TORCH -> burner(c)
-            Kind.ZAPPER -> coil(c)
-            Kind.PLOUGH -> tail(c)
-            Kind.SAPPER -> for (i in 0 until 3) charges.charge(c, -1.6f + i * 0.5f, -0.6f - (i % 2) * 0.1f, time)
-            else -> {}
-        }
-        c.drawPath(lowerTeeth, tooth); c.drawPath(lowerTeeth, outline)
-        lower.draw(c)
-        cab.draw(c)
-        c.drawPath(window, soot)
+        if (kind == Kind.SAPPER) for (i in 0 until 3) charges.charge(c, -1.6f + i * 0.5f, -0.6f - (i % 2) * 0.1f, time)
+        body.draw(c)
 
         c.save()
         c.translate(shape.hingeX, shape.hingeY); c.rotate(open)
-        c.drawPath(upperTeeth, tooth); c.drawPath(upperTeeth, outline)
-        upper.draw(c)
+        topJaw.draw(c)
         c.restore()
-
-        chassis.draw(c)
-        stripes?.let { c.drawPath(it, stripe) }
-        if (spikeLevel > 0 || kind == Kind.MAMMOTH) { c.drawPath(spikes, tooth); c.drawPath(spikes, outline) }
-        if (padded) { c.drawRoundRect(shape.chassis[0] - 0.14f, 0.1f, shape.chassis[0] + 0.12f, 0.5f, 0.1f, 0.1f, soot); c.drawRoundRect(shape.hingeX + 0.1f, 0.2f, shape.hingeX + 0.75f, 0.46f, 0.12f, 0.12f, soot); c.drawRoundRect(shape.hingeX + 0.16f, 0.25f, shape.hingeX + 0.69f, 0.34f, 0.05f, 0.05f, gun) }
-        for (p in armour) p.draw(c)
+        hull.draw(c)
 
         // Piston from the cab to the top jaw.
         val a = open * PI.toFloat() / 180
@@ -382,14 +357,14 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
         c.translate(shape.cogX, shape.cogY)
         c.drawCircle(0f, 0f, shape.cogR * 1.18f, soot)
         c.rotate(turnDeg * 0.7f)
-        c.drawPath(gear, steel); c.drawCircle(0f, 0f, shape.cogR * 0.42f, iron); c.drawCircle(0f, shape.cogR * 0.22f, shape.cogR * 0.12f, steel)
+        gearWheel.draw(c)
         c.restore()
 
         if (health < 0.7f) crackAt(c, shape.chassis[0] * 0.35f, -0.05f)
         if (health < 0.4f) { crackAt(c, shape.chassis[0] * 0.75f, 0.1f); crackAt(c, shape.hingeX - 0.5f, shape.hingeY - 0.2f) }
 
         if (kind == Kind.BUFFER) bumper(c, jaw)
-        if (kind == Kind.MAMMOTH) { c.drawPath(tusk, tuskEdge); c.drawPath(tusk, tuskBone) }
+        if (kind == Kind.MAMMOTH) tusks.draw(c)
         if (kind == Kind.VOLT) { c.drawLine(-1.45f, -0.35f, -1.45f, -0.95f, rodDark); c.drawCircle(-1.45f, -1.05f, 0.24f, soot); c.drawCircle(-1.45f, -1.05f, 0.17f, blue); volt.draw(c, -1.45f, -1.05f, -0.7f, -0.95f, time, 0.16f) }
         if (kind == Kind.LEAPER) coils(c, rear, front)
         if (kind == Kind.DRONE) rotors(c, time) else if (kind == Kind.DIGGER) crawler(c, turn, rear, front) else {
@@ -532,7 +507,7 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
         }
         for (k in 0..2) {
             c.save(); c.translate(-half + k * half, a + (b - a) * k / 2); c.rotate(turn * 57.3f)
-            c.drawPath(sprocket, steel); c.drawCircle(0f, 0f, 0.11f, soot); c.drawCircle(0.17f, 0f, 0.04f, soot)
+            sprockets.draw(c)
             c.restore()
         }
     }
@@ -552,16 +527,9 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
     }
 
     private fun wheel(c: Canvas, x: Float, y: Float, deg: Float) {
-        val r = spec.wheelR
         c.save()
         c.translate(x, y); c.rotate(deg)
-        c.drawPath(tyre, soot)
-        c.drawCircle(0f, 0f, r * 0.8f, iron)
-        c.drawCircle(0f, 0f, r * 0.6f, soot)
-        c.drawCircle(0f, 0f, r * 0.54f, steel)
-        c.drawCircle(0f, 0f, r * 0.44f, gun)
-        for (i in 0 until 5) { c.rotate(72f); c.drawCircle(r * 0.31f, 0f, r * 0.085f, steel) }
-        c.drawCircle(0f, 0f, r * 0.15f, steel)
+        roadWheel.draw(c)
         c.restore()
     }
 
@@ -570,4 +538,57 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
         c.drawLine(x + 0.12f, y - 0.02f, x - 0.02f, y + 0.08f, crack)
         c.drawLine(x - 0.02f, y + 0.08f, x + 0.14f, y + 0.24f, crack)
     }
+
+    // What never changes shape is painted once, in the order it lies on the machine.
+    private val back = Sprite(shape.chassis[0] - 0.9f, -2.3f, shape.hingeX + 0.6f, 0.6f, scale) { c ->
+        if (kind.isPlayers) { c.save(); c.translate(shape.chassis[0] + 1.7f, 0f); nozzle(c); c.restore() }
+        for (i in stacks.indices step 2) stack(c, stacks[i], stacks[i + 1])
+        bin?.let { b ->
+            for (i in 0 until 4) { // the load, poking out of the bin
+                c.save(); c.translate(-2.4f + i * 0.65f, -1.38f - (i % 2) * 0.12f); c.rotate(i * 37f)
+                c.drawPath(junk, if (i % 2 == 0) gun else steel); c.drawPath(junk, outline); c.drawCircle(0f, 0f, 0.14f, soot)
+                c.restore()
+            }
+            b.draw(c)
+        }
+    }
+    private val body = Sprite(shape.chassis[0] - 1f, -2.1f, shape.lower.max() + 0.2f, 0.7f, scale) { c ->
+        when (kind) {
+            Kind.MAGNET -> horseshoe(c)
+            Kind.TORCH -> burner(c)
+            Kind.ZAPPER -> coil(c)
+            Kind.PLOUGH -> tail(c)
+            else -> {}
+        }
+        c.drawPath(lowerTeeth, tooth); c.drawPath(lowerTeeth, outline)
+        lower.draw(c)
+        cab.draw(c)
+        c.drawPath(window, soot)
+    }
+    private val topJaw = Sprite(-0.4f, -0.9f, shape.upper.max() + 0.3f, 1f, scale) { c ->
+        c.drawPath(upperTeeth, tooth); c.drawPath(upperTeeth, outline)
+        upper.draw(c)
+    }
+    private val hull = Sprite(shape.chassis[0] - 0.3f, -1.1f, shape.hingeX + 1f, 0.8f, scale) { c ->
+        chassis.draw(c)
+        stripes?.let { c.drawPath(it, stripe) }
+        if (spikeLevel > 0 || kind == Kind.MAMMOTH) { c.drawPath(spikes, tooth); c.drawPath(spikes, outline) }
+        if (padded) { c.drawRoundRect(shape.chassis[0] - 0.14f, 0.1f, shape.chassis[0] + 0.12f, 0.5f, 0.1f, 0.1f, soot); c.drawRoundRect(shape.hingeX + 0.1f, 0.2f, shape.hingeX + 0.75f, 0.46f, 0.12f, 0.12f, soot); c.drawRoundRect(shape.hingeX + 0.16f, 0.25f, shape.hingeX + 0.69f, 0.34f, 0.05f, 0.05f, gun) }
+        for (p in armour) p.draw(c)
+    }
+    private val gearWheel = Sprite.round(shape.cogR * 1.1f, scale) { c ->
+        c.drawPath(gear, steel); c.drawCircle(0f, 0f, shape.cogR * 0.42f, iron); c.drawCircle(0f, shape.cogR * 0.22f, shape.cogR * 0.12f, steel)
+    }
+    private val roadWheel = Sprite.round(spec.wheelR * 1.06f, scale) { c ->
+        val r = spec.wheelR
+        c.drawPath(tyre, soot)
+        c.drawCircle(0f, 0f, r * 0.8f, iron)
+        c.drawCircle(0f, 0f, r * 0.6f, soot)
+        c.drawCircle(0f, 0f, r * 0.54f, steel)
+        c.drawCircle(0f, 0f, r * 0.44f, gun)
+        for (i in 0 until 5) { c.rotate(72f); c.drawCircle(r * 0.31f, 0f, r * 0.085f, steel) }
+        c.drawCircle(0f, 0f, r * 0.15f, steel)
+    }
+    private val sprockets = Sprite.round(0.33f, if (kind == Kind.DIGGER) scale else 0f) { c -> c.drawPath(sprocket, steel); c.drawCircle(0f, 0f, 0.11f, soot); c.drawCircle(0.17f, 0f, 0.04f, soot) }
+    private val tusks = Sprite(1f, -0.6f, 3.2f, 0.8f, if (kind == Kind.MAMMOTH) scale else 0f) { c -> c.drawPath(tusk, tuskEdge); c.drawPath(tusk, tuskBone) }
 }
