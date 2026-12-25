@@ -1,6 +1,13 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Merged into every game, so that exitToToybox can find the store. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Merged into every game, so that exitToToybox and the save keeper can find the store. -->
     <queries>
         <package android:name="io.github.realmrlogan.toybox" />
     </queries>
+    <application>
+        <!-- Lets Toybox keep the game's save when the game is deleted, and clear it. It checks every caller's signature:
+             a permission wouldn't be granted to games installed before the Toybox that declares it. -->
+        <provider android:name=".saves.SaveProvider" android:authorities="${applicationId}.saves"
+            android:exported="true" tools:ignore="ExportedContentProvider" />
+    </application>
 </manifest>

@@ -33,6 +33,8 @@ class StoreTest {
     private var online = true
     private var downloadFails = false
     private var onDevice = listOf<InstalledApp>()
+    private var archives = true
+    private val saves = FakeSaves()
     private val memory = FakeMemory()
     private val events = StoreEvents { it.run() }
 
@@ -54,13 +56,14 @@ class StoreTest {
                 override fun hasUsageAccess() = false
             },
             packages = object : Packages {
-                override val canArchive = true
+                override val canArchive get() = archives
                 override fun install(pkg: String, apk: File, unarchiveId: Int?) { log += "install $pkg" + (unarchiveId?.let { " #$it" } ?: "") }
                 override fun uninstall(pkg: String) { log += "uninstall $pkg" }
                 override fun archive(pkg: String) { log += "archive $pkg" }
                 override fun requestUnarchive(pkg: String) { log += "unarchive $pkg" }
                 override fun reportUnarchival(unarchiveId: Int, result: Unarchival) { log += "report #$unarchiveId $result" }
             },
+            saves = saves,
             memory = memory,
             notifications = object : Notifications {
                 override fun newGames(names: List<String>) { log += "notify new $names" }
@@ -202,6 +205,103 @@ class StoreTest {
     @Test fun `putting away archives where Android can`() {
         store.putAway("a.game")
         assertEquals(listOf("archive a.game"), log)
+    }
+
+    private fun removed(pkg: String, status: InstallStatus) = store.onStatus(Operation.UNINSTALL, pkg, status, null, null)
+
+    @Test fun `without archiving, a game goes only once its save is kept`() {
+        archives = false
+        saves.inGame["a.game"] = "level 9"
+        store.putAway("a.game")
+        removed("a.game", InstallStatus.SUCCESS)
+        assertEquals("level 9", saves.copies["a.game"])
+        assertEquals("uninstall a.game", log.first())
+    }
+
+    @Test fun `a game whose save can't be kept stays`() {
+        archives = false
+        saves.inGame["a.game"] = "level 9"
+        saves.broken = true
+        store.putAway("a.game")
+        assertEquals(emptyList<String>(), log)
+        assertEquals("Couldn't keep its progress, so a.game is still here. Try again.", events.message)
+    }
+
+    @Test fun `a game too old to hand over its save can still be removed`() {
+        archives = false
+        store.putAway("old.game")
+        assertEquals(listOf("uninstall old.game"), log)
+    }
+
+    @Test fun `removing a game with its save forgets the save only when the game is gone`() {
+        saves.copies["a.game"] = "level 9"
+        store.putAway("a.game", keepSave = false)
+        assertEquals(listOf("uninstall a.game"), log)
+        removed("a.game", InstallStatus.ABORTED)
+        assertEquals("level 9", saves.copies["a.game"])
+        removed("a.game", InstallStatus.SUCCESS) // a later removal, that didn't ask for the save to go
+        assertEquals("level 9", saves.copies["a.game"])
+
+        store.putAway("a.game", keepSave = false)
+        removed("a.game", InstallStatus.SUCCESS)
+        assertNull(saves.copies["a.game"])
+    }
+
+    @Test fun `clearing forgets the save in the game and the store's copy, and touches no other game`() {
+        onDevice = listOf(installed("a.game"), installed("b.game"))
+        listOf(saves.inGame, saves.copies).forEach { it["a.game"] = "level 9"; it["b.game"] = "level 3" }
+        store.clearSave("a.game")
+        assertEquals(mapOf("b.game" to "level 3"), saves.inGame)
+        assertEquals(mapOf("b.game" to "level 3"), saves.copies)
+        assertEquals("Save data cleared for a.game.", events.message)
+    }
+
+    @Test fun `when the game can't clear its save, nothing is cleared and it says so`() {
+        onDevice = listOf(installed("a.game"))
+        saves.inGame["a.game"] = "level 9"
+        saves.copies["a.game"] = "level 9"
+        saves.broken = true
+        store.clearSave("a.game")
+        assertEquals("level 9", saves.copies["a.game"])
+        assertEquals("Couldn't clear the save data. Update a.game and try again.", events.message)
+    }
+
+    @Test fun `clearing the save of a game that isn't installed forgets the copy`() {
+        saves.copies["a.game"] = "level 9"
+        store.clearSave("a.game")
+        assertNull(saves.copies["a.game"])
+    }
+
+    @Test fun `clearing the save of an archived game removes the game, once Android has asked`() {
+        onDevice = listOf(installed("a.game").copy(archived = true))
+        saves.copies["a.game"] = "level 9"
+        store.clearSave("a.game")
+        assertEquals(listOf("uninstall a.game"), log)
+        assertEquals("level 9", saves.copies["a.game"])
+        removed("a.game", InstallStatus.SUCCESS)
+        assertNull(saves.copies["a.game"])
+    }
+
+    @Test fun `background sync keeps the saves it has no copy of, even offline`() {
+        online = false
+        onDevice = listOf("a.game", "b.game").map { installed(it).copy(handsOverSave = true) } + installed("old.game")
+        saves.inGame["a.game"] = "level 9"
+        saves.inGame["b.game"] = "level 3"
+        saves.copies["b.game"] = "level 2" // b.game hands its own over when it's left
+        store.backgroundSync()
+        assertEquals(mapOf("a.game" to "level 9", "b.game" to "level 2"), saves.copies)
+    }
+
+    /** Games hand over what is in [inGame]; one that isn't there is too old to. */
+    private class FakeSaves : Saves {
+        val inGame = mutableMapOf<String, String>()
+        val copies = mutableMapOf<String, String>()
+        var broken = false
+        override fun kept(pkg: String) = pkg in copies
+        override fun forget(pkg: String) { copies -= pkg }
+        override fun handsOver(pkg: String) = pkg in inGame
+        override fun collect(pkg: String) = (!broken && pkg in inGame).also { if (it) copies[pkg] = inGame.getValue(pkg) }
+        override fun clearInGame(pkg: String) = !broken && inGame.remove(pkg) != null
     }
 
     private class FakePrompt : Prompt {

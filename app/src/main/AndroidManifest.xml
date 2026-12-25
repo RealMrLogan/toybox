@@ -33,6 +33,10 @@
                 <action android:name="android.intent.action.UNARCHIVE_PACKAGE" />
             </intent-filter>
         </receiver>
+        <!-- Games hand their saves over here. It checks every caller's signature: a permission wouldn't be granted to
+             games installed before the Toybox that declares it. -->
+        <provider android:name=".system.SavesProvider" android:authorities="io.github.realmrlogan.toybox.saves"
+            android:exported="true" tools:ignore="ExportedContentProvider" />
         <service android:name=".system.SyncJob" android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>

@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       game:
-        description: Release this game even if it hasn't changed (a folder under games/)
+        description: Release this game even if it hasn't changed (a folder under games/), or "all" of them after a change to gamekit
         type: string
 
 concurrency:

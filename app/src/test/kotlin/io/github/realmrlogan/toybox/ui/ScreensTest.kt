@@ -1,10 +1,13 @@
 package io.github.realmrlogan.toybox.ui
 
 import android.app.Activity
+import android.app.Dialog
 import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageInfo
+import android.content.pm.ProviderInfo
+import android.content.pm.Signature
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -13,6 +16,7 @@ import android.view.ViewGroup
 import android.widget.ScrollView
 import android.widget.TextView
 import io.github.realmrlogan.toybox.Toybox
+import io.github.realmrlogan.toybox.device.KeptSaves
 import io.github.realmrlogan.toybox.device.sha256Hex
 import io.github.realmrlogan.toybox.store.Store
 import org.json.JSONArray
@@ -33,6 +37,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowLooper
+import org.robolectric.shadows.ShadowToast
 import java.io.File
 import java.util.concurrent.TimeUnit
 
@@ -231,17 +236,85 @@ class ScreensTest {
         store.picture("missing-icon", whole = true)
     }
 
-    @Test fun `removing a game says that its progress goes on older Android`() {
-        val page = Robolectric.buildActivity(GameActivity::class.java, GameActivity.intent(app, updating)).setup().get()
-        settle()
-        page.window.decorView.all().first { it.contentDescription?.startsWith("Remove game") == true }.performClick()
+    /** As if the installed Flapjack is new enough to hand over its save. */
+    private fun handsOverItsSave() {
+        val provider = ComponentName(updating, "SaveProvider")
+        shadowOf(app.packageManager).addOrUpdateProvider(ProviderInfo().apply {
+            packageName = updating; name = provider.className; authority = "$updating.saves"
+        })
+        for (signed in listOf(updating, app.packageName)) {
+            @Suppress("DEPRECATION")
+            shadowOf(app.packageManager).getInternalMutablePackageInfo(signed).signatures = arrayOf(Signature("abcd"))
+        }
+    }
+
+    private fun openPage(game: String): GameActivity =
+        Robolectric.buildActivity(GameActivity::class.java, GameActivity.intent(app, "$pkg.$game")).setup().get().also { settle() }
+
+    private fun Activity.row(label: String) = window.decorView.all().firstOrNull { it.contentDescription?.startsWith(label) == true }
+
+    /** The dialog that pressing the row opens, with its picture kept. */
+    private fun Activity.press(label: String): Dialog {
+        row(label)!!.performClick()
         ShadowLooper.idleMainLooper()
-        val dialog = ShadowDialog.getLatestDialog()
-        assertTrue(dialog.window!!.decorView.all().filterIsInstance<TextView>().any { it.text.contains("will be deleted") })
-        val view = dialog.window!!.decorView
+        return ShadowDialog.getLatestDialog()
+    }
+
+    private fun Dialog.view(says: String) = window!!.decorView.all().first { it.contentDescription == says }
+    private fun Dialog.has(words: String) = window!!.decorView.all().filterIsInstance<TextView>().any { it.text.contains(words) }
+    private fun Dialog.picture(name: String) {
+        val view = window!!.decorView
         val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(bitmap))
-        File("build/screens/remove.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        File("build/screens").mkdirs()
+        File("build/screens/$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test fun `a game that can't hand over its save says that its progress goes`() {
+        val page = openPage("flapjack")
+        assertNull(page.row("Clear save data"))
+        val dialog = page.press("Remove game")
+        assertTrue(dialog.has("will be deleted"))
+        dialog.picture("remove-old-game")
+    }
+
+    @Test fun `removing a game keeps its save unless the switch is turned off`() {
+        handsOverItsSave()
+        val page = openPage("flapjack")
+        page.picture("page-manage", whole = true)
+        val dialog = page.press("Remove game")
+        assertTrue(dialog.has("comes back"))
+        dialog.picture("remove-keep")
+        dialog.view("Keep save data").performClick()
+        ShadowLooper.idleMainLooper()
+        assertTrue(dialog.has("deleted for good"))
+        dialog.picture("remove-delete")
+    }
+
+    @Test fun `clearing asks first, and saying no keeps the save`() {
+        handsOverItsSave()
+        app.keptSaves.write(updating, KeptSaves.Copy("level 9", 1))
+        val dialog = openPage("flapjack").press("Clear save data")
+        assertTrue(dialog.has("deleted for good"))
+        dialog.picture("clear")
+        dialog.view("Keep it").performClick()
+        settle()
+        assertTrue(app.keptSaves.has(updating))
+    }
+
+    @Test fun `a game that isn't here says its progress will come back, until that is cleared`() {
+        app.keptSaves.write("$pkg.waddlemore", KeptSaves.Copy("level 9", 1))
+        val page = openPage("waddlemore")
+        goOnline()
+        page.picture("page-kept", whole = true)
+        assertTrue(page.window.decorView.all().filterIsInstance<TextView>().any { it.text == "Your progress will come back." })
+        page.press("Clear save data").view("Clear save data").performClick()
+        val deadline = System.currentTimeMillis() + 20_000
+        while (app.keptSaves.has("$pkg.waddlemore") && System.currentTimeMillis() < deadline) Thread.sleep(20)
+        settle()
+        assertFalse(app.keptSaves.has("$pkg.waddlemore"))
+        assertEquals("Save data cleared for Waddlemore.", ShadowToast.getTextOfLatestToast())
+        assertNull(page.row("Clear save data"))
     }
 
     @Test @Config(sdk = [35]) fun `removed games keep their place in the library`() {

@@ -11,9 +11,10 @@ import android.os.Build
 import android.os.Process
 import io.github.realmrlogan.toybox.library.InstalledApp
 import io.github.realmrlogan.toybox.store.Apps
+import io.github.realmrlogan.toybox.store.Saves
 
 /** What is on the device: the catalog's games, plus any game this store installed that left the catalog. */
-class DeviceApps(private val context: Context, private val prefs: StorePrefs) : Apps {
+class DeviceApps(private val context: Context, private val prefs: StorePrefs, private val saves: Saves) : Apps {
     private val pm = context.packageManager
     private val self = context.packageName
 
@@ -34,6 +35,7 @@ class DeviceApps(private val context: Context, private val prefs: StorePrefs) : 
                     versionCode = info.longVersionCode,
                     archived = isArchived(info),
                     lastUsed = maxOf(usage[pkg] ?: 0L, prefs.lastLaunch(pkg), info.firstInstallTime),
+                    handsOverSave = !isArchived(info) && saves.handsOver(pkg),
                 )
             }
     }

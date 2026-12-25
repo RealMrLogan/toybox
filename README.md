@@ -4,7 +4,8 @@ A sideloaded Android store and launcher for a curated set of games, and the game
 
 - Package: `io.github.realmrlogan.toybox`. Kotlin with plain platform Views, no AndroidX. minSdk 30 (Android 11, so Fire tablets on Fire OS 8 work).
 - Installs and removals ask the user to confirm. Updates to games Toybox installed happen silently on Android 12+ (Android 11 asks for each one), both while the store is open and from a background job that runs while the device is idle. A game can't be opened from Toybox while it updates: its icon is greyed under a progress ring until Android has installed the update, or it failed or was cancelled.
-- Removing a game archives it on Android 15+ (its progress is kept, and Android shows a confirm dialog), and removes it on Android 11–14 (its progress is lost, and the dialog says so).
+- Removing a game keeps its save data unless the player turns that off. Android 15+ archives the game; Android 11–14 deletes it, after Toybox has taken a copy of the save. Android asks to confirm.
+- Each game hands Toybox a copy of its save whenever it's left, and takes it back once after being installed again, so progress also survives deleting a game from the home screen. "Clear save data" on a game's page deletes the save in the game and the copy, after a confirmation. How it works: [docs/game-conventions.md](docs/game-conventions.md#saved-progress).
 
 ## Build
 
@@ -49,8 +50,8 @@ At the repo root: `app/` (the store), `games/` (the games), `gamekit/` (code the
 - `catalog/` (Kotlin): parses and validates `index.json` (the trust boundary).
 - `library/`: pure policy. `arrangeShelf` sorts the catalog and the device into My games, Put away, Get games, Tidy and Updates. `planSync` decides what a background sync does.
 - `store/`: use cases (refresh, get, update, put away, bring back, sync), `StoreEvents` for screens, and `Ports.kt`: the interfaces the store needs from the device.
-- `device/`: Android adapters implementing those ports: HTTP downloads with sha256 checks, catalog and image caches, installed apps and usage, PackageInstaller, notifications, prefs.
-- `system/`: Android entry points: install and unarchive receivers, and the periodic `SyncJob`.
+- `device/`: Android adapters implementing those ports: HTTP downloads with sha256 checks, catalog and image caches, installed apps and usage, the games' saves, PackageInstaller, notifications, prefs.
+- `system/`: Android entry points: install and unarchive receivers, the provider games hand their saves to, and the periodic `SyncJob`.
 - `ui/`: the home screen (`StoreActivity`, with one file per tab), the game page, the remove dialog, and the look: colours, type and buttons in `Look.kt`, game icons in `GameIcon.kt`, tiles and cards in `Cards.kt`. The font is Rubik, under the OFL in `assets/fonts/`.
   `ScreensTest` opens every screen at phone and tablet sizes with the real games and saves pictures in `app/build/screens`.
 - `Toybox.kt`: the composition root.

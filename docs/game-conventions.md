@@ -129,6 +129,14 @@ If nobody has tried the game on a real tablet yet, say so in the pull request.
 - Something missing or unreadable means "not earned yet", never a crash.
 - Debug builds install as another app, with their own progress.
 
+Deleting a game doesn't lose its progress, and the game does nothing for it. `SaveProvider` in `gamekit` is merged into every game:
+
+- Each time a screen of the game stops, it sends Toybox a copy of all the game's `SharedPreferences`. Toybox keeps the last one, also when the game is gone. **Only `SharedPreferences` are kept**, so don't save progress in files of your own.
+- The first time a new install starts, before the game reads anything, it asks Toybox for the copy and puts it back. This happens once, and never replaces progress made in the same install.
+- "Clear save data" in Toybox empties the game's `SharedPreferences` and closes the game.
+- Both sides check that the other is signed with Toybox's key. Without Toybox, or with one too old to keep saves, the game plays as before.
+- The provider names, the call names and the format in `SaveText` are shared between apps that update at different times. Only ever add to them.
+
 ## Code and tests
 
 - Kotlin with plain platform Views. No AndroidX and no game engine: the games stay small and quick to open. Ask before adding a library.
