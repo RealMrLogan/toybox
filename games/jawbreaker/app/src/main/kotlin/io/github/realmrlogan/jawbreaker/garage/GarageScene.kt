@@ -28,7 +28,7 @@ class GarageScene(
 ) {
     private val u = minOf(h / 380f, w / 720f)
     private var art = machine()
-    private fun machine() = MachineArt(career.ride, garage.playerSpec(career.ride), garage.levels())
+    private fun machine() = MachineArt(career.ride.kind, garage.playerSpec(career.ride.kind), garage.levels())
     private var time = 0f
     private var chomp = 0f
 
@@ -54,12 +54,13 @@ class GarageScene(
     private val yellow = Panel(Metal.YELLOW, Metal.YELLOW_DARK)
     private val dull = Panel(Metal.GUN, Metal.GUN)
     private val steel = Panel(Metal.STEEL_LIGHT, Metal.STEEL)
-    private val star = starShape(); private val starPaint = solid(Metal.YELLOW)
+    private val star = starShape(); private val starPaint = solid(Metal.YELLOW); private val starEdge = line(Metal.SOOT, 0.3f)
     private val dark = Panel(Metal.IRON, Metal.SOOT)
     private val lampOn = solid(Metal.GLOW); private val lampOff = solid(Metal.SOOT)
     private val title = text(Metal.YELLOW); private val white = text(Metal.STEEL_LIGHT)
     private val name = text(Metal.STEEL_LIGHT, android.graphics.Paint.Align.LEFT)
     private val hint = text(0xFFB9C2CA.toInt(), android.graphics.Paint.Align.LEFT)
+    private val perk = text(0xFFB9C2CA.toInt())
     private val ink = text(Metal.SOOT)
     private val bolt = BoltIcon()
     private val lamp = solid(fade(Metal.GLOW, 0.1f))
@@ -89,6 +90,8 @@ class GarageScene(
         wallCog(c, split * 0.78f - 88 * u, h * 0.3f + 34 * u, 36 * u, -time * 24 + 9)
 
         c.label("Jawbreaker", split * 0.5f, 40 * u, 44 * u, title)
+        c.label(career.ride.title, split * 0.5f, 78 * u, 22 * u, white)
+        c.label(career.ride.perk, split * 0.5f, 99 * u, 15 * u, perk)
 
         // The machine on its lift, idling, under a work lamp.
         val s = minOf(split / 5.4f, h / 6.4f); val floor = h - 118 * u
@@ -100,7 +103,8 @@ class GarageScene(
         r.set(split * 0.48f - 2.2f * s, floor, split * 0.48f + 2.2f * s, floor + 13 * u)
         lift.draw(c, r, u, bolts = false)
         c.save()
-        c.translate(split * 0.47f, floor - 1.05f * s); c.scale(s, s)
+        val fit = minOf(1f, 4.3f / art.length) // the longest machine still fits the lift
+        c.translate(split * 0.47f, floor - 1.05f * s * fit); c.scale(s * fit, s * fit)
         val yawn = maxOf(0f, sin(time * 1.3f)) * 0.6f + 0.15f
         art.draw(c, if (chomp > 0f) kotlin.math.abs(sin(chomp * 9)) else yawn, 0f, 0f, 0f, 1f, 0f, time, false, false)
         c.restore()
@@ -108,14 +112,14 @@ class GarageScene(
         yellow.draw(c, drive, u)
         c.label("Drive", drive.centerX(), drive.centerY(), 32 * u, ink)
 
-        // The other machine: swap to it, or see how many stars it still needs.
-        (if (career.hopperOpen) steel else dull).draw(c, swap, u, bolts = false)
-        if (career.hopperOpen) {
-            c.label("Swap", swap.centerX(), swap.centerY(), 22 * u, ink)
-        } else {
-            c.label("Hopper", swap.centerX(), swap.top + 18 * u, 17 * u, white)
-            c.save(); c.translate(swap.left + 20 * u, swap.top + 39 * u); c.scale(9 * u, 9 * u); c.drawPath(star, starPaint); c.restore()
-            c.label("${career.totalStars}/${Career.HOPPER_STARS}", swap.centerX() + 11 * u, swap.top + 39 * u, 17 * u, white)
+        // Swap to the next machine, and see how many stars the one after needs.
+        val next = career.nextRide
+        val paint = if (career.canSwap) ink else white
+        (if (career.canSwap) steel else dull).draw(c, swap, u, bolts = false)
+        c.label(if (career.canSwap) "Swap" else next!!.title, swap.centerX(), if (next == null) swap.centerY() else swap.top + 18 * u, (if (next == null) 22 else 18) * u, paint)
+        if (next != null) {
+            c.save(); c.translate(swap.left + 18 * u, swap.top + 39 * u); c.scale(9 * u, 9 * u); c.drawPath(star, starEdge); c.drawPath(star, starPaint); c.restore()
+            c.label("${career.totalStars}/${next.stars}", swap.centerX() + 12 * u, swap.top + 39 * u, 17 * u, paint)
         }
         dark.draw(c, sound, u, bolts = false)
         c.label(if (soundOn()) "Sound on" else "Sound off", sound.centerX(), sound.centerY(), 19 * u, white)
@@ -140,9 +144,9 @@ class GarageScene(
         c.label(p.title, at.left + 24 * u, at.top + at.height() * 0.32f, 23 * u, name)
         c.label(p.hint, at.left + 24 * u, at.top + at.height() * 0.7f, 15 * u, hint)
         for (i in 0 until Garage.MAX_LEVEL) { // a lamp for each level fitted
-            val x = buy.left - 20 * u - (Garage.MAX_LEVEL - 1 - i) * 17 * u
-            c.drawCircle(x, at.top + at.height() * 0.32f, 7 * u, lampOff)
-            if (i < level) c.drawCircle(x, at.top + at.height() * 0.32f, 5 * u, lampOn)
+            val x = buy.left - 16 * u - (Garage.MAX_LEVEL - 1 - i) * 12.5f * u
+            c.drawCircle(x, at.top + at.height() * 0.32f, 5.5f * u, lampOff)
+            if (i < level) c.drawCircle(x, at.top + at.height() * 0.32f, 4 * u, lampOn)
         }
         val price = garage.price(p)
         val can = garage.canBuy(p)

@@ -3,7 +3,8 @@ package io.github.realmrlogan.jawbreaker.run
 import android.graphics.Canvas
 import android.graphics.RectF
 import io.github.realmrlogan.jawbreaker.art.BoltIcon
-import io.github.realmrlogan.jawbreaker.art.CrusherArt
+import io.github.realmrlogan.jawbreaker.art.BossArt
+import io.github.realmrlogan.jawbreaker.art.HazardArt
 import io.github.realmrlogan.jawbreaker.art.Metal
 import io.github.realmrlogan.jawbreaker.art.MachineArt
 import io.github.realmrlogan.jawbreaker.art.Panel
@@ -52,10 +53,11 @@ class RunScene(
     /** Size unit of the controls: grows with the screen, but no more than thumbs need. */
     private val u = minOf(h / 380f, 1.5f * density)
     private val metre = h / VIEW_H
-    private val scenery = Scenery(w, h)
+    private val scenery = Scenery(w, h, run.track.theme)
     private val art = (run.track.waves.flatMap { it.kinds.toList() } + run.player.kind).distinct()
         .associateWith { MachineArt(it, if (it.isPlayers) run.player.spec else specOf(it), if (it.isPlayers) levels else emptyMap()) }
-    private val bossArt = run.boss?.let { CrusherArt() }
+    private val bossArt = run.boss?.let(BossArt::of)
+    private val hazards = HazardArt()
 
     /** Set when the run is over and its rewards are known. */
     var outcome: Outcome? = null
@@ -152,7 +154,7 @@ class RunScene(
     fun advance(dt: Float) {
         time += dt
         if (run.over) sinceOver += dt
-        for (e in run.events) { show(e); onEvent(e) }
+        for (i in run.events.indices) { show(run.events[i]); onEvent(run.events[i]) }
         run.events.clear()
         val p = run.player
         val aheadX = p.x + p.vx * 0.28f
@@ -202,13 +204,17 @@ class RunScene(
             Effect.WRECKED -> { wreck(e.x, e.y, run.player.kind); shake = 1f }
             Effect.CLANG -> { sparks(e.x, e.y, 5); say("Clang! Wait for it") }
             Effect.SLAM -> { repeat(8) { smoke(e.x + rnd(1.8f), e.y, rnd(5f), 0.8f) }; shake = 0.9f }
-            Effect.PISTON -> { wreck(e.x, e.y - 1, Kind.RAM); sparks(e.x, e.y - 1, 14); say("Piston broken!"); shake = 0.9f }
+            Effect.PART -> { wreck(e.x, e.y - 1, Kind.RAM); sparks(e.x, e.y - 1, 14); say(run.boss?.broken ?: ""); shake = 0.9f }
             Effect.BOSS_DOWN -> {
                 for (k in 0 until 4) { wreck(e.x + rnd(3f), e.y - 1.5f * k, Kind.RAM); add(Bit.BLAST, e.x + rnd(3f), e.y - 1.5f * k, 0f, 0f, 0.5f, 0) }
                 repeat(16) { add(Bit.BOLT, e.x, e.y - 3, rnd(8f), -5 + rnd(5f), 0.9f, 0) }
-                say("Crushed the Crusher!"); shake = 1.2f
+                say(run.boss?.downed ?: ""); shake = 1.2f
             }
-            Effect.CHASER, Effect.MINE, Effect.RAISE, Effect.FINISH -> {}
+            Effect.BURN -> { repeat(3) { add(Bit.SPARK, e.x + rnd(1f), e.y, rnd(3f), -5 + rnd(2f), 0.4f, 0) }; smoke(e.x + rnd(0.8f), e.y - 0.5f, run.player.vx * 0.6f, 0.6f); shake = maxOf(shake, 0.2f) }
+            Effect.SPLASH -> { sparks(e.x, e.y, 12); shake = maxOf(shake, 0.35f) }
+            Effect.STEAM -> repeat(4) { smoke(e.x + rnd(0.6f), e.y, rnd(2f), 0.8f) }
+            Effect.CLANG_BACK -> { sparks(e.x, e.y, 10); say("Return to sender!"); shake = maxOf(shake, 0.4f) }
+            Effect.CHASER, Effect.MINE, Effect.RAISE, Effect.LOB, Effect.HORN, Effect.FINISH -> {}
         }
     }
 
@@ -217,7 +223,7 @@ class RunScene(
     private fun sparks(x: Float, y: Float, n: Int) = repeat(n) { add(Bit.SPARK, x, y, run.player.vx * 0.5f + rnd(9f), -3 + rnd(6f), 0.35f, 0) }
     private fun smoke(x: Float, y: Float, vx: Float, size: Float) = add(Bit.SMOKE, x, y, vx, -1.5f, size, 0)
     private fun wreck(x: Float, y: Float, kind: Kind) {
-        val main = when (kind) { Kind.BREAKER, Kind.HOPPER -> Metal.YELLOW; Kind.RAM -> Metal.GUN_LIGHT; else -> Metal.RUST }
+        val main = when (kind) { Kind.RAM, Kind.BUFFER -> Metal.GUN_LIGHT; else -> if (kind.isPlayers) Metal.YELLOW else Metal.RUST }
         repeat(16) { add(Bit.SCRAP, x + rnd(1f), y + rnd(0.5f), run.player.vx * 0.7f + rnd(7f), -6 + rnd(5f), 1.5f, if (it % 2 == 0) main else Metal.STEEL) }
         repeat(6) { smoke(x + rnd(1f), y, 3 + rnd(3f), 1f) }
     }
@@ -239,6 +245,8 @@ class RunScene(
         if (run.boss == null && abs(run.track.finishX - camX) < w / metre + 4) scenery.drawFinish(c, run.track)
         particles(c, Bit.SMOKE)
         scenery.drawGround(c, run.track, left - 1, right + 1, top + VIEW_H + 1)
+        hazards.patches(c, run.track, left - 1, right + 1, run.time)
+        for (f in run.track.fixtures) if (f.x > left - 4 && f.x < right + 4) hazards.behind(c, f, run.track, run.time)
         for (i in run.boltTaken.indices) {
             val x = run.track.boltX[i]
             if (!run.boltTaken[i] && x > left - 1 && x < right + 1) bolt.draw(c, x, run.track.boltY[i] + 0.1f * sin(time * 4 + i), 0.34f, 20 * sin(time * 2 + i))
@@ -247,10 +255,13 @@ class RunScene(
             c.drawCircle(m.x, m.y, 0.34f, mineBody); c.drawRect(m.x - 0.45f, m.y - 0.02f, m.x + 0.45f, m.y + 0.2f, mineBody)
             if ((m.age * 6).toInt() % 2 == 0) c.drawCircle(m.x, m.y - 0.2f, 0.14f, mineLamp)
         }
-        run.boss?.let { if (!it.beaten) bossArt?.draw(c, it, run.track, time) }
+        for (d in run.drums) if (d.x > left - 1 && d.x < right + 1) hazards.drum(c, d, time)
+        if (run.boss?.beaten == false) bossArt?.draw(c, run.track, time)
         for (e in run.enemies) if (e.pulling) pull(c, e)
         for (e in run.enemies) if (e.x > left - 4 && e.x < right + 4) art.getValue(e.kind).draw(c, e, time, true, false)
         if (run.player.alive) art.getValue(run.player.kind).draw(c, run.player, time, run.controls.gas, run.boosting)
+        for (s in run.shots) hazards.shot(c, s, run.track, time)
+        for (f in run.track.fixtures) if (f.x > left - 4 && f.x < right + 4) hazards.front(c, f, run.track, run.time)
         particles(c, Bit.SPARK, Bit.SCRAP, Bit.BOLT, Bit.BLAST)
         c.restore()
 
@@ -401,7 +412,7 @@ class RunScene(
         c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), dim)
         dark.draw(c, resultPlate, u)
         val mid = w / 2f; val top = resultPlate.top
-        c.label(if (run.phase == Phase.LOST) "Wrecked!" else if (run.boss != null) "Crushed it!" else "Made it!", mid, top + 40 * u, 42 * u, gold)
+        c.label(if (run.phase == Phase.LOST) "Wrecked!" else if (run.boss != null) "Boss beaten!" else "Made it!", mid, top + 40 * u, 42 * u, gold)
         for (i in 0 until 3) {
             c.save(); c.translate(mid + (i - 1) * 62 * u, top + 98 * u); c.scale(25 * u, 25 * u)
             c.drawPath(starPath, if (i < run.stars) star else noStar)
@@ -411,7 +422,8 @@ class RunScene(
         val bonus = outcome?.bonus ?: 0
         c.label("+${run.bolts}" + if (bonus > 0) "  and ${bonus} bonus" else "", mid + 12 * u, top + 178 * u, 22 * u, gold)
         bolt.draw(c, mid + 12 * u - gold.measureText("+${run.bolts}" + if (bonus > 0) "  and ${bonus} bonus" else "") / 2 - 18 * u, top + 178 * u, 11 * u)
-        if (outcome?.unlockedRide == true) c.label("New machine in the garage!", mid, top + 204 * u, 17 * u, gold)
+        val news = listOfNotNull(outcome?.unlockedWorld?.let { "$it is open!" }, outcome?.unlockedRide?.let { "The ${it.title} is in the garage!" })
+        news.forEachIndexed { i, line -> c.label(line, mid, top + (if (news.size == 1) 204 else 199 + i * 16) * u, (if (news.size == 1) 17 else 14) * u, gold) }
         val row = live
         spread(row)
         for (b in row) plateButton(c, b, b.title, main = b == row.last())

@@ -21,7 +21,13 @@ class Track(
     /** Scales the armour and bites of every enemy, so later tracks ask for upgrades. */
     val toughness: Float = 1f,
     /** A boss track has no finish line: it ends when the boss is beaten. */
-    val hasBoss: Boolean = false,
+    val boss: BossKind? = null,
+    val theme: Theme = Theme.SCRAPYARD,
+    /** Ground that isn't plain steel. */
+    val patches: List<Patch> = emptyList(),
+    val fixtures: List<Fixture> = emptyList(),
+    /** Where fuel drums stand. */
+    val drums: List<Float> = emptyList(),
 ) {
     /** Loose bolts lying on the track: x, y pairs. */
     val boltX: FloatArray
@@ -49,6 +55,12 @@ class Track(
         return heights[i] + (heights[i + 1] - heights[i]) * (f - i)
     }
 
+    /** What is special about the ground at [x], or null for plain steel. */
+    fun patchAt(x: Float): Patch? {
+        for (i in patches.indices) if (x >= patches[i].from && x < patches[i].to) return patches[i]
+        return null
+    }
+
     /** Rise over run at [x]; positive means downhill to the right. */
     fun slope(x: Float) = (groundY(x + STEP) - groundY(x - STEP)) / (2 * STEP)
 
@@ -59,7 +71,8 @@ class Track(
         /** Builds ground from [pieces]: each eases to a new height (metres above the start) over its length. */
         fun of(
             pieces: List<Piece>, waves: List<Wave>, name: String = "", hints: List<Hint> = emptyList(),
-            eatTarget: Int = 0, toughness: Float = 1f, hasBoss: Boolean = false,
+            eatTarget: Int = 0, toughness: Float = 1f, boss: BossKind? = null, theme: Theme = Theme.SCRAPYARD,
+            patches: List<Patch> = emptyList(), fixtures: List<Fixture> = emptyList(), drums: List<Float> = emptyList(),
         ): Track {
             val out = ArrayList<Float>()
             repeat((-START / STEP).toInt()) { out += 0f }
@@ -75,7 +88,7 @@ class Track(
                 length += n * STEP
             }
             repeat((-START / STEP).toInt()) { out += -h } // room to roll out after the finish
-            return Track(out.toFloatArray(), length, waves, name, hints, eatTarget, toughness, hasBoss)
+            return Track(out.toFloatArray(), length, waves, name, hints, eatTarget, toughness, boss, theme, patches, fixtures, drums)
         }
     }
 }
