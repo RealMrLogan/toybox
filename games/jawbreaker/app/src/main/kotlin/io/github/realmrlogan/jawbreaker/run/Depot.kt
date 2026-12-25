@@ -79,7 +79,7 @@ object Depot : World {
         wave(BUFFER, RAM); bumps(4, 8f, 1.8f); flat(24f); crossing(); flat(70f)
     }
 
-    private fun express() = track(7, eat = 3, toughness = 3.5f, boss = BossKind.EXPRESS) {
+    private fun express() = track(7, eat = 3, toughness = 3.1f, boss = BossKind.EXPRESS) {
         flat(6f); hint("Catch it when it runs out of steam"); flat(34f); hint("Drive under the barrels as they hop")
         flat(30f)
         wave(NIPPER, NIPPER); wave(BUFFER, NIPPER)

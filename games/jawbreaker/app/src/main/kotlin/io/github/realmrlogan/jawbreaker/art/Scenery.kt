@@ -43,6 +43,16 @@ private fun lookOf(theme: Theme) = when (theme) {
         0xFF3D5647.toInt(), 0xFFFFE08A.toInt(), colors(0xFF22332C, 0xFF2C4138, 0xFF1A2822),
         0xFF20282A.toInt(), colors(0xFF33403F, 0xFF3F3A24, 0xFF161C1D), 0xFF74857C.toInt(),
     )
+    Theme.SHIPYARD -> Look( // a bright cold morning by the sea
+        colors(0xFF3F6E8C, 0xFF86B4C0, 0xFFF0DDB4), colors(0xFFFFFBEA, 0x88FFF0C8, 0x00FFE8B8), 0.3f, 0.42f,
+        0xFF557F92.toInt(), 0xFFFFE9B0.toInt(), colors(0xFF2C4B5C, 0xFF8A4438, 0xFF23404F),
+        0xFF232C33.toInt(), colors(0xFF374650, 0xFF5A3426, 0xFF192026), 0xFF8CA0AB.toInt(),
+    )
+    Theme.MOON -> Look( // black sky, and the Earth where the sun would be
+        colors(0xFF07070F, 0xFF12122A, 0xFF2A2748), colors(0xFF7CC4EE, 0x334E8FD0, 0x003A6CB0), 0.74f, 0.26f,
+        0xFF45425F.toInt(), 0xFF8FF0E0.toInt(), colors(0xFF33304A, 0xFF434060, 0xFF282540),
+        0xFF2A2836.toInt(), colors(0xFF3D3A4E, 0xFF4B4562, 0xFF1D1B28), 0xFF9C98B4.toInt(),
+    )
 }
 
 private fun colors(vararg argb: Long) = IntArray(argb.size) { argb[it].toInt() }
@@ -54,15 +64,17 @@ class Scenery(private val w: Int, private val h: Int, private val theme: Theme =
         shader = LinearGradient(0f, 0f, 0f, h * 0.85f, look.sky, floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
     }
     private val sun = shaded().apply {
-        shader = RadialGradient(w * look.sunX, h * look.sunY, h * if (theme == Theme.DEPOT) 0.24f else 0.42f, look.sun, floatArrayOf(0.22f, 0.3f, 1f), Shader.TileMode.CLAMP)
+        shader = RadialGradient(w * look.sunX, h * look.sunY, h * if (theme == Theme.DEPOT || theme == Theme.MOON) 0.24f else 0.42f, look.sun, floatArrayOf(0.22f, 0.3f, 1f), Shader.TileMode.CLAMP)
     }
     private val tileW = h * 2 // at least one more tile than the screen is wide is drawn
-    private val far = tile(if (theme == Theme.FOUNDRY) ::paintFurnaces else ::paintWorks)
+    private val far = tile(when (theme) { Theme.FOUNDRY -> ::paintFurnaces; Theme.MOON -> ::paintCraters; else -> ::paintWorks })
     private val near = tile(when (theme) {
         Theme.SCRAPYARD -> ::paintHeaps
         Theme.FOUNDRY -> ::paintMoulds
         Theme.DEPOT -> ::paintWagons
         Theme.REFINERY -> ::paintPipes
+        Theme.SHIPYARD -> ::paintHulls
+        Theme.MOON -> ::paintDomes
     })
     private val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG)
 
@@ -152,7 +164,7 @@ class Scenery(private val w: Int, private val h: Int, private val theme: Theme =
         val rnd = Random(4)
         val p = solid(look.far); val thin = line(look.far, h * 0.006f)
         val lamp = solid(look.lamp)
-        val picks = when (theme) { Theme.REFINERY -> intArrayOf(0, 1, 1, 0); Theme.DEPOT -> intArrayOf(2, 3, 2, 1); else -> intArrayOf(0, 1, 2, 3) }
+        val picks = when (theme) { Theme.REFINERY -> intArrayOf(0, 1, 1, 0); Theme.DEPOT -> intArrayOf(2, 3, 2, 1); Theme.SHIPYARD -> intArrayOf(2, 2, 3, 2); else -> intArrayOf(0, 1, 2, 3) }
         val base = h * 0.74f
         c.drawRect(0f, base, w, h, p)
         var x = h * 0.02f
@@ -263,6 +275,60 @@ class Scenery(private val w: Int, private val h: Int, private val theme: Theme =
             val x = w * k / 8
             c.drawLine(x, base, x, base - h * 0.15f, thin)
             if (k % 2 == 1) { val v = x + w / 16; c.drawLine(v, base - h * 0.11f, v, base - h * 0.16f, thin); c.drawPath(Path().apply { addPath(cog(h * 0.026f, 8, h * 0.006f), v, base - h * 0.17f) }, solid(0xFF7A3427.toInt())) }
+        }
+    }
+
+    /** Ships on their slips, held up by props, one of them still only ribs. */
+    private fun paintHulls(c: Canvas, w: Float, h: Float) {
+        val shades = look.near.map(::solid); val prop = line(look.near[2], h * 0.012f); val rib = line(look.near[0], h * 0.014f)
+        val base = h * 0.86f
+        c.drawRect(0f, base, w, h, shades[0])
+        for (k in 0 until 3) {
+            val x = w * (0.02f + k / 3f); val long = w * 0.27f; val tall = h * 0.24f
+            for (i in 0..3) c.drawLine(x + long * (0.2f + 0.2f * i), base, x + long * (0.2f + 0.2f * i), base - h * 0.06f, prop)
+            if (k == 1) {
+                c.drawLine(x + long * 0.1f, base - h * 0.05f, x + long * 0.9f, base - h * 0.05f, rib)
+                for (i in 0 until 9) { val rx = x + long * (0.12f + 0.095f * i); c.drawLine(rx, base - h * 0.05f, rx - h * 0.012f, base - tall, rib) }
+                c.drawLine(x + long * 0.08f, base - tall * 0.8f, x + long * 0.92f, base - tall * 0.8f, rib)
+                continue
+            }
+            c.drawPath(polygon(x, base - tall, x + long, base - tall, x + long * 0.9f, base - h * 0.05f, x + long * 0.12f, base - h * 0.05f), shades[2])
+            c.drawPath(polygon(x + long * 0.06f, base - tall * 0.5f, x + long * 0.945f, base - tall * 0.5f, x + long * 0.9f, base - h * 0.05f, x + long * 0.12f, base - h * 0.05f), shades[1])
+            c.drawRect(x + long * 0.12f, base - tall - h * 0.07f, x + long * 0.38f, base - tall, shades[0]); c.drawRect(x + long * 0.2f, base - tall - h * 0.14f, x + long * 0.27f, base - tall, shades[1])
+            for (i in 0 until 6) c.drawCircle(x + long * (0.2f + 0.12f * i), base - tall * 0.75f, h * 0.009f, solid(look.lamp))
+        }
+    }
+
+    /** Stars over a rim of low mountains. */
+    private fun paintCraters(c: Canvas, w: Float, h: Float) {
+        val rnd = Random(9); val p = solid(look.far); val star = solid(0xFFE8ECFF.toInt()); val dark = solid(0xFF35324C.toInt())
+        repeat(120) { star.alpha = 90 + rnd.nextInt(160); c.drawCircle(rnd.nextFloat() * w, rnd.nextFloat() * h * 0.62f, h * (0.0012f + rnd.nextFloat() * 0.0022f), star) }
+        val base = h * 0.78f
+        c.drawRect(0f, base, w, h, p)
+        for (k in 0 until 7) {
+            val x = w * k / 7; val s = w / 7; val tall = h * (0.05f + rnd.nextFloat() * 0.12f)
+            c.drawPath(polygon(x, base + 2, x + s * 0.3f, base - tall, x + s * 0.42f, base - tall * 0.85f, x + s * 0.62f, base - tall * 1.05f, x + s, base + 2), p)
+            c.drawOval(x + s * 0.2f, base + h * 0.02f, x + s * 0.7f, base + h * 0.04f, dark)
+        }
+    }
+
+    /** Mining domes with lit windows, dishes, and boulders. */
+    private fun paintDomes(c: Canvas, w: Float, h: Float) {
+        val rnd = Random(5); val shades = look.near.map(::solid); val lamp = solid(look.lamp); val pole = line(look.near[1], h * 0.01f)
+        val base = h * 0.86f
+        c.drawRect(0f, base, w, h, shades[0])
+        for (k in 0 until 4) {
+            val x = w * (k + 0.4f) / 4; val r = h * (0.1f + 0.03f * (k % 2))
+            if (k % 2 == 0) {
+                c.drawArc(x - r, base - r, x + r, base + r, 180f, 180f, true, shades[1]); c.drawRect(x - r * 1.1f, base - r * 0.12f, x + r * 1.1f, base, shades[2])
+                for (i in 0 until 4) c.drawRect(x - r * 0.6f + i * r * 0.32f, base - r * 0.42f, x - r * 0.42f + i * r * 0.32f, base - r * 0.24f, lamp)
+                c.drawRect(x + r, base - r * 0.35f, x + r * 2f, base - r * 0.12f, shades[1])
+            } else {
+                c.drawLine(x, base, x, base - r * 1.3f, pole)
+                c.save(); c.translate(x, base - r * 1.4f); c.rotate(-35f); c.drawArc(-r * 0.7f, -r * 0.5f, r * 0.7f, r * 0.5f, 0f, 180f, true, shades[1]); c.drawLine(0f, 0f, 0f, -r * 0.45f, pole); c.restore()
+                c.drawCircle(x, base - r * 1.95f, h * 0.006f, lamp)
+            }
+            repeat(4) { val bx = x + r * (1.2f + rnd.nextFloat() * 2); val s = h * (0.01f + rnd.nextFloat() * 0.025f); c.drawPath(polygon(bx - s, base + 2, bx - s * 0.6f, base - s, bx + s * 0.4f, base - s * 1.2f, bx + s, base + 2), shades[1 + it % 2]) }
         }
     }
 

@@ -1,6 +1,6 @@
 package io.github.realmrlogan.jawbreaker.run
 
-enum class BossKind { CRUSHER, SMELTER, EXPRESS, REFINER }
+enum class BossKind { CRUSHER, SMELTER, EXPRESS, REFINER, CLAW, OVERLORD }
 
 /**
  * A machine that keeps ahead of the player and blocks the way. It has [HEARTS] parts to bite off, and only
@@ -22,6 +22,8 @@ abstract class Boss(startX: Float, track: Track, private val heartArmour: Float,
     abstract val open: Boolean
     /** Nothing gets past here. */
     abstract val wallX: Float
+    /** Can the player's jaw close on it now? */
+    open fun touchedBy(run: Run) = run.jawTip - wallX > -0.4f
     /** What the player is told when a part breaks, and when the last one does. */
     abstract val broken: String
     abstract val downed: String
@@ -64,6 +66,8 @@ abstract class Boss(startX: Float, track: Track, private val heartArmour: Float,
             BossKind.SMELTER -> Smelter(x, track)
             BossKind.EXPRESS -> Express(x, track)
             BossKind.REFINER -> Refiner(x, track)
+            BossKind.CLAW -> Claw(x, track)
+            BossKind.OVERLORD -> Overlord(x, track)
         }
     }
 }

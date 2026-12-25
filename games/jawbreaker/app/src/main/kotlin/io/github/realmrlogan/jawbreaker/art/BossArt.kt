@@ -2,8 +2,10 @@ package io.github.realmrlogan.jawbreaker.art
 
 import android.graphics.Canvas
 import io.github.realmrlogan.jawbreaker.run.Boss
+import io.github.realmrlogan.jawbreaker.run.Claw
 import io.github.realmrlogan.jawbreaker.run.Crusher
 import io.github.realmrlogan.jawbreaker.run.Express
+import io.github.realmrlogan.jawbreaker.run.Overlord
 import io.github.realmrlogan.jawbreaker.run.Refiner
 import io.github.realmrlogan.jawbreaker.run.Smelter
 import io.github.realmrlogan.jawbreaker.run.Track
@@ -22,6 +24,8 @@ interface BossArt {
             is Smelter -> SmelterArt(boss)
             is Express -> ExpressArt(boss)
             is Refiner -> RefinerArt(boss)
+            is Claw -> ClawArt(boss)
+            is Overlord -> OverlordArt(boss)
             else -> error("no art for $boss")
         }
     }

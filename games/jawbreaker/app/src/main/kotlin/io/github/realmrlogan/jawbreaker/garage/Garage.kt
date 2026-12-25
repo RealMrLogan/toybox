@@ -4,11 +4,21 @@ import io.github.realmrlogan.jawbreaker.run.Kind
 import io.github.realmrlogan.jawbreaker.run.Spec
 import io.github.realmrlogan.jawbreaker.run.specOf
 
-enum class Part(val title: String, val hint: String) {
-    ENGINE("Engine", "Go faster"),
-    JAW("Jaw", "Bite harder"),
-    ARMOUR("Armour", "Take more hits"),
-    BOOST("Boost", "Burn for longer"),
+private val BIG = intArrayOf(30, 60, 110, 180, 280, 400, 540, 700, 880, 1100)
+private val SMALL = intArrayOf(80, 160, 300, 500, 800)
+
+/** What can be upgraded. Levels are saved under these names, so none may be renamed. */
+enum class Part(val title: String, val hint: String, /** What each level costs. */ internal val prices: IntArray) {
+    ENGINE("Engine", "Go faster", BIG),
+    JAW("Jaw", "Bite harder", BIG),
+    ARMOUR("Armour", "Tougher shell", BIG),
+    BOOST("Boost", "Burn longer", BIG),
+    TYRES("Tyres", "Grip and flip", SMALL),
+    SCOOP("Scoop", "Pull bolts in", SMALL),
+    WELDER("Welder", "Meals fix you", SMALL),
+    GADGET("Gadget", "Ready sooner", SMALL);
+
+    val levels get() = prices.size
 }
 
 /** Where progress is kept. */
@@ -21,6 +31,14 @@ interface GarageStore {
     /** Losses in a row on a track. */
     fun losses(track: Int): Int
     fun setLosses(track: Int, losses: Int)
+    /** Which golden gears were found on a track, one bit for each. */
+    fun gears(track: Int): Int
+    fun setGears(track: Int, found: Int)
+    /** The names of the chosen [io.github.realmrlogan.jawbreaker.run.Gadget] and [Coat]; null for the first of each. */
+    var gadget: String?
+    var coat: String?
+    /** The longest endless run, in metres. */
+    var farthest: Int
     /** The name of the chosen [Ride]; null before the player has chosen one. */
     var ride: String?
     var muted: Boolean
@@ -29,12 +47,12 @@ interface GarageStore {
 /** The upgrade rules: what a level costs and what it does. */
 class Garage(private val store: GarageStore) {
     val bolts get() = store.bolts
-    fun level(part: Part) = store.level(part).coerceIn(0, MAX_LEVEL)
+    fun level(part: Part) = store.level(part).coerceIn(0, part.levels)
 
     fun levels() = Part.entries.associateWith { level(it) }
 
     /** Price of the next level, or null when the part is finished. */
-    fun price(part: Part) = PRICES.getOrNull(level(part))
+    fun price(part: Part) = part.prices.getOrNull(level(part))
     fun canBuy(part: Part) = price(part)?.let { it <= bolts } ?: false
 
     fun buy(part: Part): Boolean {
@@ -56,6 +74,10 @@ class Garage(private val store: GarageStore) {
             armour = base.armour + 25f * gain(Part.ARMOUR),
             boost = base.boost + 1f * gain(Part.BOOST),
             boostSeconds = base.boostSeconds + 0.4f * gain(Part.BOOST),
+            grip = base.grip * (1 + 0.12f * level(Part.TYRES)),
+            airSpin = base.airSpin * (1 + 0.05f * level(Part.TYRES)),
+            scoop = base.scoop + 0.8f * level(Part.SCOOP),
+            repair = base.repair + 5f * level(Part.WELDER),
         )
     }
 
@@ -67,8 +89,6 @@ class Garage(private val store: GarageStore) {
     }
 
     companion object {
-        private val PRICES = intArrayOf(30, 60, 110, 180, 280, 400, 540, 700, 880, 1100)
         const val EARLY_LEVELS = 5
-        val MAX_LEVEL = PRICES.size
     }
 }

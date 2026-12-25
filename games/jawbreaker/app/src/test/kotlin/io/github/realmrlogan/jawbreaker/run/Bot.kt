@@ -41,7 +41,7 @@ val goodDriver: Run.() -> Unit = {
         controls.gas = !controls.brake
     }
     controls.boost = ahead && !player.airborne
-    if (enemies.any { player.x - it.x in 2.5f..4f } && mines.isEmpty()) dropMine()
+    if (enemies.any { player.x - it.x in 2.5f..4f } && mines.isEmpty()) useGadget()
     if (waitsForHazard()) { controls.gas = false; controls.brake = player.vx > 0.5f; controls.boost = false }
     boss?.let(::meet)
 }

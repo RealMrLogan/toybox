@@ -84,7 +84,7 @@ object Foundry : World {
         wave(TORCH, RAM); flat(36f); ladle(); flat(20f); hill(20f, 4f); hill(20f, 0f); jump(5f, slag = 10f); flat(66f)
     }
 
-    private fun smelter() = track(7, eat = 3, toughness = 2.5f, boss = BossKind.SMELTER) {
+    private fun smelter() = track(7, eat = 3, toughness = 2.05f, boss = BossKind.SMELTER) {
         flat(6f); hint("Change speed to dodge the molten metal"); flat(30f); hint("When its door opens, bite!")
         flat(30f)
         wave(NIPPER, NIPPER); wave(TORCH, NIPPER)

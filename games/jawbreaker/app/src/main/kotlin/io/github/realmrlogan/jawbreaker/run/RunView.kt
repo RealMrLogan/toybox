@@ -4,9 +4,11 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.view.Choreographer
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import io.github.realmrlogan.jawbreaker.Sounds
+import io.github.realmrlogan.jawbreaker.garage.Coat
 import io.github.realmrlogan.jawbreaker.garage.Outcome
 import io.github.realmrlogan.jawbreaker.garage.Part
 
@@ -20,26 +22,34 @@ class RunView(
     private val newRun: () -> Run,
     private val levels: Map<Part, Int>,
     private val sounds: Sounds,
-    private val onBolts: (Int) -> Unit,
+    /** Saves what a run has earned so far. */
+    private val onBank: (Run) -> Unit,
     /** Records a finished run and says what it earned. */
     private val onOver: (Run) -> Outcome,
     private val hasNext: () -> Boolean,
+    private val coat: Coat,
+    private val kept: () -> Int,
+    private val farthest: () -> Int?,
     private val onNext: () -> Unit,
     private val onSound: () -> Unit,
     private val onGarage: () -> Unit,
 ) : View(context) {
     private var run = newRun()
     private var scene: RunScene? = null
+    private val thumbs = Thumbs()
     private var lastNs = 0L
     private var owed = 0f
     private var frameNs = 0L
     private val nextFrame = Choreographer.FrameCallback { frameNs = it; invalidate() }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        if (w > 0 && h > 0) newScene()
+        if (w > 0 && h > 0) newScene(scene?.outcome)
     }
 
-    private fun newScene() { scene = RunScene(run, levels, width, height, resources.displayMetrics.density, hasNext(), { !sounds.muted }, sounds::play) }
+    private fun newScene(outcome: Outcome? = null) {
+        scene = RunScene(run, levels, width, height, resources.displayMetrics.density, hasNext(), coat, kept(), farthest(), { !sounds.muted }, sounds::play)
+        scene?.outcome = outcome
+    }
 
     override fun onDraw(canvas: Canvas) {
         val scene = scene ?: return
@@ -48,9 +58,9 @@ class RunView(
         owed += dt
         val wasOver = run.over
         while (owed >= STEP_S) { run.step(STEP_S); owed -= STEP_S }
-        if (run.over && !wasOver) { bank(); scene.outcome = onOver(run) }
+        if (run.over && !wasOver) { onBank(run); scene.outcome = onOver(run) }
         if (run.phase == Phase.PLAYING || run.over) scene.advance(dt)
-        sounds.engine(run.phase, run.player.speed, run.controls.gas, run.boosting)
+        sounds.engine(run.phase, run.player.speed, run.controls.gas || run.boosting, run.boosting)
         scene.draw(canvas)
         Choreographer.getInstance().postFrameCallback(nextFrame)
     }
@@ -58,46 +68,55 @@ class RunView(
     @SuppressLint("ClickableViewAccessibility") // several thumbs at once, so there is no single click to report
     override fun onTouchEvent(e: MotionEvent): Boolean {
         val scene = scene ?: return false
-        val lifted = if (e.actionMasked == MotionEvent.ACTION_POINTER_UP) e.actionIndex else -1
-        val pressed = if (e.actionMasked == MotionEvent.ACTION_DOWN || e.actionMasked == MotionEvent.ACTION_POINTER_DOWN)
-            scene.buttonAt(e.getX(e.actionIndex), e.getY(e.actionIndex)) else null
-
-        val c = run.controls
-        c.gas = false; c.brake = false; c.boost = false
-        if (e.actionMasked != MotionEvent.ACTION_UP && e.actionMasked != MotionEvent.ACTION_CANCEL) for (i in 0 until e.pointerCount) {
-            if (i == lifted) continue
-            when (scene.buttonAt(e.getX(i), e.getY(i))) {
-                Button.GAS -> c.gas = true
-                Button.BRAKE -> c.brake = true
-                Button.BOOST -> c.boost = true
-                else -> {}
+        val i = e.actionIndex
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
+                if (e.actionMasked == MotionEvent.ACTION_DOWN) thumbs.clear()
+                val button = scene.buttonAt(e.getX(i), e.getY(i))
+                thumbs.down(e.getPointerId(i), button)
+                button?.let(::press)
             }
+            MotionEvent.ACTION_MOVE -> for (k in 0 until e.pointerCount) thumbs.move(e.getPointerId(k), scene.buttonAt(e.getX(k), e.getY(k)))
+            MotionEvent.ACTION_POINTER_UP -> thumbs.up(e.getPointerId(i))
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> thumbs.clear()
         }
-        when (pressed) {
+        run.controls.gas = thumbs.holds(Button.GAS)
+        run.controls.brake = thumbs.holds(Button.BRAKE)
+        run.controls.boost = thumbs.holds(Button.BOOST)
+        return true
+    }
+
+    private fun press(button: Button) {
+        performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+        when (button) {
             Button.GARAGE -> onGarage()
             Button.AGAIN -> restart()
             Button.NEXT -> { onNext(); restart() }
             Button.SOUND -> onSound()
             Button.PAUSE -> pause()
-            Button.RESUME -> run.start()
-            Button.MINE -> { run.start(); run.dropMine() }
+            Button.RESUME -> run.resume()
+            Button.GADGET -> { run.start(); run.useGadget() }
             Button.GAS, Button.BRAKE, Button.BOOST -> run.start()
-            null -> {}
         }
+    }
+
+    /** One step back: a live run pauses. Returns false when there is nothing left to do but leave. */
+    fun back(): Boolean {
+        if (run.phase != Phase.PLAYING && run.phase != Phase.WAITING) return false
+        pause()
         return true
     }
 
-    private fun restart() { run = newRun(); newScene() }
+    private fun restart() { thumbs.clear(); run = newRun(); newScene() }
 
     /** Freezes a live run and keeps what it earned. Safe to call at any time. */
     fun pause() {
         run.pause()
+        thumbs.clear()
         run.controls.apply { gas = false; brake = false; boost = false }
         sounds.engine(run.phase, 0f, gas = false, boosting = false)
-        bank()
+        onBank(run)
     }
-
-    private fun bank() { run.takeUnpaid().let { if (it > 0) onBolts(it) } }
 
     override fun onDetachedFromWindow() {
         Choreographer.getInstance().removeFrameCallback(nextFrame)

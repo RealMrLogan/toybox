@@ -5,14 +5,11 @@ import kotlin.math.atan
 import kotlin.math.hypot
 import kotlin.math.min
 
-private const val MAX_MINES = 3
-private const val MINE_REFILL_S = 9f
 private const val MINE_DAMAGE = 45f
 private const val MINE_RADIUS = 2.4f
 private const val MINE_FUSE_S = 0.25f
 private const val BOOST_TRICKLE = 0.035f // of a tank per second
 private const val EAT_BOOST = 0.2f
-private const val EAT_REPAIR = 8f
 private const val AIM_S = 0.4f           // an enemy must hold its jaw on the player this long, so braking hard dodges the bite
 private const val MERCY_S = 0.5f         // after a bite, nobody else can bite the player for this long
 private const val MAGNET_REACH = 9f
@@ -45,15 +42,39 @@ private const val HAZARD_VS_ENEMY = 1.5f
 private const val FIXTURE_REACH = 24f
 private const val CHASER_EDGE = 1.5f     // chasers are always this much faster than the player's machine
 private const val BOSS_AT = 40f
+private const val HOP_KICK = 10.5f
+private const val SPRING_KICK = 13.5f
+private const val SHOCK_REACH = 9f
+private const val SHOCK_DAMAGE = 38f
+private const val SHOCK_S = 1.6f         // how long shocked hunters can't bite
+private const val SHIELD_S = 3f
+private const val REVERSE_AFTER_S = 0.45f // the brake only backs up after a stop, so braking for a chaser never does
+private const val GATE_ARMOUR = 60f
+private const val GATE_BOLTS = 12
+private const val RAM_SPEED = 14f        // fast enough to burst through scrap
+private const val WATER_DRAG = 0.9f
+private const val ANCHOR_DAMAGE = 22f
+private const val ROCKET_DAMAGE = 24f
+private const val ROCK_DAMAGE = 16f
+private const val METEOR_EVERY_S = 2.6f
+private const val SHRED_DAMAGE = 24f
+private const val SHRED_START = -26f
+private const val SHRED_GAP = 8.5f       // it catches up fast until it is this near
+private const val LEAP_EVERY_S = 3.2f
+private const val DRONE_CYCLE_S = 5f     // follows overhead, then swoops in front
+private const val DRONE_LOW_S = 2.2f
 private const val LEFT_BEHIND = 26f      // an enemy further back than this catches up off screen
 
-enum class Phase { READY, PLAYING, PAUSED, WON, LOST }
+enum class Phase { READY, PLAYING, PAUSED, WAITING, WON, LOST }
 
 /** Something the screen should show; the rules don't depend on them. */
-enum class Effect { BITE, HURT, EATEN, BOOM, BOLT, FLIP, WRECKED, CHASER, MINE, CLANG, RAISE, SLAM, PART, BOSS_DOWN, FINISH, BURN, SPLASH, LOB, STEAM, HORN, CLANG_BACK }
+enum class Effect { BITE, HURT, EATEN, BOOM, BOLT, FLIP, WRECKED, CHASER, MINE, CLANG, RAISE, SLAM, PART, BOSS_DOWN, FINISH, GEAR, SHOCK, SHIELD, SPRING, GATE, SHRED, BURN, SPLASH, LOB, STEAM, HORN, CLANG_BACK }
 class Event(val effect: Effect, val x: Float, val y: Float, val amount: Int = 0, val kind: Kind = Kind.BREAKER)
 
 class Mine(val x: Float, var y: Float) { var age = 0f; var vy = 0f }
+
+/** A heap of scrap in the way. */
+class Gate(val x: Float, var armour: Float)
 
 /** What the player is pressing right now. */
 class Controls { var gas = false; var brake = false; var boost = false }
@@ -62,7 +83,10 @@ class Controls { var gas = false; var brake = false; var boost = false }
  * One attempt at a track: pure rules, no Android types. Call [step] with a small fixed time step.
  * [enemyBite] scales what enemies do to the player, to help one who keeps losing.
  */
-class Run(val track: Track, playerSpec: Spec, playerKind: Kind = Kind.BREAKER, private val enemyBite: Float = 1f) {
+class Run(
+    val track: Track, playerSpec: Spec, playerKind: Kind = Kind.BREAKER, private val enemyBite: Float = 1f,
+    val gadget: Gadget = Gadget.MINES, /** How well the gadget is built, from 0 to 5. */ private val gadgetLevel: Int = 0,
+) {
     val controls = Controls()
     val player = Machine(playerKind, playerSpec, 0f, track)
     val boss = track.boss?.let { Boss.of(it, BOSS_AT, track) }
@@ -78,8 +102,19 @@ class Run(val track: Track, playerSpec: Spec, playerKind: Kind = Kind.BREAKER, p
     var eaten = 0; private set
     var boost = 1f; private set
     var boosting = false; private set
-    var minesLeft = MAX_MINES; private set
-    var mineRefill = 0f; private set
+    var charges = gadget.charges; private set
+    var refill = 0f; private set
+    /** Seconds that nothing can hurt the player. */
+    var shield = 0f; private set
+    val gates = ArrayList<Gate>().apply { for (x in track.gates) add(Gate(x, GATE_ARMOUR * (0.5f + track.toughness / 2))) }
+    /** Which golden gears have been picked up in this run. */
+    val gears = BooleanArray(track.gearX.size)
+    /** Metres driven so far. */
+    val distance get() = player.x.toInt().coerceAtLeast(0)
+    /** The front of the shredder. */
+    var shredX = SHRED_START; private set
+    private var stopped = 0f
+    private var meteorWait = 4f
     var time = 0f; private set
     private var paid = 0
     private var lastBurn = 0f
@@ -88,7 +123,7 @@ class Run(val track: Track, playerSpec: Spec, playerKind: Kind = Kind.BREAKER, p
     private val harsh = 0.6f + 0.4f * track.toughness
     /** Mines can't be upgraded, so they grow with the enemies instead, past the first world. */
     private val mineScale = maxOf(1f, track.toughness * 0.6f)
-    private val biteScale = minOf(track.toughness, 2f) + maxOf(0f, track.toughness - 2f) * 0.5f
+    private fun biteScale(toughness: Float) = minOf(toughness, 2f) + maxOf(0f, toughness - 2f) * 0.7f
     private var mercy = 0f
     private var nextWave = 0
     private var flipsSeen = 0
@@ -103,15 +138,49 @@ class Run(val track: Track, playerSpec: Spec, playerKind: Kind = Kind.BREAKER, p
     val stars get() = if (phase != Phase.WON) 0 else
         1 + (if (eaten >= track.eatTarget) 1 else 0) + (if (player.armour > player.spec.armour / 2) 1 else 0)
 
-    fun start() { if (phase == Phase.READY || phase == Phase.PAUSED) phase = Phase.PLAYING }
+    fun start() { if (phase == Phase.READY || phase == Phase.PAUSED || phase == Phase.WAITING) phase = Phase.PLAYING }
+    /** Leaves the pause card, but waits for a pedal, so that nobody is caught with their thumbs in the air. */
+    fun resume() { if (phase == Phase.PAUSED) phase = if (time == 0f) Phase.READY else Phase.WAITING }
     fun pause() { if (!over) phase = Phase.PAUSED }
 
     /** Bolts earned since the last call, so leaving mid-run keeps them and nothing is paid twice. */
     fun takeUnpaid() = (bolts - paid).also { paid = bolts }
 
-    fun dropMine() {
-        if (phase != Phase.PLAYING || minesLeft == 0) return
-        minesLeft--
+    /** Uses the gadget, whatever it is. */
+    fun useGadget() {
+        if (phase != Phase.PLAYING || charges == 0) return
+        when (gadget) {
+            Gadget.MINES -> dropMine()
+            Gadget.SPRINGS -> {
+                if (player.airborne) return // keeps its charge
+                player.vy = minOf(player.vy, 0f) - HOP_KICK
+                events += Event(Effect.SPRING, player.x, player.y + 1)
+            }
+            Gadget.SHOCK -> {
+                for (e in enemies) if (hypot(e.x - player.x, e.y - player.y) < SHOCK_REACH) {
+                    hurtEnemy(e, SHOCK_DAMAGE * mineScale * (1 + 0.1f * gadgetLevel))
+                    e.biteWait = SHOCK_S; e.aim = 0f; e.vx -= 4f; e.vy -= 3f
+                }
+                events += Event(Effect.SHOCK, player.x, player.y)
+            }
+            Gadget.SHIELD -> { shield = SHIELD_S; events += Event(Effect.SHIELD, player.x, player.y) }
+        }
+        charges--
+    }
+
+    /** What the pedals ask of the wheels. Boost drives on its own on the ground, so one thumb can do both. */
+    private fun throttle(dt: Float): Float {
+        stopped = if (controls.brake && player.vx < 0.5f && !player.airborne) stopped + dt else 0f
+        return when {
+            controls.brake && player.airborne -> -1f
+            controls.brake -> if (player.vx > 0.5f || stopped > REVERSE_AFTER_S) -1f else 0f
+            controls.gas -> 1f
+            controls.boost && !player.airborne -> 1f
+            else -> 0f
+        }
+    }
+
+    private fun dropMine() {
         mines += Mine(player.worldX(player.spec.tailX - 0.3f, 0f), player.worldY(player.spec.tailX - 0.3f, 0f))
         events += Event(Effect.MINE, player.x, player.y)
     }
@@ -122,9 +191,10 @@ class Run(val track: Track, playerSpec: Spec, playerKind: Kind = Kind.BREAKER, p
         mercy = maxOf(0f, mercy - dt)
         while (boss == null && nextWave < track.waves.size && player.x >= track.waves[nextWave].x) spawn(track.waves[nextWave++])
 
+        shield = maxOf(0f, shield - dt)
         boosting = controls.boost && boost > 0f
-        boost = if (boosting) maxOf(0f, boost - dt / player.spec.boostSeconds) else minOf(1f, boost + BOOST_TRICKLE * dt)
-        player.step(dt, if (controls.brake) -1f else if (controls.gas) 1f else 0f, boosting, track)
+        boost = if (boosting) maxOf(0f, boost - dt / player.spec.boostSeconds) else minOf(1f, boost + BOOST_TRICKLE * player.spec.boostRefill * dt)
+        player.step(dt, throttle(dt), boosting, track)
         if (player.x < -10f) { player.x = -10f; player.vx = maxOf(0f, player.vx) }
         if (player.flips > flipsSeen) {
             flipsSeen = player.flips
@@ -152,6 +222,7 @@ class Run(val track: Track, playerSpec: Spec, playerKind: Kind = Kind.BREAKER, p
         stepMines(dt)
         enemies.removeAll { !it.alive }
         pickUp()
+        if (track.shredder > 0f) shred(dt)
 
         if (!player.alive) {
             phase = Phase.LOST
@@ -168,7 +239,7 @@ class Run(val track: Track, playerSpec: Spec, playerKind: Kind = Kind.BREAKER, p
         val over = jawTip - boss.wallX
         if (over > 0f) { player.x -= over; player.vx = min(player.vx, boss.speed) }
         player.jawOpen = maxOf(player.jawOpen, if (boss.open && over > -4f) 0.9f else 0f)
-        if (over < -0.4f || player.biteWait > 0f) return
+        if (!boss.touchedBy(this) || player.biteWait > 0f) return
         player.biteWait = player.spec.biteEvery
         player.snap = 1f
         if (!boss.open) { events += Event(Effect.CLANG, jawTip, player.y); return }
@@ -184,6 +255,7 @@ class Run(val track: Track, playerSpec: Spec, playerKind: Kind = Kind.BREAKER, p
 
     /** Hurts the player by [damage], eased for one who keeps losing. */
     fun harm(damage: Float) {
+        if (shield > 0f) { events += Event(Effect.CLANG_BACK, jawTip, player.y); return }
         val harm = damage * enemyBite
         player.armour -= harm
         player.hurt = 1f
@@ -207,6 +279,7 @@ class Run(val track: Track, playerSpec: Spec, playerKind: Kind = Kind.BREAKER, p
     /** Standing in fire: a little harm all the time instead of one hit. */
     private fun burn(m: Machine, dt: Float) {
         if (m !== player) { hurtEnemy(m, BURN_PER_S * m.spec.heat * dt); return }
+        if (shield > 0f) return
         player.armour -= BURN_PER_S * player.spec.heat * harsh * enemyBite * dt
         if (time - lastBurn > 0.25f) { lastBurn = time; events += Event(Effect.BURN, player.x, track.groundY(player.x)) }
     }
@@ -214,11 +287,61 @@ class Run(val track: Track, playerSpec: Spec, playerKind: Kind = Kind.BREAKER, p
     private fun stepHazards(dt: Float) {
         for (i in 0..enemies.size) {
             val m = if (i == enemies.size) player else enemies[i]
-            if (!m.airborne && track.patchAt(m.x)?.footing == Footing.SLAG) { m.vx -= m.vx * SLAG_DRAG * dt; burn(m, dt) }
+            if (m.airborne || m.deck != null) continue
+            when (track.patchAt(m.x)?.footing) {
+                Footing.SLAG -> { m.vx -= m.vx * SLAG_DRAG * dt; burn(m, dt) }
+                Footing.WATER -> m.vx -= m.vx * WATER_DRAG * dt
+                else -> {}
+            }
         }
         for (i in track.fixtures.indices) stepFixture(i, track.fixtures[i])
+        for (x in track.springs) for (i in 0..enemies.size) {
+            val m = if (i == enemies.size) player else enemies[i]
+            if (abs(m.x - x) > 1.3f || m.airborne || m.deck != null || m.kind == Kind.DRONE) continue
+            m.vy = -SPRING_KICK
+            if (m === player) events += Event(Effect.SPRING, x, track.groundY(x))
+        }
+        for (i in gates.indices.reversed()) stepGate(gates[i])
+        if (track.meteors) {
+            meteorWait -= dt
+            if (meteorWait <= 0f && player.x < track.finishX - 20f) {
+                meteorWait = METEOR_EVERY_S
+                val toX = player.x + player.vx * 1.3f
+                shots += Shot.lob(Shot.Load.ROCK, toX + 9f, track.groundY(toX) - 13f, toX, 1.3f, track)
+            }
+        }
         stepDrums(dt)
         stepShots(dt)
+    }
+
+    /** Scrap stops the player until it is eaten away, or bursts when it is rammed at speed. */
+    private fun stepGate(g: Gate) {
+        val over = jawTip - (g.x - 0.9f)
+        if (over < 0f || player.x > g.x + 1.5f || player.y < track.groundY(g.x) - 3.6f) return
+        if (player.vx > RAM_SPEED || boosting) g.armour = 0f
+        else {
+            player.x -= over; player.vx = min(player.vx, 0f)
+            if (player.biteWait == 0f) {
+                g.armour -= player.spec.bite
+                player.biteWait = player.spec.biteEvery; player.snap = 1f
+                events += Event(Effect.BITE, jawTip, player.y)
+            }
+        }
+        if (g.armour > 0f) return
+        gates.remove(g)
+        bolts += GATE_BOLTS
+        events += Event(Effect.GATE, g.x, track.groundY(g.x) - 1.2f, GATE_BOLTS)
+    }
+
+    /** The shredder rolls after the player, and closes in on one who is ahead so that it stays in sight. */
+    private fun shred(dt: Float) {
+        val gap = player.x - shredX
+        shredX += player.spec.topSpeed * track.shredder * (if (gap > SHRED_GAP) 1.7f else 1f) * dt
+        for (e in enemies) if (e.x < shredX + 1.5f) hurtEnemy(e, 999f)
+        if (player.x + player.spec.tailX > shredX) return
+        if (player.spared == 0f) { player.spared = SPARED_S; harm(SHRED_DAMAGE * harsh); events += Event(Effect.SHRED, shredX, player.y) }
+        player.x = maxOf(player.x, shredX - player.spec.tailX)
+        player.vx = maxOf(player.vx, player.spec.topSpeed * 1.25f); player.vy = -4f
     }
 
     private fun stepFixture(i: Int, f: Fixture) {
@@ -229,13 +352,15 @@ class Run(val track: Track, playerSpec: Spec, playerKind: Kind = Kind.BREAKER, p
         val ground = track.groundY(f.x)
         if (began) when {
             stage == Fixture.Stage.WARN -> events += Event(if (f.rig == Rig.CROSSING) Effect.HORN else Effect.RAISE, f.x, ground)
-            stage == Fixture.Stage.ACT -> events += Event(if (f.rig == Rig.VENT) Effect.STEAM else if (f.rig == Rig.LADLE) Effect.LOB else Effect.SLAM, f.x, ground)
+            stage == Fixture.Stage.ACT -> events += Event(when (f.rig) { Rig.VENT, Rig.ROCKET -> Effect.STEAM; Rig.LADLE, Rig.ANCHOR -> Effect.LOB; Rig.CROSSING -> Effect.SLAM }, f.x, ground)
         }
         if (stage != Fixture.Stage.ACT) return
         for (k in 0..enemies.size) {
             val m = if (k == enemies.size) player else enemies[k]
             if (m.x + m.spec.jawX * 0.8f < f.x - f.rig.half || m.x + m.spec.tailX * 0.8f > f.x + f.rig.half) continue
             when (f.rig) {
+                Rig.ANCHOR -> if (m.y > ground - 3.6f && m.spared == 0f) { strike(m, ANCHOR_DAMAGE); m.vx = -6f; m.vy = -6f }
+                Rig.ROCKET -> if (m.y > ground - 6f && m.spared == 0f) { strike(m, ROCKET_DAMAGE * m.spec.heat); m.vy = -VENT_KICK }
                 Rig.LADLE -> strike(m, POUR_DAMAGE * m.spec.heat)
                 Rig.CROSSING -> if (m.y > ground - TRAIN_TALL && m.spared == 0f) {
                     strike(m, TRAIN_DAMAGE)
@@ -290,6 +415,14 @@ class Run(val track: Track, playerSpec: Spec, playerKind: Kind = Kind.BREAKER, p
                     if (near) { strike(player, BARREL_DAMAGE); events += Event(Effect.BOOM, s.x, s.y) }
                     near || s.x < player.x - 25f || s.age > 8f
                 }
+                Shot.Load.ROCK -> {
+                    if (lands) {
+                        events += Event(Effect.SPLASH, s.x, ground)
+                        if (near) strike(player, ROCK_DAMAGE)
+                        for (e in enemies) if (abs(e.x - s.x) < 1.9f) strike(e, ROCK_DAMAGE)
+                    }
+                    lands
+                }
                 Shot.Load.KEG -> stepKeg(s, lands, ground)
             }
             if (spent) shots.removeAt(i)
@@ -319,19 +452,22 @@ class Run(val track: Track, playerSpec: Spec, playerKind: Kind = Kind.BREAKER, p
     private fun spawn(wave: Wave) {
         if (wave.kinds.any { !it.leads }) events += Event(Effect.CHASER, player.x, player.y)
         wave.kinds.forEachIndexed { i, kind ->
-            val x = if (kind.leads) player.x + 24f else player.x - 15f - 5f * i
+            // Nobody can come from behind when the shredder is there: they wait ahead and fall back.
+            val x = if (kind.leads || track.shredder > 0f) player.x + 24f + 4f * i * track.shredder else player.x - 15f - 5f * i
             val base = specOf(kind)
+            val tough = if (wave.toughness > 0f) wave.toughness else track.toughness
             val spec = base.copy(
-                armour = base.armour * track.toughness,
-                bite = base.bite * biteScale,
+                armour = base.armour * tough,
+                bite = base.bite * biteScale(tough),
                 topSpeed = if (kind.leads) base.topSpeed else maxOf(base.topSpeed, player.spec.topSpeed + CHASER_EDGE),
             )
-            enemies += Machine(kind, spec, x, track).apply { vx = if (kind.leads) 7f else player.vx }
+            enemies += Machine(kind, spec, x, track).apply { vx = if (kind.leads || track.shredder > 0f) 7f else player.vx }
         }
     }
 
     /** Chasers aim to sit just behind the player; one that shot past eases off to drop back in. */
     private fun drive(e: Machine, dt: Float) {
+        if (e.kind == Kind.DRONE) { fly(e, dt); return }
         val lead = e.x - player.x
         if (!e.kind.leads && lead < -LEFT_BEHIND) {
             e.x = player.x - LEFT_BEHIND + 2f
@@ -353,6 +489,14 @@ class Run(val track: Track, playerSpec: Spec, playerKind: Kind = Kind.BREAKER, p
         if (!e.airborne && lead < -9f && e.vx < want) e.vx += 7f * dt // catch-up help, so nobody is simply outrun
         e.pulling = e.kind == Kind.MAGNET && -lead in 1.5f..MAGNET_REACH && !player.airborne && time % MAGNET_CYCLE_S < MAGNET_ON_S
         if (e.pulling) player.vx -= MAGNET_PULL * dt
+        if (e.kind == Kind.LEAPER) {
+            e.trickWait -= dt
+            if (e.trickWait <= 0f && lead in -9f..-3f && !e.airborne) { // over the player's roof, to land in front
+                e.trickWait = LEAP_EVERY_S
+                e.vy = -9.5f; e.vx = player.vx + 7f
+                events += Event(Effect.SPRING, e.x, e.y)
+            }
+        }
         if (e.kind == Kind.TORCH) torch(e, -lead, dt)
         if (e.kind == Kind.SAPPER) {
             e.loadWait -= dt
@@ -366,6 +510,26 @@ class Run(val track: Track, playerSpec: Spec, playerKind: Kind = Kind.BREAKER, p
         e.jawOpen += ((if (near) 1f else 0.2f) - e.jawOpen) * minOf(1f, 9 * dt)
     }
 
+    /** A drone keeps overhead, then swoops down in front of the player, where it can be bitten. */
+    private fun fly(e: Machine, dt: Float) {
+        val low = (time + e.trickWait) % DRONE_CYCLE_S < DRONE_LOW_S
+        val toX = player.x + if (low) player.spec.jawX + 1.6f else -1f
+        val floor = track.groundY(e.x)
+        val toY = if (low) minOf(player.y - 0.2f, floor - 1f) else floor - 5.2f
+        e.vx += (player.vx + (toX - e.x) * 2.2f - e.vx) * minOf(1f, 5 * dt)
+        e.vy += ((toY - e.y) * 3.2f - e.vy) * minOf(1f, 5 * dt)
+        e.x += e.vx * dt; e.y += e.vy * dt
+        if (e.x < player.x - LEFT_BEHIND) e.x = player.x - LEFT_BEHIND
+        e.angle = ((e.vx - player.vx) * 0.04f).coerceIn(-0.4f, 0.4f)
+        e.hover(dt)
+        // Drops a rock from up there now and then.
+        e.loadWait -= dt
+        if (!low && e.loadWait <= 0f && abs(e.x - player.x) < 3f) {
+            e.loadWait = 3.5f
+            shots += Shot(Shot.Load.ROCK, e.x, e.y + 0.8f, player.vx, 0f).apply { mark = e.x + player.vx * 0.75f }
+        }
+    }
+
     private fun torch(e: Machine, gap: Float, dt: Float) {
         val t = time % TORCH_CYCLE_S
         val close = gap in 1f..TORCH_REACH && abs(e.y - player.y) < 2.2f
@@ -373,12 +537,13 @@ class Run(val track: Track, playerSpec: Spec, playerKind: Kind = Kind.BREAKER, p
         val fires = t > TORCH_REST_S + TORCH_GLOW_S
         if (fires && !e.firing && close) events += Event(Effect.STEAM, e.x, e.y)
         e.firing = fires
-        if (!fires || !close) return
-        player.armour -= TORCH_PER_S * player.spec.heat * biteScale * enemyBite * dt
+        if (!fires || !close || shield > 0f) return
+        player.armour -= TORCH_PER_S * player.spec.heat * biteScale(track.toughness) * enemyBite * dt
         if (time - lastBurn > 0.25f) { lastBurn = time; events += Event(Effect.BURN, player.x - 1, player.y) }
     }
 
     private fun bite(by: Machine, prey: Machine, strength: Float) {
+        if (prey === player && shield > 0f) { by.biteWait = by.spec.biteEvery; events += Event(Effect.CLANG_BACK, by.x, by.y); return }
         prey.armour -= by.spec.bite * strength
         prey.hurt = 1f
         by.biteWait = by.spec.biteEvery
@@ -390,7 +555,7 @@ class Run(val track: Track, playerSpec: Spec, playerKind: Kind = Kind.BREAKER, p
 
     private fun eat(e: Machine) {
         boost = minOf(1f, boost + EAT_BOOST)
-        player.armour = minOf(player.spec.armour, player.armour + EAT_REPAIR)
+        player.armour = minOf(player.spec.armour, player.armour + player.spec.repair)
         scrap(e)
     }
 
@@ -401,19 +566,19 @@ class Run(val track: Track, playerSpec: Spec, playerKind: Kind = Kind.BREAKER, p
     }
 
     private fun stepMines(dt: Float) {
-        if (minesLeft < MAX_MINES) {
-            mineRefill += dt / MINE_REFILL_S
-            if (mineRefill >= 1f) { mineRefill = 0f; minesLeft++ }
+        if (charges < gadget.charges) {
+            refill += dt / gadget.refillS * (1 + 0.15f * gadgetLevel)
+            if (refill >= 1f) { refill = 0f; charges++ }
         }
         val it = mines.iterator()
         while (it.hasNext()) {
             val m = it.next()
             m.age += dt
             m.vy += 16f * dt
-            m.y = minOf(track.groundY(m.x) - 0.2f, m.y + m.vy * dt)
+            m.y = minOf(track.floorY(m.x, m.y) - 0.2f, m.y + m.vy * dt)
             if (m.age < MINE_FUSE_S || enemies.none { e -> e.alive && hypot(e.x - m.x, e.y - m.y) < MINE_RADIUS }) continue
             for (e in enemies) if (e.alive && hypot(e.x - m.x, e.y - m.y) < MINE_RADIUS * 1.4f) {
-                hurtEnemy(e, MINE_DAMAGE * mineScale)
+                hurtEnemy(e, MINE_DAMAGE * mineScale * (1 + 0.1f * gadgetLevel))
                 e.vy -= 7f; e.vx -= 5f; e.spin -= 2.5f
             }
             events += Event(Effect.BOOM, m.x, m.y)
@@ -422,8 +587,14 @@ class Run(val track: Track, playerSpec: Spec, playerKind: Kind = Kind.BREAKER, p
     }
 
     private fun pickUp() {
+        for (i in gears.indices) {
+            if (gears[i] || abs(track.gearX[i] - player.x) > 2.4f || abs(track.gearY[i] - player.y) > 2f) continue
+            gears[i] = true
+            events += Event(Effect.GEAR, track.gearX[i], track.gearY[i], i)
+        }
+        val reach = player.spec.scoop
         for (i in boltTaken.indices) {
-            if (boltTaken[i] || abs(track.boltX[i] - player.x) > 2.6f || abs(track.boltY[i] - player.y) > 1.9f) continue
+            if (boltTaken[i] || abs(track.boltX[i] - player.x) > reach || abs(track.boltY[i] - player.y) > reach - 0.7f) continue
             boltTaken[i] = true
             bolts++
             events += Event(Effect.BOLT, track.boltX[i], track.boltY[i], 1)

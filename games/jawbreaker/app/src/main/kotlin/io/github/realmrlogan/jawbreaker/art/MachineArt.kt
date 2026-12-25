@@ -3,6 +3,7 @@ package io.github.realmrlogan.jawbreaker.art
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
+import io.github.realmrlogan.jawbreaker.garage.Coat
 import io.github.realmrlogan.jawbreaker.garage.Part
 import io.github.realmrlogan.jawbreaker.run.AXLE_Y
 import io.github.realmrlogan.jawbreaker.run.Kind
@@ -66,6 +67,46 @@ private fun shapeOf(kind: Kind) = when (kind) {
         lower = floatArrayOf(0.85f, -0.12f, 2.25f, -0.12f, 2.55f, 0.4f, 2f, 0.42f, 0.9f, 0.32f),
         lip = -0.12f, teethFrom = 1.2f, teethTo = 2.3f, teeth = 5,
         stacks = floatArrayOf(0.1f, -0.92f), cogX = -1.35f, cogY = 0.02f, cogR = 0.26f)
+    Kind.COMET -> Shape(
+        Metal.YELLOW, Metal.YELLOW_DARK, Metal.GLOW,
+        chassis = floatArrayOf(-1.8f, -0.42f, 0.7f, -0.25f, 0.95f, 0.15f, 0.6f, 0.32f, -1.5f, 0.32f, -1.85f, 0.1f),
+        cab = floatArrayOf(-1.5f, -0.38f, -0.7f, -0.98f, -0.05f, -0.9f, 0.5f, -0.28f),
+        window = floatArrayOf(-0.45f, -0.84f, -0.12f, -0.8f, 0.2f, -0.42f, -0.4f, -0.5f),
+        hingeX = 0.45f, hingeY = -0.36f,
+        upper = floatArrayOf(-0.12f, -0.16f, 0.8f, -0.16f, 1.6f, 0.1f, 1.62f, 0.2f, 0f, 0.2f),
+        lower = floatArrayOf(0.6f, -0.08f, 2f, -0.08f, 2.15f, 0.02f, 1.7f, 0.18f, 0.65f, 0.26f),
+        lip = -0.08f, teethFrom = 0.95f, teethTo = 2f, teeth = 6,
+        stacks = floatArrayOf(-1.35f, -0.3f), cogX = -0.95f, cogY = -0.02f, cogR = 0.22f)
+    Kind.GOLIATH -> Shape(
+        Metal.YELLOW, Metal.YELLOW_DARK, Metal.GLOW,
+        chassis = floatArrayOf(-2.2f, -0.55f, 0.95f, -0.6f, 1.15f, 0.3f, 0.9f, 0.5f, -2f, 0.5f, -2.25f, 0.2f),
+        cab = floatArrayOf(-1.35f, -0.55f, -1.3f, -1.5f, -0.35f, -1.5f, 0.1f, -0.6f),
+        window = floatArrayOf(-0.8f, -1.35f, -0.45f, -1.35f, -0.18f, -0.85f, -0.8f, -0.88f),
+        hingeX = 0.4f, hingeY = -0.85f,
+        upper = floatArrayOf(-0.25f, -0.35f, 0.9f, -0.62f, 1.9f, -0.3f, 2.3f, 0.45f, 1.9f, 0.5f, 0f, 0.42f),
+        lower = floatArrayOf(0.75f, -0.16f, 2.5f, -0.16f, 2.8f, 0.05f, 2.35f, 0.45f, 0.85f, 0.42f),
+        lip = -0.16f, teethFrom = 1.1f, teethTo = 2.55f, teeth = 4,
+        stacks = floatArrayOf(-1.6f, -0.55f), cogX = -0.7f, cogY = -0.08f, cogR = 0.34f)
+    Kind.LEAPER -> Shape(
+        0xFF5FAE8B.toInt(), 0xFF1D4335.toInt(), Metal.HOT,
+        chassis = floatArrayOf(-1.4f, -0.5f, 0.55f, -0.55f, 0.75f, 0.05f, -1.1f, 0.12f, -1.45f, -0.15f),
+        cab = floatArrayOf(-0.65f, -0.5f, -0.45f, -1.1f, 0.15f, -1.12f, 0.45f, -0.52f),
+        window = floatArrayOf(-0.2f, -0.98f, 0.08f, -0.98f, 0.26f, -0.64f, -0.2f, -0.66f),
+        hingeX = 0.35f, hingeY = -0.55f,
+        upper = floatArrayOf(-0.1f, -0.15f, 0.8f, -0.22f, 1.4f, 0.2f, 0f, 0.24f),
+        lower = floatArrayOf(0.5f, -0.2f, 1.8f, -0.2f, 1.5f, 0.05f, 0.55f, 0.12f),
+        lip = -0.2f, teethFrom = 0.8f, teethTo = 1.65f, teeth = 5,
+        stacks = floatArrayOf(), cogX = -0.85f, cogY = -0.2f, cogR = 0.2f)
+    Kind.DRONE -> Shape(
+        0xFF8D83B8.toInt(), 0xFF2C2744.toInt(), Metal.HOT,
+        chassis = floatArrayOf(-1.15f, -0.25f, 0.55f, -0.4f, 0.75f, 0.2f, 0.3f, 0.42f, -0.9f, 0.36f),
+        cab = floatArrayOf(-0.6f, -0.3f, -0.35f, -0.78f, 0.2f, -0.8f, 0.5f, -0.38f),
+        window = floatArrayOf(-0.1f, -0.7f, 0.14f, -0.7f, 0.34f, -0.44f, -0.1f, -0.46f),
+        hingeX = 0.35f, hingeY = -0.32f,
+        upper = floatArrayOf(-0.1f, -0.14f, 0.65f, -0.18f, 1.15f, 0.18f, 0f, 0.2f),
+        lower = floatArrayOf(0.5f, -0.02f, 1.5f, -0.02f, 1.25f, 0.2f, 0.55f, 0.26f),
+        lip = -0.02f, teethFrom = 0.75f, teethTo = 1.4f, teeth = 4,
+        stacks = floatArrayOf(), cogX = -0.6f, cogY = 0.05f, cogR = 0.2f)
     Kind.TORCH -> Shape(
         0xFFB5562B.toInt(), 0xFF3E1A12.toInt(), Metal.GLOW,
         chassis = floatArrayOf(-1.65f, -0.3f, 0.7f, -0.38f, 0.8f, 0.35f, -1.45f, 0.42f, -1.7f, 0.1f),
@@ -142,7 +183,7 @@ private fun shapeOf(kind: Kind) = when (kind) {
 private const val FULL_LOOK = 5
 
 /** Draws one kind of machine. [levels] makes the player's upgrades visible. Reuse one instance per kind. */
-class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Part, Int> = emptyMap()) {
+class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Part, Int> = emptyMap(), coat: Coat = Coat.YELLOW) {
     private val shape = shapeOf(kind)
     val length = spec.jawX - spec.tailX
     private val jawLevel = minOf(levels[Part.JAW] ?: 0, FULL_LOOK + 2)
@@ -153,9 +194,11 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
         FloatArray(2 * (2 + minOf(levels[Part.ENGINE] ?: 0, FULL_LOOK) / 2)) { if (it % 2 == 0) first + 0.05f - 0.2f * (it / 2) else shape.stacks[1] }
     }
 
-    private val chassis = Plate(shape.chassis, shape.light, shape.dark)
-    private val cab = Plate(shape.cab, mix(shape.light, Metal.STEEL_LIGHT, 0.12f), shape.dark)
-    private val upper = Plate(shape.upper, shape.light, shape.dark)
+    private val light = if (kind.isPlayers) coat.light else shape.light
+    private val dark = if (kind.isPlayers) coat.dark else shape.dark
+    private val chassis = Plate(shape.chassis, light, dark)
+    private val cab = Plate(shape.cab, mix(light, Metal.STEEL_LIGHT, 0.12f), dark)
+    private val upper = Plate(shape.upper, light, dark)
     private val lower = Plate(shape.lower, Metal.STEEL, Metal.GUN)
     private val armour = List((armourLevel + 1) / 2) { i ->
         val x = shape.chassis[0] + 0.15f + i * if (kind == Kind.HOPPER) 0.58f else 0.72f
@@ -288,7 +331,8 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
         if (health < 0.4f) { crackAt(c, shape.chassis[0] * 0.75f, 0.1f); crackAt(c, shape.hingeX - 0.5f, shape.hingeY - 0.2f) }
 
         if (kind == Kind.BUFFER) bumper(c, jaw)
-        if (kind == Kind.DIGGER) crawler(c, turn, rear, front) else {
+        if (kind == Kind.LEAPER) coils(c, rear, front)
+        if (kind == Kind.DRONE) rotors(c, time) else if (kind == Kind.DIGGER) crawler(c, turn, rear, front) else {
             wheel(c, -spec.wheelBase / 2, AXLE_Y - rear, turnDeg)
             wheel(c, spec.wheelBase / 2, AXLE_Y - front, turnDeg + 20)
         }
@@ -365,6 +409,27 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
             c.drawRoundRect(1.7f + 0.25f * open, y - 0.3f, 2f + 0.25f * open, y + 0.3f, 0.1f, 0.1f, soot)
             c.drawRoundRect(1.75f + 0.25f * open, y - 0.24f, 1.94f + 0.25f * open, y + 0.24f, 0.08f, 0.08f, stripe)
         }
+    }
+
+    /** Springs between a leaper's wheels and its body. */
+    private fun coils(c: Canvas, rear: Float, front: Float) {
+        for (side in 0..1) {
+            val x = spec.wheelBase / 2 * if (side == 0) -1 else 1; val foot = AXLE_Y - if (side == 0) rear else front
+            for (p in 0..1) for (i in 0 until 4) {
+                val y = -0.1f + (foot + 0.1f) * i / 4; val y2 = -0.1f + (foot + 0.1f) * (i + 1) / 4; val s = if (i % 2 == 0) 0.2f else -0.2f
+                c.drawLine(x - s, y, x + s, y2, if (p == 0) rodDark else rod)
+            }
+        }
+    }
+
+    /** What keeps a drone up: one rotor over it, and a smaller one behind. */
+    private fun rotors(c: Canvas, time: Float) {
+        c.drawLine(-0.1f, -0.75f, -0.1f, -1.15f, rodDark)
+        c.drawLine(-1.1f, -0.1f, -1.5f, -0.35f, rodDark)
+        val wide = 1.5f * kotlin.math.abs(kotlin.math.cos(time * 31)) + 0.25f
+        flash.alpha = 60; c.drawOval(-1.75f, -1.26f, 1.55f, -1.04f, flash)
+        c.drawLine(-0.1f - wide, -1.15f, -0.1f + wide, -1.15f, rodDark); c.drawLine(-0.1f - wide, -1.15f, -0.1f + wide, -1.15f, rod)
+        c.save(); c.translate(-1.5f, -0.35f); c.rotate(time * 1400); c.drawLine(-0.35f, 0f, 0.35f, 0f, rodDark); c.drawLine(-0.35f, 0f, 0.35f, 0f, rod); c.restore()
     }
 
     /** One tread around both wheels. */

@@ -57,7 +57,7 @@ class RunTest {
         val run = Run(Track.of(listOf(Piece(300f, 0f) { it }), listOf(Wave(0f, Kind.NIPPER))), specOf(Kind.BREAKER))
         run.start()
         run.step(DT)
-        run.dropMine()
+        run.useGadget()
         repeat(600) { run.step(DT) }
         assertEquals(1, run.eaten)
         assertEquals(specOf(Kind.NIPPER).bolts, run.bolts)

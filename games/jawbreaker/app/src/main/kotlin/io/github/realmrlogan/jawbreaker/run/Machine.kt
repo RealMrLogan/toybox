@@ -2,13 +2,14 @@ package io.github.realmrlogan.jawbreaker.run
 
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.atan
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 
 enum class Kind(val isPlayers: Boolean = false) {
-    BREAKER(true), HOPPER(true), DIGGER(true), SHUNTER(true),
-    NIPPER, RAM, HAULER, MAGNET, TORCH, BUFFER, SAPPER;
+    BREAKER(true), HOPPER(true), DIGGER(true), SHUNTER(true), COMET(true), GOLIATH(true),
+    NIPPER, RAM, HAULER, MAGNET, TORCH, BUFFER, SAPPER, LEAPER, DRONE;
 
     /** Trundles along in front of the player instead of hunting from behind. */
     val leads get() = this == HAULER || this == SAPPER
@@ -35,6 +36,9 @@ data class Spec(
     val boostBite: Float = 1.6f, // how much harder it bites while boosting
     val flipBoost: Float = 0.5f, // share of a tank that a flip refills
     val shove: Float = 0f,      // speed its bite throws the prey forward with
+    val boostRefill: Float = 1f, // how fast an empty tank fills by itself
+    val scoop: Float = 2.6f,    // how near a bolt has to be
+    val repair: Float = 8f,     // armour that a meal gives back
 )
 
 fun specOf(kind: Kind) = when (kind) {
@@ -45,6 +49,10 @@ fun specOf(kind: Kind) = when (kind) {
         wheelBase = 2.1f, wheelR = 0.5f, jawX = 2.2f, tailX = -1.7f, roofY = -1.3f, airSpin = 14f, grip = 2f, heat = 0.35f)
     Kind.SHUNTER -> Spec(topSpeed = 14f, pull = 10f, armour = 140f, bite = 18f, biteEvery = 0.45f, boost = 17f, boostSeconds = 2.2f,
         wheelBase = 2.5f, wheelR = 0.5f, jawX = 2.4f, tailX = -2.1f, roofY = -1.4f, airSpin = 13f, boostBite = 2.4f)
+    Kind.COMET -> Spec(topSpeed = 15f, pull = 12f, armour = 80f, bite = 17f, biteEvery = 0.42f, boost = 20f, boostSeconds = 1.6f,
+        wheelBase = 2.1f, wheelR = 0.46f, jawX = 2.1f, tailX = -1.8f, roofY = -1f, airSpin = 20f, boostRefill = 3.5f)
+    Kind.GOLIATH -> Spec(topSpeed = 12.5f, pull = 12f, armour = 165f, bite = 34f, biteEvery = 0.6f, boost = 12f, boostSeconds = 1.8f,
+        wheelBase = 2.7f, wheelR = 0.66f, jawX = 2.7f, tailX = -2.2f, roofY = -1.5f, airSpin = 12f)
     Kind.NIPPER -> Spec(topSpeed = 15f, pull = 13f, armour = 34f, bite = 10f, biteEvery = 1f,
         wheelBase = 1.5f, wheelR = 0.42f, jawX = 1.6f, tailX = -1.2f, roofY = -0.8f, bolts = 6)
     Kind.RAM -> Spec(topSpeed = 14f, pull = 10f, armour = 80f, bite = 18f, biteEvery = 1.2f,
@@ -59,6 +67,10 @@ fun specOf(kind: Kind) = when (kind) {
         wheelBase = 2.2f, wheelR = 0.55f, jawX = 2.1f, tailX = -1.9f, roofY = -1.2f, bolts = 20, shove = 8f)
     Kind.SAPPER -> Spec(topSpeed = 9f, pull = 9f, armour = 80f, bite = 10f, biteEvery = 1.2f,
         wheelBase = 2.4f, wheelR = 0.5f, jawX = 2.1f, tailX = -2f, roofY = -1.4f, bolts = 28)
+    Kind.LEAPER -> Spec(topSpeed = 15f, pull = 13f, armour = 55f, bite = 13f, biteEvery = 1.2f,
+        wheelBase = 1.7f, wheelR = 0.55f, jawX = 1.8f, tailX = -1.4f, roofY = -1f, bolts = 20)
+    Kind.DRONE -> Spec(topSpeed = 18f, pull = 14f, armour = 45f, bite = 11f, biteEvery = 1.3f,
+        wheelBase = 1.4f, wheelR = 0.3f, jawX = 1.5f, tailX = -1.2f, roofY = -0.8f, bolts = 24)
 }
 
 private const val GRAVITY = 16f
@@ -73,6 +85,9 @@ private const val HULL_SPRING = 160f
 private const val HULL_DAMPING = 11f
 private const val FULL_FLIP = 5f       // radians: a flip counts a little before a whole turn, as the slopes differ
 private const val SELF_RIGHT_AFTER = 1f  // seconds on the roof, or jammed on its tail or nose
+private const val AIR_EASE_S = 0.15f    // tipping builds up over this long, so gas held over a crest doesn't flip the machine
+private const val LEVEL_PULL = 14f     // how firmly a machine levels itself in the air with no pedal down
+private const val LEVEL_DAMP = 6f
 const val AXLE_Y = 0.55f
 
 /** One machine: a rigid body on two sprung wheels. Pure simulation, no allocations while stepping. */
@@ -95,6 +110,10 @@ class Machine(val kind: Kind, val spec: Spec, var x: Float, track: Track) {
     /** A torch about to blow flame, and one that is. */
     var lighting = false
     var firing = false
+    /** The upper road it is driving on. */
+    var deck: Deck? = null; private set
+    /** Seconds until a leaper or a drone does its trick again. */
+    var trickWait = 1.2f
     /** Seconds until a pour, a blast or a train can hurt it again. */
     var spared = 0f
     /** Seconds until a sapper drops its next charge. */
@@ -104,6 +123,7 @@ class Machine(val kind: Kind, val spec: Spec, var x: Float, track: Track) {
     var airborne = false; private set
     var flips = 0; private set
     private var turned = 0f
+    private var airTime = 0f
     private var onRoof = 0f
     private var steady = 0f // no tipping just after being set upright, or held gas would throw it straight back over
 
@@ -113,6 +133,21 @@ class Machine(val kind: Kind, val spec: Spec, var x: Float, track: Track) {
     /** World position of a point given in the machine's own metres. */
     fun worldX(lx: Float, ly: Float) = x + lx * cos(angle) - ly * sin(angle)
     fun worldY(lx: Float, ly: Float) = y + lx * sin(angle) + ly * cos(angle)
+
+    /** The height of whatever this machine drives on at [x]. Past the end of its deck that is the ground again. */
+    fun groundY(track: Track, x: Float): Float {
+        val d = deck
+        return if (d != null && x >= d.from && x <= d.to) minOf(d.y, track.groundY(x)) else track.groundY(x)
+    }
+    fun slope(track: Track, x: Float): Float {
+        val d = deck
+        return if (d != null && x >= d.from && x <= d.to && d.y <= track.groundY(x)) 0f else track.slope(x)
+    }
+
+    private fun findDeck(track: Track) {
+        val d = track.deckAt(x)
+        if (d == null) deck = null else if (deck !== d) deck = if (y + spec.wheelR + AXLE_Y - 0.35f < d.y) d else null
+    }
 
     /** Is my jaw inside [other]? */
     fun reaches(other: Machine): Boolean {
@@ -127,27 +162,28 @@ class Machine(val kind: Kind, val spec: Spec, var x: Float, track: Track) {
     /** [throttle] runs from -1 (brake, then reverse) to 1. In the air it tips the nose instead. */
     fun step(dt: Float, throttle: Float, boosting: Boolean, track: Track) {
         var ax = 0f
-        var ay = GRAVITY
+        var ay = GRAVITY * track.gravity
         var torque = 0f
         val c = cos(angle); val s = sin(angle)
         var touching = 0
+        findDeck(track)
 
         for (i in 0..1) {
             val lx = if (i == 0) -spec.wheelBase / 2 else spec.wheelBase / 2
             val ox = lx * c - AXLE_Y * s
             val oy = lx * s + AXLE_Y * c
-            val slope = track.slope(x + ox)
+            val slope = slope(track, x + ox)
             val norm = sqrt(1 + slope * slope)
             val nx = slope / norm; val ny = -1 / norm // out of the ground
             val tx = 1 / norm; val ty = slope / norm  // along it, to the right
-            val depth = spec.wheelR - (track.groundY(x + ox) - (y + oy)) / norm
+            val depth = spec.wheelR - (groundY(track, x + ox) - (y + oy)) / norm
             squash[i] = depth.coerceIn(0f, MAX_SQUASH)
             if (depth <= 0f) continue
             touching++
             if (depth > MAX_SQUASH) { x += nx * (depth - MAX_SQUASH); y += ny * (depth - MAX_SQUASH) }
             val wvx = vx - spin * oy; val wvy = vy + spin * ox
             val push = maxOf(0f, SPRING * minOf(depth, MAX_SQUASH) - DAMPING * (wvx * nx + wvy * ny))
-            val patch = track.patchAt(x + ox)
+            val patch = if (deck == null) track.patchAt(x + ox) else null
             val along = wvx * tx + wvy * ty - (patch?.speed ?: 0f)
             val drive = when {
                 throttle > 0f -> spec.pull * throttle * maxOf(0f, 1 - along / spec.topSpeed)
@@ -170,7 +206,7 @@ class Machine(val kind: Kind, val spec: Spec, var x: Float, track: Track) {
             val lx = when (i) { 0 -> spec.tailX * 0.7f; 1 -> spec.jawX * 0.5f; 2 -> spec.tailX; else -> spec.jawX * 0.9f }
             val ly = if (i < 2) spec.roofY else 0f
             val ox = lx * c - ly * s; val oy = lx * s + ly * c
-            val depth = y + oy - track.groundY(x + ox)
+            val depth = y + oy - groundY(track, x + ox)
             if (depth <= 0f) continue
             scraping = true
             val hvx = vx - spin * oy; val hvy = vy + spin * ox
@@ -187,12 +223,17 @@ class Machine(val kind: Kind, val spec: Spec, var x: Float, track: Track) {
 
         airborne = touching == 0 && !scraping
         if (airborne) {
-            if (steady == 0f) torque -= throttle * spec.airSpin * INERTIA
+            airTime += dt
+            if (steady == 0f) {
+                if (throttle != 0f) torque -= throttle * spec.airSpin * INERTIA * minOf(1f, airTime / AIR_EASE_S)
+                else torque -= ((angle - atan(slope(track, x + vx * 0.3f))) * LEVEL_PULL + spin * LEVEL_DAMP) * INERTIA
+            }
             turned += spin * dt
             wheelTurn += throttle * 20f * dt
         } else {
             if (touching > 0 && !upsideDown && abs(turned) > FULL_FLIP) flips++
             turned = 0f
+            airTime = 0f
         }
 
         val jammed = scraping && touching < 2 && speed < 1.5f
@@ -213,9 +254,16 @@ class Machine(val kind: Kind, val spec: Spec, var x: Float, track: Track) {
         hurt = maxOf(0f, hurt - dt * 4)
     }
 
+    /** For a machine that flies: only the timers run. */
+    fun hover(dt: Float) {
+        wheelTurn += 30 * dt
+        biteWait = maxOf(0f, biteWait - dt); spared = maxOf(0f, spared - dt)
+        snap = maxOf(0f, snap - dt * 5); hurt = maxOf(0f, hurt - dt * 4)
+    }
+
     private fun selfRight(track: Track) {
         angle = 0f; spin = 0f; onRoof = 0f; turned = 0f; steady = 0.8f
-        y = track.groundY(x) - spec.wheelR - AXLE_Y - 0.8f
+        y = groundY(track, x) - spec.wheelR - AXLE_Y - 0.8f
         vy = -2f
     }
 }

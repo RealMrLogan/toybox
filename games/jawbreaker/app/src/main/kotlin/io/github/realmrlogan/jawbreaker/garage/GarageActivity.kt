@@ -16,18 +16,22 @@ import io.github.realmrlogan.jawbreaker.Sounds
 class GarageActivity : JawbreakerActivity() {
     private lateinit var view: GarageView
     private lateinit var sounds: Sounds
+    private var leaving = false // a double tap would open the map twice
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         val store = PrefsGarageStore(this)
         val garage = Garage(store)
         sounds = Sounds(this, store.muted)
-        view = GarageView(this, garage, Career(store, garage), store, sounds, ::exitToToybox) { startActivity(Intent(this, MapActivity::class.java)) }
+        view = GarageView(this, garage, Career(store, garage), store, sounds, ::exitToToybox) {
+            if (!leaving) { leaving = true; startActivity(Intent(this, MapActivity::class.java)) }
+        }
         setContentView(view)
     }
 
     override fun onResume() {
         super.onResume()
+        leaving = false
         sounds.muted = PrefsGarageStore(this).muted // it can change during a run
         view.refresh()
         view.running = true
@@ -55,6 +59,8 @@ private class GarageView(
         if (w > 0 && h > 0) scene = GarageScene(garage, career, w, h) { !store.muted }
     }
 
+    private fun changed(scene: GarageScene, note: String?) { scene.changed(); note?.let(scene::say) }
+
     fun refresh() { scene?.changed() }
 
     override fun onDraw(canvas: Canvas) {
@@ -72,7 +78,9 @@ private class GarageView(
             scene.driveAt(e.x, e.y) -> onDrive()
             scene.exitAt(e.x, e.y) -> onExit()
             scene.soundAt(e.x, e.y) -> { store.muted = !store.muted; sounds.muted = store.muted }
-            scene.swapAt(e.x, e.y) -> if (career.canSwap) { career.swap(); scene.changed() }
+            scene.swapAt(e.x, e.y) -> { career.swap(); changed(scene, career.nextRide?.let { "${it.title}: ${it.stars} stars, you have ${career.totalStars}" }) }
+            scene.gadgetAt(e.x, e.y) -> { career.swapGadget(); changed(scene, career.nextGadget?.let { "${it.title}: ${it.gears} golden gears, you have ${career.totalGears}" } ?: career.gadget.hint) }
+            scene.paintAt(e.x, e.y) -> { career.swapCoat(); changed(scene, career.nextCoat?.let { "Next paint: ${it.gears} golden gears, you have ${career.totalGears}" }) }
             else -> scene.partAt(e.x, e.y)?.let { if (garage.buy(it)) { sounds.bought(); scene.changed() } }
         }
         return true
