@@ -65,17 +65,17 @@ Merging to `main` releases every game that is listed in `catalog/` and has chang
 
 - A run that fails is caught up by the next one, because each game is compared with its own last release.
 - Changes to `gamekit/` or the shared build setup don't release anything by themselves. To release a game anyway, run the Games workflow by hand and name it.
-- `versionCode` is `1100 + the Games workflow's run number`. **Never change** that scheme, the signing key, or a released game's folder name: installed copies would stop updating.
+- `versionCode` is the Games workflow's run number. **Never change** that scheme, the signing key, or a released game's folder name: installed copies would stop updating.
 
 ## Moving in a game that was released with another key
 
-Android refuses an update signed with a different key, unless the APK carries proof that the old key handed over to the new one. Make that proof once, on a computer that has both keys, and commit it as `games/<game>/signing-lineage`:
+Android refuses an update signed with a different key, so a moved game starts afresh: people uninstall the old copy, losing its progress, and get the new one from Toybox.
 
-```sh
-apksigner rotate --out signing-lineage --old-signer --ks old.jks --new-signer --ks toybox.jks
-```
+1. If the game is in the store, delete its `catalog/<game>.json` and let the catalog deploy. While it's listed, the catalog refuses the new key.
+2. On each device, uninstall the old copy in Android's settings. Toybox's "Put away" isn't enough on Android 15 and later: it keeps the old key along with the progress.
+3. List the game again from this repo, as in the quick start.
 
-It holds certificates and signatures, not keys, so it's safe to publish. Keep it for good: copies still on an old version need it to update. Everything else works as for any other game.
+An old copy that nobody uninstalls keeps working. Toybox tries to update it only if the new `versionCode` is higher than its own.
 
 ## When something is wrong
 

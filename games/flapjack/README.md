@@ -18,7 +18,7 @@ Debug builds install as `io.github.realmrlogan.flapjack.debug` ("Flapjack Dev"),
 
 ## Releasing
 
-Like every game here: see [Releasing](../../docs/adding-a-game.md#releasing). Releases up to v1.10 came from [Flapjack's own repo](https://github.com/RealMrLogan/flapjack) with another key, so later ones carry [proof of the handover](../../docs/adding-a-game.md#moving-in-a-game-that-was-released-with-another-key).
+Like every game here: see [Releasing](../../docs/adding-a-game.md#releasing). Releases up to v1.10 came from [Flapjack's own repo](https://github.com/RealMrLogan/flapjack) with another key. Copies of those can't update to these: uninstall them first.
 
 ## Layout
 

@@ -51,13 +51,12 @@ jobs:
     env:
       GAME: ${{ matrix.game }}
     steps:
-      # Every game's versionCode is 1100 + this workflow's run number: always higher, never reused. It starts at
-      # 1100 because Flapjack had reached 1010 in its own repo. Changing the scheme would stop updates.
+      # Every game's versionCode is this workflow's run number: always higher, never reused. Lowering it would stop updates.
       - name: Version
         run: |
-          echo "VERSION_CODE=$((1100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
-          echo "VERSION_NAME=1.$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
-          echo "TAG=$GAME-v1.$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+          echo "VERSION_NAME=1.$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+          echo "TAG=$GAME-v1.$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
@@ -74,7 +73,7 @@ jobs:
           TOYBOX_KEY_PASSWORD: ${{ secrets.TOYBOX_KEY_PASSWORD }}
         run: |
           tools/sign.sh "games/$GAME/app/build/outputs/apk/release/$GAME-release-unsigned.apk" \
-            "$GAME-$VERSION_NAME.apk" "games/$GAME/signing-lineage"
+            "$GAME-$VERSION_NAME.apk"
 
       - name: Publish GitHub Release
         env:

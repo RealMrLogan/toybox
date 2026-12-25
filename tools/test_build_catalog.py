@@ -18,8 +18,7 @@ def fake_inspect(apk):
     """Fake APKs are text: "<package> <versionCode> <signer letter>"."""
     pkg, version, signer = Path(apk).read_text().split()
     return {"packageName": pkg, "versionCode": int(version), "versionName": f"1.{version}", "label": pkg,
-            "permissions": set(), "debuggable": False, "debugCert": False, "signer": signer * 64,
-            "pastSigners": set()}
+            "permissions": set(), "debuggable": False, "debugCert": False, "signer": signer * 64}
 
 
 class FakeGitHub:
