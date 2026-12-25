@@ -34,9 +34,10 @@ enum class Phase { PLAYING, WON, LOST }
 class Arena(val level: Level, seed: Int, skin: Skin = Skin.WATT, easier: Int = 0, val show: Boolean = false) {
     private val random = Random(seed)
     private val plan = Plan(level, Random(977 + level.index % ROUNDS.size * 31 + level.district.ordinal * 7))
-    val signs = plan.signs; val bumpers = plan.bumpers; val belts = plan.belts; val spinners = plan.spinners; val tracks = plan.tracks
-    val moths = List(if (level.goal == Goal.MOTHS) level.target else 0) { val a = random.nextFloat() * 6.28f; val d = (0.35f + 0.55f * random.nextFloat()) * level.size; Moth(cos(a) * d, sin(a) * d) }
-    val bulbs = List(level.count("bulbs")) { Bulb() }
+    // Arrays, because going through a list makes an object every time.
+    val signs = plan.signs.toTypedArray(); val bumpers = plan.bumpers.toTypedArray(); val belts = plan.belts.toTypedArray(); val spinners = plan.spinners.toTypedArray(); val tracks = plan.tracks.toTypedArray()
+    val moths = Array(if (level.goal == Goal.MOTHS) level.target else 0) { val a = random.nextFloat() * 6.28f; val d = (0.35f + 0.55f * random.nextFloat()) * level.size; Moth(cos(a) * d, sin(a) * d) }
+    val bulbs = Array(level.count("bulbs")) { Bulb() }
     val events = Events()
     val fuses = level.fuses + if (level.endless) 0 else min(2, easier / 2)
 
