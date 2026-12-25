@@ -86,8 +86,22 @@ internal class PartsPage(private val m: Menu) {
     private val rows = (Part.entries.size + 1) / 2
 
     fun draw() {
-        val all = m.content
-        for (p in Part.entries) part(p, all.cell(p.ordinal / rows, 2, p.ordinal % rows, rows, 9f))
+        val low = Box(m.content.l, m.content.b - 38, m.content.r, m.content.b)
+        val all = Box(low.l, m.content.t, low.r, low.t - 8)
+        rebuild(low)
+        for (p in Part.entries) part(p, all.cell(p.ordinal / rows, 2, p.ordinal % rows, rows, 7f))
+    }
+
+    /** What to do once everything is bought. */
+    private fun rebuild(at: Box) {
+        val rebuild = m.career.rebuild
+        ui.plate(at, Face.WELL)
+        ui.icon(Glyphs.AGAIN, at.l + 22, at.cy, 21f, Metal.HOT)
+        ui.left("Rebuild", at.l + 42, at.cy, 16f)
+        val go = Box(at.r - 96, at.t + 5, at.r - 6, at.b - 5); val x = at.l + 52 + ui.wide("Rebuild", 16f)
+        ui.left("Finish every part, then trade them in for a power you keep", x, at.t + at.h * 0.32f, 12f, Ink.SOFT, fit = go.l - x - 12, soft = true)
+        ui.bar(x, at.t + at.h * 0.72f, go.l - x - 12, rebuild.fullParts.toFloat() / Part.entries.size, Metal.HOT)
+        ui.button("Rebuild", go, if (rebuild.ready) Face.MAIN else Face.CARD, label = if (rebuild.ready) "Ready!" else "${rebuild.fullParts} of ${Part.entries.size}", size = 15f) { m.go(Page.REBUILD) }
     }
 
     private fun part(p: Part, at: Box) {
@@ -180,6 +194,7 @@ internal class StylePage(private val m: Menu) {
             Need.Nothing -> ""
             is Need.Bolts -> count(need.price); is Need.Gears -> "${need.count}"; is Need.Stars -> "${need.count}"; is Need.Crowns -> "${need.count}"
             is Need.Metres -> "${count(need.count)} m"; is Need.Full -> need.part.title; is Need.Boss -> "Boss ${need.world + 1}"
+            is Need.Tier -> "Tier ${need.count}"; is Need.Days -> if (need.count == 1) "1 day" else "${need.count} days"; is Need.Weeks -> if (need.count == 1) "1 week" else "${need.count} weeks"; is Need.Rank -> "Rebuild ${need.count}"
         }
         val half = minOf(ui.wide(s, 11.5f), fit - 16) / 2
         val at = x - half - 2
@@ -187,6 +202,7 @@ internal class StylePage(private val m: Menu) {
             is Need.Bolts -> ui.bolt(at, y, 5.5f); is Need.Gears -> ui.gear(at, y, 5.5f); is Need.Stars -> ui.star(at, y, 5.5f)
             is Need.Crowns -> ui.icon(Glyphs.CROWN, at, y, 11f, Metal.HOT); is Need.Metres -> ui.icon(Glyphs.LOOP, at, y, 11f, Ink.GOLD)
             is Need.Full -> ui.icon(Glyphs.of(need.part), at, y, 11f, Ink.GOLD); is Need.Boss -> ui.icon(Glyphs.SKULL, at, y, 11f, Metal.HOT); Need.Nothing -> {}
+            is Need.Tier -> ui.icon(Glyphs.FLAG, at, y, 11f, Ink.GOLD); is Need.Days -> ui.icon(Glyphs.CLOCK, at, y, 11f, Ink.GOLD); is Need.Weeks -> ui.icon(Glyphs.CALENDAR, at, y, 11f, Ink.GOLD); is Need.Rank -> ui.icon(Glyphs.AGAIN, at, y, 11f, Metal.HOT)
         }
         ui.say(s, x + 7, y, 11.5f, Ink.GOLD, fit = fit - 16)
     }
@@ -218,19 +234,24 @@ internal class GoalsPage(private val m: Menu) {
         goal(grid, 3, "Endless", "${count(far)} m", far, next(far, wear<Need.Metres> { it.count })) { x, y -> ui.icon(Glyphs.LOOP, x, y, 28f, Ink.GOLD) }
         val bosses = (0 until Worlds.all.size).count { career.wardrobe.progress(Need.Boss(it)).first > 0 }
         goal(grid, 4, "Bosses", "$bosses", bosses, Wardrobe.all.mapNotNull { w -> (w.need as? Need.Boss)?.takeIf { it.world == bosses }?.let { "${w.title} ${w.slot.title.lowercase()}" to bosses + 1 } }.firstOrNull()) { x, y -> ui.icon(Glyphs.SKULL, x, y, 26f, Ink.WHITE) }
+        val tier = career.scrap.won; val days = career.challenges.won(weekly = false); val weeks = career.challenges.won(weekly = true); val rank = career.rebuild.rank
+        goal(grid, 6, "Scrap run", if (tier == 0) "0" else "Tier $tier", tier, next(tier, wear<Need.Tier> { it.count })) { x, y -> ui.icon(Glyphs.FLAG, x, y, 24f, Ink.GOLD) }
+        goal(grid, 7, "Daily runs", "$days", days, next(days, wear<Need.Days> { it.count })) { x, y -> ui.icon(Glyphs.CLOCK, x, y, 24f, Ink.GOLD) }
+        goal(grid, 8, "Weekly runs", "$weeks", weeks, next(weeks, wear<Need.Weeks> { it.count })) { x, y -> ui.icon(Glyphs.CALENDAR, x, y, 24f, Ink.GOLD) }
+        goal(grid, 9, "Rebuilds", "$rank", rank, next(rank, wear<Need.Rank> { it.count })) { x, y -> ui.icon(Glyphs.AGAIN, x, y, 24f, Metal.HOT) }
         val full = Part.entries.count(m.garage::wasFull)
         val part = Part.entries.firstOrNull { !m.garage.wasFull(it) }
         goal(grid, 5, "Full parts", "$full", full, part?.let { Wardrobe.of(it) }?.let { "${it.title} ${it.slot.title.lowercase()}" to full + 1 }) { x, y -> ui.icon(Glyphs.SPANNER, x, y, 26f, Ink.GOLD) }
     }
 
     private fun goal(grid: Box, i: Int, name: String, amount: String, have: Int, next: Pair<String, Int>?, mark: (Float, Float) -> Unit) {
-        val at = grid.cell(i % 2, 2, i / 2, 3, 9f)
+        val at = grid.cell(i % 2, 2, i / 2, 5, 7f)
         ui.plate(at, Face.CARD)
         mark(at.l + 23, at.cy)
         val x = at.l + 44; val wide = at.r - 12 - x
-        ui.right(amount, at.r - 12, at.t + at.h * 0.24f, 15f, Ink.GOLD)
-        ui.left(name, x, at.t + at.h * 0.24f, 15f, fit = wide - ui.wide(amount, 15f) - 8)
-        ui.bar(x, at.t + at.h * 0.46f, wide, if (next == null) 1f else have.toFloat() / next.second)
-        ui.lines(if (next == null) "Everything found!" else "Next: ${next.first} at ${count(next.second)}", x, at.t + at.h * 0.67f, wide, 11.5f)
+        ui.right(amount, at.r - 12, at.t + at.h * 0.23f, 15f, Ink.GOLD)
+        ui.left(name, x, at.t + at.h * 0.23f, 15f, fit = wide - ui.wide(amount, 15f) - 8)
+        ui.bar(x, at.t + at.h * 0.5f, wide, if (next == null) 1f else have.toFloat() / next.second)
+        ui.left(if (next == null) "Everything found!" else "${next.first} at ${count(next.second)}", x, at.t + at.h * 0.79f, 11.5f, Ink.SOFT, fit = wide, soft = true)
     }
 }

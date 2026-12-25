@@ -53,7 +53,7 @@ class WardrobeTest {
 
     @Test fun `every kind of goal opens something`() {
         for (i in 0 until Worlds.size) { store.setStars(i, 3); store.setGears(i, 7); store.setCrown(i) }
-        store.farthest = 5000
+        store.farthest = 5000; store.scrapTier = ScrapRun.TIERS; store.rank = 4; store.setWon(false, 1, 14); store.setWon(true, 1, 2)
         for (part in Part.entries) store.setFull(part)
         assertEquals(Wardrobe.all.filter { it.need !is Need.Bolts }.toSet(), (wardrobe.owned).toSet())
     }

@@ -12,22 +12,29 @@ import io.github.realmrlogan.jawbreaker.art.fade
 import io.github.realmrlogan.jawbreaker.art.line
 import io.github.realmrlogan.jawbreaker.art.shaded
 import io.github.realmrlogan.jawbreaker.garage.Career
+import io.github.realmrlogan.jawbreaker.garage.Challenge
 import io.github.realmrlogan.jawbreaker.garage.Garage
+import io.github.realmrlogan.jawbreaker.garage.Keepsake
 import io.github.realmrlogan.jawbreaker.garage.Look
 import io.github.realmrlogan.jawbreaker.garage.Need
 import io.github.realmrlogan.jawbreaker.garage.Ride
+import io.github.realmrlogan.jawbreaker.garage.ScrapRun
 import io.github.realmrlogan.jawbreaker.garage.Slot
 import io.github.realmrlogan.jawbreaker.garage.Wear
 import io.github.realmrlogan.jawbreaker.run.Worlds
+import io.github.realmrlogan.jawbreaker.run.specOf
 import kotlin.math.abs
 import kotlin.math.sin
+import kotlin.random.Random
 
 /** The menu screens. Each belongs under one of the buttons on the rail. */
 enum class Page(val title: String, val rail: Tab, val up: Page?) {
     DRIVE("Drive", Tab.DRIVE, null),
     WORLD("World", Tab.DRIVE, DRIVE),
     GARAGE("Garage", Tab.GARAGE, null),
+    SCRAP("Scrap run", Tab.DRIVE, DRIVE),
     PARTS("Parts", Tab.PARTS, null),
+    REBUILD("Rebuild", Tab.PARTS, PARTS),
     STYLE("Style", Tab.STYLE, null),
     GOALS("Goals", Tab.GOALS, null),
 }
@@ -38,6 +45,9 @@ enum class Tab(val title: String) { DRIVE("Drive"), GARAGE("Garage"), PARTS("Par
 /** What the menu asks of whoever shows it. */
 interface MenuHost {
     fun drive(track: Int, overdrive: Boolean = false)
+    /** The next stop of the scrap run that is going on. */
+    fun driveScrap()
+    fun drive(challenge: Challenge)
     fun exit()
     fun soundOn(): Boolean
     fun toggleSound()
@@ -53,6 +63,13 @@ class MenuState {
     var slot = Slot.PAINT
     /** What is being tried on, owned or not. */
     var trying: Wear? = null
+    // For the scrap run that is about to start: which machines are on offer, and what was picked.
+    var seed = Random.nextInt()
+    var tier = 0
+    var loan: Ride? = null
+    var keepsake: Keepsake? = null
+    /** Something that can't be undone was tapped once. */
+    var quitting = false
 }
 
 /** Draws the page the player is on, inside the frame that they all share, and takes the touches. Knows nothing about views. */
@@ -68,12 +85,14 @@ class Menu(internal val garage: Garage, internal val career: Career, private val
     private val seam = line(fade(Metal.SOOT, 0.6f), 1.6f)
     private val drive = DrivePage(this); private val world = WorldPage(this); private val workshop = GaragePage(this)
     private val parts = PartsPage(this); private val style = StylePage(this); private val goals = GoalsPage(this)
+    private val scrap = ScrapPage(this); private val rebuild = RebuildPage(this)
 
     /** Shows [message] for a while, for something that can't be done yet. */
     fun say(message: String) { note = message; noteLeft = 3f }
     fun go(page: Page) {
         if (page == Page.WORLD && state.world < 0) state.world = Worlds.world(career.newestOpen)
-        state.page = page; noteLeft = 0f; state.trying = null
+        if (page == Page.SCRAP && career.scrap.run == null) { state.seed = Random.nextInt(); state.tier = 0 }
+        state.page = page; noteLeft = 0f; state.trying = null; state.quitting = false
     }
 
     /** Goes up one screen. False when there is nothing above this one. */
@@ -93,6 +112,7 @@ class Menu(internal val garage: Garage, internal val career: Career, private val
         when (state.page) {
             Page.DRIVE -> drive.draw(); Page.WORLD -> world.draw(); Page.GARAGE -> workshop.draw()
             Page.PARTS -> parts.draw(); Page.STYLE -> style.draw(); Page.GOALS -> goals.draw()
+            Page.SCRAP -> scrap.draw(); Page.REBUILD -> rebuild.draw()
         }
         if (noteLeft > 0f) {
             val half = ui.wide(note, 15f) / 2 + 16
@@ -134,15 +154,17 @@ class Menu(internal val garage: Garage, internal val career: Career, private val
     }
 
     // One picture for each machine as it is now; they are only painted again when something about them changes.
-    private val machines = HashMap<Ride, Pair<Any, MachineArt>>()
+    private val machines = HashMap<Int, Pair<Any, MachineArt>>()
 
-    /** Draws [ride] in [look] standing at [x], [floor], with [size] units to a metre. */
-    internal fun machine(ride: Ride, look: Look, x: Float, floor: Float, size: Float, lively: Boolean = false, boosting: Boolean = false) {
-        val made = listOf(garage.levels(), look, size)
-        val art = machines[ride]?.takeIf { it.first == made }?.second
-            ?: MachineArt(ride.kind, garage.playerSpec(ride.kind), garage.levels(), look, size * ui.scale).also { machines[ride] = made to it }
+    /** Draws [ride] in [look] standing at [x], [floor], with [size] units to a metre: as it is in the garage, [bare], or as it is on a [scrap] run. */
+    internal fun machine(ride: Ride, look: Look, x: Float, floor: Float, size: Float, lively: Boolean = false, boosting: Boolean = false, bare: Boolean = false, scrap: ScrapRun? = null) {
+        val levels = if (bare) emptyMap() else scrap?.levels ?: garage.levels()
+        val spec = if (bare) specOf(ride.kind) else scrap?.spec ?: garage.playerSpec(ride.kind)
+        val made = listOf(levels, look, size); val key = ride.ordinal * 2 + if (bare || scrap != null) 1 else 0
+        val art = machines[key]?.takeIf { it.first == made }?.second
+            ?: MachineArt(ride.kind, spec, levels, look, size * ui.scale).also { machines[key] = made to it }
         val c = ui.c
-        c.save(); c.translate(x, floor - (0.55f + garage.playerSpec(ride.kind).wheelR) * size); c.scale(size, size)
+        c.save(); c.translate(x, floor - (0.55f + spec.wheelR) * size); c.scale(size, size)
         val yawn = maxOf(0f, sin(time * 1.3f)) * 0.6f + 0.15f
         art.draw(c, if (!lively) 0.25f else if (chomp > 0f) abs(sin(chomp * 9)) else yawn, if (boosting) time * 9 else 0f, 0f, 0f, 1f, 0f, if (lively) time else 0f, boosting, boosting)
         c.restore()
@@ -159,6 +181,10 @@ class Menu(internal val garage: Garage, internal val career: Career, private val
         is Need.Crowns -> "${need.count} Overdrive crowns"
         is Need.Metres -> "${count(need.count)} m on the endless road"
         is Need.Full -> "Fit every ${need.part.title.lowercase()} upgrade"
+        is Need.Tier -> "Win tier ${need.count} of the scrap run"
+        is Need.Days -> if (need.count == 1) "Win a daily run" else "Win ${need.count} daily runs"
+        is Need.Weeks -> if (need.count == 1) "Win a weekly run" else "Win ${need.count} weekly runs"
+        is Need.Rank -> if (need.count == 1) "Rebuild your machine" else "Rebuild your machine ${need.count} times"
         is Need.Boss -> "Beat ${Worlds.name(Worlds.number(need.world, Worlds.TRACKS - 1))}"
     }
 

@@ -7,7 +7,7 @@ enum class BossKind { CRUSHER, SMELTER, EXPRESS, REFINER, CLAW, OVERLORD, AVALAN
  * while it is [open]. Each boss has its own way of getting there; [act] decides that.
  */
 abstract class Boss(startX: Float, track: Track, heartArmour: Float, val bolts: Int) {
-    private val heartArmour = if (track.overdrive) Overdrive.heartArmour(track.boss!!, heartArmour) else heartArmour
+    private val heartArmour = track.heart ?: if (track.overdrive) Overdrive.heartArmour(track.boss!!, heartArmour) else heartArmour
     var x = startX; protected set
     var y = track.groundY(startX); private set
     var speed = 0f; protected set

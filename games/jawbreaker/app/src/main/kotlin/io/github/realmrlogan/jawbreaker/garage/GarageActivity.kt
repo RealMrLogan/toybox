@@ -39,6 +39,8 @@ class GarageActivity : JawbreakerActivity(), MenuHost {
         leaving = true
         startActivity(RunActivity.intent(this, track, overdrive))
     }
+    override fun driveScrap() { if (!leaving) { leaving = true; startActivity(RunActivity.scrap(this)) } }
+    override fun drive(challenge: Challenge) { if (!leaving) { leaving = true; startActivity(RunActivity.challenge(this, challenge)) } }
     override fun exit() = exitToToybox()
     override fun soundOn() = !store.muted
     override fun toggleSound() { store.muted = !store.muted; sounds.muted = store.muted }
@@ -66,7 +68,7 @@ class MenuView(context: Context, private val garage: Garage, private val career:
     var menu: Menu? = null; private set
     private var lastMs = 0L
     var running = false
-        set(value) { field = value; lastMs = 0L; invalidate() }
+        set(value) { if (value) career.scrap.reload(); field = value; lastMs = 0L; invalidate() }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) { if (w > 0 && h > 0) menu = Menu(garage, career, w, h, state, host) }
 

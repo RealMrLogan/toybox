@@ -85,6 +85,7 @@ private const val POWER_BITE = 2f
 private const val MAGNET_SCOOP = 9f
 private const val CANISTER_FIXES = 0.3f
 private const val LOOP_BOLTS = 10
+private const val SPARE_SHIELD_S = 2.5f
 private const val GIANT = 1.75f
 private const val GIANT_ARMOUR = 420f
 private const val GOLD_ARMOUR = 130f
@@ -98,7 +99,7 @@ private const val LEFT_BEHIND = 26f      // an enemy further back than this catc
 enum class Phase { READY, PLAYING, PAUSED, WAITING, WON, LOST }
 
 /** Something the screen should show; the rules don't depend on them. */
-enum class Effect { BITE, HURT, EATEN, BOOM, BOLT, FLIP, WRECKED, CHASER, MINE, CLANG, RAISE, SLAM, PART, BOSS_DOWN, /** Too late, or not enough of what was asked for. */ MISSED, FINISH, GEAR, SHOCK, SHIELD, SPRING, GATE, SHRED, BURN, SPLASH, LOB, STEAM, HORN, CLANG_BACK, PLATED, CHILL, ZAP, SAW, FIX, SNOW, THORNS, CRASH, POWER, LOOP, CREAK }
+enum class Effect { BITE, HURT, EATEN, BOOM, BOLT, FLIP, WRECKED, CHASER, MINE, CLANG, RAISE, SLAM, PART, BOSS_DOWN, /** Too late, or not enough of what was asked for. */ MISSED, FINISH, GEAR, SHOCK, SHIELD, SPRING, GATE, SHRED, BURN, SPLASH, LOB, STEAM, HORN, CLANG_BACK, PLATED, CHILL, ZAP, SAW, FIX, SNOW, THORNS, CRASH, POWER, LOOP, CREAK, REVIVE }
 class Event(val effect: Effect, val x: Float, val y: Float, val amount: Int = 0, val kind: Kind = Kind.BREAKER)
 
 class Mine(val x: Float, var y: Float) { var age = 0f; var vy = 0f }
@@ -118,6 +119,8 @@ class Run(
     val gadget: Gadget = Gadget.MINES, /** How well the gadget is built, from 0 to 5. */ private val gadgetLevel: Int = 0,
 ) {
     val controls = Controls()
+    /** How many goes the gadget holds. */
+    val slots = gadget.charges + playerSpec.charges
     val player = Machine(playerKind, playerSpec, 0f, track)
     val boss = track.boss?.let { Boss.of(it, BOSS_AT, track) }
     val enemies = ArrayList<Machine>()
@@ -132,7 +135,7 @@ class Run(
     var eaten = 0; private set
     var boost = 1f; private set
     var boosting = false; private set
-    var charges = gadget.charges; private set
+    var charges = slots; private set
     var refill = 0f; private set
     /** Seconds that nothing can hurt the player. */
     var shield = 0f; private set
@@ -169,6 +172,7 @@ class Run(
     val canisterTaken = BooleanArray(track.canisters.size)
     private fun has(power: Power) = powers[power.ordinal] > 0f
     /** What the player's jaw does right now, next to its plain bite. */
+    private var spares = playerSpec.spare
     private val strength get() = (if (boosting) player.spec.boostBite else 1f) * if (has(Power.BITE)) POWER_BITE else 1f
 
     val jawTip get() = player.worldX(player.spec.jawX, 0f)
@@ -302,11 +306,13 @@ class Run(
         if (player.flips > flipsSeen) {
             flipsSeen = player.flips
             boost = minOf(1f, boost + player.spec.flipBoost)
+            mend(player.spec.armour * player.spec.flipFix)
             events += Event(Effect.FLIP, player.x, player.y)
         }
         if (player.loops > loopsSeen) {
             loopsSeen = player.loops
             boost = minOf(1f, boost + player.spec.flipBoost)
+            mend(player.spec.armour * player.spec.flipFix)
             earn(LOOP_BOLTS)
             events += Event(Effect.LOOP, player.x, player.y, LOOP_BOLTS)
         }
@@ -346,6 +352,12 @@ class Run(
 
         if (aim.goal == Goal.CLIMB) riseSlag(dt)
 
+        if (!player.alive && spares > 0) { // a spare engine coughs into life
+            spares--
+            player.armour = player.spec.armour / 2; shield = SPARE_SHIELD_S
+            events += Event(Effect.REVIVE, player.x, player.y)
+        }
+
         phase = verdict() ?: return
         events += Event(if (phase == Phase.WON) Effect.FINISH else if (player.alive) Effect.MISSED else Effect.WRECKED, player.x, player.y)
     }
@@ -369,7 +381,7 @@ class Run(
     private fun prizeOf(goal: Goal): Machine {
         val tough = track.toughness
         val duel = goal == Goal.DUEL
-        val kind = if (duel) BackHalf.giant(track.theme) else Kind.HAULER
+        val kind = if (duel) Trail.giant(track.theme) else Kind.HAULER
         val base = specOf(kind)
         val spec = if (duel) base.grown(GIANT).copy(armour = GIANT_ARMOUR * tough * (if (kind == Kind.RAM || kind == Kind.LEAPER || kind == Kind.NIPPER) 1.7f else 1f), bite = base.bite * biteScale(tough) * 1.3f, topSpeed = if (kind.leads) player.spec.topSpeed * 0.65f else player.spec.topSpeed + CHASER_EDGE)
             else base.copy(armour = GOLD_ARMOUR * tough, bite = base.bite * biteScale(tough), topSpeed = player.spec.topSpeed * GOLD_SPEED, pull = base.pull + 6f, bolts = 80)
@@ -395,7 +407,7 @@ class Run(
         player.biteWait = player.spec.biteEvery
         player.snap = 1f
         if (!boss.open) { events += Event(Effect.CLANG, jawTip, player.y); return }
-        land(boss, player.spec.bite * strength)
+        land(boss, player.spec.bite * strength * player.spec.bossBite)
     }
 
     private fun land(boss: Boss, damage: Float) {
@@ -422,7 +434,12 @@ class Run(
         d.strain += dt
     }
 
-    private fun earn(amount: Int) { bolts += if (has(Power.BOLTS)) amount * 2 else amount }
+    private var crumbs = 0f // what is left of a bolt when a share is added
+    private fun earn(amount: Int) {
+        crumbs += (if (has(Power.BOLTS)) amount * 2 else amount) * player.spec.rich
+        bolts += crumbs.toInt(); crumbs -= crumbs.toInt()
+    }
+    private fun mend(amount: Float) { player.armour = minOf(player.spec.armour, player.armour + amount) }
 
     /** Hurts the player by [damage], eased for one who keeps losing. */
     fun harm(damage: Float) {
@@ -793,8 +810,13 @@ class Run(
 
     private fun eat(e: Machine) {
         boost = minOf(1f, boost + player.spec.mealBoost)
-        player.armour = minOf(player.spec.armour, player.armour + player.spec.repair)
+        mend(player.spec.repair)
+        if (player.spec.frenzy > 0f) powers[Power.BITE.ordinal] = maxOf(powers[Power.BITE.ordinal], player.spec.frenzy)
         scrap(e)
+        if (player.spec.thunder > 0f && enemies.any { it.alive && hypot(it.x - player.x, it.y - player.y) < SHOCK_REACH }) {
+            for (o in enemies) if (o.alive && hypot(o.x - player.x, o.y - player.y) < SHOCK_REACH) { hurtEnemy(o, player.spec.thunder * mineScale); o.biteWait = 1f }
+            events += Event(Effect.SHOCK, player.x, player.y)
+        }
     }
 
     private fun scrap(e: Machine) {
@@ -804,7 +826,7 @@ class Run(
     }
 
     private fun stepMines(dt: Float) {
-        if (charges < gadget.charges) {
+        if (charges < slots) {
             refill += dt / gadget.refillS * (1 + 0.15f * gadgetLevel)
             if (refill >= 1f) { refill = 0f; charges++ }
         }
@@ -847,10 +869,10 @@ class Run(
     }
 
     private fun use(c: Canister) {
-        powers[c.power.ordinal] = c.power.seconds
+        powers[c.power.ordinal] = c.power.seconds * player.spec.longer
         when (c.power) {
             Power.FIX -> player.armour = minOf(player.spec.armour, player.armour + player.spec.armour * CANISTER_FIXES)
-            Power.SHIELD -> shield = maxOf(shield, c.power.seconds)
+            Power.SHIELD -> shield = maxOf(shield, c.power.seconds * player.spec.longer)
             Power.TURBO -> boost = 1f
             else -> {}
         }

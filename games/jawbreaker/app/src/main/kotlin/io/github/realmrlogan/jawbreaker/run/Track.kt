@@ -39,7 +39,7 @@ class Track(
     val shredder: Float = 0f,
     /** Rocks fall from the sky. */
     val meteors: Boolean = false,
-    /** Has no golden gears, as nobody would find the same ones twice. */
+    /** Goes on for longer than anyone will drive. */
     val endless: Boolean = false,
     /** Gusts blow along the road, one way and then the other. */
     val wind: Boolean = false,
@@ -52,6 +52,10 @@ class Track(
     /** Places on low roads that are worth the detour. */
     val secrets: List<Float> = emptyList(),
     val aim: Aim = Aim(),
+    /** Has no golden gears, as nobody would find the same ones twice. */
+    val gearless: Boolean = endless,
+    /** What each part of its boss is made of, where that isn't up to the boss. */
+    val heart: Float? = null,
 ) {
     val gravity = if (theme == Theme.MOON) 0.62f else 1f
 
@@ -65,7 +69,13 @@ class Track(
     /** The same road for a second go. It keeps its bolts and gears where they were. */
     internal fun overdriven(waves: List<Wave>, eatTarget: Int, toughness: Float) = Track(
         heights, finishX, waves, name, emptyList(), eatTarget, toughness, boss, theme, patches, fixtures, drums, decks, springs, gates,
-        shredder, meteors, endless, wind, dark, overdrive = true, loops, secrets, aim,
+        shredder, meteors, endless, wind, dark, overdrive = true, loops, secrets, aim, gearless,
+    )
+
+    /** The same road with hunters of another [toughness], and a boss with [heart] armour on each part. */
+    internal fun retuned(toughness: Float, heart: Float? = this.heart, gearless: Boolean = this.gearless) = Track(
+        heights, finishX, waves, name, hints, eatTarget, toughness, boss, theme, patches, fixtures, drums, decks, springs, gates,
+        shredder, meteors, endless, wind, dark, overdrive, loops, secrets, aim, gearless, heart,
     )
 
     /** Canisters to drive through. */
@@ -100,7 +110,7 @@ class Track(
     }
 
     /** Three golden gears: one on a low road, the others on the highest upper roads, and otherwise over the tops of hills. */
-    val gearX = FloatArray(if (endless) 0 else GEARS)
+    val gearX = FloatArray(if (gearless) 0 else GEARS)
     val gearY = FloatArray(gearX.size)
 
     init {
@@ -180,7 +190,7 @@ class Track(
             patches: List<Patch> = emptyList(), fixtures: List<Fixture> = emptyList(), drums: List<Float> = emptyList(),
             decks: List<Deck> = emptyList(), springs: List<Spring> = emptyList(), gates: List<Float> = emptyList(),
             shredder: Float = 0f, meteors: Boolean = false, endless: Boolean = false, wind: Boolean = false, dark: Boolean = false,
-            loops: List<Loop> = emptyList(), secrets: List<Float> = emptyList(), aim: Aim = Aim(),
+            loops: List<Loop> = emptyList(), secrets: List<Float> = emptyList(), aim: Aim = Aim(), gearless: Boolean = endless,
         ): Track {
             val out = ArrayList<Float>()
             repeat((-START / STEP).toInt()) { out += 0f }
@@ -201,7 +211,7 @@ class Track(
             val ground = out.toFloatArray()
             val lofts = if (boss != null) emptyList() else lips.mapNotNull { fit(it, ground, length) }
             return Track(ground, length, waves, name, hints, eatTarget, toughness, boss, theme, patches, fixtures, drums,
-                (decks + lofts).sortedBy { it.from }, springs, gates, shredder, meteors, endless, wind, dark, loops = loops, secrets = secrets, aim = aim)
+                (decks + lofts).sortedBy { it.from }, springs, gates, shredder, meteors, endless, wind, dark, loops = loops, secrets = secrets, aim = aim, gearless = gearless)
         }
 
         /** Shortens [deck] to where a machine still fits under it. Too short a road isn't worth having. */
