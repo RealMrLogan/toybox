@@ -72,7 +72,7 @@ class RunScene(
     private val tallBoss = when (run.boss) { is Claw, is Overlord -> 3f; is Dynamo -> 3.4f; is Avalanche -> 1.5f; else -> 0f }
     private var viewH = VIEW_H + tallBoss
     private val scenery = Scenery(w, h, run.track.theme, h / VIEW_H)
-    private val art = (run.track.waves.flatMap { it.kinds.toList() } + run.player.kind).distinct()
+    private val art = (run.track.waves.flatMap { it.kinds.toList() } + run.player.kind + if (run.rivalX < Float.MAX_VALUE) listOf(Trail.giant(run.track.theme)) else emptyList()).distinct()
         .associateWith { MachineArt(it, if (it.isPlayers) run.player.spec else specOf(it), if (it.isPlayers) levels else emptyMap(), look, h / VIEW_H) }
     private val goal = run.track.aim.goal
     private val prizeArt = if (!goal.hasPrize) null else if (goal == Goal.CHASE) MachineArt(Kind.HAULER, specOf(Kind.HAULER), scale = h / VIEW_H, gilded = true)
@@ -265,6 +265,8 @@ class RunScene(
             Effect.PLATED -> { sparks(e.x, e.y, 6); say("Clang! Boost to bite it") }
             Effect.CHILL -> { repeat(6) { add(Bit.SCRAP, e.x + rnd(1f), e.y - 0.3f, rnd(5f), -3 + rnd(2f), 0.6f, FROST) }; if (run.boss != null) say("Frozen! Bite it!") }
             Effect.ZAP -> { sparks(e.x, e.y, 9); shake = maxOf(shake, 0.3f); if (run.boss?.open == true) say("Shield down! Bite it!") }
+            Effect.RAMPAGE -> { say("Rampage!"); add(Bit.PULSE, e.x, e.y, run.player.vx, 0f, 0.5f, 0); sparks(e.x, e.y, 14); shake = 0.7f }
+            Effect.RIVAL -> { say("A big one!"); shake = maxOf(shake, 0.4f) }
             Effect.SAW -> sparks(e.x, e.y, 6)
             Effect.FIX -> { say("Good as new!"); repeat(3) { add(Bit.PULSE, e.x, e.y, run.player.vx, 0f, 0.3f + it * 0.1f, 0) } }
             Effect.SNOW -> { repeat(12) { add(Bit.SCRAP, e.x + rnd(0.8f), e.y + rnd(0.8f), run.player.vx * 0.5f + rnd(6f), -4 + rnd(4f), 0.9f, FROST) }; if (run.boosting) say("Smash!"); shake = maxOf(shake, 0.5f) }
@@ -335,7 +337,13 @@ class RunScene(
         if (run.boss?.beaten == false) bossArt?.draw(c, run.track, time)
         for (e in run.enemies) if (e.pulling) pull(c, e)
         for (e in run.enemies) if (e.x > left - 5 && e.x < right + 5) (if (e === run.prize) prizeArt!! else art.getValue(e.kind)).draw(c, e, time, true, false)
-        if (run.player.alive) art.getValue(run.player.kind).draw(c, run.player, time, run.controls.gas, run.boosting)
+        if (run.player.alive) {
+            if (run.rampaging) for (i in 0..2) { // a furnace glow that flickers as the rampage runs out
+                heat.alpha = if (run.rage < 0.25f && (time * 8).toInt() % 2 == 0) 20 else 46
+                c.drawCircle(run.player.x + 0.2f, run.player.y - 0.5f, 1.9f + 0.55f * i + 0.12f * sin(time * 14 + i), heat)
+            }
+            art.getValue(run.player.kind).draw(c, run.player, time, run.controls.gas, run.boosting || run.rampaging)
+        }
         if (run.shield > 0f) {
             bubble.alpha = if (run.shield > 0.8f) 200 else (100 + 80 * sin(time * 12)).toInt()
             c.drawCircle(run.player.x + 0.1f, run.player.y - 0.2f, 2.7f, bubble)
@@ -373,6 +381,7 @@ class RunScene(
     }
     private val pullRing = line(0xFFFF8A6B.toInt(), 0.09f)
     private val bubble = line(0xFF8FF0E0.toInt(), 0.16f)
+    private val heat = solid(Metal.HOT)
     private val pulse = line(0xFF8FF0E0.toInt(), 0.2f)
 
     private fun particles(c: Canvas, kinds: Int) {
@@ -431,7 +440,7 @@ class RunScene(
 
     /** A dial for each canister that is still working. */
     private fun powers(c: Canvas) {
-        var x = 42 * u; val y = 94 * u
+        var x = 42 * u; val y = 126 * u
         for (p in Power.entries) {
             val left = run.powers[p.ordinal]
             if (left <= 0f) continue
@@ -451,6 +460,7 @@ class RunScene(
         val x = 24 * u; val y = 18 * u
         gauge(c, x, y, 136 * u, "Armour", run.player.armour / run.player.spec.armour, if (run.player.armour < run.player.spec.armour * 0.35f) Metal.HOT else Metal.GREEN)
         gauge(c, x, y + 32 * u, 136 * u, "Boost", run.boost, Metal.YELLOW)
+        gauge(c, x, y + 64 * u, 136 * u, "Rage", run.rage, if (run.rampaging && (time * 6).toInt() % 2 == 0) Metal.GLOW else Metal.HOT)
 
         for (i in run.gears.indices) gear.draw(c, w - 104 * u + i * 26 * u, y + 52 * u, 10 * u, 0f, run.gears[i] || kept shr i and 1 == 1)
         if (shownBolts != run.bolts) { shownBolts = run.bolts; boltText = "${run.bolts}" }

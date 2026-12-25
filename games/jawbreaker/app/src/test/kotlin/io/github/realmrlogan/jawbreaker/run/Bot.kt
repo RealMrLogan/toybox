@@ -46,6 +46,18 @@ val goodDriver: Run.() -> Unit = {
     boss?.let(::meet)
 }
 
+/** Pays ordinary attention: reacts three times a second, and one time in four only holds the gas. */
+fun ordinaryDriver(seed: Int): Run.() -> Unit {
+    val luck = Random(seed); var next = 0f
+    return {
+        if (time < next - 1) next = 0f // a new run
+        if (time >= next) {
+            next = time + 0.33f
+            if (luck.nextInt(4) == 0) { controls.gas = true; controls.brake = false; controls.boost = false } else goodDriver()
+        }
+    }
+}
+
 private fun Run.waitsForHazard(): Boolean {
     if (player.airborne) return false
     val v = maxOf(player.vx, 4f)

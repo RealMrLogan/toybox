@@ -7,7 +7,7 @@ import kotlin.math.sin
  * The Moonworks' boss: a mining saucer that hovers over the track, out of reach of the ground. The springs along its track
  * throw the player up to it. It drops rocks, one more at a time for each engine it loses, and climbs a little higher.
  */
-class Overlord(startX: Float, track: Track) : Boss(startX, track, heartArmour = 740f, bolts = 1000) {
+class Overlord(startX: Float, track: Track) : Boss(startX, track, heartArmour = 640f, bolts = 1000) {
     private var clock = 3f
     private var time = 0f
     /** Metres over the ground. */

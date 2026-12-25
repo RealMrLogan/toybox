@@ -80,10 +80,22 @@ private const val SAW_SPEED = 13f        // faster than the player by this much
 private const val SAW_DAMAGE = 42f
 private const val SAW_S = 1.5f
 private const val FIX_SHARE = 0.3f
-private const val CRASH_SHARE = 0.14f    // of all its armour, each time the player's machine comes down on its roof
+private const val CRASH_SHARE = 0.22f    // of all its armour, each time the player's machine comes down on its roof
 private const val POWER_BITE = 2f
 private const val MAGNET_SCOOP = 9f
-private const val CANISTER_FIXES = 0.3f
+private const val CANISTER_FIXES = 0.35f
+private const val HUNTER_STING = 0.75f    // turned down as players lost too much armour to other machines
+private const val LATE_STING = 0.45f      // how much of the toughness past 2 goes into bites; the rest is only armour
+private const val SOFT_ARMOUR = 0.8f      // of what ordinary hunters used to have, so that most are gone in a few bites
+private const val RAMPAGE_MEALS = 3
+private const val RAMPAGE_S = 6f
+private const val RAMPAGE_BITE = 2.5f
+private const val RAMPAGE_HIDE = 0.5f      // of what hunters do to a player on a rampage
+private const val RIVAL = 1.4f
+private const val RIVAL_ARMOUR = 2.5f
+private const val RIVAL_BITE = 1.3f
+private const val RIVAL_WORLD = 1          // the first world they turn up in
+private const val HAZARD_STING = 1.5f     // hazards can be seen coming, so not looking costs more than meeting a hunter does
 private const val LOOP_BOLTS = 10
 private const val SPARE_SHIELD_S = 2.5f
 private const val GIANT = 1.75f
@@ -99,7 +111,7 @@ private const val LEFT_BEHIND = 26f      // an enemy further back than this catc
 enum class Phase { READY, PLAYING, PAUSED, WAITING, WON, LOST }
 
 /** Something the screen should show; the rules don't depend on them. */
-enum class Effect { BITE, HURT, EATEN, BOOM, BOLT, FLIP, WRECKED, CHASER, MINE, CLANG, RAISE, SLAM, PART, BOSS_DOWN, /** Too late, or not enough of what was asked for. */ MISSED, FINISH, GEAR, SHOCK, SHIELD, SPRING, GATE, SHRED, BURN, SPLASH, LOB, STEAM, HORN, CLANG_BACK, PLATED, CHILL, ZAP, SAW, FIX, SNOW, THORNS, CRASH, POWER, LOOP, CREAK, REVIVE }
+enum class Effect { BITE, HURT, EATEN, BOOM, BOLT, FLIP, WRECKED, CHASER, MINE, CLANG, RAISE, SLAM, PART, BOSS_DOWN, /** Too late, or not enough of what was asked for. */ MISSED, FINISH, GEAR, SHOCK, SHIELD, SPRING, GATE, SHRED, BURN, SPLASH, LOB, STEAM, HORN, CLANG_BACK, PLATED, CHILL, ZAP, SAW, FIX, SNOW, THORNS, CRASH, POWER, LOOP, CREAK, REVIVE, RAMPAGE, RIVAL }
 class Event(val effect: Effect, val x: Float, val y: Float, val amount: Int = 0, val kind: Kind = Kind.BREAKER)
 
 class Mine(val x: Float, var y: Float) { var age = 0f; var vy = 0f }
@@ -156,12 +168,16 @@ class Run(
     var gadgetsUsed = 0; private set
     /** The wind right now, from -1 (in the face) to 1. */
     var gust = 0f; private set
+    private val aim = track.aim
     private val stages = Array(track.fixtures.size) { track.fixtures[it].stage(0f) }
     /** Hazards keep pace with the armour that upgrades add, but more slowly than enemies do. */
-    private val harsh = 0.6f + 0.4f * track.toughness
+    private val harsh = (0.6f + 0.4f * track.toughness) * if (track.boss == null) HAZARD_STING else 1f
     /** Mines can't be upgraded, so they grow with the enemies instead, past the first world. */
     private val mineScale = maxOf(1f, track.toughness * 0.6f)
-    private fun biteScale(toughness: Float) = minOf(toughness, 2f) + maxOf(0f, toughness - 2f) * 0.7f
+    /** Overdrive is for players who want all of it. */
+    private val sting = if (track.overdrive) 1f else HUNTER_STING
+    /** What everything a hunter does to the player is multiplied with. */
+    private fun biteScale(toughness: Float) = (minOf(toughness, 2f) + maxOf(0f, toughness - 2f) * LATE_STING) * sting
     private var mercy = 0f
     private var nextWave = 0
     private var flipsSeen = 0
@@ -175,6 +191,14 @@ class Run(
     private var spares = playerSpec.spare
     private val strength get() = (if (boosting) player.spec.boostBite else 1f) * if (has(Power.BITE)) POWER_BITE else 1f
 
+    /** Every hunter eaten builds up to a rampage, which tears through hunters but does nothing extra to a boss. From 0 to 1. */
+    var rage = 0f; private set
+    /** Whether the player is on a rampage now; [rage] then runs down. */
+    var rampaging = false; private set
+    /** One big hunter late on a track that is worth going after. */
+    var rival: Machine? = null; private set
+    val rivalX = if (track.boss != null || aim.goal.roams || aim.goal.hasPrize || track.theme.ordinal < RIVAL_WORLD) Float.MAX_VALUE else track.finishX * 0.6f
+
     val jawTip get() = player.worldX(player.spec.jawX, 0f)
 
     /** How far along the track, or how much of the boss is gone. */
@@ -187,7 +211,6 @@ class Run(
     }.coerceIn(0f, 1f)
     val over get() = phase == Phase.WON || phase == Phase.LOST
 
-    private val aim = track.aim
     /** The gold hauler to catch or the giant to beat, once it is there. */
     var prize: Machine? = null; private set
     /** Bolts picked up off the road, which is what a bolt rush counts. */
@@ -296,6 +319,7 @@ class Run(
 
         shield = maxOf(0f, shield - dt)
         for (i in powers.indices) powers[i] = maxOf(0f, powers[i] - dt)
+        if (rampaging) { rage -= dt / RAMPAGE_S; if (rage <= 0f) { rage = 0f; rampaging = false } }
         if (has(Power.TURBO)) boost = 1f
         boosting = controls.boost && boost > 0f
         boost = if (boosting) maxOf(0f, boost - dt / player.spec.boostSeconds) else minOf(1f, boost + BOOST_TRICKLE * player.spec.boostRefill * dt)
@@ -327,15 +351,15 @@ class Run(
             drive(e, dt)
             e.aim = if (e.reaches(player)) e.aim + dt else 0f
             if (player.reaches(e) && player.biteWait == 0f) {
-                if (e.kind == Kind.PLOUGH && !boosting && !player.airborne) {
+                if (e.kind == Kind.PLOUGH && !boosting && !rampaging && !player.airborne) {
                     player.biteWait = player.spec.biteEvery; player.snap = 1f
                     events += Event(Effect.PLATED, jawTip, player.y)
                     continue
                 }
-                bite(player, e, strength)
+                bite(player, e, if (rampaging) strength * RAMPAGE_BITE else strength)
                 if (!e.alive) eat(e)
             } else if (e.aim > AIM_S && e.biteWait == 0f && mercy == 0f) {
-                bite(e, player, enemyBite)
+                bite(e, player, if (rampaging) enemyBite * RAMPAGE_HIDE else enemyBite)
                 if (player.spec.spikes > 0f && e.alive) { hurtEnemy(e, player.spec.spikes * mineScale); events += Event(Effect.THORNS, e.x, e.y) }
                 mercy = MERCY_S
             }
@@ -366,6 +390,7 @@ class Run(
     private fun sendWaves(dt: Float) {
         if (boss != null) return
         if (aim.goal.hasPrize && prize == null) prize = prizeOf(aim.goal).also(enemies::add)
+        if (rival == null && player.x >= rivalX) rival = bigOne().also { enemies += it; events += Event(Effect.RIVAL, it.x, it.y) }
         if (!aim.goal.roams) {
             while (nextWave < track.waves.size && player.x >= track.waves[nextWave].x) spawn(track.waves[nextWave++])
             return
@@ -386,6 +411,14 @@ class Run(
         val spec = if (duel) base.grown(GIANT).copy(armour = GIANT_ARMOUR * tough * (if (kind == Kind.RAM || kind == Kind.LEAPER || kind == Kind.NIPPER) 1.7f else 1f), bite = base.bite * biteScale(tough) * 1.3f, topSpeed = if (kind.leads) player.spec.topSpeed * 0.65f else player.spec.topSpeed + CHASER_EDGE)
             else base.copy(armour = GOLD_ARMOUR * tough, bite = base.bite * biteScale(tough), topSpeed = player.spec.topSpeed * GOLD_SPEED, pull = base.pull + 6f, bolts = 80)
         return Machine(kind, spec.copy(bolts = if (duel) 120 else 80), if (kind.leads) player.x + 26f else player.x - 16f, track)
+    }
+
+    private fun bigOne(): Machine {
+        val kind = Trail.giant(track.theme); val base = specOf(kind); val tough = track.toughness
+        return Machine(kind, base.grown(RIVAL).copy(
+            armour = base.armour * tough * RIVAL_ARMOUR, bite = base.bite * biteScale(tough) * RIVAL_BITE, bolts = base.bolts * 3,
+            topSpeed = if (kind.leads) player.spec.topSpeed * 0.65f else maxOf(base.topSpeed, player.spec.topSpeed + CHASER_EDGE),
+        ), if (kind.leads || track.shredder > 0f) player.x + 26f else player.x - 16f, track).apply { vx = if (kind.leads || track.shredder > 0f) 7f else player.vx }
     }
 
     /** Molten metal fills the shaft from below, and hurries when it has fallen far behind. */
@@ -697,7 +730,7 @@ class Run(
             val base = specOf(kind)
             val tough = if (wave.toughness > 0f) wave.toughness else track.toughness
             val spec = base.copy(
-                armour = base.armour * tough,
+                armour = base.armour * tough * if (track.overdrive) 1f else SOFT_ARMOUR,
                 bite = base.bite * biteScale(tough),
                 topSpeed = if (kind.leads) player.spec.topSpeed * 0.65f else maxOf(base.topSpeed, player.spec.topSpeed + CHASER_EDGE),
             )
@@ -790,7 +823,7 @@ class Run(
         e.lighting = t in 0f..ZAP_WARN_S
         val fires = t > ZAP_WARN_S
         if (fires && !e.firing && gap in -3f..ZAP_REACH && abs(e.y - player.y) < 2.6f && e.biteWait < 1f) {
-            strike(player, ZAP_DAMAGE); drain()
+            strike(player, ZAP_DAMAGE * sting); drain()
             events += Event(Effect.ZAP, player.x - 1, player.y)
             e.firing = true
         }
@@ -823,6 +856,9 @@ class Run(
         eaten++
         earn(e.spec.bolts)
         events += Event(Effect.EATEN, e.x, e.y, e.spec.bolts, e.kind)
+        if (rampaging) return
+        rage += if (e === rival) 1f else 1f / RAMPAGE_MEALS
+        if (rage > 0.99f) { rage = 1f; rampaging = true; boost = 1f; events += Event(Effect.RAMPAGE, player.x, player.y) }
     }
 
     private fun stepMines(dt: Float) {

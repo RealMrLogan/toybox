@@ -189,6 +189,6 @@ class Career(private val store: GarageStore, private val garage: Garage, today: 
         private const val OVERDRIVE_LOSSES = 1000 // where its losses are saved, clear of the tracks' own
         private const val OVERDRIVE_STEP = 0.12f
         private const val OVERDRIVE_LEAST = 0.3f
-        private val EASING = floatArrayOf(1f, 0.8f, 0.6f, 0.4f, 0.25f, 0.1f)
+        private val EASING = floatArrayOf(1f, 0.85f, 0.7f, 0.6f, 0.5f)
     }
 }

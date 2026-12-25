@@ -53,7 +53,7 @@ Players have progress on their devices, in the preferences that `PrefsGarageStor
 
 `ScreensTest` opens every screen with Android's own drawing code and leaves pictures in `app/build/screens`.
 
-`CareerTest` plays all eight worlds with two scripted drivers who buy upgrades as they go. It fails if a good driver has to grind, or if one who only holds the gas can never finish. `GoalsTest` does the same for the back halves, `ScrapTest` for scrap runs and `KeepPlayingTest` for challenges. `JobsTest` checks that a finished machine can beat every track in Overdrive.
+`CareerTest` plays all eight worlds with scripted drivers who buy upgrades as they go. It fails if a good driver has to grind, if one who pays ordinary attention gets stuck, or if one who only holds the gas gets through. `GoalsTest` does the same for the back halves, `ScrapTest` for scrap runs and `KeepPlayingTest` for challenges. `JobsTest` checks that a finished machine can beat every track in Overdrive.
 
 ## License
 
