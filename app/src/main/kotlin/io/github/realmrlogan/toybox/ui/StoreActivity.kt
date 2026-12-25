@@ -2,15 +2,11 @@ package io.github.realmrlogan.toybox.ui
 
 import android.Manifest
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.drawable.GradientDrawable
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
 import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
@@ -25,22 +21,26 @@ import io.github.realmrlogan.toybox.library.Shelf
 import io.github.realmrlogan.toybox.store.Store
 import io.github.realmrlogan.toybox.store.UNANSWERED_MILLIS
 
-/** Home: "My games" (the launcher) and "Get games" (the store), switched by two big tabs. */
+/** The side navigation, its padding included. */
+private const val NAV_WIDTH_DP = 104
+
+/** Home: "My games" (the launcher), "Get games" (the store) and "Settings". The navigation is at the bottom, or at the side when wide. */
 class StoreActivity : Activity() {
     companion object {
         private const val EXTRA_OPEN = "io.github.realmrlogan.toybox.OPEN"
         private const val OPEN_GET_GAMES = "get"
         private const val OPEN_TIDY = "tidy"
+        private const val STATE_TAB = "tab"
         private const val EXTRA_PACKAGE = "io.github.realmrlogan.toybox.NOTIFIED_PACKAGE"
 
         fun openGetGames(context: Context): Intent = Intent(context, StoreActivity::class.java).putExtra(EXTRA_OPEN, OPEN_GET_GAMES)
 
-        /** Opens My games and asks about putting [pkg] away. */
+        /** Opens My games and asks about removing [pkg]. */
         fun openTidy(context: Context, pkg: String): Intent =
             Intent(context, StoreActivity::class.java).putExtra(EXTRA_OPEN, OPEN_TIDY).putExtra(EXTRA_PACKAGE, pkg)
     }
 
-    internal enum class Tab { MINE, GET }
+    internal enum class Tab { MINE, GET, SETTINGS }
 
     internal lateinit var store: Store
     private lateinit var scroll: ScrollView
@@ -49,8 +49,7 @@ class StoreActivity : Activity() {
     private var tab = Tab.MINE
     private var shelf: Shelf? = null
     private var tidyFor: String? = null
-    internal val veils = mutableMapOf<String, ProgressVeil>()
-    internal val tablet get() = resources.configuration.smallestScreenWidthDp >= 600
+    internal val veils = Veils()
     private val onEvent: (Boolean) -> Unit = { reload ->
         updateProgress() // straight away: loading the shelf can wait on the network
         if (reload) reload()
@@ -63,23 +62,37 @@ class StoreActivity : Activity() {
         store = Toybox.store(this)
         drawEdgeToEdge()
 
-        content = column(22)
-        scroll = ScrollView(this).apply { isFillViewport = true; addView(content) }
-        nav = row(12).apply { setBackgroundColor(Palette.INK) }
-        val root = column().apply {
-            addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
-            addView(nav, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        savedInstanceState?.getString(STATE_TAB)?.let { tab = Tab.valueOf(it) }
+
+        content = column(24)
+        scroll = ScrollView(this).apply { isFillViewport = true; clipToPadding = false; addView(content) }
+        nav = (if (wide) column(8) else row(4)).apply { setBackgroundColor(Palette.SURFACE) }
+        val root = LinearLayout(this).apply {
+            orientation = if (wide) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+            if (wide) {
+                addView(nav.lp(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT))
+                addView(scroll.lp(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
+            } else {
+                addView(scroll.lp(height = 0, weight = 1f))
+                addView(nav.lp())
+            }
         }
         root.setOnApplyWindowInsetsListener { _, insets ->
             val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-            val side = dp(if (tablet) 32 else 20)
-            content.setPadding(side + bars.left, dp(28) + bars.top, side + bars.right, dp(28))
-            nav.setPadding(dp(16) + bars.left, dp(14), dp(16) + bars.right, dp(14) + bars.bottom)
+            val side = dp(sideDp)
+            content.setPadding(side + if (wide) 0 else bars.left, dp(24) + bars.top, side + bars.right, dp(28) + if (wide) bars.bottom else 0)
+            if (wide) nav.setPadding(dp(8) + bars.left, dp(20) + bars.top, dp(8), dp(8) + bars.bottom)
+            else nav.setPadding(dp(8) + bars.left, dp(8), dp(8) + bars.right, dp(8) + bars.bottom)
             insets
         }
         setContentView(root)
         handleOpen(intent)
         askForNotifications()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_TAB, tab.name)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -88,7 +101,7 @@ class StoreActivity : Activity() {
         render()
     }
 
-    /** Notifications open a tab, or the put-away question for one game. */
+    /** Notifications open a tab, or the question about removing for one game. */
     private fun handleOpen(intent: Intent) {
         when (intent.getStringExtra(EXTRA_OPEN)) {
             OPEN_GET_GAMES -> tab = Tab.GET
@@ -133,14 +146,14 @@ class StoreActivity : Activity() {
                 }
                 tidyFor?.let { pkg ->
                     tidyFor = null
-                    next.myGames.firstOrNull { it.packageName == pkg }?.let { askPutAway(listOf(it), fromTidy = true) }
+                    next.myGames.firstOrNull { it.packageName == pkg }?.let { askRemove(listOf(it)) }
                 }
             }
         }
     }
 
     private fun updateProgress() {
-        veils.forEach { (pkg, veil) -> veil.show(store.events.progress[pkg]) }
+        veils.show(store.events.progress)
     }
 
     internal fun switchTo(next: Tab) {
@@ -156,103 +169,104 @@ class StoreActivity : Activity() {
         val y = scroll.scrollY
         veils.clear()
         content.removeAllViews()
-        scroll.background = DotsDrawable(this, if (tab == Tab.MINE) Palette.YELLOW else Palette.MINT)
-        if (tab == Tab.MINE) renderMine(shelf) else renderGet(shelf)
+        when (tab) {
+            Tab.MINE -> renderMine(shelf)
+            Tab.GET -> renderGet(shelf)
+            Tab.SETTINGS -> renderSettings()
+        }
         renderNav(shelf)
         scroll.post { scroll.scrollTo(0, y) }
     }
 
     // ---- Shared pieces --------------------------------------------------------------------------
 
-    internal fun header(sizeSp: Int, label: String, side: View) = row().apply {
-        addView(title(label, sizeSp).lp(0, weight = 1f))
-        addView(side)
+    private val sideDp get() = if (wide) 28 else 20
+
+    internal fun header(label: String, side: View?) = row(12).apply {
+        minimumHeight = dp(40)
+        addView(title(label, if (wide) 34 else 30).lp(0, weight = 1f))
+        side?.let { addView(it) }
     }
 
-    internal fun sectionHeader(label: String, action: View?) = row().apply {
-        addView(title(label, 26).lp(0, weight = 1f))
+    internal fun sectionHeader(label: String, count: String, action: View?) = row(10).apply {
+        minimumHeight = dp(if (action == null) 28 else 48)
+        addView(title(label, 20))
+        addView(text(count, 16, Fonts.medium, Palette.TEXT_SOFT).lp(0, weight = 1f))
         action?.let { addView(it) }
     }
 
-    internal fun messageCard(heading: String, body: String, action: String?, onAction: () -> Unit) = column(10).apply {
-        background = chunky(0x8CFFFFFF.toInt(), 26, shadowDp = 0, dashed = true, pressable = false)
-        setPadding(dp(20), dp(18), dp(20), dp(20))
-        addView(title(heading, 24))
-        addView(text(body, 17, color = Palette.TEXT_SOFT))
-        action?.let { addView(pill(it, R.drawable.ic_get, Palette.WHITE, heightDp = 56, onClick = onAction).lp(LinearLayout.LayoutParams.WRAP_CONTENT)) }
+    internal fun messageCard(heading: String, body: String, action: String?, onAction: () -> Unit) = column(12).apply {
+        background = surface(Palette.SURFACE, 20)
+        setPadding(dp(20), dp(20), dp(20), dp(20))
+        addView(title(heading, 20))
+        addView(prose(body))
+        action?.let { addView(button(it, R.drawable.ic_get, ButtonStyle.MAIN, onClick = onAction).lp(LinearLayout.LayoutParams.WRAP_CONTENT)) }
     }
 
-    /** Games in rows; tiles are about 96dp on a phone and 140dp on a tablet, at least three across. */
-    internal fun grid(games: List<Game>, kind: TileKind, inset: Int = 0): View {
-        val widthDp = resources.configuration.screenWidthDp - (if (tablet) 64 else 40) - inset
-        val gap = 14
-        val target = if (tablet) 140 else 96
-        val cols = maxOf(3, (widthDp + gap) / (target + gap))
-        val size = dp((widthDp - gap * (cols - 1)) / cols)
-        return column(18).apply {
-            games.chunked(cols).forEach { line ->
+    /** Games in rows of at least three; the icons are about 100dp on a phone and 130dp on a tablet. */
+    internal fun grid(games: List<Game>, away: Boolean): View {
+        val bars = window.decorView.rootWindowInsets?.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+        val barsPx = if (bars == null) 0 else bars.left + bars.right
+        val widthDp = resources.configuration.screenWidthDp - 2 * sideDp - (if (wide) NAV_WIDTH_DP else 0) -
+            (barsPx / resources.displayMetrics.density).toInt()
+        val gap = if (wide) 20 else 16
+        val target = if (wide) 124 else 96
+        val columns = maxOf(3, (widthDp + gap) / (target + gap))
+        val size = (widthDp - gap * (columns - 1)) / columns
+        return column(16).apply {
+            games.chunked(columns).forEach { line ->
                 addView(row(gap).apply {
-                    line.forEach { game -> addView(tile(game, kind, size)) }
+                    line.forEach { game ->
+                        addView(gameTile(game, away, store, size, enabled = !away || store.online, veils,
+                            onClick = { if (away) store.bringBack(game.packageName) else play(game) },
+                            onMore = { openGame(game) }))
+                    }
                 })
             }
         }
     }
 
-    private fun tile(game: Game, kind: TileKind, size: Int): View {
-        val enabled = when (kind) {
-            TileKind.PLAY -> true
-            TileKind.AWAY, TileKind.GET -> store.online
-        }
-        return gameTile(game, kind, store, size, enabled, veils,
-            onClick = {
-                when (kind) {
-                    TileKind.PLAY -> play(game)
-                    TileKind.AWAY -> store.bringBack(game.packageName)
-                    TileKind.GET -> openGame(game)
-                }
-            },
-            onLongClick = { openGame(game) })
-    }
-
     private fun renderNav(shelf: Shelf) {
         nav.removeAllViews()
-        val mine = tab == Tab.MINE
-        nav.addView(tabButton("My games", R.drawable.ic_games, if (mine) Palette.YELLOW else null, null) { switchTo(Tab.MINE) })
-        val badge = if (store.online && shelf.newCount > 0) shelf.newCount else null
-        nav.addView(tabButton("Get games", R.drawable.ic_get, if (!mine) Palette.MINT else null, badge) { switchTo(Tab.GET) })
+        nav.addView(tabButton(Tab.MINE, "My games", R.drawable.ic_games, 0))
+        nav.addView(tabButton(Tab.GET, "Get games", R.drawable.ic_get, if (store.online) shelf.newCount else 0))
+        nav.addView(tabButton(Tab.SETTINGS, "Settings", R.drawable.ic_settings, 0))
     }
 
-    private fun tabButton(label: String, iconRes: Int, activeFill: Int?, badge: Int?, onClick: () -> Unit): View {
-        val color = if (activeFill != null) Palette.INK else Palette.WHITE
-        val face = row(8).apply {
-            gravity = Gravity.CENTER
-            background = GradientDrawable().apply { cornerRadius = dp(22).toFloat(); setColor(activeFill ?: Palette.INK_SOFT) }
-            addView(icon(iconRes, 26, color))
-            addView(title(label, 21, color))
+    /** An icon in a pill over its name; [badge] counts what's new there. */
+    private fun tabButton(to: Tab, label: String, iconRes: Int, badge: Int): View {
+        val on = tab == to
+        val pill = FrameLayout(this).apply {
+            background = surface(if (on) Palette.ACCENT else 0, 16)
+            addView(icon(iconRes, 24, if (on) Palette.ON_ACCENT else Palette.TEXT_SOFT), FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER))
+            if (badge > 0 && !on) addView(tag("$badge"), FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END))
         }
-        return FrameLayout(this).apply {
-            addView(face, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, dp(64), Gravity.BOTTOM))
-            if (badge != null) addView(sticker("$badge", Palette.PINK, 8f).apply { textSize = 15f },
-                FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
-                    Gravity.TOP or Gravity.END).apply { rightMargin = dp(6) })
-            setPadding(0, dp(10), 0, 0)
-            contentDescription = if (badge != null) "$label, $badge new" else label
-            isSelected = activeFill != null
-            setOnClickListener { onClick() }
-        }.lp(0, weight = 1f)
+        return column(5).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            addView(pill.lp(dp(64), dp(32)))
+            addView(text(label, 13, Fonts.medium, if (on) Palette.TEXT else Palette.TEXT_SOFT).lp(LinearLayout.LayoutParams.WRAP_CONTENT))
+            background = pressable(0, 16)
+            setPadding(0, dp(6), 0, dp(6))
+            contentDescription = if (badge > 0) "$label, $badge new" else label
+            isSelected = on
+            setOnClickListener { switchTo(to) }
+            if (wide) lp(dp(NAV_WIDTH_DP - 16)) else lp(0, weight = 1f)
+        }
     }
 
     // ---- Actions --------------------------------------------------------------------------------
 
-    private fun play(game: Game) {
+    internal fun play(game: Game) {
         if (!store.launch(game.packageName)) Toast.makeText(this, "Can't open ${game.name}", Toast.LENGTH_SHORT).show()
     }
 
     internal fun openGame(game: Game) = startActivity(GameActivity.intent(this, game.packageName))
 
-    internal fun askPutAway(games: List<Game>, fromTidy: Boolean) {
+    /** Asks about each of [games] in turn; the store suggests them, the player didn't pick them. */
+    internal fun askRemove(games: List<Game>) {
         val game = games.firstOrNull() ?: return
-        PutAwayDialog.show(this, store, game, fromTidy) { askPutAway(games.drop(1), fromTidy) }
+        RemoveDialog.show(this, store, game, suggested = true) { askRemove(games.drop(1)) }
     }
 
     private fun askForNotifications() {
@@ -262,26 +276,5 @@ class StoreActivity : Activity() {
         if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return
         prefs.edit().putBoolean("askedNotifications", true).apply()
         requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
-    }
-
-    /** Settings an admin sets once, hidden behind a long-press on the title. */
-    internal fun showAdmin() {
-        val items = arrayOf(
-            "Install games: " + if (store.canInstall()) "allowed" else "not allowed yet",
-            "Usage access: " + if (store.hasUsageAccess()) "on" else "off (tidy up only counts games opened here)",
-            "Notifications",
-        )
-        AlertDialog.Builder(this)
-            .setTitle("Admins")
-            .setItems(items) { _, which ->
-                val intent = when (which) {
-                    0 -> Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
-                    1 -> Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
-                    else -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
-                }
-                startActivity(intent)
-            }
-            .setNegativeButton("Close", null)
-            .show()
     }
 }

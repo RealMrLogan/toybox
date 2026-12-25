@@ -12,8 +12,8 @@ The store reads one `index.json`. Every path in it is relative to the index's ow
     "versionName": "1.0",
     "summary": "One line for tiles and cards.",
     "description": "Full text for the game page.",
-    "icon": "apps/io.github.realmrlogan.flapjack/icon.png",
-    "screenshots": ["apps/io.github.realmrlogan.flapjack/screenshots/1.png"],
+    "icon": "apps/io.github.realmrlogan.flapjack/icon-1f0c9a72be54.png",
+    "screenshots": ["apps/io.github.realmrlogan.flapjack/screenshots/1-83d2e07b4c19.png"],
     "apk": "apps/io.github.realmrlogan.flapjack/io.github.realmrlogan.flapjack-1.apk",
     "sha256": "<sha-256 of the apk, lowercase hex>",
     "size": 282107,
@@ -25,6 +25,7 @@ The store reads one `index.json`. Every path in it is relative to the index's ow
 ```
 
 - `icon` may be `null`; `screenshots` may be empty.
+- A picture's name has a hash of its contents. Devices download each address once, so a changed picture must get a new one.
 - `added` is the first publish date and survives updates.
 - The store must check `sha256` before installing.
 - `signer` and `release` are for the catalog tools. The app ignores them. `release` is the GitHub Release the entry came from.

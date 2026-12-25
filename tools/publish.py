@@ -128,18 +128,22 @@ def add(site, apk, metadata=None, today=None):
     try:
         apk_name = f"{pkg}-{info['versionCode']}.apk"
         shutil.copyfile(apk, staging / apk_name)
+
+        def copy_picture(src, name):
+            """Devices download each address once, so a picture that changes needs a new one: the name has its hash."""
+            served = f"{name}-{sha256(src)[:12]}.png"
+            shutil.copyfile(src, staging / served)
+            return f"apps/{pkg}/{served}"
+
         icon = None
         shots = []
         if lang:
             if (lang / "images/icon.png").exists():
-                shutil.copyfile(lang / "images/icon.png", staging / "icon.png")
-                icon = f"apps/{pkg}/icon.png"
+                icon = copy_picture(lang / "images/icon.png", "icon")
             shot_src = sorted((lang / "images/phoneScreenshots").glob("*.png"))
             if shot_src:
                 (staging / "screenshots").mkdir()
-            for i, src in enumerate(shot_src, 1):
-                shutil.copyfile(src, staging / "screenshots" / f"{i}.png")
-                shots.append(f"apps/{pkg}/screenshots/{i}.png")
+            shots = [copy_picture(src, f"screenshots/{i}") for i, src in enumerate(shot_src, 1)]
         entry = {
             "packageName": pkg,
             "name": (read_text(lang / "title.txt") if lang else "") or info["label"],

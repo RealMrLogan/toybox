@@ -62,8 +62,11 @@ class PublishTest(unittest.TestCase):
     def test_metadata_copied_and_screenshots_sorted(self):
         e = self.add(metadata=self.meta)
         self.assertEqual((e["name"], e["summary"], e["description"]), ("Game Title", "Fly!", ""))
-        self.assertEqual(e["icon"], f"apps/{PKG}/icon.png")
-        self.assertEqual(e["screenshots"], [f"apps/{PKG}/screenshots/{i}.png" for i in (1, 2)])
+        self.assertRegex(e["icon"], rf"^apps/{PKG}/icon-[0-9a-f]{{12}}\.png$")
+        self.assertEqual((self.site / e["icon"]).read_bytes(), b"icon")
+        for i, shot in enumerate(e["screenshots"], 1):
+            self.assertRegex(shot, rf"^apps/{PKG}/screenshots/{i}-[0-9a-f]{{12}}\.png$")
+        self.assertEqual(len(e["screenshots"]), 2)
         self.assertEqual((self.site / e["screenshots"][0]).read_bytes(), b"a.png")
 
     def test_identical_apk_can_be_republished(self):
