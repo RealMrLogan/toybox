@@ -1,3 +1,4 @@
+<!-- The crab keeps its own proportions and sits where the store icon (fastlane images/icon.png) has it. -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
     android:drawable="@drawable/crab"
-    android:insetLeft="22%" android:insetRight="22%" android:insetTop="29%" android:insetBottom="29%" />
+    android:insetLeft="20.5%" android:insetRight="20.5%" android:insetTop="19.4%" android:insetBottom="19.4%" />
