@@ -16,6 +16,7 @@ import tempfile
 from pathlib import Path
 
 FORMAT = 1
+TOYBOX = "io.github.realmrlogan.toybox"
 PACKAGE_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$")
 BANNED_PERMISSIONS = {
     "com.android.vending.BILLING": "in-app purchases",
@@ -112,6 +113,10 @@ def add(site, apk, metadata=None, today=None):
     banned = sorted(p for p in info["permissions"] if p in BANNED_PERMISSIONS)
     if banned:
         raise Refused("not allowed in Toybox: " + ", ".join(f"{p} ({BANNED_PERMISSIONS[p]})" for p in banned))
+
+    # Without this permission Android gives an app no network at all, so every game is sure to work offline.
+    if "android.permission.INTERNET" in info["permissions"] and pkg != TOYBOX:
+        raise Refused("games work offline, so they can't ask for android.permission.INTERNET")
 
     index = load_index(site)
     old = next((a for a in index["apps"] if a["packageName"] == pkg), None)
