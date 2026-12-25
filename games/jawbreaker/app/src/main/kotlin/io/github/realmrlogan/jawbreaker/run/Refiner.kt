@@ -4,7 +4,7 @@ package io.github.realmrlogan.jawbreaker.run
  * The Refinery's boss: a walking refinery. It throws kegs with a lit fuse. Reaching one in time bats it back, and that is
  * the only thing that opens the tanks. Once it is damaged it mixes in the Smelter's molten metal.
  */
-class Refiner(startX: Float, track: Track) : Boss(startX, track, heartArmour = 1200f, bolts = 500) {
+class Refiner(startX: Float, track: Track) : Boss(startX, track, heartArmour = 1500f, bolts = 500) {
     private var clock = 2.5f
     private var thrown = 0
     /** Seconds it stays open after a keg hits it. */

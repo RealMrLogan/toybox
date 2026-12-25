@@ -123,9 +123,9 @@ class CareerTest {
 
     @Test fun `a good driver finishes the game without grinding`() {
         for (seed in 0 until 4) {
-            val log = playCareer(seed, 180, goodDriver)
+            val log = playCareer(seed, 200, goodDriver)
             assertTrue("seed $seed took ${log.size} runs", log.last().outcome.stars > 0 && log.last().track == Worlds.size - 1)
-            assertTrue("seed $seed took ${log.size} runs", log.size in 80..150) // fewer, and it is too easy again
+            assertTrue("seed $seed took ${log.size} runs", log.size in 95..175) // fewer, and it is too easy again
         }
     }
 

@@ -50,6 +50,13 @@ object Endless {
         9 to { ice(28f); flat(24f) },
         11 to { icicle(); flat(14f); icicle(); flat(34f) },
         15 to { coil(); flat(36f) },
+        1 to { fork(5.6f); flat(14f) },
+        2 to { loop(); flat(14f) },
+        3 to { canyon(7f); flat(14f) },
+        4 to { terraces(2, 3.2f); flat(14f) },
+        5 to { tower(); flat(10f) },
+        6 to { plunge(8f); flat(14f) },
+        8 to { fork(6.4f) { flat(10f); slag(6f); flat(14f) }; flat(14f) },
     )
 
     /** The same [seed] always builds the same road. */

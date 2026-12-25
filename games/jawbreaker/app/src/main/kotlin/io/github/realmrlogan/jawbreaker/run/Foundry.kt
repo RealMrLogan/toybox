@@ -24,70 +24,64 @@ object Foundry : World {
     private fun hotMetal() = track(0, eat = 5, toughness = 1.7f) {
         flat(40f); hint("Molten metal burns. Jump over it")
         flat(10f); jump(3f, slag = 5f); flat(30f)
-        wave(NIPPER, NIPPER); flat(44f); hill(16f, 2f); hill(16f, 0f)
-        jump(3.6f, slag = 7f); flat(30f)
-        wave(RAM); flat(40f); hint("Boost carries you further")
-        jump(4f, slag = 9f); flat(34f)
-        wave(HAULER, NIPPER); flat(40f); slag(6f); flat(24f); wave(NIPPER, NIPPER); flat(80f)
+        wave(NIPPER, NIPPER); flat(30f); fork(6f) { flat(10f); slag(5f); flat(12f) }; flat(12f)
+        jump(3.6f, slag = 7f); flat(30f); wave(RAM); flat(30f); terraces(2, 3.4f); hint("Boost carries you further")
+        jump(4f, slag = 9f); flat(34f); wave(HAULER, NIPPER); flat(30f); loop(); flat(16f); slag(6f); flat(24f); wave(NIPPER, NIPPER); flat(90f)
     }
 
     /** New: ladles that pour on a clock. */
     private fun ladleRow() = track(1, eat = 5, toughness = 1.85f) {
         flat(44f); hint("A tipping ladle is about to pour. Wait!")
         flat(18f); ladle(); flat(36f); wave(NIPPER, NIPPER)
-        flat(30f); ladle(); flat(36f); hill(16f, 2.4f); hill(16f, 0f); wave(RAM)
-        flat(36f); ladle(); flat(24f); ladle(); flat(36f); jump(3.4f, slag = 6f); flat(26f)
-        wave(HAULER, HAULER); flat(40f); ladle(); flat(40f); wave(NIPPER, RAM); flat(80f)
+        flat(30f); hill(18f, 5f); ladle(); flat(20f); hill(20f, 0f); wave(RAM); flat(30f); fork(6f, gap = 9f) { flat(26f) }; flat(20f)
+        ladle(); flat(24f); ladle(); flat(36f); jump(3.8f, slag = 6f); flat(26f); wave(HAULER, HAULER); flat(24f); canyon(8f) { slag(6f); flat(12f) }
+        flat(20f); ladle(); flat(34f); wave(NIPPER, RAM); flat(90f)
     }
 
     /** New: one pit after another, taken in a rhythm. */
     private fun leapOfFire() = track(2, eat = 6, toughness = 2f) {
         flat(34f); wave(NIPPER, NIPPER); flat(40f); hint("Land level to keep your speed")
-        jump(4f, slag = 8f); flat(22f); jump(4f, slag = 8f); flat(30f)
-        wave(RAM); flat(30f); hill(18f, 4f); jump(3f, slag = 6f); hill(18f, 0f); flat(24f)
-        wave(NIPPER, NIPPER); jump(4.6f, slag = 10f); flat(26f); jump(4.6f, slag = 10f); flat(30f)
-        wave(HAULER, MAGNET); flat(40f); jump(3.6f, slag = 6f); flat(70f)
+        jump(4f, slag = 8f); flat(22f); jump(4f, slag = 8f); flat(30f); wave(RAM); flat(24f); canyon(8f) { flat(4f); slag(8f); flat(8f) }
+        hill(18f, 5f); jump(3f, slag = 6f); hill(22f, 0f); flat(24f); wave(NIPPER, NIPPER); jump(4.6f, slag = 10f); flat(26f); jump(4.6f, slag = 10f); flat(30f)
+        loop(5f); flat(12f); wave(HAULER, MAGNET); flat(30f); plunge(9f); jump(4f, slag = 8f); flat(76f)
     }
 
     /** New: torches, which hang back and blow flame. */
     private fun torchSong() = track(3, eat = 5, toughness = 2.05f) {
         flat(40f); wave(TORCH); hint("A Torch blows flame forwards. Mine it!")
-        flat(50f); hill(16f, 2.4f); hill(16f, 0f); jump(3.6f, slag = 7f); flat(30f)
-        wave(TORCH, NIPPER); flat(50f); ladle(); flat(40f); hill(18f, 3.6f); hill(18f, 0f)
-        wave(RAM); flat(30f); jump(4.4f, slag = 8f); flat(36f)
-        wave(TORCH, NIPPER); flat(50f); bumps(3, 8f, 1.4f); flat(66f)
+        flat(40f); fork(6f) { flat(12f); slag(5f); flat(12f) }; flat(10f); jump(3.6f, slag = 7f); flat(30f)
+        wave(TORCH, NIPPER); flat(40f); ladle(); flat(34f); terraces(3, 2.8f); wave(RAM); flat(30f); jump(4.4f, slag = 8f); flat(36f)
+        wave(TORCH, NIPPER); flat(40f); loop(); flat(12f); bumps(3, 8f, 1.6f); flat(72f)
     }
 
     /** Haulers over rolling ground, with metal lying in the dips. */
     private fun rollingMill() = track(4, eat = 6, toughness = 2.1f) {
-        flat(30f); wave(HAULER, HAULER); flat(20f); bumps(4, 8f, 1.4f); slag(5f); bumps(3, 9f, 1.8f); flat(26f)
-        wave(NIPPER, NIPPER, NIPPER); flat(40f); hill(16f, 3f); slag(5f); hill(16f, 0f); flat(24f)
-        wave(HAULER, TORCH); flat(30f); bumps(5, 7f, 1.3f); jump(4f, slag = 8f); flat(30f)
-        wave(RAM, NIPPER); flat(30f); bumps(3, 9f, 2f); flat(66f)
+        flat(30f); wave(HAULER, HAULER); flat(20f); bumps(4, 8f, 1.6f); slag(5f); bumps(3, 9f, 2f); flat(20f); fork(6f, gap = 9f) { bumps(2, 8f, 1.4f) }
+        wave(NIPPER, NIPPER, NIPPER); flat(36f); hill(16f, 4f); slag(5f); hill(16f, 0f); flat(20f); canyon(8f) { bumps(2, 7f, 1.4f) }
+        wave(HAULER, TORCH); flat(30f); bumps(4, 7f, 1.3f); jump(4f, slag = 8f); flat(30f)
+        wave(RAM, NIPPER); flat(26f); plunge(8f); bumps(3, 9f, 2f); flat(76f)
     }
 
     /** Ladles in pairs, with magnets and rams pushing the timing. */
     private fun castingFloor() = track(5, eat = 6, toughness = 2.35f) {
-        flat(40f); wave(MAGNET); flat(36f); ladle(); flat(18f); ladle(); flat(40f)
-        wave(RAM, NIPPER); flat(30f); jump(4f, slag = 8f); flat(34f); ladle(); flat(30f)
-        hill(18f, 4f); flat(16f); ladle(); flat(16f); hill(18f, 0f)
-        wave(MAGNET, NIPPER); flat(40f); ladle(); flat(18f); ladle(); flat(30f)
-        wave(HAULER, RAM); flat(40f); jump(4.4f, slag = 9f); flat(66f)
+        flat(40f); wave(MAGNET); flat(36f); ladle(); flat(18f); ladle(); flat(34f); fork(6.4f) { flat(10f); slag(6f); flat(14f) }
+        wave(RAM, NIPPER); flat(30f); jump(4f, slag = 8f); flat(34f); loop(); flat(10f); ladle(); flat(30f)
+        hill(20f, 7f); flat(16f); ladle(); flat(16f); hill(22f, 0f); wave(MAGNET, NIPPER); flat(34f); canyon(8f) { slag(7f); flat(12f) }; ladle(); flat(18f); ladle(); flat(30f)
+        wave(HAULER, RAM); flat(40f); jump(4.4f, slag = 9f); flat(76f)
     }
 
     /** Everything hot at once, on big ground. */
     private fun whiteHeat() = track(6, eat = 9, toughness = 2.5f) {
-        flat(30f); wave(NIPPER, NIPPER); hill(24f, 5f); jump(3f, slag = 8f); hill(26f, -1f); flat(24f)
-        wave(RAM, TORCH); flat(30f); ladle(); flat(30f); jump(4.6f, slag = 10f); flat(30f)
-        wave(HAULER, MAGNET); flat(24f); hill(24f, 5f); flat(10f); ladle(); flat(14f); hill(24f, 0f)
-        wave(NIPPER, NIPPER, NIPPER); flat(30f); jump(4.6f, slag = 9f); flat(24f); slag(6f); flat(30f)
-        wave(TORCH, RAM); flat(36f); ladle(); flat(20f); hill(20f, 4f); hill(20f, 0f); jump(5f, slag = 10f); flat(66f)
+        flat(30f); wave(NIPPER, NIPPER); hill(26f, 8f); jump(3f, slag = 8f); hill(28f, -1f); flat(24f)
+        wave(RAM, TORCH); flat(30f); ladle(); flat(30f); jump(4.6f, slag = 10f); flat(30f); fork(7f, gap = 9f) { flat(8f); slag(6f); flat(8f); slag(6f); flat(6f) }
+        wave(HAULER, MAGNET); flat(24f); terraces(3, 3f); ladle(); flat(20f); loop(5.4f); wave(NIPPER, NIPPER, NIPPER); flat(30f); jump(4.6f, slag = 9f); flat(24f); canyon(9f) { slag(10f); flat(10f) }
+        wave(TORCH, RAM); flat(36f); ladle(); flat(20f); plunge(9f); jump(5f, slag = 10f); flat(76f)
     }
 
     private fun smelter() = track(7, eat = 3, toughness = 2.05f, boss = BossKind.SMELTER) {
         flat(6f); hint("Change speed to dodge the molten metal"); flat(30f); hint("When its door opens, bite!")
         flat(30f)
-        wave(NIPPER, NIPPER); wave(TORCH, NIPPER)
-        repeat(22) { hill(22f, 1.6f); hill(22f, 0f); flat(34f) }
+        wave(NIPPER, NIPPER); wave(TORCH, NIPPER, RAM)
+        repeat(22) { hill(22f, 3f); hill(22f, 0f); flat(24f); hill(16f, -2f); flat(12f); hill(16f, 0f) }
     }
 }

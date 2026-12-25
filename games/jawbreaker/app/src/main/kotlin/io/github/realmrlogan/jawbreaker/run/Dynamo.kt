@@ -5,7 +5,7 @@ package io.github.realmrlogan.jawbreaker.run
  * strike runs its battery down, and when that is flat the shield fails. Ramming the shield on boost drains it faster,
  * but once it is damaged that boost is also needed against ball lightning.
  */
-class Dynamo(startX: Float, track: Track) : Boss(startX, track, heartArmour = 2100f, bolts = 1500) {
+class Dynamo(startX: Float, track: Track) : Boss(startX, track, heartArmour = 2700f, bolts = 1500) {
     private var clock = 2.5f
     /** Strikes left in the battery. */
     var charge = FULL; private set

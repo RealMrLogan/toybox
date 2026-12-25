@@ -4,7 +4,7 @@ package io.github.realmrlogan.jawbreaker.run
  * The Deep Freeze's boss: a snow cat as big as a house. It rolls snowballs back down the road, which only a boosting
  * jaw can smash. After each volley its engine freezes for a while. That is the moment to bite.
  */
-class Avalanche(startX: Float, track: Track) : Boss(startX, track, heartArmour = 1400f, bolts = 1100) {
+class Avalanche(startX: Float, track: Track) : Boss(startX, track, heartArmour = 1800f, bolts = 1100) {
     private var clock = 2.5f
     private var thrown = 0
     /** Seconds until its engine turns again. */

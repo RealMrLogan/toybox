@@ -8,7 +8,7 @@ import org.junit.Test
 /** What the Deep Freeze and the Powerhouse brought, and the parts and gadgets that came with them. */
 class ColdAndLiveTest {
     private fun run(spec: Spec = specOf(Kind.BREAKER), gadget: Gadget = Gadget.MINES, boss: BossKind? = null, build: Layout.() -> Unit) =
-        Run(Layout().apply { build(); flat(400f) }.track("Test", Theme.ICE, 0, 1f, boss), spec, Kind.BREAKER, gadget = gadget).apply { start() }
+        Run(Layout().apply { build(); flat(400f) }.track("Test", Theme.ICE, 0, 0.5f, boss), spec, Kind.BREAKER, gadget = gadget).apply { start() }
     private fun Run.seconds(s: Float, each: Run.() -> Unit = {}) = repeat((s / DT).toInt()) { each(); step(DT) }
     private val Run.lost get() = player.spec.armour - player.armour
     private val tough = specOf(Kind.BREAKER).copy(armour = 9999f)
@@ -33,6 +33,7 @@ class ColdAndLiveTest {
 
     @Test fun `a live rail fills the boost`() {
         val run = run { flat(150f); rail(200f) }
+        run.canisterTaken.fill(true) // one of them fills the boost as well
         while (run.boost > 0f) { run.controls.boost = true; run.step(DT) }
         run.controls.boost = false; run.controls.gas = true
         while (run.player.x < 150f) run.step(DT)

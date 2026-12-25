@@ -62,9 +62,9 @@ class WorldsTest {
     }
 
     @Test fun `a machine fits under every upper road`() {
-        for (t in tracks + Endless.track(3)) for (d in t.decks) {
+        for (t in tracks + Endless.track(3)) for (d in t.decks.filter { !it.weak }) {
             var x = d.from
-            while (x < d.to) { assertTrue("${t.name} at $x", t.groundY(x) - d.y > 2.4f || t.groundY(x) <= d.y); x += 0.5f }
+            while (x < d.to) { assertTrue("${t.name} at $x", t.groundY(x) - d.at(x) > 2.4f || t.groundY(x) <= d.at(x)); x += 0.5f }
         }
     }
 

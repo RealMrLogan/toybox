@@ -6,7 +6,7 @@ import kotlin.math.abs
  * The Shipyard's boss: a crane that walks ahead and hunts with a claw on a chain. The claw drops where the player is
  * heading. Slow down so that it lands in front, and it is stuck there for a while. That is the moment to bite.
  */
-class Claw(startX: Float, track: Track) : Boss(startX, track, heartArmour = 380f, bolts = 700) {
+class Claw(startX: Float, track: Track) : Boss(startX, track, heartArmour = 520f, bolts = 700) {
     enum class State { HUNT, AIM, STUCK }
 
     var state = State.HUNT; private set
@@ -18,6 +18,7 @@ class Claw(startX: Float, track: Track) : Boss(startX, track, heartArmour = 380f
     /** The crane itself is out of reach; only a claw that landed in front is in the way. */
     override val wallX get() = if (open && inFront) clawX - CLAW_HALF else x - 3f
     private var inFront = false
+    override val second = Shot.Load.ROCK
     override val broken = "Chain snapped!"
     override val downed = "You clawed the Claw!"
 

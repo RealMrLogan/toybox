@@ -7,6 +7,7 @@ import io.github.realmrlogan.gamekit.Shape
 import io.github.realmrlogan.gamekit.Shapes
 import io.github.realmrlogan.jawbreaker.garage.Part
 import io.github.realmrlogan.jawbreaker.run.Gadget
+import io.github.realmrlogan.jawbreaker.run.Power
 
 /** A line icon on a 24×24 grid, for buttons that a child who can't read must still know. */
 class Glyph(shape: Shape) {
@@ -62,6 +63,17 @@ object Glyphs {
         })
     }
     fun of(gadget: Gadget) = gadgets.getValue(gadget)
+
+    private val magnet = Glyph { moveTo(5f, 4f); lineTo(5f, 12f); cubicTo(5f, 22f, 19f, 22f, 19f, 12f); lineTo(19f, 4f); moveTo(5f, 8f); lineTo(9f, 8f); moveTo(15f, 8f); lineTo(19f, 8f); moveTo(9f, 4f); lineTo(9f, 12f); cubicTo(9f, 16f, 15f, 16f, 15f, 12f); lineTo(15f, 4f) }
+    private val nut = Glyph { moveTo(12f, 2.5f); lineTo(20.5f, 7.2f); lineTo(20.5f, 16.8f); lineTo(12f, 21.5f); lineTo(3.5f, 16.8f); lineTo(3.5f, 7.2f); close(); addCircle(12f, 12f, 3.8f, Path.Direction.CW) }
+    fun of(power: Power) = when (power) {
+        Power.FIX -> of(Part.WELDER); Power.BITE -> of(Part.JAW); Power.SHIELD -> of(Part.ARMOUR)
+        Power.TURBO -> of(Part.BOOST); Power.MAGNET -> magnet; Power.BOLTS -> nut
+    }
+    fun colorOf(power: Power) = when (power) {
+        Power.FIX -> Metal.GREEN; Power.BITE -> 0xFFFF7A3C.toInt(); Power.SHIELD -> 0xFF8FF0E0.toInt()
+        Power.TURBO -> Metal.YELLOW; Power.MAGNET -> 0xFF9DB4FF.toInt(); Power.BOLTS -> Metal.GLOW
+    }
 }
 
 /** A golden gear, the thing to look for on every track. */

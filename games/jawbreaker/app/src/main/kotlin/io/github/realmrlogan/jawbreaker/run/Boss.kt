@@ -34,6 +34,7 @@ abstract class Boss(startX: Float, track: Track, heartArmour: Float, val bolts: 
         hurt = maxOf(0f, hurt - dt * 4)
         val from = x
         act(dt, run)
+        if (hearts < HEARTS && !open) throwSecond(dt, run)
         stride += x - from
         y = run.track.groundY(x)
     }
@@ -42,6 +43,21 @@ abstract class Boss(startX: Float, track: Track, heartArmour: Float, val bolts: 
 
     /** Called when a part breaks and others are left. */
     protected abstract fun shakenOff()
+
+    /** What it throws on top of its own attack once it has lost a part; null for a boss that has other ideas by then. */
+    protected open val second: Shot.Load? = null
+    private var secondWait = 2.5f
+
+    private fun throwSecond(dt: Float, run: Run) {
+        val load = second ?: return
+        secondWait -= dt
+        if (secondWait > 0f) return
+        secondWait = if (hearts == 1) 2f else 3.2f
+        val p = run.player
+        run.shots += if (load == Shot.Load.BARREL) Shot(load, x - 3.4f, y - 2.4f, speed * 0.35f, -4f)
+            else Shot.lob(load, x, y - 5f, p.x + p.vx * SECOND_FLIES_S, SECOND_FLIES_S, run.track)
+        run.events += Event(Effect.LOB, x, y - 4)
+    }
 
     protected fun roll(dt: Float, want: Float) {
         speed += (want - speed) * minOf(1f, 5 * dt)
@@ -61,6 +77,7 @@ abstract class Boss(startX: Float, track: Track, heartArmour: Float, val bolts: 
 
     companion object {
         const val HEARTS = 3
+        private const val SECOND_FLIES_S = 1.2f
 
         fun of(kind: BossKind, x: Float, track: Track): Boss = when (kind) {
             BossKind.CRUSHER -> Crusher(x, track)
