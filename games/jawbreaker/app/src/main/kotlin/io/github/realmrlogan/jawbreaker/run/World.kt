@@ -23,6 +23,9 @@ object Worlds {
     fun name(index: Int) = all[index / TRACKS].names[index % TRACKS]
 }
 
+/** Turns every world after the first up or down at once. Raised when a playtester found the game too easy. */
+private const val HARDER = 1.2f
+
 /** Lays a track out from left to right: each call adds ground, or puts something where the ground ends so far. */
 internal class Layout {
     private val pieces = ArrayList<Piece>()
@@ -76,5 +79,5 @@ internal class Layout {
     fun hint(text: String) { hints += Hint(x, text) }
 
     fun track(name: String, theme: Theme, eat: Int, toughness: Float, boss: BossKind? = null, endless: Boolean = false) =
-        Track.of(pieces, waves, name, hints, eat, toughness, boss, theme, patches, fixtures, drums, decks, springs, gates, shredder, meteors, endless)
+        Track.of(pieces, waves, name, hints, eat, if (endless) toughness else toughness * HARDER, boss, theme, patches, fixtures, drums, decks, springs, gates, shredder, meteors, endless)
 }

@@ -4,7 +4,7 @@ package io.github.realmrlogan.jawbreaker.run
  * The Rail Depot's boss: an engine that runs away with three wagons, one for each part to bite off. Its last wagon
  * drops barrels that hop back along the track. It is always worth a bite, but it can only be caught when it runs short of steam.
  */
-class Express(startX: Float, track: Track) : Boss(startX, track, heartArmour = 400f, bolts = 300) {
+class Express(startX: Float, track: Track) : Boss(startX, track, heartArmour = 500f, bolts = 300) {
     private var clock = 5f
     private var barrel = 2f
     /** Out of steam: slow enough to catch. */

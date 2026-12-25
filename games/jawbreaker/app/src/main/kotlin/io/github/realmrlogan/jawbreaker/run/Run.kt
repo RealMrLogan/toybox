@@ -123,7 +123,7 @@ class Run(
     private val harsh = 0.6f + 0.4f * track.toughness
     /** Mines can't be upgraded, so they grow with the enemies instead, past the first world. */
     private val mineScale = maxOf(1f, track.toughness * 0.6f)
-    private fun biteScale(toughness: Float) = minOf(toughness, 2f) + maxOf(0f, toughness - 2f) * 0.5f
+    private fun biteScale(toughness: Float) = minOf(toughness, 2f) + maxOf(0f, toughness - 2f) * 0.7f
     private var mercy = 0f
     private var nextWave = 0
     private var flipsSeen = 0

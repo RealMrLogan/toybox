@@ -132,6 +132,6 @@ class Career(private val store: GarageStore, private val garage: Garage) {
         // Paid once per world number, as later worlds ask for dearer parts.
         const val STAR_BONUS = 25
         const val FIRST_FINISH_BONUS = 40
-        private val EASING = floatArrayOf(1f, 0.65f, 0.45f, 0.3f, 0.2f, 0.1f)
+        private val EASING = floatArrayOf(1f, 0.8f, 0.6f, 0.4f, 0.25f, 0.1f)
     }
 }

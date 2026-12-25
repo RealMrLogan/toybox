@@ -62,7 +62,7 @@ class Claw(startX: Float, track: Track) : Boss(startX, track, heartArmour = 380f
         inFront = true
     }
 
-    private fun lift() { state = State.HUNT; clock = HUNT_S; inFront = false }
+    private fun lift() { state = State.HUNT; clock = if (hearts == 1) HUNT_S * 0.6f else HUNT_S; inFront = false }
     override fun shakenOff() = lift()
 
     companion object {

@@ -5,9 +5,9 @@ import kotlin.math.sin
 
 /**
  * The last boss: a mining saucer that hovers over the track, out of reach of the ground. The springs along its track
- * throw the player up to it. It drops rocks, and every so often sinks low enough for a jump off a hill.
+ * throw the player up to it. It drops rocks, one more at a time for each engine it loses, and climbs a little higher.
  */
-class Overlord(startX: Float, track: Track) : Boss(startX, track, heartArmour = 260f, bolts = 1000) {
+class Overlord(startX: Float, track: Track) : Boss(startX, track, heartArmour = 560f, bolts = 1000) {
     private var clock = 3f
     private var time = 0f
     /** Metres over the ground. */
@@ -28,13 +28,14 @@ class Overlord(startX: Float, track: Track) : Boss(startX, track, heartArmour = 
         val lead = x - p.x
         // Hangs a little ahead of the player, and slows down to let one who has fallen behind catch up.
         roll(dt, (p.vx + (LEAD - lead) * 1.6f).coerceIn(-2f, p.spec.topSpeed * 1.8f))
-        high = 4.7f + 0.9f * sin(time * 0.9f)
+        high += (HOVER[HEARTS - hearts] + 0.9f * sin(time * 0.9f) - high) * minOf(1f, 2 * dt)
         clock -= dt
         if (clock > 0f) return
-        clock = if (hearts == HEARTS) 2.4f else 1.7f
+        clock = EVERY_S[HEARTS - hearts]
         recoil = 1f
+        // One rock more for each engine it has lost, falling in a row with gaps to dodge into.
         val toX = p.x + p.vx * FLIGHT_S
-        run.shots += Shot.lob(Shot.Load.ROCK, x, middleY + 1, toX, FLIGHT_S, run.track)
+        for (i in 0..HEARTS - hearts) run.shots += Shot.lob(Shot.Load.ROCK, x, middleY + 1, toX + ROW_GAP * i, FLIGHT_S + 0.15f * i, run.track)
         run.events += Event(Effect.LOB, x, middleY)
     }
 
@@ -49,5 +50,9 @@ class Overlord(startX: Float, track: Track) : Boss(startX, track, heartArmour = 
         const val HALF = 3f
         private const val LEAD = 3.5f
         private const val FLIGHT_S = 1f
+        private const val ROW_GAP = 5.5f
+        // By how many engines are gone.
+        private val HOVER = floatArrayOf(4.7f, 5f, 5.3f)
+        private val EVERY_S = floatArrayOf(2.2f, 2f, 1.8f)
     }
 }

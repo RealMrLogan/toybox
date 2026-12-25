@@ -1,10 +1,10 @@
 package io.github.realmrlogan.jawbreaker.run
 
 /**
- * The last boss: a walking refinery. It throws kegs with a lit fuse. Reaching one in time bats it back, and that is
+ * The Refinery's boss: a walking refinery. It throws kegs with a lit fuse. Reaching one in time bats it back, and that is
  * the only thing that opens the tanks. Once it is damaged it mixes in the Smelter's molten metal.
  */
-class Refiner(startX: Float, track: Track) : Boss(startX, track, heartArmour = 850f, bolts = 500) {
+class Refiner(startX: Float, track: Track) : Boss(startX, track, heartArmour = 1200f, bolts = 500) {
     private var clock = 2.5f
     private var thrown = 0
     /** Seconds it stays open after a keg hits it. */
@@ -32,7 +32,7 @@ class Refiner(startX: Float, track: Track) : Boss(startX, track, heartArmour = 8
         if (clock > 0f) return
         thrown++
         recoil = 1f
-        clock = if (hearts == HEARTS) 2.6f else 2f
+        clock = when (hearts) { HEARTS -> 2.4f; 2 -> 1.9f; else -> 1.5f }
         val slag = hearts < HEARTS && thrown % 2 == 0
         val toX = run.player.x + run.player.vx * FLIGHT_S + if (slag) 0f else 5f
         run.shots += Shot.lob(if (slag) Shot.Load.SLAG else Shot.Load.KEG, x, y - 5.5f, minOf(toX, wallX + speed * FLIGHT_S - 1.5f), FLIGHT_S, run.track)
