@@ -110,8 +110,10 @@ crab 11.15 @1.64
 sand slab 11.15
 sand turret 11.15
 star 11.15
-sand block 14
-crab 14
+sand block 8
+crab 8
+sand block 14.4
+crab 14.4
 
 level # 11: a long hall
 throws scallop cockle cockle scallop

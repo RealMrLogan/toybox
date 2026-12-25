@@ -11,14 +11,18 @@ data class LevelId(val beach: Int, val number: Int)
 /** The three starfish of a level. Each is earned for its own feat, on any try, and never lost. */
 enum class Feat { CLEAR, SPARE, GOLD }
 
-/** Cosmetics, in the order they are earned. [SLINGSHOT] looks replace each other, and so do [HAT]s. */
+/** Cosmetics, in the order they are earned. One of each [Slot] is worn at a time. */
 enum class Reward(val slot: Slot) {
     SLINGSHOT_1(Slot.SLINGSHOT), HAT_1(Slot.HAT),
     SLINGSHOT_2(Slot.SLINGSHOT), HAT_2(Slot.HAT),
     SLINGSHOT_3(Slot.SLINGSHOT), HAT_3(Slot.HAT),
-    SLINGSHOT_4(Slot.SLINGSHOT);
+    SLINGSHOT_4(Slot.SLINGSHOT), TRAIL_1(Slot.TRAIL), HAT_4(Slot.HAT),
+    SLINGSHOT_5(Slot.SLINGSHOT), TRAIL_2(Slot.TRAIL), HAT_5(Slot.HAT),
+    SLINGSHOT_6(Slot.SLINGSHOT), TRAIL_3(Slot.TRAIL), HAT_6(Slot.HAT),
+    SLINGSHOT_7(Slot.SLINGSHOT), TRAIL_4(Slot.TRAIL), HAT_7(Slot.HAT);
 
-    enum class Slot { SLINGSHOT, HAT }
+    /** [TRAIL]s follow a flying shell. */
+    enum class Slot { SLINGSHOT, HAT, TRAIL }
 
     val starfishNeeded get() = (ordinal + 1) * STARFISH_PER_REWARD
 }

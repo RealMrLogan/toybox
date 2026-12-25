@@ -17,11 +17,14 @@ const out = path.resolve(process.argv[2]);
     for (const [n, w, h] of shapes) for (const dmg of [0, 1, 2]) {
       blockSprite(`sand_${n}_${dmg}`, w, h, 'dry', dmg, n === 'turret' ? 'turret' : 'box');
       if (dmg < 2) blockSprite(`soggy_${n}_${dmg}`, w, h, 'wet', dmg);
-      if (n !== 'turret') for (const tone of ['wood', 'glass']) blockSprite(`${tone}_${n}_${dmg}`, w, h, tone, dmg);
+      if (n !== 'turret') for (const tone of ['wood', 'glass', 'stone']) blockSprite(`${tone}_${n}_${dmg}`, w, h, tone, dmg);
     }
-    for (const [name, tone] of [['sand', 'dry'], ['soggy', 'wet'], ['wood', 'wood'], ['glass', 'glass']]) for (let i = 0; i < 3; i++) save(`crumb_${name}_${i}`, make(crumb(7 + i * 3, tone), K, 'waxy', i + 1));
+    for (const [name, tone] of [['sand', 'dry'], ['soggy', 'wet'], ['wood', 'wood'], ['glass', 'glass'], ['stone', 'stone']]) for (let i = 0; i < 3; i++) save(`crumb_${name}_${i}`, make(crumb(7 + i * 3, tone), K, 'waxy', i + 1));
     const crown = [80, 64, 40, 32, c => c.fill([[13, 58], [7.4, 16], [24, 36], [40, 6], [56, 36], [72.5, 16], [67, 58]], C.sun, { w: 6 })];
-    for (const [name, d] of Object.entries({ cockle: S.cockle, scallop: S.scallop, whelk: S.whelk, balloon: S.balloon, bucket: S.bucket, slingshot: S.slingBack, starfish: S.star, crown })) save(name, make(d, K, 'waxy', 1));
+    for (const [name, d] of Object.entries({ cockle: S.cockle, scallop: S.scallop, whelk: S.whelk, balloon: S.balloon, coconut: S.coconut, conch: S.conch, bucket: S.bucket, slingshot: S.slingBack, starfish: S.star, crown })) save(name, make(d, K, 'waxy', 1));
+    const ball = new Crayon(116, 116, K, 'waxy', 3); // 100 across, plus the same margin as the blocks
+    ball.stamp(make(S.ball, K * 1.19, 'waxy', 1), 58, 58, 0, 100 / 84);
+    save('ball', ball);
     res['beach_1.jpg'] = beachScene(1.2, 'waxy', { bare: true, hud: false }).c.toDataURL('image/jpeg', .88);
     return res;
   });

@@ -13,6 +13,8 @@ import io.github.realmrlogan.sandyclaws.Fonts
 import io.github.realmrlogan.sandyclaws.Palette
 import io.github.realmrlogan.sandyclaws.Sound
 import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
@@ -29,6 +31,15 @@ private const val DOT_GAP_S = 0.07
 private const val MAX_CRUMBS = 120
 private const val CRAB_FEET = 144f / 156   // how far down its picture a crab's feet are
 private const val CRAB_SIZE = 0.78f
+private const val GUST_S = 0.45f
+private const val MARK_GAP_S = 0.05f       // between the marks of a trail
+private const val MARK_S = 0.9f
+private const val MAX_MARKS = 60
+private const val FLAG_TOP = 2.45f
+private const val EYELET = 0.44f           // from the middle of a sign to each rope
+private const val SEA_ALPHA = 165
+private const val OPENING_S = 2f           // the flag flutters this long when a level opens, so it gets noticed
+private const val TIDE_SPEED = 0.9f        // metres a second
 
 /** Looks only: a bit thrown up when something breaks or splashes. Recycled, so breaking things allocates nothing. */
 private class Crumb {
@@ -41,6 +52,9 @@ private class Runaway(val pic: Bitmap, val hat: Bitmap?, val x: Float, val y: Fl
 
 /** Looks only: something shown for a moment where it happened. */
 private class Flash { var x = 0f; var y = 0f; var age = Float.MAX_VALUE }
+
+/** Looks only: one mark of the trail behind a flying shell. */
+private class Mark { var x = 0f; var y = 0f; var age = MARK_S }
 
 /**
  * Humble view: draws a [Play], turns drags into pulls and taps into powers. Both work anywhere on the screen, so small
@@ -60,12 +74,19 @@ class PlayView(
     private val m = Matrix()
 
     private lateinit var play: Play
+    private var signs = emptyList<Spot>()
     private var shown = Phase.AIMING
     private val crumbs = Array(MAX_CRUMBS) { Crumb() }
     private var nextCrumb = 0
     private val runaways = mutableListOf<Runaway>()
     private val splash = Flash()
     private val star = Flash()
+    private val gust = Flash()
+    private val marks = Array(MAX_MARKS) { Mark() }
+    private var nextMark = 0
+    private var sinceMark = 0f
+    private var sinceStart = 0f
+    private var water = 0f // follows the rules' water a little behind, so the sea is seen to rise
     private var sinceEnd = 0f
     private var clock = 0f
 
@@ -89,9 +110,14 @@ class PlayView(
 
     fun start(level: Level, failedTries: Int) {
         play = Play(level, failedTries, this)
+        signs = level.spots.filter { it.isSign }
         shown = play.phase
         runaways.clear()
         for (k in crumbs) k.age = CRUMB_S
+        for (k in marks) k.age = MARK_S
+        water = 0f
+        sinceStart = 0f
+        gust.age = GUST_S
         sinceEnd = 0f
         splash.age = SPLASH_S; star.age = STAR_FLY_S
         finger = MotionEvent.INVALID_POINTER_ID
@@ -141,7 +167,10 @@ class PlayView(
 
     override fun thrown(ammo: Ammo) = sound(Sound.FLING, 1f)
 
-    override fun power(shell: Thing) { if ((shell.kind as Shell).ammo != Ammo.BALLOON) sound(Sound.POWER, 1f) }
+    override fun power(shell: Thing) { when ((shell.kind as Shell).ammo) {
+        Ammo.BALLOON, Ammo.CONCH -> {} // these sound like what they do
+        else -> sound(Sound.POWER, 1f)
+    } }
 
     override fun thud(strength: Double) = sound(Sound.THUD, min(1f, strength.toFloat() / 8))
 
@@ -151,11 +180,20 @@ class PlayView(
         sound(Sound.SPLASH, 1f)
     }
 
+    override fun gust(x: Double, y: Double) {
+        gust.x = x.toFloat(); gust.y = y.toFloat(); gust.age = 0f
+        sound(Sound.TOOT, 1f)
+    }
+
+    override fun tideCameIn() = sound(Sound.TIDE, 1f)
+
+    override fun boing(ball: Thing) = sound(Sound.BOING, 0.8f)
+
     override fun broke(block: Thing) {
         val kind = block.kind as Block
         val bits = sprites.crumbs(block, kind)
         repeat(8) { scatter(bits.random(), block.x(1.0), block.y(1.0), kind.w * 0.4, kind.h * 0.4) }
-        sound(when (kind.material) { Material.SAND -> Sound.SAND; Material.WOOD -> Sound.WOOD; Material.GLASS -> Sound.GLASS }, 1f)
+        sound(when (kind.material) { Material.SAND -> Sound.SAND; Material.WOOD -> Sound.WOOD; Material.GLASS -> Sound.GLASS; Material.STONE -> Sound.STONE }, 1f)
     }
 
     override fun lostHat(crab: Thing) {
@@ -167,7 +205,7 @@ class PlayView(
     override fun popped(crab: Thing) {
         val kind = (crab.kind as Critter).crab
         // Leaving by its last bump, a bucket or king crab has no hat any more, unless it fell off the beach with it on.
-        val plain = kind == Crab.PLAIN || crab.bumps == 0
+        val plain = kind == Crab.PLAIN || (kind != Crab.HERMIT && crab.bumps == 0)
         runaways += Runaway(
             sprites.crabs.getValue(if (plain) Crab.PLAIN else kind).popped, if (kind == Crab.PLAIN) sprites.hat else null,
             crab.x(1.0).toFloat(), crab.y(1.0).toFloat(),
@@ -229,14 +267,38 @@ class PlayView(
             lively = true
         }
         if (splash.age < SPLASH_S) { splash.age += dt; lively = true }
+        if (gust.age < GUST_S) { gust.age += dt; lively = true }
+        lively = trail(dt) || lively
+        val sea = play.water.toFloat()
+        if (water < sea) { water = min(sea, water + TIDE_SPEED * dt); lively = true }
+        sinceStart += dt
+        if (play.level.wind != 0.0 && sinceStart < OPENING_S) lively = true
         if (star.age < STAR_FLY_S) { star.age += dt; lively = true }
         if (play.phase == Phase.WON && sinceEnd < 2f) { sinceEnd += dt; lively = true }
         clock += dt
         return lively
     }
 
+    /** Leaves marks behind every shell still in clean flight. True while any is showing. */
+    private fun trail(dt: Float): Boolean {
+        if (sprites.trail == null) return false
+        var showing = false
+        for (k in marks) if (k.age < MARK_S) { k.age += dt; showing = true }
+        sinceMark += dt
+        if (sinceMark < MARK_GAP_S) return showing
+        sinceMark = 0f
+        for (t in play.things) if (t.kind is Shell && !t.touched) {
+            marks[nextMark].apply { x = t.x(1.0).toFloat(); y = t.y(1.0).toFloat(); age = 0f }
+            nextMark = (nextMark + 1) % MAX_MARKS
+        }
+        return showing
+    }
+
     private fun paint(c: Canvas) {
         beach(c)
+        if (play.level.wind != 0.0) flag(c)
+        for (p in signs) post(c, p.x.toFloat())
+        sprites.trail?.let { pic -> for (k in marks) if (k.age < MARK_S) picture(c, pic, k.x, k.y, 0f, 1 - k.age / MARK_S) }
         if (play.phase == Phase.AIMING) dots(c)
         spareShells(c)
         val worried = play.phase == Phase.FLYING || play.willThrow
@@ -247,7 +309,11 @@ class PlayView(
             val y = o.y(t).toFloat()
             val turn = -Math.toDegrees(o.angle(t)).toFloat() // screens turn the other way
             when (val k = o.kind) {
-                is Block -> picture(c, sprites.block(o, k), x, y, turn)
+                is Block -> {
+                    if (k.shape == Shape.SIGN) ropes(c, x, y, o.angle(t))
+                    picture(c, sprites.block(o, k), x, y, turn)
+                }
+                is Ball -> picture(c, sprites.ball, x, y, turn)
                 is Critter -> {
                     val faces = sprites.faces(o, k.crab)
                     crab(c, if (worried) faces.worried else faces.happy, sprites.hat.takeIf { k.crab == Crab.PLAIN }, x, y, turn)
@@ -255,11 +321,13 @@ class PlayView(
                 is Star -> picture(c, sprites.starfish, x, y, turn, 0.75f)
                 is Shell -> {
                     if (play.hasPower) powerRing(c, x, y)
-                    picture(c, sprites.ammo.getValue(k.ammo), x, y, turn, if (k.small) 0.65f else 1f)
+                    picture(c, sprites.ammo.getValue(k.ammo), x, y, turn, if (k.small) 0.65f else size(k.ammo))
                 }
             }
         }
         slingshot(c)
+        if (water > 0) sea(c)
+        if (gust.age < GUST_S) rings(c)
         if (splash.age < SPLASH_S) picture(c, sprites.splash, splash.x, splash.y, 0f, 0.4f + 0.75f * splash.age / SPLASH_S)
         for (k in crumbs) if (k.age < CRUMB_S) k.pic?.let { picture(c, it, k.x, k.y, k.turn, k.size * min(1f, (CRUMB_S - k.age) * 4)) }
         for (r in runaways) runaway(c, r)
@@ -311,6 +379,82 @@ class PlayView(
         crab(c, r.pic, r.hat, r.x + run * 0.8f, y, wiggle, 1 - 0.72f * run)
     }
 
+    /** The conch's picture is bigger than what it hits with. */
+    private fun size(ammo: Ammo) = if (ammo == Ammo.CONCH) 0.75f else 1f
+
+    /** Which way the wind blows, and how hard: a weak wind lets the flag droop. */
+    private fun flag(c: Canvas) {
+        val wind = play.level.wind.toFloat()
+        val x = if (wind > 0) 0.4f else 1.4f // the flag flies between the screen's edge and the slingshot
+        anchored(c, sprites.flagpole, sx(x), sy(-0.1f), 0.5f, 1f)
+        val cloth = sprites.flag[(clock * 8).toInt() % sprites.flag.size]
+        val droop = 40 * (1 - abs(wind) / WIND_MAX.toFloat())
+        c.save()
+        c.translate(sx(x), sy(FLAG_TOP))
+        if (wind < 0) c.scale(-1f, 1f)
+        c.rotate(droop)
+        anchored(c, cloth, 0f, 0f, 0f, 0.5f)
+        c.restore()
+    }
+
+    /** The post a sign hangs from. The tip of its arm is right above the sign. */
+    private fun post(c: Canvas, x: Float) = anchored(c, sprites.signpost, sx(x), sy(SIGN_POST_H.toFloat()), 130f / 150, 20f / 380)
+
+    private fun ropes(c: Canvas, x: Float, y: Float, angle: Double) {
+        line.color = Palette.INK
+        line.strokeWidth = 0.06f * s
+        val top = Shape.SIGN.h.toFloat() / 2
+        val cos = cos(angle).toFloat()
+        val sin = sin(angle).toFloat()
+        val post = signs.minBy { abs(it.x - x) }
+        for (side in floatArrayOf(-EYELET, EYELET)) {
+            c.drawLine(sx(post.x.toFloat()), sy(SIGN_POST_H.toFloat() - 0.05f), sx(x + side * cos - top * sin), sy(y + side * sin + top * cos), line)
+        }
+    }
+
+    /** The tide over the castle's feet: see-through, with a crest on top. */
+    private fun sea(c: Canvas) {
+        val pic = sprites.tide
+        val k = s / SPRITE_PX
+        val top = sy(water) - pic.height * k / 2
+        pics.alpha = SEA_ALPHA
+        val wide = pic.width * k
+        var x = -wide + (clock * 0.25f * s) % wide
+        while (x < width) {
+            m.setScale(k, k)
+            m.postTranslate(x, top)
+            c.drawBitmap(pic, m, pics)
+            x += wide
+        }
+        pics.alpha = 255
+        fill.color = Palette.TIDE
+        fill.alpha = SEA_ALPHA
+        c.drawRect(0f, top + pic.height * k, width.toFloat(), max(top + pic.height * k, sy(0f)), fill)
+        fill.alpha = 255
+    }
+
+    /** The conch's gust. */
+    private fun rings(c: Canvas) {
+        val t = gust.age / GUST_S
+        line.color = Palette.PAPER
+        line.alpha = ((1 - t) * 255).toInt()
+        line.strokeWidth = 0.14f * s
+        for (i in 0..2) {
+            val r = GUST_R.toFloat() * (t - i * 0.18f)
+            if (r > 0) c.drawCircle(sx(gust.x), sy(gust.y), r * s, line)
+        }
+        line.alpha = 255
+    }
+
+    /** Draws [pic] so that the point ([ax], [ay]) of it, as fractions of its size, is at ([x], [y]) on the screen. */
+    private fun anchored(c: Canvas, pic: Bitmap, x: Float, y: Float, ax: Float, ay: Float) {
+        val k = s / SPRITE_PX
+        m.setTranslate(-pic.width * ax, -pic.height * ay)
+        m.postScale(k, k)
+        m.postTranslate(x, y)
+        c.drawBitmap(pic, m, pics)
+    }
+
     /** A pulsing ring round a shell whose power is ready: tap now. */
     private fun powerRing(c: Canvas, x: Float, y: Float) {
         line.color = Palette.PAPER
@@ -322,7 +466,7 @@ class PlayView(
     private fun spareShells(c: Canvas) {
         val from = play.thrown + if (play.phase == Phase.AIMING) 1 else 0
         for (i in from until play.level.throws.size) {
-            picture(c, sprites.ammo.getValue(play.level.throws[i]), 2.4f - (i - from) * 0.62f, -0.6f, 0f, 0.62f)
+            picture(c, sprites.ammo.getValue(play.level.throws[i]), 2.4f - (i - from) * 0.62f, -0.6f, 0f, 0.62f * size(play.level.throws[i]))
         }
     }
 
@@ -343,7 +487,7 @@ class PlayView(
         m.postTranslate(sx(x), sy(-0.12f))
         c.drawBitmap(pic, m, pics)
         if (loaded != null) {
-            picture(c, loaded, px, py, 0f)
+            picture(c, loaded, px, py, 0f, size(play.loaded!!))
             c.drawLine(sx(x - 0.54f), sy(tipY), sx(px - 0.05f), sy(py - 0.3f), line)
         } else c.drawLine(sx(x - 0.54f), sy(tipY), sx(x + 0.56f), sy(tipY), line)
     }

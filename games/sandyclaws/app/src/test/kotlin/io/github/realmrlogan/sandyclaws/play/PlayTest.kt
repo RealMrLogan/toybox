@@ -1,5 +1,7 @@
 package io.github.realmrlogan.sandyclaws.play
 
+import kotlin.math.abs
+import kotlin.math.hypot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -135,6 +137,56 @@ class PlayTest {
         assertEquals(1, left(tapAt = 0.2))
     }
 
+    @Test fun aDroppedCoconutCracksPebbleMoreThanAPlainHit() {
+        fun health(tapAt: Double) = Play(level("coconut", "stone slab 8", "crab 14")).run {
+            make(Throw(73.0, 1.0, tapAt)); blocks().sumOf { it.health }
+        }
+        val aboveIt = (0..40).minOf { health(1.0 + it * 0.05) }
+        assertTrue("$aboveIt against ${health(0.0)}", aboveIt < health(0.0) - 0.1)
+    }
+
+    @Test fun aConchsGustPushesEverythingNearIt() {
+        val p = Play(level("conch", "wood block 9", "ball 9", "stone block 14", "crab 14"))
+        val ball = p.things.first { it.kind == Ball }
+        val far = p.blocks().last()
+        val x = ball.x(1.0)
+        p.fly(Throw(10.0), 0.35)
+        assertTrue(p.usePower())
+        repeat(20) { p.step(1 / 60f) }
+        assertTrue(ball.x(1.0) > x + 0.5)
+        assertEquals(14.0, far.x(1.0), 0.01)
+    }
+
+    // ---- Wind and tide ----
+
+    @Test fun theDotsAllowForTheWind() {
+        val windy = Play(parseLevels("level\nthrows cockle\nwind -3\nstar 15\ncrab 14").single())
+        windy.aim(Throw(50.0, 0.8))
+        val x = windy.aimX(1.0)
+        windy.release()
+        repeat(60) { windy.step(1 / 60f) }
+        assertEquals(x, windy.shells().single().x(windy.blend), 0.2)
+        val still = Play(level("cockle", "crab 14"))
+        still.aim(Throw(50.0, 0.8))
+        assertEquals(1.5, still.aimX(1.0) - x, 1e-9)
+    }
+
+    @Test fun theTideSoaksOnlyTheBottomSandAfterEachThrow() {
+        val p = Play(parseLevels("level\nthrows cockle cockle\ntide 0.4\nstar 15\nsand block 9\nwood pillar 12\nsand block 12\ncrab 14").single())
+        assertEquals(0.0, p.water, 0.0)
+        p.make(MISS)
+        assertEquals(0.4, p.water, 1e-9)
+        assertEquals(listOf(true, false, false), p.blocks().map { it.soggy })
+        p.make(MISS)
+        assertEquals(0.8, p.water, 1e-9)
+    }
+
+    @Test fun softSandGivesWayUnderTwoBlocks() {
+        val p = Play(parseLevels("level\nthrows cockle\ntide 0.4\nstar 15\nsand block 9\nsand block 9\nsand block 9\ncrab 9").single())
+        p.make(MISS)
+        assertEquals(Phase.WON, p.phase)
+    }
+
     // ---- Materials and crabs ----
 
     @Test fun glassBreaksWhereWoodHolds() {
@@ -156,5 +208,41 @@ class PlayTest {
         p.make(Throw(-7.0))
         assertTrue(p.gotStar)
         assertEquals(Phase.AIMING, p.phase)
+    }
+
+    @Test fun aHermitCrabSitsOutAKnockButNotAFall() {
+        val low = Play(level("cockle", "stone pillar 9", "stone pillar 9.42", "stone pillar 9.84", "hermit 9.42", "wood block 11 @1.3"))
+        val hermit = low.things.first { it.kind is Critter }
+        low.fly(Throw(8.0), 0.55)
+        assertTrue(low.shells().single().touched)
+        assertEquals(1, hermit.bumps)
+        val high = Play(level("cockle", "glass block 9", "hermit 9"))
+        high.make(Throw(-3.0))
+        assertEquals(Phase.WON, high.phase)
+    }
+
+    @Test fun aBeachBallNeverBreaks() {
+        val p = Play(level("cockle", "ball 9", "stone block 12", "crab 14"))
+        p.fly(Throw(-4.0), 1.0)
+        assertTrue(p.shells().single().touched)
+        assertEquals(1, p.things.count { it.kind == Ball })
+    }
+
+    @Test fun nothingHangsInTheAirWhenItsBlockBreaks() {
+        val p = Play(level("cockle", "glass block 9", "wood block 9", "crab 9"))
+        val top = p.blocks().last()
+        p.make(Throw(-3.0))
+        assertTrue("${top.y(1.0)}", top.y(1.0) < 1)
+    }
+
+    @Test fun aSignSwingsFromItsPost() {
+        val p = Play(level("cockle cockle", "sign 7 @1.4", "crab 14"))
+        val sign = p.blocks().single()
+        val reach = SIGN_POST_H - 1.8
+        p.fly(Throw(2.0), 0.6)
+        assertTrue(abs(sign.angle(1.0)) > 0.02)
+        assertEquals(reach, hypot(sign.x(1.0) - 7, sign.y(1.0) - SIGN_POST_H), 0.05)
+        while (p.phase == Phase.FLYING) { p.step(1 / 60f); assertTrue(abs(sign.angle(1.0)) < 1.6) }
+        assertEquals("hangs straight again for the next throw", 0.0, sign.angle(1.0), 0.1)
     }
 }
