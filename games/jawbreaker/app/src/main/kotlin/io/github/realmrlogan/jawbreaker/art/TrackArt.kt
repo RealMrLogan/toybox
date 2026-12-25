@@ -52,7 +52,7 @@ class TrackArt(/** See [Sprite]. */ private val scale: Float = 0f) {
         for (g in run.gates) if (g.x > left - 3 && g.x < right + 3) gate(c, g, run.track.groundY(g.x))
         for (i in run.canisterTaken.indices) {
             val k = run.track.canisters[i]
-            if (!run.canisterTaken[i] && k.x > left - 1 && k.x < right + 1) canister(c, k, time)
+            if (!run.canisterTaken[i] && k.x > left - 1 && k.x < right + 1) canister(c, k, time, run.player.armour < run.player.spec.armour * 0.4f)
         }
     }
 
@@ -112,11 +112,18 @@ class TrackArt(/** See [Sprite]. */ private val scale: Float = 0f) {
     }
     private val ringDark = line(Metal.SOOT, 0.62f); private val ringFace = line(Metal.GUN_LIGHT, 0.4f)
 
-    private fun canister(c: Canvas, k: Canister, time: Float) {
+    /** A repair is bigger than the rest and sends out rings, more of them to a player who is [hurt]. */
+    private fun canister(c: Canvas, k: Canister, time: Float, hurt: Boolean) {
         c.save(); c.translate(k.x, k.y + 0.14f * sin(time * 3 + k.x)); c.rotate(6f * sin(time * 2 + k.x))
+        if (k.power == Power.FIX) {
+            for (i in 0 until if (hurt) 3 else 1) { val t = (time * 0.8f + i / 3f) % 1f; mending.alpha = (220 * (1 - t)).toInt(); c.drawCircle(0f, 0f, 1.2f + 1.3f * t, mending) }
+            c.scale(1.25f, 1.25f)
+        }
         canisters[k.power.ordinal].draw(c)
         c.restore()
     }
+
+    private val mending = line(Metal.GREEN, 0.14f)
 
     /** A gas bottle with a sign on it, in a colour of its own. */
     private val canisters = Power.entries.map { power ->

@@ -5,6 +5,7 @@ import io.github.realmrlogan.jawbreaker.run.Run
 import io.github.realmrlogan.jawbreaker.run.Worlds
 import io.github.realmrlogan.jawbreaker.run.drive
 import io.github.realmrlogan.jawbreaker.run.gasOnly
+import io.github.realmrlogan.jawbreaker.run.ordinaryDriver
 import io.github.realmrlogan.jawbreaker.run.goodDriver
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -124,14 +125,21 @@ class CareerTest {
         for (seed in 0 until 4) {
             val log = playCareer(seed, 200, goodDriver)
             assertTrue("seed $seed took ${log.size} runs", log.last().outcome.stars > 0 && log.last().track == Worlds.front - 1)
-            assertTrue("seed $seed took ${log.size} runs", log.size in 95..175) // fewer, and it is too easy again
+            assertTrue("seed $seed took ${log.size} runs", log.size in 75..140) // fewer, and it is too easy again
         }
     }
 
-    @Test fun `a driver who only holds the gas can still finish in the end`() {
-        for (seed in 0 until 4) {
-            val log = playCareer(seed, 380, gasOnly)
+    @Test fun `ordinary attention is enough to finish the game`() {
+        for (seed in 0 until 3) {
+            val log = playCareer(seed, 170, ordinaryDriver(seed))
             assertTrue("seed $seed stuck on track ${log.last().track}", log.last().outcome.stars > 0)
+        }
+    }
+
+    @Test fun `only holding the gas is not enough to get through the game`() {
+        for (seed in 0 until 3) {
+            val log = playCareer(seed, 170, gasOnly)
+            assertTrue("seed $seed finished in ${log.size} runs", log.size == 170)
         }
     }
 

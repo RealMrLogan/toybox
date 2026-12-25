@@ -32,7 +32,7 @@ object Scrapyard : World {
 
     /** New: hills, two chasers at once, and haulers to catch. */
     private fun heaps() = track(1, eat = 5, toughness = 0.52f) {
-        flat(28f); hint("Haulers are slow and full of bolts"); wave(HAULER); hill(14f, 2f); hill(14f, 0.4f); hill(16f, 3.4f); hill(12f, 1.8f); hill(12f, 3.6f); hill(20f, 0f); flat(12f)
+        flat(28f); hint("Haulers are slow and full of bolts"); wave(HAULER); hill(14f, 2f); hint("Green cans mend your armour"); hill(14f, 0.4f); hill(16f, 3.4f); hill(12f, 1.8f); hill(12f, 3.6f); hill(20f, 0f); flat(12f)
         wave(NIPPER, NIPPER); flat(30f); terraces(2, 3f); flat(12f); wave(HAULER, NIPPER); flat(34f); fork(5.6f) { flat(8f); hill(9f, -4.4f); hill(9f, -5.6f); flat(8f) }
         flat(16f); hill(16f, 3.2f); hill(10f, 2.2f); hill(14f, 5f); hill(24f, 0f); wave(NIPPER, NIPPER); flat(90f)
     }
@@ -41,7 +41,7 @@ object Scrapyard : World {
     private fun jumpStart() = track(2, eat = 5, toughness = 0.6f) {
         flat(34f); hint("In the air, Gas tips back and Brake tips forward"); flat(6f); ramp(10f, 2.4f); hill(4f, 0f); flat(26f); wave(NIPPER); flat(14f)
         hint("A full flip refills your boost"); jump(4.2f); flat(36f); hint("Go fast and hold Gas to go round!"); flat(24f); loop(); flat(20f); wave(NIPPER, NIPPER); flat(34f)
-        hill(20f, 5f); ramp(9f, 7.4f); hill(16f, 0f); flat(24f); wave(HAULER); flat(24f); jump(5.2f); flat(40f); plunge(8f); wave(NIPPER, NIPPER); flat(26f); jump(4.6f); flat(60f)
+        hill(20f, 5f); ramp(9f, 7.4f); hill(16f, 0f); flat(24f); wave(HAULER); flat(24f); jump(5.2f); hint("Eat three machines to go on a rampage!"); flat(40f); plunge(8f); wave(NIPPER, NIPPER); flat(26f); jump(4.6f); flat(60f)
     }
 
     /** New: rams, and the mines that deal with them. */
