@@ -1,0 +1,15 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:label="${appLabel}" android:icon="@mipmap/ic_launcher"
+        android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <!-- Started by the parent launcher app via getLaunchIntentForPackage("io.github.realmrlogan.flapjack"). -->
+        <activity android:name=".menu.MenuActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".run.GameActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
+        <activity android:name=".cosmetics.CosmeticsActivity" android:exported="false" />
+    </application>
+</manifest>

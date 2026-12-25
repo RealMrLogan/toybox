@@ -1,0 +1,56 @@
+package io.github.realmrlogan.jawbreaker.garage
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class MemoryStore(override var bolts: Int = 0) : GarageStore {
+    private val levels = HashMap<Part, Int>()
+    override fun level(part: Part) = levels[part] ?: 0
+    override fun setLevel(part: Part, level: Int) { levels[part] = level }
+    private val stars = HashMap<Int, Int>()
+    override fun stars(track: Int) = stars[track] ?: 0
+    override fun setStars(track: Int, stars: Int) { this.stars[track] = stars }
+    private val losses = HashMap<Int, Int>()
+    override fun losses(track: Int) = losses[track] ?: 0
+    override fun setLosses(track: Int, losses: Int) { this.losses[track] = losses }
+    override var hopperChosen = false
+    override var muted = false
+}
+
+class GarageTest {
+    @Test fun `buying takes the price and raises the level`() {
+        val garage = Garage(MemoryStore(100))
+        val price = garage.price(Part.JAW)!!
+        assertTrue(garage.buy(Part.JAW))
+        assertEquals(100 - price, garage.bolts)
+        assertEquals(1, garage.level(Part.JAW))
+    }
+
+    @Test fun `too few bolts buys nothing`() {
+        val garage = Garage(MemoryStore(5))
+        assertFalse(garage.buy(Part.ENGINE))
+        assertEquals(5, garage.bolts)
+        assertEquals(0, garage.level(Part.ENGINE))
+    }
+
+    @Test fun `a finished part has no price`() {
+        val garage = Garage(MemoryStore(10_000))
+        repeat(Garage.MAX_LEVEL) { assertTrue(garage.buy(Part.BOOST)) }
+        assertNull(garage.price(Part.BOOST))
+        assertFalse(garage.buy(Part.BOOST))
+    }
+
+    @Test fun `every upgrade improves the machine`() {
+        val garage = Garage(MemoryStore(10_000))
+        val before = garage.playerSpec()
+        for (part in Part.entries) garage.buy(part)
+        val after = garage.playerSpec()
+        assertTrue(after.topSpeed > before.topSpeed)
+        assertTrue(after.bite > before.bite)
+        assertTrue(after.armour > before.armour)
+        assertTrue(after.boostSeconds > before.boostSeconds)
+    }
+}

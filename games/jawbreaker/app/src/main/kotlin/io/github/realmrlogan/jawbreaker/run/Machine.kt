@@ -1,0 +1,194 @@
+package io.github.realmrlogan.jawbreaker.run
+
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+/** The first two are the player's machines; the rest are enemies. */
+enum class Kind {
+    BREAKER, HOPPER, NIPPER, RAM, HAULER, MAGNET;
+
+    val isPlayers get() = this == BREAKER || this == HOPPER
+}
+
+/** What a machine is made of. Metres and seconds; every machine has mass 1. */
+data class Spec(
+    val topSpeed: Float,
+    val pull: Float,            // engine acceleration
+    val armour: Float,
+    val bite: Float,            // damage of one bite
+    val biteEvery: Float,       // seconds between bites
+    val boost: Float = 0f,      // extra acceleration while boosting
+    val boostSeconds: Float = 1f, // how long a full tank lasts
+    val wheelBase: Float = 2f,
+    val wheelR: Float = 0.5f,
+    val jawX: Float = 2.1f,     // tip of the jaw
+    val tailX: Float = -1.7f,
+    val roofY: Float = -1.1f,
+    val airSpin: Float = 18f,   // how fast the pedals tip it in the air
+    val bolts: Int = 0,         // dropped when eaten
+)
+
+fun specOf(kind: Kind) = when (kind) {
+    Kind.BREAKER -> Spec(topSpeed = 13f, pull = 11f, armour = 100f, bite = 18f, biteEvery = 0.45f, boost = 13f, boostSeconds = 2f)
+    Kind.HOPPER -> Spec(topSpeed = 14.5f, pull = 14f, armour = 75f, bite = 15f, biteEvery = 0.38f, boost = 15f, boostSeconds = 2f,
+        wheelBase = 1.9f, wheelR = 0.58f, jawX = 1.8f, tailX = -1.5f, roofY = -1.1f, airSpin = 26f)
+    Kind.NIPPER -> Spec(topSpeed = 15f, pull = 13f, armour = 34f, bite = 10f, biteEvery = 1f,
+        wheelBase = 1.5f, wheelR = 0.42f, jawX = 1.6f, tailX = -1.2f, roofY = -0.8f, bolts = 6)
+    Kind.RAM -> Spec(topSpeed = 14f, pull = 10f, armour = 80f, bite = 18f, biteEvery = 1.2f,
+        wheelBase = 2.3f, wheelR = 0.6f, jawX = 2.4f, tailX = -2f, roofY = -1.3f, bolts = 14)
+    Kind.HAULER -> Spec(topSpeed = 8f, pull = 8f, armour = 110f, bite = 14f, biteEvery = 1.2f,
+        wheelBase = 3.2f, wheelR = 0.6f, jawX = 2.6f, tailX = -2.8f, roofY = -1.7f, bolts = 22)
+    Kind.MAGNET -> Spec(topSpeed = 14f, pull = 11f, armour = 55f, bite = 9f, biteEvery = 1.2f,
+        wheelBase = 2f, wheelR = 0.5f, jawX = 1.9f, tailX = -1.7f, roofY = -1.6f, bolts = 16)
+}
+
+private const val GRAVITY = 16f
+private const val SPRING = 57f
+private const val DAMPING = 7f
+private const val MAX_SQUASH = 0.35f
+private const val GRIP = 1.6f
+private const val BRAKE = 18f
+private const val INERTIA = 1.3f
+private const val HULL_SPRING = 160f
+private const val HULL_DAMPING = 11f
+private const val FULL_FLIP = 5f       // radians: a flip counts a little before a whole turn, as the slopes differ
+private const val SELF_RIGHT_AFTER = 1f  // seconds on the roof, or jammed on its tail or nose
+const val AXLE_Y = 0.55f
+
+/** One machine: a rigid body on two sprung wheels. Pure simulation, no allocations while stepping. */
+class Machine(val kind: Kind, val spec: Spec, var x: Float, track: Track) {
+    var y = track.groundY(x) - spec.wheelR - AXLE_Y + 0.1f
+    var vx = 0f
+    var vy = 0f
+    var angle = 0f // radians, clockwise; negative is nose up
+    var spin = 0f
+    var armour = spec.armour
+    var biteWait = 0f
+    /** Seconds the jaw has been on its prey; enemies must hold on for a moment before they bite. */
+    var aim = 0f
+    /** 1 just after a bite, fading to 0: the view snaps the jaw shut by it. */
+    var snap = 0f
+    var jawOpen = 0f
+    var hurt = 0f
+    /** A magnet dragging on the player right now. */
+    var pulling = false
+    var wheelTurn = 0f; private set
+    val squash = FloatArray(2) // rear, front
+    var airborne = false; private set
+    var flips = 0; private set
+    private var turned = 0f
+    private var onRoof = 0f
+    private var steady = 0f // no tipping just after being set upright, or held gas would throw it straight back over
+
+    val alive get() = armour > 0f
+    val speed get() = sqrt(vx * vx + vy * vy)
+
+    /** World position of a point given in the machine's own metres. */
+    fun worldX(lx: Float, ly: Float) = x + lx * cos(angle) - ly * sin(angle)
+    fun worldY(lx: Float, ly: Float) = y + lx * sin(angle) + ly * cos(angle)
+
+    /** Is my jaw inside [other]? */
+    fun reaches(other: Machine): Boolean {
+        val dx = worldX(spec.jawX, 0f) - other.x
+        val dy = worldY(spec.jawX, 0f) - other.y
+        val c = cos(other.angle); val s = sin(other.angle)
+        val lx = dx * c + dy * s
+        val ly = -dx * s + dy * c
+        return lx > other.spec.tailX - 0.25f && lx < other.spec.jawX && ly > other.spec.roofY - 0.5f && ly < 1.4f
+    }
+
+    /** [throttle] runs from -1 (brake, then reverse) to 1. In the air it tips the nose instead. */
+    fun step(dt: Float, throttle: Float, boosting: Boolean, track: Track) {
+        var ax = 0f
+        var ay = GRAVITY
+        var torque = 0f
+        val c = cos(angle); val s = sin(angle)
+        var touching = 0
+
+        for (i in 0..1) {
+            val lx = if (i == 0) -spec.wheelBase / 2 else spec.wheelBase / 2
+            val ox = lx * c - AXLE_Y * s
+            val oy = lx * s + AXLE_Y * c
+            val slope = track.slope(x + ox)
+            val norm = sqrt(1 + slope * slope)
+            val nx = slope / norm; val ny = -1 / norm // out of the ground
+            val tx = 1 / norm; val ty = slope / norm  // along it, to the right
+            val depth = spec.wheelR - (track.groundY(x + ox) - (y + oy)) / norm
+            squash[i] = depth.coerceIn(0f, MAX_SQUASH)
+            if (depth <= 0f) continue
+            touching++
+            if (depth > MAX_SQUASH) { x += nx * (depth - MAX_SQUASH); y += ny * (depth - MAX_SQUASH) }
+            val wvx = vx - spin * oy; val wvy = vy + spin * ox
+            val push = maxOf(0f, SPRING * minOf(depth, MAX_SQUASH) - DAMPING * (wvx * nx + wvy * ny))
+            val along = wvx * tx + wvy * ty
+            val drive = when {
+                throttle > 0f -> spec.pull * throttle * maxOf(0f, 1 - along / spec.topSpeed)
+                throttle < 0f && along > 0.5f -> BRAKE * throttle
+                throttle < 0f -> spec.pull * 0.6f * throttle * maxOf(0f, 1 + along / 5f)
+                else -> -0.4f * along
+            } / 2
+            val grip = drive.coerceIn(-GRIP * push, GRIP * push)
+            val fx = nx * push + tx * grip; val fy = ny * push + ty * grip
+            ax += fx; ay += fy
+            // Drive acts through a shortened lever, so gas lifts the nose a little without looping on the spot.
+            torque += ox * (ny * push) - oy * (nx * push) + (ox * ty - oy * tx) * grip * 0.35f
+            wheelTurn += along / spec.wheelR * dt / 2
+        }
+
+        val upsideDown = c < 0.25f
+        var scraping = false
+        for (i in 0 until 4) { // roof and both ends, so a machine never sinks into the ground
+            val lx = when (i) { 0 -> spec.tailX * 0.7f; 1 -> spec.jawX * 0.5f; 2 -> spec.tailX; else -> spec.jawX * 0.9f }
+            val ly = if (i < 2) spec.roofY else 0f
+            val ox = lx * c - ly * s; val oy = lx * s + ly * c
+            val depth = y + oy - track.groundY(x + ox)
+            if (depth <= 0f) continue
+            scraping = true
+            val hvx = vx - spin * oy; val hvy = vy + spin * ox
+            val push = maxOf(0f, HULL_SPRING * minOf(depth, 0.5f) + HULL_DAMPING * hvy)
+            val drag = (-2.5f * hvx).coerceIn(-0.4f * push, 0.4f * push)
+            ax += drag; ay -= push
+            torque += ox * -push - oy * drag
+        }
+
+        if (boosting) {
+            val room = maxOf(0f, 1 - (vx * c + vy * s) / (spec.topSpeed * 1.7f))
+            ax += c * spec.boost * room; ay += s * spec.boost * room
+        }
+
+        airborne = touching == 0 && !scraping
+        if (airborne) {
+            if (steady == 0f) torque -= throttle * spec.airSpin * INERTIA
+            turned += spin * dt
+            wheelTurn += throttle * 20f * dt
+        } else {
+            if (touching > 0 && !upsideDown && abs(turned) > FULL_FLIP) flips++
+            turned = 0f
+        }
+
+        val jammed = scraping && touching < 2 && speed < 1.5f
+        onRoof = if (scraping && upsideDown || jammed) onRoof + dt else 0f
+        if (onRoof > SELF_RIGHT_AFTER) selfRight(track)
+
+        vx += ax * dt; vy += ay * dt
+        spin += torque / INERTIA * dt
+        spin -= spin * minOf(1f, (if (airborne) 0.8f else 2.5f) * dt)
+        spin = spin.coerceIn(-8f, 8f)
+        x += vx * dt; y += vy * dt; angle += spin * dt
+        if (angle > PI) angle -= 2 * PI.toFloat() else if (angle < -PI) angle += 2 * PI.toFloat()
+
+        steady = maxOf(0f, steady - dt)
+        biteWait = maxOf(0f, biteWait - dt)
+        snap = maxOf(0f, snap - dt * 5)
+        hurt = maxOf(0f, hurt - dt * 4)
+    }
+
+    private fun selfRight(track: Track) {
+        angle = 0f; spin = 0f; onRoof = 0f; turned = 0f; steady = 0.8f
+        y = track.groundY(x) - spec.wheelR - AXLE_Y - 0.8f
+        vy = -2f
+    }
+}

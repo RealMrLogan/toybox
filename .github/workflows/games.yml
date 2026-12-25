@@ -1,0 +1,102 @@
+name: Games
+
+# Releases every game that is listed in catalog/ and has changed since its last release, then rebuilds the
+# catalog. One run can release several games; each gets its own GitHub Release, <game>-v1.<version>.
+# All of them are signed with Toybox's key, so a new game needs no secrets.
+on:
+  push:
+    branches: [main]
+    paths: ['games/**', 'catalog/**']
+  workflow_dispatch:
+    inputs:
+      game:
+        description: Release this game even if it hasn't changed (a folder under games/)
+        type: string
+
+concurrency:
+  group: games
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    if: github.repository == 'RealMrLogan/toybox' # forks have no signing key
+    runs-on: ubuntu-latest
+    outputs:
+      games: ${{ steps.plan.outputs.games }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0 # the last releases' tags say what changed
+      - id: plan
+        env:
+          GAME: ${{ inputs.game }}
+        run: |
+          games=$(python3 -I tools/games.py release "$GAME")
+          echo "To release: $games" >> "$GITHUB_STEP_SUMMARY"
+          echo "games=$games" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: plan
+    if: needs.plan.outputs.games != '[]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false # one broken game doesn't hold up the others
+      matrix:
+        game: ${{ fromJSON(needs.plan.outputs.games) }}
+    env:
+      GAME: ${{ matrix.game }}
+    steps:
+      # Every game's versionCode is this workflow's run number: always higher, never reused. Lowering it would stop updates.
+      - name: Version
+        run: |
+          echo "VERSION_CODE=$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+          echo "VERSION_NAME=1.$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+          echo "TAG=$GAME-v1.$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+
+      - name: Test and build
+        run: ./gradlew ":$GAME:testDebugUnitTest" ":$GAME:lintDebug" ":$GAME:assembleRelease" -PversionCode="$VERSION_CODE"
+
+      - name: Sign
+        env:
+          TOYBOX_KEYSTORE_B64: ${{ secrets.TOYBOX_KEYSTORE_B64 }}
+          TOYBOX_KEYSTORE_PASSWORD: ${{ secrets.TOYBOX_KEYSTORE_PASSWORD }}
+          TOYBOX_KEY_ALIAS: ${{ secrets.TOYBOX_KEY_ALIAS }}
+          TOYBOX_KEY_PASSWORD: ${{ secrets.TOYBOX_KEY_PASSWORD }}
+        run: |
+          tools/sign.sh "games/$GAME/app/build/outputs/apk/release/$GAME-release-unsigned.apk" \
+            "$GAME-$VERSION_NAME.apk"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then echo "$TAG is already released"; exit 0; fi
+          title=$(cat "games/$GAME/fastlane/metadata/android/en-US/title.txt" 2> /dev/null || echo "$GAME")
+          last=$(python3 -I tools/games.py last "$GAME")
+          if [ -n "$last" ]; then
+            git log --format='- %s' "$last..HEAD" -- "games/$GAME" > "$RUNNER_TEMP/notes.md"
+          else
+            echo "First release from this repository." > "$RUNNER_TEMP/notes.md"
+          fi
+          # Never "latest": the repo's latest release is Toybox itself, which the catalog and new users rely on.
+          gh release create "$TAG" "$GAME-$VERSION_NAME.apk" --target "$GITHUB_SHA" --latest=false \
+            --title "$title $VERSION_NAME" --notes-file "$RUNNER_TEMP/notes.md"
+
+  catalog:
+    needs: [plan, release]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    uses: ./.github/workflows/catalog.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    secrets: inherit

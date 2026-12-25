@@ -1,14 +1,11 @@
 name: Catalog
 
 # Rebuilds the store catalog (index.json + APKs + store pages) and deploys it to GitHub Pages.
-# Runs when a game publishes a release (repository_dispatch "game-released"), when catalog/ or the
-# tools change, after Toybox's own release, once a day (for games that don't notify it), or by hand.
+# Runs after games.yml or release.yml releases something, when the tools change, once a day, or by hand.
 on:
-  repository_dispatch:
-    types: [game-released]
   push:
     branches: [main]
-    paths: ['catalog/**', 'tools/**']
+    paths: ['tools/**'] # games.yml handles catalog/
   schedule:
     - cron: '17 9 * * *'
   workflow_call:
@@ -29,15 +26,15 @@ jobs:
     outputs:
       problems: ${{ steps.build.outputs.problems }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # The runner image ships the Android SDK (ANDROID_HOME) with build-tools for aapt2 and apksigner.
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.12'
       - name: Build catalog site
         id: build
         env:
-          # CATALOG_TOKEN: a fine-grained token with read access to private game repos. Public repos need none.
+          # CATALOG_TOKEN: a fine-grained token with read access to private repos in catalog/. Public ones need none.
           GITHUB_TOKEN: ${{ secrets.CATALOG_TOKEN || github.token }}
         run: |
           python3 -I tools/build_catalog.py catalog site \
@@ -45,7 +42,7 @@ jobs:
             --problems "$RUNNER_TEMP/problems.txt"
           echo "problems=$(wc -l < "$RUNNER_TEMP/problems.txt")" >> "$GITHUB_OUTPUT"
           { echo '### Catalog'; echo '```'; jq -r '.apps[] | "\(.packageName) \(.versionName) (\(.versionCode)) \(.release)"' site/index.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:
           path: site
 
@@ -57,7 +54,7 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}index.json
     steps:
       - id: deploy
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
 
   # The catalog still deploys when one game is refused; this marks the run red so someone looks.
   report:

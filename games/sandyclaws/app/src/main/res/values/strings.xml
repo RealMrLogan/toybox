@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wins_of">%1$d/%2$d</string>
+    <plurals name="starfish">
+        <item quantity="one">%d starfish</item>
+        <item quantity="other">%d starfish</item>
+    </plurals>
+</resources>

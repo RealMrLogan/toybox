@@ -1,0 +1,347 @@
+package io.github.realmrlogan.snackhorizon.screens
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.pm.ApplicationInfo
+import android.content.res.Configuration
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.RelativeSizeSpan
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import io.github.realmrlogan.gamekit.BackListener
+import io.github.realmrlogan.gamekit.dp
+import io.github.realmrlogan.gamekit.goFullscreen
+import io.github.realmrlogan.gamekit.showIf
+import io.github.realmrlogan.snackhorizon.ButtonStyle
+import io.github.realmrlogan.snackhorizon.Fonts
+import io.github.realmrlogan.snackhorizon.Icon
+import io.github.realmrlogan.snackhorizon.Palette
+import io.github.realmrlogan.snackhorizon.look
+import io.github.realmrlogan.snackhorizon.pill
+import io.github.realmrlogan.snackhorizon.play.Journey
+import io.github.realmrlogan.snackhorizon.play.Mode
+import io.github.realmrlogan.snackhorizon.play.Progress
+import io.github.realmrlogan.snackhorizon.play.Skin
+import io.github.realmrlogan.snackhorizon.play.Stage
+
+/** The whole game on one screen: the stage, with a menu or another card over it. */
+class PlayActivity : Activity() {
+    private val game = Game()
+    private val backListener = BackListener(this, ::back)
+    private val progress by lazy { Progress(PrefsStore(this)) }
+    private lateinit var sounds: Sounds
+    private lateinit var stageView: StageView
+
+    private lateinit var menu: View
+    private lateinit var skinCard: View
+    private lateinit var pauseCard: View
+    private lateinit var overCard: View
+    private lateinit var overTitle: TextView
+    private lateinit var overText: TextView
+    private lateinit var again: Button
+    private lateinit var pause: Button
+    private lateinit var dust: Button  // stardust, and the way to the skins
+    private lateinit var sound: Button
+    private lateinit var picks: List<Button>
+    private lateinit var skins: List<Button>
+    private lateinit var wear: Button
+
+    private val roomy by lazy { resources.configuration.smallestScreenWidthDp >= 600 } // a tablet
+    private val buttonDp get() = if (roomy) 64 else 54
+
+    private var from = Stage.TOWN
+    private var trying = Skin.EMBER
+    private var banked = 0 // stardust already paid out for this journey
+
+    override fun onCreate(b: Bundle?) {
+        super.onCreate(b)
+        Fonts.load(assets)
+        from = progress.reached
+        game.skin = progress.skin
+        sounds = Sounds(assets).apply { muted = progress.muted }
+        stageView = StageView(this, game)
+        val hud = HudView(this, game, sounds, ::onStage, progress::award, ::onOver)
+        if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) hud.readOut = { "${stageView.fps} fps, ${stageView.slowestMs} ms" }
+        buildMenu()
+        buildSkinCard()
+        buildPauseCard()
+        buildOverCard()
+        pause = pill(this, "", ButtonStyle.SECONDARY, Icon.PAUSE, says = "Pause") { hold() }
+        dust = pill(this, "0", ButtonStyle.SECONDARY, Icon.RING) { openSkins() }
+        sound = pill(this, "", ButtonStyle.SECONDARY, Icon.SOUND, says = "Sound") { toggleSound() }
+        setContentView(FrameLayout(this).apply {
+            addView(stageView)
+            addView(hud)
+            for ((button, side) in listOf(pause to Gravity.END, sound to Gravity.END, dust to Gravity.START)) {
+                addView(button, FrameLayout.LayoutParams(WRAP_CONTENT, dp(buttonDp), Gravity.TOP or side).apply { setMargins(dp(12), dp(12), dp(12), 0) })
+            }
+            for (card in listOf(menu, skinCard, pauseCard, overCard)) {
+                addView(card, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER).apply { setMargins(dp(12), dp(8), dp(12), dp(8)) })
+            }
+        })
+        placeSkinCard()
+        showSound()
+        home()
+    }
+
+    // ---- Cards
+
+    private fun buildMenu() {
+        picks = Stage.entries.map { s -> pill(this, s.title, ButtonStyle.SECONDARY, textSp = if (roomy) 18f else 15f) { from = s; showPicks() }.apply { maxLines = 2 } }
+        val big = if (roomy) 26f else 20f
+        val small = if (roomy) 22f else 18f
+        menu = card(
+            title("Snack Horizon", if (roomy) 56f else 36f),
+            row(picks.take(3)), row(picks.drop(3)),
+            row(listOf(pill(this, "Journey", ButtonStyle.PRIMARY, Icon.PLAY, textSp = big) { play(Mode.JOURNEY) })),
+            row(listOf(
+                pill(this, "Showdown", ButtonStyle.SECONDARY, Icon.CROWN, says = "Showdown: most mass in two minutes wins", textSp = small) { play(Mode.SHOWDOWN) },
+                pill(this, "Drift", ButtonStyle.SECONDARY, Icon.DRIFT, says = "Drift: no clock and no rivals", textSp = small) { play(Mode.DRIFT) },
+            )),
+        )
+    }
+
+    /** The hole behind the card wears whatever is picked, before anything is bought. */
+    private fun buildSkinCard() {
+        skins = Skin.entries.map { s -> pill(this, s.title, ButtonStyle.SECONDARY, textSp = if (roomy) 18f else 15f) { trying = s; showSkins() }.apply { maxLines = 2 } }
+        wear = pill(this, "", ButtonStyle.PRIMARY) { if (progress.wear(trying)) closeSkins() }
+        skinCard = card(
+            row(skins.take(3)), row(skins.drop(3)),
+            row(listOf(wear, pill(this, "Back", ButtonStyle.SECONDARY) { closeSkins() })),
+        )
+    }
+
+    private fun buildPauseCard() {
+        pauseCard = card(
+            title("Paused", 40f),
+            row(listOf(pill(this, "Carry on", ButtonStyle.PRIMARY, Icon.PLAY) { carryOn() })),
+            row(listOf(
+                pill(this, "Again", ButtonStyle.SECONDARY, Icon.AGAIN) { play(game.journey.mode) },
+                pill(this, "Menu", ButtonStyle.SECONDARY, Icon.HOME) { home() },
+            )),
+        )
+    }
+
+    private fun buildOverCard() {
+        overTitle = title("", if (roomy) 40f else 32f)
+        overText = words("")
+        again = pill(this, "Again", ButtonStyle.PRIMARY, Icon.AGAIN) { play(game.journey.mode) }
+        overCard = card(overTitle, overText, row(listOf(again, pill(this, "Menu", ButtonStyle.SECONDARY, Icon.HOME) { home() })))
+    }
+
+    private fun title(s: String, sp: Float) = TextView(this).apply {
+        text = s; textSize = sp; typeface = Fonts.display; setTextColor(Palette.GLOW); gravity = Gravity.CENTER; includeFontPadding = false
+    }
+
+    private fun words(s: String) = TextView(this).apply {
+        text = s; textSize = 18f; typeface = Fonts.display; setTextColor(Palette.MUTED); gravity = Gravity.CENTER
+        setPadding(0, dp(6), 0, dp(6))
+    }
+
+    private fun row(buttons: List<View>) = LinearLayout(this).apply {
+        gravity = Gravity.CENTER
+        for (b in buttons) addView(b, LinearLayout.LayoutParams(WRAP_CONTENT, dp(buttonDp)).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) })
+    }
+
+    /** Scrolls if a small screen can't fit it. */
+    private fun card(vararg parts: View) = ScrollView(this).apply {
+        background = GradientDrawable().apply { cornerRadius = dp(28).toFloat(); setColor(Palette.PANEL); setStroke(dp(2), Palette.LINE) }
+        isVerticalScrollBarEnabled = false
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(16), dp(14), dp(16), dp(10))
+            for (p in parts) addView(p, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        }, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
+    }
+
+    private fun twoLines(first: String, second: String) = SpannableString("$first\n$second").apply {
+        setSpan(RelativeSizeSpan(0.8f), first.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    }
+
+    private fun showPicks() = Stage.entries.forEachIndexed { i, s ->
+        val open = progress.unlocked(s)
+        val stars = progress.stars(s)
+        picks[i].isEnabled = open
+        picks[i].text = if (open) twoLines(s.title, "★".repeat(stars) + "☆".repeat(3 - stars)) else s.title
+        picks[i].contentDescription = if (open) "${s.title}, $stars of 3 stars" else "${s.title}, locked"
+        picks[i].look(if (!open) ButtonStyle.LOCKED else if (s == from) ButtonStyle.PRIMARY else ButtonStyle.SECONDARY, if (open) null else Icon.LOCK, if (roomy) 26 else 20)
+    }
+
+    private fun showSkins() {
+        game.skin = trying
+        dust.text = progress.dust.toString()
+        dust.contentDescription = "${progress.dust} stardust. Change your ring"
+        Skin.entries.forEachIndexed { i, s ->
+            skins[i].text = twoLines(s.title, if (progress.owns(s)) "Yours" else s.price.toString())
+            skins[i].look(if (s == trying) ButtonStyle.PRIMARY else ButtonStyle.SECONDARY, null)
+        }
+        val short = trying.price - progress.dust
+        val ready = progress.owns(trying) || short <= 0
+        wear.text = when { progress.owns(trying) -> "Wear it"; ready -> "Get it for ${trying.price}"; else -> "$short more to go" }
+        wear.isEnabled = ready
+        wear.look(if (ready) ButtonStyle.PRIMARY else ButtonStyle.LOCKED, null)
+    }
+
+    /** Beside the hole on a wide screen, below it on a tall one, so the new ring can be seen. */
+    private fun placeSkinCard() {
+        val wide = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        skinCard.layoutParams = (skinCard.layoutParams as FrameLayout.LayoutParams).apply {
+            gravity = if (wide) Gravity.END or Gravity.CENTER_VERTICAL else Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+        }
+    }
+
+    private fun show(card: View?) {
+        for (v in listOf(menu, skinCard, pauseCard, overCard)) v.showIf(v === card)
+        pause.showIf(card == null)
+        dust.showIf(card === menu || card === skinCard)
+        sound.showIf(card === menu || card === pauseCard)
+        backListener.listen(card !== menu)
+    }
+
+    // ---- What the buttons do
+
+    private fun home() {
+        bank()
+        synchronized(game) { game.start(from, Mode.DEMO) }
+        trying = progress.skin
+        showSkins()
+        showPicks()
+        show(menu)
+    }
+
+    private fun play(mode: Mode) {
+        bank()
+        banked = 0
+        synchronized(game) { game.start(from, mode) }
+        show(null)
+    }
+
+    private fun openSkins() {
+        trying = progress.skin
+        showSkins()
+        show(skinCard)
+    }
+
+    private fun closeSkins() {
+        trying = progress.skin
+        showSkins()
+        show(menu)
+    }
+
+    /** Stops a live game, and shows how to carry on. Does nothing on the other screens. */
+    private fun hold() {
+        synchronized(game) {
+            if (game.demo || game.journey.over) return
+            game.paused = true
+            game.journey.steer(0f, 0f)
+        }
+        show(pauseCard)
+    }
+
+    private fun carryOn() {
+        synchronized(game) { game.paused = false }
+        show(null)
+    }
+
+    private fun toggleSound() {
+        progress.muted = !progress.muted
+        showSound()
+    }
+
+    private fun showSound() {
+        sounds.muted = progress.muted
+        sound.look(ButtonStyle.SECONDARY, if (progress.muted) Icon.SILENT else Icon.SOUND)
+        sound.contentDescription = if (progress.muted) "Turn sound on" else "Turn sound off"
+    }
+
+    // ---- What the game reports
+
+    private fun onStage(stage: Stage) {
+        from = stage // Again starts from here
+        progress.reach(stage)
+    }
+
+    /** Pays out stardust earned since the last time, so leaving half way keeps it and nothing is paid twice. */
+    private fun bank() {
+        val earned = synchronized(game) { if (game.demo) return else game.journey.dust }
+        progress.earn(earned - banked)
+        banked = earned
+    }
+
+    private fun onOver() {
+        val journey = game.journey
+        if (!journey.over) return // a new game started meanwhile
+        bank()
+        overTitle.text = when {
+            journey.won -> "You swallowed the universe!"
+            journey.mode == Mode.SHOWDOWN -> if (journey.round.place == 1) "You won!" else "You came ${PLACES[journey.round.place - 1]}"
+            else -> "Time's up!"
+        }
+        overText.text = summary(journey)
+        if (journey.won) from = Stage.TOWN
+        show(overCard)
+    }
+
+    private fun summary(journey: Journey) = buildString {
+        if (journey.won) append("Then it popped back out as a tiny new town.\n")
+        append("${journey.swallowed} things swallowed")
+        val rivals = journey.rivalsSwallowed
+        if (rivals > 0) append(", and $rivals black ${if (rivals == 1) "hole" else "holes"}")
+        append("\n+${journey.dust} stardust")
+    }
+
+    // ---- Android
+
+    override fun onResume() {
+        super.onResume()
+        stageView.onResume()
+        sounds.resume()
+    }
+
+    override fun onPause() {
+        hold()
+        bank()
+        sounds.pause()
+        stageView.onPause()
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        sounds.release()
+        super.onDestroy()
+    }
+
+    override fun onConfigurationChanged(c: Configuration) {
+        super.onConfigurationChanged(c)
+        placeSkinCard()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) goFullscreen() else hold() // notification shade, a call, recents
+    }
+
+    /** Back pauses a game, then leaves it. On the menu it's Android's own Back, which leaves the app. */
+    private fun back() {
+        if (skinCard.visibility == View.VISIBLE) closeSkins()
+        else if (game.paused || game.journey.over) home() else hold()
+    }
+
+    @SuppressLint("GestureBackNavigation") // Android 12 and below only; backListener does the job after that
+    @Deprecated("Android 13 and up use backListener instead")
+    override fun onBackPressed() {
+        @Suppress("DEPRECATION")
+        if (menu.visibility == View.VISIBLE) super.onBackPressed() else back()
+    }
+}

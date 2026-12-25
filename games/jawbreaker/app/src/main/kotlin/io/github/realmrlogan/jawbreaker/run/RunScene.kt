@@ -1,0 +1,419 @@
+package io.github.realmrlogan.jawbreaker.run
+
+import android.graphics.Canvas
+import android.graphics.RectF
+import io.github.realmrlogan.jawbreaker.art.BoltIcon
+import io.github.realmrlogan.jawbreaker.art.CrusherArt
+import io.github.realmrlogan.jawbreaker.art.Metal
+import io.github.realmrlogan.jawbreaker.art.MachineArt
+import io.github.realmrlogan.jawbreaker.art.Panel
+import io.github.realmrlogan.jawbreaker.art.Scenery
+import io.github.realmrlogan.jawbreaker.art.fade
+import io.github.realmrlogan.jawbreaker.art.label
+import io.github.realmrlogan.jawbreaker.art.line
+import io.github.realmrlogan.jawbreaker.art.polygon
+import io.github.realmrlogan.jawbreaker.art.solid
+import io.github.realmrlogan.jawbreaker.art.starShape
+import io.github.realmrlogan.jawbreaker.art.text
+import io.github.realmrlogan.jawbreaker.garage.Outcome
+import io.github.realmrlogan.jawbreaker.garage.Part
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.random.Random
+
+enum class Button(val title: String) {
+    BRAKE("Brake"), GAS("Gas"), BOOST("Boost"), MINE("Mine"), PAUSE(""),
+    GARAGE("Garage"), SOUND("Sound"), RESUME("Resume"), AGAIN("Again"), NEXT("Next"),
+}
+
+private val PEDALS = listOf(Button.BRAKE, Button.MINE, Button.BOOST, Button.GAS, Button.PAUSE)
+private val PAUSED = listOf(Button.GARAGE, Button.SOUND, Button.RESUME)
+private val LOST = listOf(Button.GARAGE, Button.AGAIN)
+private val WON = listOf(Button.GARAGE, Button.AGAIN, Button.NEXT)
+
+private const val VIEW_H = 11.5f   // metres of world from top to bottom
+private const val NAME_W = 66f     // width of a gauge's name plate
+private const val PARTICLES = 180
+private const val HINT_S = 4f
+private const val RESULT_DELAY_S = 0.9f // so a thumb still on the gas doesn't skip the result
+
+/** Paints a [Run] and says which button is where. Knows nothing about views, so it can be drawn anywhere. */
+class RunScene(
+    private val run: Run,
+    levels: Map<Part, Int>,
+    private val w: Int,
+    private val h: Int,
+    density: Float,
+    private val hasNext: Boolean = false,
+    private val soundOn: () -> Boolean = { true },
+    private val onEvent: (Event) -> Unit = {},
+) {
+    /** Size unit of the controls: grows with the screen, but no more than thumbs need. */
+    private val u = minOf(h / 380f, 1.5f * density)
+    private val metre = h / VIEW_H
+    private val scenery = Scenery(w, h)
+    private val art = (run.track.waves.flatMap { it.kinds.toList() } + run.player.kind).distinct()
+        .associateWith { MachineArt(it, if (it.isPlayers) run.player.spec else specOf(it), if (it.isPlayers) levels else emptyMap()) }
+    private val bossArt = run.boss?.let { CrusherArt() }
+
+    /** Set when the run is over and its rewards are known. */
+    var outcome: Outcome? = null
+
+    private var camX = run.player.x
+    private var camY = run.player.y
+    private var shake = 0f
+    private var time = 0f
+    private var sinceOver = 0f
+
+    val buttons: Map<Button, RectF> = run {
+        val big = 92 * u; val small = 70 * u; val gap = 14 * u; val side = 24 * u; val bottom = h - 20 * u
+        mapOf(
+            Button.BRAKE to RectF(side, bottom - big, side + big, bottom),
+            Button.MINE to RectF(side + big + gap, bottom - small, side + big + gap + small, bottom),
+            Button.GAS to RectF(w - side - big, bottom - big, w - side, bottom),
+            Button.BOOST to RectF(w - side - big - gap - small, bottom - small, w - side - big - gap, bottom),
+            Button.PAUSE to RectF(w - 184 * u, 14 * u, w - 142 * u, 48 * u),
+            Button.GARAGE to RectF(), Button.SOUND to RectF(), Button.RESUME to RectF(), Button.AGAIN to RectF(), Button.NEXT to RectF(),
+        )
+    }
+
+    /** Spreads [row] across the bottom of the plate; how many buttons there are depends on how the run stands. */
+    private fun spread(row: List<Button>) = row.forEachIndexed { i, b ->
+        val wide = (344 * u - (row.size - 1) * 10 * u) / row.size
+        val x = w / 2f - 172 * u + i * (wide + 10 * u)
+        buttons.getValue(b).set(x, h / 2f + 74 * u, x + wide, h / 2f + 126 * u)
+    }
+    private val live get() = when {
+        run.phase == Phase.PAUSED -> PAUSED
+        !run.over -> PEDALS
+        !showingResult -> emptyList()
+        run.phase == Phase.WON && hasNext -> WON
+        else -> LOST
+    }
+    private val resultPlate = RectF(w / 2f - 184 * u, h / 2f - 146 * u, w / 2f + 184 * u, h / 2f + 142 * u)
+    val showingResult get() = run.over && sinceOver > RESULT_DELAY_S
+
+    /** The button under a thumb. Pedals reach a little past their edges, as thumbs do. */
+    fun buttonAt(x: Float, y: Float): Button? {
+        val slack = if (run.over || run.phase == Phase.PAUSED) 4 * u else 7 * u
+        val row = live
+        if (row !== PEDALS) spread(row)
+        return row.firstOrNull { b ->
+            val r = buttons.getValue(b)
+            x > r.left - slack && x < r.right + slack && y > r.top - slack && y < r.bottom + slack
+        }
+    }
+
+    // Sparks, smoke, scrap and flying bolts share one pool.
+    private enum class Bit { SPARK, SMOKE, SCRAP, BOLT, BLAST }
+    private val bit = Array(PARTICLES) { Bit.SPARK }
+    private val px = FloatArray(PARTICLES); private val py = FloatArray(PARTICLES)
+    private val pvx = FloatArray(PARTICLES); private val pvy = FloatArray(PARTICLES)
+    private val life = FloatArray(PARTICLES); private val span = FloatArray(PARTICLES)
+    private val tint = IntArray(PARTICLES)
+    private var next = 0
+    private var puff = 0f
+    private val rnd = Random(1)
+
+    private val sparkPaint = line(Metal.GLOW, 0.07f)
+    private val smokePaint = solid(Metal.IRON)
+    private val scrapPaint = solid(Metal.STEEL)
+    private val scrapEdge = line(Metal.SOOT, 0.05f)
+    private val chunk = polygon(-0.28f, -0.12f, 0.1f, -0.2f, 0.3f, 0.06f, 0.02f, 0.2f, -0.24f, 0.12f)
+    private val mineBody = solid(Metal.IRON)
+    private val mineLamp = solid(Metal.HOT)
+    private val bolt = BoltIcon()
+
+    private val plate = Panel(Metal.GUN_LIGHT, Metal.GUN)
+    private val plateDown = Panel(Metal.IRON, Metal.GUN)
+    private val hot = Panel(Metal.HOT, 0xFFB23A08.toInt())
+    private val yellow = Panel(Metal.YELLOW, Metal.YELLOW_DARK)
+    private val dark = Panel(Metal.IRON, Metal.SOOT)
+    private val white = text(Metal.STEEL_LIGHT)
+    private val ink = text(Metal.SOOT)
+    private val gold = text(Metal.GLOW)
+    private val well = solid(Metal.SOOT)
+    private val meter = solid(Metal.GREEN)
+    private val starWhite = solid(Metal.STEEL_LIGHT)
+    private val dim = solid(fade(Metal.SOOT, 0.6f))
+    private val alarm = solid(Metal.HOT)
+    private val star = solid(Metal.YELLOW); private val noStar = solid(Metal.GUN)
+    private val starPath = starShape()
+    private var callout = ""; private var calloutLeft = 0f
+    private var shownEaten = -1; private var eatenText = ""
+    private var shownBolts = -1; private var boltText = ""
+    private val r = RectF()
+
+    private var nextHint = 0
+    private var hint = ""; private var hintLeft = 0f
+
+    /** Moves the camera and the effects on by [dt]; the rules have already stepped. */
+    fun advance(dt: Float) {
+        time += dt
+        if (run.over) sinceOver += dt
+        for (e in run.events) { show(e); onEvent(e) }
+        run.events.clear()
+        val p = run.player
+        val aheadX = p.x + p.vx * 0.28f
+        camX += (aheadX - camX) * minOf(1f, 6 * dt)
+        camY += (p.y - camY) * minOf(1f, 5 * dt)
+        shake = maxOf(0f, shake - dt * 2.5f)
+        calloutLeft = maxOf(0f, calloutLeft - dt)
+        hintLeft = maxOf(0f, hintLeft - dt)
+        run.track.hints.getOrNull(nextHint)?.takeIf { p.x >= it.x }?.let { hint = it.text; hintLeft = HINT_S; nextHint++ }
+
+        for (i in 0 until PARTICLES) {
+            if (life[i] <= 0f) continue
+            life[i] -= dt
+            when (bit[i]) {
+                Bit.BOLT -> { // homes in on the player
+                    pvx[i] += ((p.x - px[i]) * 9 - pvx[i]) * minOf(1f, 5 * dt); pvy[i] += ((p.y - py[i]) * 9 - pvy[i]) * minOf(1f, 5 * dt)
+                }
+                Bit.SMOKE -> { pvy[i] -= 1.2f * dt; pvx[i] *= 1 - 1.5f * dt }
+                Bit.BLAST -> {}
+                else -> {
+                    pvy[i] += 15f * dt
+                    val floor = run.track.groundY(px[i])
+                    if (py[i] > floor) { py[i] = floor; pvy[i] *= -0.4f; pvx[i] *= 0.7f }
+                }
+            }
+            px[i] += pvx[i] * dt; py[i] += pvy[i] * dt
+        }
+        puff += dt
+        if (puff > 0.07f && run.phase == Phase.PLAYING) {
+            puff = 0f
+            smoke(p.worldX(-1.15f, -1.15f), p.worldY(-1.15f, -1.15f), p.vx * 0.55f, if (run.controls.gas) 0.7f else 0.35f)
+            if (p.armour < p.spec.armour * 0.35f) smoke(p.x, p.y - 0.6f, p.vx * 0.6f, 0.9f)
+        }
+    }
+
+    private fun show(e: Event) {
+        when (e.effect) {
+            Effect.BITE -> { sparks(e.x, e.y, 12); shake = maxOf(shake, 0.25f) }
+            Effect.HURT -> { sparks(e.x, e.y, 9); shake = maxOf(shake, 0.45f) }
+            Effect.EATEN -> {
+                wreck(e.x, e.y, e.kind); repeat(minOf(e.amount, 14)) { add(Bit.BOLT, e.x, e.y, rnd(7f), -4 + rnd(4f), 0.9f, 0) }
+                say("Crunch! +${e.amount}"); shake = 0.6f
+            }
+            Effect.BOOM -> { add(Bit.BLAST, e.x, e.y, 0f, 0f, 0.35f, 0); sparks(e.x, e.y, 14); repeat(6) { smoke(e.x + rnd(1f), e.y, rnd(3f), 1f) }; shake = 0.8f }
+            Effect.BOLT -> sparks(e.x, e.y, 2)
+            Effect.FLIP -> say("Flip! Boost +")
+            Effect.WRECKED -> { wreck(e.x, e.y, run.player.kind); shake = 1f }
+            Effect.CLANG -> { sparks(e.x, e.y, 5); say("Clang! Wait for it") }
+            Effect.SLAM -> { repeat(8) { smoke(e.x + rnd(1.8f), e.y, rnd(5f), 0.8f) }; shake = 0.9f }
+            Effect.PISTON -> { wreck(e.x, e.y - 1, Kind.RAM); sparks(e.x, e.y - 1, 14); say("Piston broken!"); shake = 0.9f }
+            Effect.BOSS_DOWN -> {
+                for (k in 0 until 4) { wreck(e.x + rnd(3f), e.y - 1.5f * k, Kind.RAM); add(Bit.BLAST, e.x + rnd(3f), e.y - 1.5f * k, 0f, 0f, 0.5f, 0) }
+                repeat(16) { add(Bit.BOLT, e.x, e.y - 3, rnd(8f), -5 + rnd(5f), 0.9f, 0) }
+                say("Crushed the Crusher!"); shake = 1.2f
+            }
+            Effect.CHASER, Effect.MINE, Effect.RAISE, Effect.FINISH -> {}
+        }
+    }
+
+    private fun say(s: String) { callout = s; calloutLeft = 1.1f }
+    private fun rnd(size: Float) = (rnd.nextFloat() * 2 - 1) * size
+    private fun sparks(x: Float, y: Float, n: Int) = repeat(n) { add(Bit.SPARK, x, y, run.player.vx * 0.5f + rnd(9f), -3 + rnd(6f), 0.35f, 0) }
+    private fun smoke(x: Float, y: Float, vx: Float, size: Float) = add(Bit.SMOKE, x, y, vx, -1.5f, size, 0)
+    private fun wreck(x: Float, y: Float, kind: Kind) {
+        val main = when (kind) { Kind.BREAKER, Kind.HOPPER -> Metal.YELLOW; Kind.RAM -> Metal.GUN_LIGHT; else -> Metal.RUST }
+        repeat(16) { add(Bit.SCRAP, x + rnd(1f), y + rnd(0.5f), run.player.vx * 0.7f + rnd(7f), -6 + rnd(5f), 1.5f, if (it % 2 == 0) main else Metal.STEEL) }
+        repeat(6) { smoke(x + rnd(1f), y, 3 + rnd(3f), 1f) }
+    }
+    private fun add(kind: Bit, x: Float, y: Float, vx: Float, vy: Float, seconds: Float, color: Int) {
+        val i = next; next = (next + 1) % PARTICLES
+        bit[i] = kind; px[i] = x; py[i] = y; pvx[i] = vx; pvy[i] = vy; life[i] = seconds; span[i] = seconds; tint[i] = color
+    }
+
+    fun draw(c: Canvas) {
+        val left = camX - w / metre * if (run.boss != null) 0.24f else 0.4f
+        val jolt = shake * shake * 0.35f
+        val top = camY - VIEW_H * if (run.boss != null) 0.5f else 0.46f + sin(time * 83) * jolt
+        val right = left + w / metre
+        scenery.drawBackdrop(c, left, metre)
+
+        c.save()
+        c.scale(metre, metre)
+        c.translate(-left + cos(time * 71) * jolt, -top)
+        if (run.boss == null && abs(run.track.finishX - camX) < w / metre + 4) scenery.drawFinish(c, run.track)
+        particles(c, Bit.SMOKE)
+        scenery.drawGround(c, run.track, left - 1, right + 1, top + VIEW_H + 1)
+        for (i in run.boltTaken.indices) {
+            val x = run.track.boltX[i]
+            if (!run.boltTaken[i] && x > left - 1 && x < right + 1) bolt.draw(c, x, run.track.boltY[i] + 0.1f * sin(time * 4 + i), 0.34f, 20 * sin(time * 2 + i))
+        }
+        for (m in run.mines) {
+            c.drawCircle(m.x, m.y, 0.34f, mineBody); c.drawRect(m.x - 0.45f, m.y - 0.02f, m.x + 0.45f, m.y + 0.2f, mineBody)
+            if ((m.age * 6).toInt() % 2 == 0) c.drawCircle(m.x, m.y - 0.2f, 0.14f, mineLamp)
+        }
+        run.boss?.let { if (!it.beaten) bossArt?.draw(c, it, run.track, time) }
+        for (e in run.enemies) if (e.pulling) pull(c, e)
+        for (e in run.enemies) if (e.x > left - 4 && e.x < right + 4) art.getValue(e.kind).draw(c, e, time, true, false)
+        if (run.player.alive) art.getValue(run.player.kind).draw(c, run.player, time, run.controls.gas, run.boosting)
+        particles(c, Bit.SPARK, Bit.SCRAP, Bit.BOLT, Bit.BLAST)
+        c.restore()
+
+        chaserWarning(c, left)
+        gauges(c)
+        if (!run.over) pedals(c)
+        if (calloutLeft > 0f) c.label(callout, w / 2f, 108 * u - 14 * u * (1.1f - calloutLeft), 30 * u, gold)
+        if (run.phase == Phase.READY) prompt(c, run.track.name, "Eat ${run.track.eatTarget} for a star")
+        else if (hintLeft > 0f && !run.over) prompt(c, null, hint)
+        if (run.phase == Phase.PAUSED) paused(c)
+        if (showingResult) result(c)
+    }
+
+    /** Rings sliding from the player towards the magnet that is dragging on it. */
+    private fun pull(c: Canvas, e: Machine) {
+        val fromX = e.x - 0.2f; val fromY = e.y - 1.4f
+        val toX = run.player.worldX(run.player.spec.tailX, 0f); val toY = run.player.worldY(run.player.spec.tailX, 0f)
+        for (i in 0 until 4) {
+            val t = 1 - (time * 1.6f + i / 4f) % 1f
+            pullRing.alpha = (220 * (1 - t * 0.6f)).toInt()
+            c.drawCircle(fromX + (toX - fromX) * t, fromY + (toY - fromY) * t, 0.16f + 0.4f * t, pullRing)
+        }
+    }
+    private val pullRing = line(0xFFFF8A6B.toInt(), 0.09f)
+
+    private fun particles(c: Canvas, vararg kinds: Bit) {
+        for (i in 0 until PARTICLES) {
+            if (life[i] <= 0f || bit[i] !in kinds) continue
+            val t = life[i] / span[i]
+            when (bit[i]) {
+                Bit.SPARK -> c.drawLine(px[i], py[i], px[i] - (pvx[i] - run.player.vx * 0.5f) * 0.04f, py[i] - pvy[i] * 0.04f, sparkPaint)
+                Bit.SMOKE -> { smokePaint.alpha = (110 * t).toInt(); c.drawCircle(px[i], py[i], 0.12f + (1 - t) * 0.45f, smokePaint) }
+                Bit.SCRAP -> {
+                    c.save(); c.translate(px[i], py[i]); c.rotate(life[i] * 500 + i * 40)
+                    scrapPaint.color = tint[i]
+                    c.drawPath(chunk, scrapPaint); c.drawPath(chunk, scrapEdge)
+                    c.restore()
+                }
+                Bit.BOLT -> bolt.draw(c, px[i], py[i], 0.26f, life[i] * 400)
+                Bit.BLAST -> { alarm.alpha = (230 * t).toInt(); c.drawCircle(px[i], py[i], 2.6f * (1.1f - t), alarm); alarm.alpha = 255 }
+            }
+        }
+    }
+
+    /** An arrow at the left edge while something is catching up off screen. */
+    private fun chaserWarning(c: Canvas, left: Float) {
+        if (run.over || run.enemies.none { it.x < left - 0.5f }) return
+        if ((time * 5).toInt() % 2 == 0) return
+        val y = h * 0.5f; val x = 14 * u
+        c.save(); c.translate(x, y); c.scale(u, u); c.drawPath(arrow, alarm); c.restore()
+        c.label("!", x + 16 * u, y, 22 * u, ink)
+    }
+    private val arrow = polygon(0f, 0f, 24f, -22f, 24f, 22f)
+
+    private fun gauges(c: Canvas) {
+        val x = 24 * u; val y = 18 * u
+        gauge(c, x, y, 136 * u, "Armour", run.player.armour / run.player.spec.armour, if (run.player.armour < run.player.spec.armour * 0.35f) Metal.HOT else Metal.GREEN)
+        gauge(c, x, y + 32 * u, 136 * u, "Boost", run.boost, Metal.YELLOW)
+
+        // How far along the track, with a marker for the player.
+        val bar = minOf(180 * u, w - 470 * u); val bx = 236 * u + (w - 430 * u - bar) / 2; val by = 28 * u
+        c.drawRoundRect(bx - 3 * u, by - 6 * u, bx + bar + 3 * u, by + 6 * u, 6 * u, 6 * u, well)
+        meter.color = Metal.GUN_LIGHT
+        c.drawRoundRect(bx, by - 3 * u, bx + bar * run.progress, by + 3 * u, 3 * u, 3 * u, meter)
+        c.drawCircle(bx + bar * run.progress, by, 8 * u, well); c.drawCircle(bx + bar * run.progress, by, 5.5f * u, star)
+
+        if (shownEaten != run.eaten) { shownEaten = run.eaten; eatenText = "Eaten ${run.eaten}/${run.track.eatTarget}" }
+        c.drawRoundRect(bx + bar / 2 - 46 * u, by + 11 * u, bx + bar / 2 + 46 * u, by + 29 * u, 5 * u, 5 * u, well)
+        c.label(eatenText, bx + bar / 2, by + 20 * u, 14 * u, if (run.eaten >= run.track.eatTarget) gold else white)
+
+        if (shownBolts != run.bolts) { shownBolts = run.bolts; boltText = "${run.bolts}" }
+        r.set(w - 24 * u - 104 * u, y - 4 * u, w - 24 * u, y + 30 * u)
+        dark.draw(c, r, u, bolts = false)
+        bolt.draw(c, r.left + 20 * u, r.centerY(), 11 * u)
+        c.label(boltText, r.left + 66 * u, r.centerY(), 22 * u, white)
+    }
+
+    private fun gauge(c: Canvas, x: Float, y: Float, width: Float, name: String, value: Float, color: Int) {
+        c.drawRoundRect(x - 3 * u, y - 3 * u, x + NAME_W * u + 4 * u, y + 23 * u, 5 * u, 5 * u, well)
+        c.label(name, x + NAME_W * u / 2, y + 10 * u, 15 * u, white)
+        r.set(x + NAME_W * u, y, x + NAME_W * u + width, y + 20 * u)
+        c.drawRoundRect(r.left - 3 * u, r.top - 3 * u, r.right + 3 * u, r.bottom + 3 * u, 5 * u, 5 * u, well)
+        meter.color = Metal.GUN; c.drawRect(r.left, r.top, r.right, r.bottom, meter)
+        meter.color = color; c.drawRect(r.left, r.top, r.left + width * value.coerceIn(0f, 1f), r.bottom, meter)
+        meter.color = fade(Metal.STEEL_LIGHT, 0.35f); c.drawRect(r.left, r.top, r.left + width * value.coerceIn(0f, 1f), r.top + 5 * u, meter)
+        for (k in 1 until 8) c.drawRect(r.left + width * k / 8 - 0.8f * u, r.top, r.left + width * k / 8 + 0.8f * u, r.bottom, well)
+    }
+
+    private fun pedals(c: Canvas) {
+        val k = run.controls
+        pedal(c, Button.BRAKE, k.brake, plate, white)
+        pedal(c, Button.GAS, k.gas, yellow, ink)
+        pedal(c, Button.BOOST, k.boost, if (run.boost > 0.08f) hot else plateDown, white)
+        pedal(c, Button.MINE, false, if (run.minesLeft > 0) plate else plateDown, white)
+        val p = buttons.getValue(Button.PAUSE)
+        plate.draw(c, p, u, bolts = false)
+        for (k in 0..1) c.drawRect(p.centerX() - 8 * u + k * 10 * u, p.centerY() - 8 * u, p.centerX() - 2 * u + k * 10 * u, p.centerY() + 8 * u, starWhite)
+        val m = buttons.getValue(Button.MINE)
+        for (i in 0 until 3) {
+            val x = m.centerX() + (i - 1) * 16 * u; val y = m.top + 20 * u
+            c.drawCircle(x, y, 6 * u, well)
+            if (i < run.minesLeft) c.drawCircle(x, y, 4 * u, alarm)
+        }
+    }
+
+    private fun pedal(c: Canvas, b: Button, down: Boolean, face: Panel, ink: android.graphics.Paint) {
+        val at = buttons.getValue(b)
+        r.set(at); if (down) r.offset(0f, 3 * u)
+        face.draw(c, r, u)
+        // Rubber treads, so it reads as something to press.
+        if (b == Button.GAS || b == Button.BRAKE) for (i in 0 until 3) {
+            val y = r.top + (20 + i * 11) * u
+            c.drawRoundRect(r.left + 22 * u, y, r.right - 22 * u, y + 5 * u, 2 * u, 2 * u, dim)
+        }
+        val big = b == Button.GAS || b == Button.BRAKE
+        c.label(b.title, r.centerX(), r.bottom - (if (big) 24 else 22) * u, (if (big) 22 else 18) * u, ink)
+    }
+
+    /** A plate just above the pedals. */
+    private fun prompt(c: Canvas, heading: String?, line: String) {
+        white.textSize = 15 * u
+        val half = maxOf(120 * u, white.measureText(line) / 2 + 24 * u)
+        val top = h - (if (heading != null) 188 else 162) * u
+        r.set(w / 2f - half, top, w / 2f + half, top + (if (heading != null) 62 else 36) * u)
+        dark.draw(c, r, u, bolts = heading != null)
+        if (heading != null) c.label(heading, r.centerX(), r.top + 22 * u, 25 * u, gold)
+        c.label(line, r.centerX(), r.bottom - (if (heading != null) 16 else 18) * u, 15 * u, white)
+    }
+
+    private fun paused(c: Canvas) {
+        c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), dim)
+        dark.draw(c, resultPlate, u)
+        spread(PAUSED)
+        val top = resultPlate.top
+        c.label("Paused", w / 2f, top + 44 * u, 42 * u, gold)
+        c.label(run.track.name, w / 2f, top + 88 * u, 21 * u, white)
+        c.label("Eaten: ${run.eaten}, target ${run.track.eatTarget}", w / 2f, top + 122 * u, 18 * u, white)
+        for (b in PAUSED) plateButton(c, b, if (b == Button.SOUND) (if (soundOn()) "Sound on" else "Sound off") else b.title, main = b == Button.RESUME)
+    }
+
+    private fun plateButton(c: Canvas, b: Button, title: String, main: Boolean) {
+        val at = buttons.getValue(b)
+        (if (main) yellow else plate).draw(c, at, u, bolts = false)
+        c.label(title, at.centerX(), at.centerY(), 19 * u, if (main) ink else white)
+    }
+
+    private fun result(c: Canvas) {
+        c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), dim)
+        dark.draw(c, resultPlate, u)
+        val mid = w / 2f; val top = resultPlate.top
+        c.label(if (run.phase == Phase.LOST) "Wrecked!" else if (run.boss != null) "Crushed it!" else "Made it!", mid, top + 40 * u, 42 * u, gold)
+        for (i in 0 until 3) {
+            c.save(); c.translate(mid + (i - 1) * 62 * u, top + 98 * u); c.scale(25 * u, 25 * u)
+            c.drawPath(starPath, if (i < run.stars) star else noStar)
+            c.restore()
+        }
+        c.label("Eaten: ${run.eaten}, target ${run.track.eatTarget}", mid, top + 146 * u, 19 * u, white)
+        val bonus = outcome?.bonus ?: 0
+        c.label("+${run.bolts}" + if (bonus > 0) "  and ${bonus} bonus" else "", mid + 12 * u, top + 178 * u, 22 * u, gold)
+        bolt.draw(c, mid + 12 * u - gold.measureText("+${run.bolts}" + if (bonus > 0) "  and ${bonus} bonus" else "") / 2 - 18 * u, top + 178 * u, 11 * u)
+        if (outcome?.unlockedRide == true) c.label("New machine in the garage!", mid, top + 204 * u, 17 * u, gold)
+        val row = live
+        spread(row)
+        for (b in row) plateButton(c, b, b.title, main = b == row.last())
+    }
+}
