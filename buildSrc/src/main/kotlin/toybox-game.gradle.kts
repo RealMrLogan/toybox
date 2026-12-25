@@ -24,7 +24,7 @@ android {
         applicationId = packageId
         targetSdk = TARGET_SDK
         versionCode = ciVersion ?: 1
-        versionName = if (ciVersion != null) "1.${ciVersion - 1000}" else "1.0"
+        versionName = if (ciVersion != null) "1.$ciVersion" else "1.0"
     }
     buildTypes {
         debug { applicationIdSuffix = ".debug" } // installs beside the release app instead of clashing with its signature
