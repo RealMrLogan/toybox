@@ -19,6 +19,7 @@ class RunActivity : JawbreakerActivity() {
     private lateinit var view: RunView
     private lateinit var sounds: Sounds
     private var track = 0
+    private var overdrive = false
     private val back = BackListener(this, ::goBack)
 
     override fun onCreate(b: Bundle?) {
@@ -28,12 +29,13 @@ class RunActivity : JawbreakerActivity() {
         val garage = Garage(store)
         val career = Career(store, garage)
         track = (b ?: intent.extras)?.getInt(TRACK) ?: 0
+        overdrive = (b ?: intent.extras)?.getBoolean(OVERDRIVE) ?: false
         sounds = Sounds(this, store.muted)
         view = RunView(
-            this, { career.newRun(track, Random.nextInt()) }, garage.levels(), sounds,
+            this, { career.newRun(track, Random.nextInt(), overdrive) }, garage.levels(), sounds,
             onBank = { garage.earn(it.takeUnpaid()); career.keep(track, it) },
             onOver = { career.finished(track, it) },
-            hasNext = { track != ENDLESS && track + 1 < Worlds.size },
+            hasNext = { career.hasNext(track, overdrive) },
             coat = career.coat,
             kept = { if (track == ENDLESS) 0 else career.gears(track) },
             farthest = { if (track == ENDLESS) career.farthest else null },
@@ -48,6 +50,7 @@ class RunActivity : JawbreakerActivity() {
     override fun onSaveInstanceState(out: Bundle) {
         super.onSaveInstanceState(out)
         out.putInt(TRACK, track)
+        out.putBoolean(OVERDRIVE, overdrive)
     }
 
     private fun goBack() { if (!view.back()) finish() }
@@ -73,6 +76,8 @@ class RunActivity : JawbreakerActivity() {
 
     companion object {
         private const val TRACK = "track"
-        fun intent(from: Context, track: Int) = Intent(from, RunActivity::class.java).putExtra(TRACK, track)
+        private const val OVERDRIVE = "overdrive"
+        fun intent(from: Context, track: Int, overdrive: Boolean = false): Intent =
+            Intent(from, RunActivity::class.java).putExtra(TRACK, track).putExtra(OVERDRIVE, overdrive)
     }
 }

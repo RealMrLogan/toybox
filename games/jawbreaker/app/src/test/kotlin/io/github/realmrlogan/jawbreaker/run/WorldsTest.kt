@@ -69,7 +69,7 @@ class WorldsTest {
     }
 
     @Test fun `the first tracks have not moved`() { // stars are saved by position
-        assertEquals(listOf("First Bite", "The Crusher", "The Smelter", "The Refiner", "Low Tide", "The Overlord"), listOf(0, 7, 15, 31, 32, 47).map(Worlds::name))
+        assertEquals(listOf("First Bite", "The Crusher", "The Smelter", "The Refiner", "Low Tide", "The Overlord", "Black Ice", "The Dynamo"), listOf(0, 7, 15, 31, 32, 47, 48, 63).map(Worlds::name))
     }
 
     @Test fun `the endless run is the same for the same seed and gets harder`() {

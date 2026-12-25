@@ -6,9 +6,11 @@ import io.github.realmrlogan.jawbreaker.run.Kind.HAULER
 import io.github.realmrlogan.jawbreaker.run.Kind.LEAPER
 import io.github.realmrlogan.jawbreaker.run.Kind.MAGNET
 import io.github.realmrlogan.jawbreaker.run.Kind.NIPPER
+import io.github.realmrlogan.jawbreaker.run.Kind.PLOUGH
 import io.github.realmrlogan.jawbreaker.run.Kind.RAM
 import io.github.realmrlogan.jawbreaker.run.Kind.SAPPER
 import io.github.realmrlogan.jawbreaker.run.Kind.TORCH
+import io.github.realmrlogan.jawbreaker.run.Kind.ZAPPER
 import kotlin.random.Random
 
 /** One road without an end, put together from pieces of every world. It gets harder with every stretch. */
@@ -18,11 +20,14 @@ object Endless {
     private const val START_TOUGHNESS = 0.7f
     private const val TOUGHER = 0.2f
 
+    /** Not on the moon: jumps go too far there. */
+    private val places = Theme.entries - Theme.MOON
+
     /** Hunters in the order they join in, and the stretch that each needs. */
     private val crew = listOf(
         0 to listOf(NIPPER), 1 to listOf(HAULER), 2 to listOf(NIPPER, NIPPER), 4 to listOf(RAM), 6 to listOf(MAGNET, NIPPER), 8 to listOf(LEAPER),
         10 to listOf(TORCH, NIPPER), 12 to listOf(BUFFER, HAULER), 14 to listOf(SAPPER, NIPPER), 16 to listOf(DRONE, NIPPER),
-        18 to listOf(LEAPER, LEAPER), 20 to listOf(RAM, RAM), 24 to listOf(NIPPER, NIPPER, NIPPER),
+        18 to listOf(LEAPER, LEAPER), 19 to listOf(PLOUGH, NIPPER), 20 to listOf(RAM, RAM), 22 to listOf(ZAPPER, NIPPER), 24 to listOf(NIPPER, NIPPER, NIPPER),
     )
 
     private val pieces: List<Pair<Int, Layout.() -> Unit>> = listOf(
@@ -41,6 +46,10 @@ object Endless {
         10 to { anchor(); flat(36f) },
         12 to { crossing(); flat(36f) },
         14 to { rocket(); flat(36f) },
+        3 to { rail(24f); jump(4.8f); flat(34f) },
+        9 to { ice(28f); flat(24f) },
+        11 to { icicle(); flat(14f); icicle(); flat(34f) },
+        15 to { coil(); flat(36f) },
     )
 
     /** The same [seed] always builds the same road. */
@@ -56,6 +65,6 @@ object Endless {
                 repeat(2) { open[random.nextInt(open.size)].second(this) }
             }
             flat(80f)
-        }.track(TITLE, Theme.entries[Math.floorMod(seed, Theme.entries.size - 1)], eat = 0, toughness = 1.6f, endless = true) // not on the moon: jumps go too far there
+        }.track(TITLE, places[Math.floorMod(seed, places.size)], eat = 0, toughness = 1.6f, endless = true)
     }
 }

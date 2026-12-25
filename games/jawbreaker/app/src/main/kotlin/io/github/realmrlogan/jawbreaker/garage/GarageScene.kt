@@ -42,6 +42,10 @@ class GarageScene(
         RectF(left, top, left + wide, top + tall - 12 * u)
     }
     private val buys = cards.mapValues { (_, r) -> RectF(r.right - 60 * u, r.top + 7 * u, r.right - 7 * u, r.bottom - 7 * u) }
+    private val board = RectF(12 * u, 108 * u, 68 * u, 166 * u)
+    private val jobsPlate = RectF(w / 2f - 210 * u, h / 2f - 132 * u, w / 2f + 210 * u, h / 2f + 132 * u)
+    private val jobRow = RectF()
+    private val shade = solid(fade(Metal.SOOT, 0.7f)); private val well = solid(Metal.SOOT); private val done = solid(Metal.GREEN)
     private val drive = RectF(24 * u, h - 78 * u, split - 192 * u, h - 22 * u)
     private val gadget = RectF(split - 184 * u, h - 78 * u, split - 132 * u, h - 22 * u)
     private val paint = RectF(split - 124 * u, h - 78 * u, split - 72 * u, h - 22 * u)
@@ -71,7 +75,10 @@ class GarageScene(
     private val lamp = solid(fade(Metal.GLOW, 0.1f))
     private val r = RectF()
 
-    fun partAt(x: Float, y: Float) = cards.entries.firstOrNull { it.value.contains(x, y) }?.key
+    fun partAt(x: Float, y: Float) = cards.entries.firstOrNull { (_, r) -> x in r.left..r.right && y in r.top - 5 * u..r.bottom + 5 * u }?.key
+    fun boardAt(x: Float, y: Float) = board.contains(x, y)
+    /** The jobs are up, and the next touch takes them down. */
+    var showsJobs = false
     fun swapAt(x: Float, y: Float) = bottomButton(swap, x, y)
     fun paintAt(x: Float, y: Float) = bottomButton(paint, x, y)
     fun gadgetAt(x: Float, y: Float) = bottomButton(gadget, x, y)
@@ -156,6 +163,29 @@ class GarageScene(
         c.label("${career.totalGears}", r.left + 54 * u, r.centerY(), 21 * u, white)
 
         for (p in Part.entries) part(c, p)
+        steelDark.draw(c, board, u, bolts = false)
+        Glyphs.JOBS.draw(c, board.centerX(), board.top + 23 * u, 30 * u, Metal.GLOW)
+        c.label("Jobs", board.centerX(), board.bottom - 12 * u, 14 * u, white)
+        if (showsJobs) jobs(c)
+    }
+
+    private fun jobs(c: Canvas) {
+        c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), shade)
+        dark.draw(c, jobsPlate, u)
+        c.label("Jobs", w / 2f, jobsPlate.top + 30 * u, 34 * u, title)
+        for (i in 0 until Jobs.PLACES) {
+            val job = career.jobs.at(i); val got = career.jobs.done(i)
+            jobRow.set(jobsPlate.left + 18 * u, jobsPlate.top + (56 + i * 58) * u, jobsPlate.right - 18 * u, jobsPlate.top + (106 + i * 58) * u)
+            card.draw(c, jobRow, u, bolts = false)
+            c.label(job.text, jobRow.left + 14 * u, jobRow.top + 17 * u, 17 * u, name)
+            val bar = 210 * u; val y = jobRow.bottom - 14 * u
+            c.drawRoundRect(jobRow.left + 14 * u, y - 5 * u, jobRow.left + 14 * u + bar, y + 5 * u, 5 * u, 5 * u, well)
+            if (got > 0) c.drawRoundRect(jobRow.left + 16 * u, y - 3 * u, jobRow.left + 16 * u + (bar - 4 * u) * got / job.target, y + 3 * u, 3 * u, 3 * u, done)
+            c.label("$got of ${job.target}", jobRow.left + 24 * u + bar, y, 14 * u, hint)
+            bolt.draw(c, jobRow.right - 66 * u, jobRow.centerY(), 10 * u)
+            c.label("${job.reward}", jobRow.right - 32 * u, jobRow.centerY(), 20 * u, title)
+        }
+        c.label("Every track counts. Touch to close", w / 2f, jobsPlate.bottom - 17 * u, 15 * u, white)
     }
 
     private fun wallCog(c: Canvas, x: Float, y: Float, size: Float, deg: Float) {

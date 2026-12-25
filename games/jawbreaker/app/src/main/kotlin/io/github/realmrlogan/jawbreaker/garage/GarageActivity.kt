@@ -75,10 +75,12 @@ private class GarageView(
         val scene = scene ?: return false
         if (e.actionMasked != MotionEvent.ACTION_DOWN) return true
         when {
+            scene.showsJobs -> scene.showsJobs = false
+            scene.boardAt(e.x, e.y) -> scene.showsJobs = true
             scene.driveAt(e.x, e.y) -> onDrive()
             scene.exitAt(e.x, e.y) -> onExit()
             scene.soundAt(e.x, e.y) -> { store.muted = !store.muted; sounds.muted = store.muted }
-            scene.swapAt(e.x, e.y) -> { career.swap(); changed(scene, career.nextRide?.let { "${it.title}: ${it.stars} stars, you have ${career.totalStars}" }) }
+            scene.swapAt(e.x, e.y) -> { career.swap(); changed(scene, career.nextRide?.let { if (it.crowns > 0) "${it.title}: ${it.crowns} Overdrive crowns, you have ${career.totalCrowns}" else "${it.title}: ${it.stars} stars, you have ${career.totalStars}" }) }
             scene.gadgetAt(e.x, e.y) -> { career.swapGadget(); changed(scene, career.nextGadget?.let { "${it.title}: ${it.gears} golden gears, you have ${career.totalGears}" } ?: career.gadget.hint) }
             scene.paintAt(e.x, e.y) -> { career.swapCoat(); changed(scene, career.nextCoat?.let { "Next paint: ${it.gears} golden gears, you have ${career.totalGears}" }) }
             else -> scene.partAt(e.x, e.y)?.let { if (garage.buy(it)) { sounds.bought(); scene.changed() } }

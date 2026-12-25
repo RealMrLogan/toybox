@@ -92,6 +92,10 @@ SOUNDS = {
     "shield": lambda: render(0.6, lambda t: (0.5 * tone(330 + 260 * t, t) + 0.35 * tone(495 + 390 * t, t)) * min(1, t * 30, (0.6 - t) * 6)),
     "spring": lambda: render(0.5, lambda t: 0.7 * math.sin(2 * math.pi * 210 * t + 5 * math.sin(2 * math.pi * 19 * t)) * decay(t, 0.45)),
     "engine": engine,
+    "zap": lambda: mix(0.35, (0.7, noisy(1.2, 0.2)), (0.6, sweep(1700, 300, 0.25)), (0.3, metal(900, 0.15))),
+    "freeze": lambda: mix(0.6, (0.5, notes([1760, 2093, 2637], 0.05, 0.3)), (0.5, noisy(1.3, 0.25))),
+    "saw": lambda: mix(0.7, (0.6, metal(640, 0.6)), (0.6, sweep(400, 760, 0.6)), (0.4, noisy(2, 0.4))),
+    "fix": lambda: mix(0.7, (0.6, notes([440, 554, 659], 0.12, 0.25)), (0.3, noisy(3, 0.05))),
 }
 
 

@@ -38,4 +38,10 @@ class PrefsGarageStore(context: Context) : GarageStore {
     override var muted: Boolean
         get() = prefs.getBoolean("muted", false)
         set(value) = prefs.edit().putBoolean("muted", value).apply()
+
+    override fun crown(track: Int) = prefs.getBoolean("crown_$track", false)
+    override fun setCrown(track: Int) = prefs.edit().putBoolean("crown_$track", true).apply()
+    override fun job(place: Int) = prefs.getInt("job_$place", place)
+    override fun jobDone(place: Int) = prefs.getInt("job_done_$place", 0)
+    override fun setJob(place: Int, job: Int, done: Int) = prefs.edit().putInt("job_$place", job).putInt("job_done_$place", done).apply()
 }

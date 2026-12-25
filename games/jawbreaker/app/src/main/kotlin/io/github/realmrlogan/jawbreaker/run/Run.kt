@@ -63,12 +63,29 @@ private const val SHRED_GAP = 8.5f       // it catches up fast until it is this 
 private const val LEAP_EVERY_S = 3.2f
 private const val DRONE_CYCLE_S = 5f     // follows overhead, then swoops in front
 private const val DRONE_LOW_S = 2.2f
+private const val ICICLE_DAMAGE = 16f
+private const val CHILL_S = 2f
+private const val COIL_DAMAGE = 20f
+private const val BOLT_DAMAGE = 32f
+private const val SNOW_DAMAGE = 18f
+private const val RAIL_FILLS = 0.55f     // of a tank per second
+private const val WIND_PUSH = 5f
+private const val ZAP_CYCLE_S = 4.6f     // rests, crackles, then zaps once
+private const val ZAP_WARN_S = 1f
+private const val ZAP_SHOWS_S = 0.25f
+private const val ZAP_REACH = 6.5f
+private const val ZAP_DAMAGE = 7f
+private const val ZAP_STEALS = 0.35f
+private const val SAW_SPEED = 13f        // faster than the player by this much
+private const val SAW_DAMAGE = 42f
+private const val SAW_S = 1.5f
+private const val FIX_SHARE = 0.3f
 private const val LEFT_BEHIND = 26f      // an enemy further back than this catches up off screen
 
 enum class Phase { READY, PLAYING, PAUSED, WAITING, WON, LOST }
 
 /** Something the screen should show; the rules don't depend on them. */
-enum class Effect { BITE, HURT, EATEN, BOOM, BOLT, FLIP, WRECKED, CHASER, MINE, CLANG, RAISE, SLAM, PART, BOSS_DOWN, FINISH, GEAR, SHOCK, SHIELD, SPRING, GATE, SHRED, BURN, SPLASH, LOB, STEAM, HORN, CLANG_BACK }
+enum class Effect { BITE, HURT, EATEN, BOOM, BOLT, FLIP, WRECKED, CHASER, MINE, CLANG, RAISE, SLAM, PART, BOSS_DOWN, FINISH, GEAR, SHOCK, SHIELD, SPRING, GATE, SHRED, BURN, SPLASH, LOB, STEAM, HORN, CLANG_BACK, PLATED, CHILL, ZAP, SAW, FIX, SNOW, THORNS }
 class Event(val effect: Effect, val x: Float, val y: Float, val amount: Int = 0, val kind: Kind = Kind.BREAKER)
 
 class Mine(val x: Float, var y: Float) { var age = 0f; var vy = 0f }
@@ -118,6 +135,11 @@ class Run(
     var time = 0f; private set
     private var paid = 0
     private var lastBurn = 0f
+    /** Counted for the jobs board. */
+    var smashed = 0; private set
+    var gadgetsUsed = 0; private set
+    /** The wind right now, from -1 (in the face) to 1. */
+    var gust = 0f; private set
     private val stages = Array(track.fixtures.size) { track.fixtures[it].stage(0f) }
     /** Hazards keep pace with the armour that upgrades add, but more slowly than enemies do. */
     private val harsh = 0.6f + 0.4f * track.toughness
@@ -164,7 +186,17 @@ class Run(
                 events += Event(Effect.SHOCK, player.x, player.y)
             }
             Gadget.SHIELD -> { shield = SHIELD_S; events += Event(Effect.SHIELD, player.x, player.y) }
+            Gadget.SAW -> {
+                shots += Shot(Shot.Load.SAW, jawTip + 0.4f, player.y, maxOf(player.vx, 0f) + SAW_SPEED, 0f)
+                events += Event(Effect.SAW, jawTip, player.y)
+            }
+            Gadget.FIX -> {
+                if (player.armour > player.spec.armour * 0.98f) return // keeps its charge
+                player.armour = minOf(player.spec.armour, player.armour + player.spec.armour * (FIX_SHARE + 0.04f * gadgetLevel))
+                events += Event(Effect.FIX, player.x, player.y)
+            }
         }
+        gadgetsUsed++
         charges--
     }
 
@@ -194,6 +226,8 @@ class Run(
         shield = maxOf(0f, shield - dt)
         boosting = controls.boost && boost > 0f
         boost = if (boosting) maxOf(0f, boost - dt / player.spec.boostSeconds) else minOf(1f, boost + BOOST_TRICKLE * player.spec.boostRefill * dt)
+        gust = track.gust(time)
+        if (gust != 0f) player.vx += gust * WIND_PUSH * (if (player.airborne) 1.3f else 1f) * dt
         player.step(dt, throttle(dt), boosting, track)
         if (player.x < -10f) { player.x = -10f; player.vx = maxOf(0f, player.vx) }
         if (player.flips > flipsSeen) {
@@ -207,10 +241,16 @@ class Run(
             drive(e, dt)
             e.aim = if (e.reaches(player)) e.aim + dt else 0f
             if (player.reaches(e) && player.biteWait == 0f) {
+                if (e.kind == Kind.PLOUGH && !boosting && !player.airborne) {
+                    player.biteWait = player.spec.biteEvery; player.snap = 1f
+                    events += Event(Effect.PLATED, jawTip, player.y)
+                    continue
+                }
                 bite(player, e, if (boosting) player.spec.boostBite else 1f)
                 if (!e.alive) eat(e)
             } else if (e.aim > AIM_S && e.biteWait == 0f && mercy == 0f) {
                 bite(e, player, enemyBite)
+                if (player.spec.spikes > 0f && e.alive) { hurtEnemy(e, player.spec.spikes * mineScale); events += Event(Effect.THORNS, e.x, e.y) }
                 mercy = MERCY_S
             }
             if (abs(e.x - player.x - player.spec.jawX) < 4f && e.x > player.x) near = true
@@ -244,6 +284,10 @@ class Run(
         player.snap = 1f
         if (!boss.open) { events += Event(Effect.CLANG, jawTip, player.y); return }
         val damage = player.spec.bite * if (boosting) player.spec.boostBite else 1f
+        land(boss, damage)
+    }
+
+    private fun land(boss: Boss, damage: Float) {
         events += Event(Effect.BITE, jawTip, player.y, damage.toInt())
         if (boss.bitten(damage)) {
             events += Event(Effect.PART, jawTip + 1, boss.y - 2)
@@ -266,7 +310,7 @@ class Run(
     private fun strike(m: Machine, damage: Float) {
         if (m.spared > 0f || !m.alive) return
         m.spared = SPARED_S
-        if (m === player) harm(damage * harsh) else hurtEnemy(m, damage * HAZARD_VS_ENEMY)
+        if (m === player) harm(damage * harsh * (1 - m.spec.padding)) else hurtEnemy(m, damage * HAZARD_VS_ENEMY)
     }
 
     private fun hurtEnemy(e: Machine, damage: Float) {
@@ -280,7 +324,7 @@ class Run(
     private fun burn(m: Machine, dt: Float) {
         if (m !== player) { hurtEnemy(m, BURN_PER_S * m.spec.heat * dt); return }
         if (shield > 0f) return
-        player.armour -= BURN_PER_S * player.spec.heat * harsh * enemyBite * dt
+        player.armour -= BURN_PER_S * player.spec.heat * harsh * (1 - player.spec.padding) * enemyBite * dt
         if (time - lastBurn > 0.25f) { lastBurn = time; events += Event(Effect.BURN, player.x, track.groundY(player.x)) }
     }
 
@@ -290,6 +334,7 @@ class Run(
             if (m.airborne || m.deck != null) continue
             when (track.patchAt(m.x)?.footing) {
                 Footing.SLAG -> { m.vx -= m.vx * SLAG_DRAG * dt; burn(m, dt) }
+                Footing.RAIL -> if (m === player) boost = minOf(1f, boost + RAIL_FILLS * dt)
                 Footing.WATER -> m.vx -= m.vx * WATER_DRAG * dt
                 else -> {}
             }
@@ -317,18 +362,21 @@ class Run(
     /** Scrap stops the player until it is eaten away, or bursts when it is rammed at speed. */
     private fun stepGate(g: Gate) {
         val over = jawTip - (g.x - 0.9f)
-        if (over < 0f || player.x > g.x + 1.5f || player.y < track.groundY(g.x) - 3.6f) return
-        if (player.vx > RAM_SPEED || boosting) g.armour = 0f
-        else {
-            player.x -= over; player.vx = min(player.vx, 0f)
-            if (player.biteWait == 0f) {
-                g.armour -= player.spec.bite
-                player.biteWait = player.spec.biteEvery; player.snap = 1f
-                events += Event(Effect.BITE, jawTip, player.y)
+        if (g.armour > 0f) { // a saw may have cut it already
+            if (over < 0f || player.x > g.x + 1.5f || player.y < track.groundY(g.x) - 3.6f) return
+            if (player.vx > RAM_SPEED || boosting) g.armour = 0f
+            else {
+                player.x -= over; player.vx = min(player.vx, 0f)
+                if (player.biteWait == 0f) {
+                    g.armour -= player.spec.bite
+                    player.biteWait = player.spec.biteEvery; player.snap = 1f
+                    events += Event(Effect.BITE, jawTip, player.y)
+                }
             }
         }
         if (g.armour > 0f) return
         gates.remove(g)
+        smashed++
         bolts += GATE_BOLTS
         events += Event(Effect.GATE, g.x, track.groundY(g.x) - 1.2f, GATE_BOLTS)
     }
@@ -352,7 +400,7 @@ class Run(
         val ground = track.groundY(f.x)
         if (began) when {
             stage == Fixture.Stage.WARN -> events += Event(if (f.rig == Rig.CROSSING) Effect.HORN else Effect.RAISE, f.x, ground)
-            stage == Fixture.Stage.ACT -> events += Event(when (f.rig) { Rig.VENT, Rig.ROCKET -> Effect.STEAM; Rig.LADLE, Rig.ANCHOR -> Effect.LOB; Rig.CROSSING -> Effect.SLAM }, f.x, ground)
+            stage == Fixture.Stage.ACT -> events += Event(when (f.rig) { Rig.VENT, Rig.ROCKET -> Effect.STEAM; Rig.ICICLE -> Effect.CHILL; Rig.COIL -> Effect.ZAP; Rig.LADLE, Rig.ANCHOR -> Effect.LOB; Rig.CROSSING -> Effect.SLAM }, f.x, ground)
         }
         if (stage != Fixture.Stage.ACT) return
         for (k in 0..enemies.size) {
@@ -367,10 +415,17 @@ class Run(
                     val back = m.x < f.x
                     m.vx = if (back) -7f else 9f; m.vy = -5f
                 }
+                Rig.ICICLE -> if (m.deck == null && m.spared == 0f) { strike(m, ICICLE_DAMAGE); chill(m, CHILL_S) }
+                Rig.COIL -> if (m.y > ground - 4f && m.spared == 0f) { strike(m, COIL_DAMAGE); if (m === player) drain() }
                 Rig.VENT -> if (m.y > ground - 2.5f && m.vy > -6f) m.vy = -VENT_KICK
             }
         }
     }
+
+    private fun chill(m: Machine, seconds: Float) { if (m !== player || shield == 0f) m.chill = seconds }
+
+    /** Electricity takes boost as well, unless the shield is up. */
+    private fun drain() { if (shield == 0f) boost = maxOf(0f, boost - ZAP_STEALS) }
 
     private fun stepDrums(dt: Float) {
         for (i in drums.indices.reversed()) {
@@ -393,11 +448,11 @@ class Run(
 
     private fun stepShots(dt: Float) {
         for (i in shots.indices.reversed()) {
-            val s = shots[i]
+            val s = shots.getOrNull(i) ?: continue // a beaten boss clears them all
             s.age += dt
             val ground = track.groundY(s.x)
             val near = abs(s.x - player.x) < 1.9f && abs(s.y - player.y) < 1.7f
-            if (!s.landed) {
+            if (s.load.flies && !s.landed) {
                 s.vy += Shot.GRAVITY * dt; s.x += s.vx * dt; s.y += s.vy * dt
             }
             val lands = !s.landed && s.vy > 0f && s.y >= ground - 0.3f
@@ -424,9 +479,50 @@ class Run(
                     lands
                 }
                 Shot.Load.KEG -> stepKeg(s, lands, ground)
+                Shot.Load.SNOWBALL, Shot.Load.SPARK -> stepRolling(s, ground, dt)
+                Shot.Load.BOLT -> stepBolt(s, near)
+                Shot.Load.SAW -> stepSaw(s, ground, dt)
             }
-            if (spent) shots.removeAt(i)
+            if (spent && i < shots.size) shots.removeAt(i)
         }
+    }
+
+    /** Rolls along the ground and grows. */
+    private fun stepRolling(s: Shot, ground: Float, dt: Float): Boolean {
+        val radius = Shot.snowRadius(s.age)
+        s.x += s.vx * dt; s.y = track.groundY(s.x) - radius
+        if (jawTip < s.x - radius || player.x + player.spec.tailX > s.x + radius || player.y < ground - 2 * radius - 0.6f) return s.x < player.x - 25f
+        val live = s.load == Shot.Load.SPARK
+        events += Event(if (live) Effect.ZAP else Effect.SNOW, s.x, s.y)
+        if (boosting) smashed++ else {
+            strike(player, if (live) BOLT_DAMAGE else SNOW_DAMAGE)
+            if (live) drain() else chill(player, CHILL_S / 2)
+        }
+        player.snap = 1f
+        return true
+    }
+
+    private fun stepBolt(s: Shot, near: Boolean): Boolean {
+        if (!s.landed && s.age >= Shot.BOLT_S) {
+            s.landed = true
+            events += Event(Effect.ZAP, s.x, s.y)
+            if (near || abs(s.x - player.x) < 1.9f && player.y > s.y - 4f) { strike(player, BOLT_DAMAGE); drain() }
+        }
+        return s.age > Shot.BOLT_S + Shot.BOLT_FADES_S
+    }
+
+    /** Skims the road, cutting each hunter and heap of scrap once, until it hits a boss. */
+    private fun stepSaw(s: Shot, ground: Float, dt: Float): Boolean {
+        s.x += s.vx * dt
+        s.y += (minOf(ground, track.floorY(s.x, s.y)) - 0.9f - s.y) * 0.15f
+        val damage = SAW_DAMAGE * mineScale * (1 + 0.1f * gadgetLevel)
+        for (e in enemies) if (e.sawn !== s && hypot(e.x - s.x, e.y - s.y) < 2f) { e.sawn = s; hurtEnemy(e, damage); events += Event(Effect.BITE, s.x, s.y) }
+        for (g in gates) if (abs(g.x - s.x) < 0.8f) g.armour = 0f
+        if (boss != null && s.x > boss.wallX) {
+            if (boss.open) land(boss, damage) else events += Event(Effect.CLANG, s.x, s.y)
+            return true
+        }
+        return s.age > SAW_S
     }
 
     private fun stepKeg(s: Shot, lands: Boolean, ground: Float): Boolean {
@@ -476,11 +572,12 @@ class Run(
         }
         val want = when {
             e.kind.leads -> e.spec.topSpeed
-            (e.kind == Kind.MAGNET || e.kind == Kind.TORCH) && lead in -6f..-3.5f -> player.vx // hangs back to do its work
+            (e.kind == Kind.MAGNET || e.kind == Kind.TORCH || e.kind == Kind.ZAPPER) && lead in -6f..-3.5f -> player.vx // hangs back to do its work
             lead > 5f -> player.vx - 3.5f
             lead < -9f -> maxOf(e.spec.topSpeed, player.vx + 5f)
             else -> e.spec.topSpeed
         }
+        if (gust != 0f) e.vx += gust * WIND_PUSH * 0.5f * dt
         val throttle = if (e.airborne) {
             // Lean to match the slope below. Positive throttle lifts the nose, which lowers the angle.
             ((e.angle - atan(track.slope(e.x))) * 1.5f + e.spin * 0.6f).coerceIn(-1f, 1f)
@@ -498,6 +595,7 @@ class Run(
             }
         }
         if (e.kind == Kind.TORCH) torch(e, -lead, dt)
+        if (e.kind == Kind.ZAPPER) zapper(e, -lead)
         if (e.kind == Kind.SAPPER) {
             e.loadWait -= dt
             if (e.loadWait <= 0f && !e.airborne && lead > 0f) {
@@ -542,6 +640,19 @@ class Run(
         if (time - lastBurn > 0.25f) { lastBurn = time; events += Event(Effect.BURN, player.x - 1, player.y) }
     }
 
+    /** Crackles for a moment, then steals boost from a player who is still near. */
+    private fun zapper(e: Machine, gap: Float) {
+        val t = time % ZAP_CYCLE_S - (ZAP_CYCLE_S - ZAP_WARN_S - ZAP_SHOWS_S)
+        e.lighting = t in 0f..ZAP_WARN_S
+        val fires = t > ZAP_WARN_S
+        if (fires && !e.firing && gap in -3f..ZAP_REACH && abs(e.y - player.y) < 2.6f && e.biteWait < 1f) {
+            strike(player, ZAP_DAMAGE); drain()
+            events += Event(Effect.ZAP, player.x - 1, player.y)
+            e.firing = true
+        }
+        if (!fires) e.firing = false
+    }
+
     private fun bite(by: Machine, prey: Machine, strength: Float) {
         if (prey === player && shield > 0f) { by.biteWait = by.spec.biteEvery; events += Event(Effect.CLANG_BACK, by.x, by.y); return }
         prey.armour -= by.spec.bite * strength
@@ -554,7 +665,7 @@ class Run(
     }
 
     private fun eat(e: Machine) {
-        boost = minOf(1f, boost + EAT_BOOST)
+        boost = minOf(1f, boost + player.spec.mealBoost)
         player.armour = minOf(player.spec.armour, player.armour + player.spec.repair)
         scrap(e)
     }

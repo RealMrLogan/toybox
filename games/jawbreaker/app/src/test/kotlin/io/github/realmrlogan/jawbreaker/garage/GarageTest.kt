@@ -24,6 +24,13 @@ class MemoryStore(override var bolts: Int = 0) : GarageStore {
     override var farthest = 0
     override var ride: String? = null
     override var muted = false
+    private val crowns = HashSet<Int>()
+    override fun crown(track: Int) = track in crowns
+    override fun setCrown(track: Int) { crowns += track }
+    private val jobs = HashMap<Int, Pair<Int, Int>>()
+    override fun job(place: Int) = jobs[place]?.first ?: place
+    override fun jobDone(place: Int) = jobs[place]?.second ?: 0
+    override fun setJob(place: Int, job: Int, done: Int) { jobs[place] = job to done }
 }
 
 class GarageTest {

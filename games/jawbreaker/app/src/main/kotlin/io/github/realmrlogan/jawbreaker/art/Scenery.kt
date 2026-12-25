@@ -53,6 +53,16 @@ private fun lookOf(theme: Theme) = when (theme) {
         0xFF45425F.toInt(), 0xFF8FF0E0.toInt(), colors(0xFF33304A, 0xFF434060, 0xFF282540),
         0xFF2A2836.toInt(), colors(0xFF3D3A4E, 0xFF4B4562, 0xFF1D1B28), 0xFF9C98B4.toInt(),
     )
+    Theme.ICE -> Look( // a pale polar evening
+        colors(0xFF35557A, 0xFF7FA8C4, 0xFFF3D3D0), colors(0xFFFFF4E6, 0x88FFD9C8, 0x00FFC8B8), 0.62f, 0.6f,
+        0xFF6F93AE.toInt(), 0xFFFFE6B0.toInt(), colors(0xFF3F6480, 0xFF527A96, 0xFF335468),
+        0xFF2C3E4C.toInt(), colors(0xFF486274, 0xFF3A5262, 0xFF1F2E3A), 0xFFB9D2DE.toInt(),
+    )
+    Theme.POWER -> Look( // a violet thunderstorm
+        colors(0xFF120F24, 0xFF33285A, 0xFF7A5590), colors(0xFFC9B6FF, 0x446A4FB0, 0x00503890), 0.32f, 0.3f,
+        0xFF463A70.toInt(), 0xFF8FD8FF.toInt(), colors(0xFF1E1834, 0xFF2B2348, 0xFF171228),
+        0xFF1C1A28.toInt(), colors(0xFF332F48, 0xFF4A3322, 0xFF12101C), 0xFF8780A8.toInt(),
+    )
 }
 
 private fun colors(vararg argb: Long) = IntArray(argb.size) { argb[it].toInt() }
@@ -67,7 +77,7 @@ class Scenery(private val w: Int, private val h: Int, private val theme: Theme =
         shader = RadialGradient(w * look.sunX, h * look.sunY, h * if (theme == Theme.DEPOT || theme == Theme.MOON) 0.24f else 0.42f, look.sun, floatArrayOf(0.22f, 0.3f, 1f), Shader.TileMode.CLAMP)
     }
     private val tileW = h * 2 // at least one more tile than the screen is wide is drawn
-    private val far = tile(when (theme) { Theme.FOUNDRY -> ::paintFurnaces; Theme.MOON -> ::paintCraters; else -> ::paintWorks })
+    private val far = tile(when (theme) { Theme.FOUNDRY -> ::paintFurnaces; Theme.MOON -> ::paintCraters; Theme.POWER -> ::paintTowers; else -> ::paintWorks })
     private val near = tile(when (theme) {
         Theme.SCRAPYARD -> ::paintHeaps
         Theme.FOUNDRY -> ::paintMoulds
@@ -75,6 +85,8 @@ class Scenery(private val w: Int, private val h: Int, private val theme: Theme =
         Theme.REFINERY -> ::paintPipes
         Theme.SHIPYARD -> ::paintHulls
         Theme.MOON -> ::paintDomes
+        Theme.ICE -> ::paintIcehouses
+        Theme.POWER -> ::paintPylons
     })
     private val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG)
 
@@ -330,6 +342,71 @@ class Scenery(private val w: Int, private val h: Int, private val theme: Theme =
             }
             repeat(4) { val bx = x + r * (1.2f + rnd.nextFloat() * 2); val s = h * (0.01f + rnd.nextFloat() * 0.025f); c.drawPath(polygon(bx - s, base + 2, bx - s * 0.6f, base - s, bx + s * 0.4f, base - s * 1.2f, bx + s, base + 2), shades[1 + it % 2]) }
         }
+    }
+
+    /** Sheds under thick snow, ice blocks on sledges, and firs. */
+    private fun paintIcehouses(c: Canvas, w: Float, h: Float) {
+        val shades = look.near.map(::solid); val snow = solid(0xFFD5E6EE.toInt()); val ice = solid(0xFF8FC4D8.toInt()); val iceLight = solid(0xFFB9E2EE.toInt()); val lamp = solid(look.lamp)
+        val base = h * 0.86f
+        c.drawRect(0f, base, w, h, shades[0]); c.drawRect(0f, base - h * 0.008f, w, base + h * 0.012f, snow)
+        for (k in 0 until 4) {
+            val x = w * (0.03f + k * 0.25f); val s = h * 0.05f
+            if (k % 2 == 0) {
+                c.drawRect(x, base - s * 3.4f, x + s * 6.4f, base, shades[1])
+                c.drawPath(polygon(x - s * 0.5f, base - s * 3.3f, x + s * 0.6f, base - s * 4.7f, x + s * 5.8f, base - s * 4.7f, x + s * 6.9f, base - s * 3.3f), snow)
+                for (i in 0 until 7) c.drawPath(polygon(x + s * (0.1f + i * 0.92f), base - s * 3.35f, x + s * (0.5f + i * 0.92f), base - s * 3.35f, x + s * (0.3f + i * 0.92f), base - s * (2.5f + 0.4f * (i % 2))), iceLight)
+                c.drawRect(x + s * 4f, base - s * 2f, x + s * 5.4f, base, shades[2]); for (i in 0 until 2) c.drawRect(x + s * (0.8f + i * 1.4f), base - s * 2.1f, x + s * (1.6f + i * 1.4f), base - s * 1.3f, lamp)
+            } else for (row in 0 until 3) for (i in 0 until 3 - row) {
+                val ix = x + (i + row * 0.5f) * s * 1.7f; val iy = base - (row + 1) * s * 1.35f
+                c.drawRect(ix, iy, ix + s * 1.6f, iy + s * 1.27f, ice); c.drawRect(ix + s * 0.12f, iy + s * 0.12f, ix + s * 0.4f, iy + s * 1.1f, iceLight)
+            }
+            for (i in 0 until 2) {
+                val fx = x + w * (0.165f + 0.045f * i); val tall = h * (0.17f - 0.04f * i)
+                for (t in 0 until 3) { val y = base - tall * t * 0.28f; val r = tall * (0.3f - 0.07f * t); c.drawPath(polygon(fx - r, y, fx, y - tall * 0.45f, fx + r, y), shades[2]); c.drawPath(polygon(fx - r * 0.45f, y - tall * 0.25f, fx, y - tall * 0.45f, fx + r * 0.45f, y - tall * 0.25f), snow) }
+            }
+        }
+    }
+
+    /** Cooling towers, with steam lit from the city below. */
+    private fun paintTowers(c: Canvas, w: Float, h: Float) {
+        val p = solid(look.far); val steam = solid(fade(0xFF9C86C8.toInt(), 0.05f)); val lamp = solid(look.lamp); val cloud = solid(fade(0xFF0C0A1A.toInt(), 0.35f))
+        val base = h * 0.78f
+        for (side in 0..1) for (k in 0 until 9) { val x = w * k / 9 - w * side; c.drawOval(x - h * 0.12f, h * (0.02f + 0.05f * (k % 3)), x + h * 0.34f, h * (0.16f + 0.05f * (k % 3)), cloud) } // twice, so the tile has no seam
+        c.drawRect(0f, base, w, h, p)
+        for (k in 0 until 5) {
+            val x = w * (k + 0.5f) / 5; val s = h * (0.26f + 0.07f * (k % 2)); val r = s * 0.36f
+            for (i in 0 until 4) c.drawCircle(x + (i - 1.2f) * r * 0.5f, base - s - r * (0.3f + 0.45f * i), r * (0.6f + 0.16f * i), steam)
+            c.drawPath(Path().apply {
+                moveTo(x - r, base); quadTo(x - r * 0.45f, base - s * 0.62f, x - r * 0.68f, base - s)
+                lineTo(x + r * 0.68f, base - s); quadTo(x + r * 0.45f, base - s * 0.62f, x + r, base); close()
+            }, p)
+            c.drawCircle(x - r * 0.62f, base - s, h * 0.005f, lamp); c.drawCircle(x + r * 0.62f, base - s, h * 0.005f, lamp)
+        }
+    }
+
+    /** Pylons with their cables, and transformers behind a fence. */
+    private fun paintPylons(c: Canvas, w: Float, h: Float) {
+        val shades = look.near.map(::solid); val steel = line(look.near[1], h * 0.009f); val cable = line(look.near[1], h * 0.004f); val lamp = solid(look.lamp)
+        val base = h * 0.86f; val gap = w / 3; val top = base - h * 0.5f
+        c.drawRect(0f, base, w, h, shades[0])
+        for (k in 0 until 3) {
+            val x = gap * (k + 0.5f)
+            for (side in floatArrayOf(-1f, 1f)) c.drawLine(x + side * h * 0.055f, base, x + side * h * 0.012f, top, steel)
+            for (i in 0 until 7) { val a = i / 7f; val b = (i + 1) / 7f; val ra = h * (0.055f - 0.043f * a); val rb = h * (0.055f - 0.043f * b); val s = if (i % 2 == 0) 1 else -1; c.drawLine(x - s * ra, base - h * 0.5f * a, x + s * rb, base - h * 0.5f * b, cable) }
+            for (arm in 0 until 2) {
+                val y = top + h * (0.03f + 0.09f * arm); val r = h * (0.1f + 0.02f * arm)
+                c.drawLine(x - r, y, x + r, y, steel)
+                for (side in floatArrayOf(-1f, 1f)) c.drawPath(Path().apply { moveTo(x + side * r, y + h * 0.02f); quadTo(x + side * r + gap / 2, y + h * 0.13f, x + side * r + gap, y + h * 0.02f); moveTo(x + side * r - gap, y + h * 0.02f); quadTo(x + side * r - gap / 2, y + h * 0.13f, x + side * r, y + h * 0.02f) }, cable)
+            }
+            c.drawCircle(x, top - h * 0.005f, h * 0.006f, lamp)
+            for (i in 0 until 3) { // transformers
+                val tx = x + gap * (0.24f + 0.14f * i); val s = h * 0.055f
+                c.drawRect(tx, base - s * 1.7f, tx + s * 1.5f, base, shades[2]); for (f in 0 until 4) c.drawRect(tx + s * (0.12f + 0.36f * f), base - s * 1.5f, tx + s * (0.3f + 0.36f * f), base - s * 0.2f, shades[1])
+                for (f in 0..1) { c.drawLine(tx + s * (0.4f + 0.7f * f), base - s * 1.7f, tx + s * (0.4f + 0.7f * f), base - s * 2.4f, steel); c.drawCircle(tx + s * (0.4f + 0.7f * f), base - s * 2.45f, h * 0.007f, lamp) }
+            }
+        }
+        for (i in 0 until 60) c.drawLine(w * i / 60, base, w * i / 60, base - h * 0.035f, cable)
+        c.drawLine(0f, base - h * 0.03f, w, base - h * 0.03f, cable)
     }
 
     private fun paintHeaps(c: Canvas, w: Float, h: Float) {

@@ -59,13 +59,16 @@ private fun Run.waitsForHazard(): Boolean {
     }
     if (drums.any { it.charge && it.x - jawTip in -1f..room + 3 }) return true
     return shots.any { s -> // something is about to land where this speed leads
-        s.load == Shot.Load.SLAG && !s.landed && s.vy > -4f && s.mark - player.x in -1f..v * 0.9f + 1
+        (s.load == Shot.Load.SLAG && s.vy > -4f || s.load == Shot.Load.BOLT) && !s.landed && s.mark - player.x in -1f..v * 0.9f + 1
     }
 }
 
 private fun Run.meet(b: Boss) {
     val gap = b.wallX - jawTip
+    val snowball = shots.any { (it.load == Shot.Load.SNOWBALL || it.load == Shot.Load.SPARK) && it.x - jawTip in -0.5f..4f }
     when {
+        snowball -> { controls.gas = true; controls.brake = false; controls.boost = true }
+        b is Dynamo && !b.open && gap < 7f && boost > 0.4f && !waitsForHazard() -> { controls.gas = true; controls.brake = false; controls.boost = true }
         b is Express -> { controls.gas = !controls.brake; controls.boost = b.tired || gap < 5f }
         b.open -> { controls.gas = true; controls.brake = false; controls.boost = gap < 6f }
         b is Crusher && b.pressX - Crusher.PRESS_HALF - jawTip < 3f || gap < 3f -> { controls.gas = false; controls.brake = true; controls.boost = false }

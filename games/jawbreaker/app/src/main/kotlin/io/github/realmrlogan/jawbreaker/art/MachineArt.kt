@@ -10,6 +10,7 @@ import io.github.realmrlogan.jawbreaker.run.Kind
 import io.github.realmrlogan.jawbreaker.run.Machine
 import io.github.realmrlogan.jawbreaker.run.Spec
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.sin
 
 /** Shapes of one kind of machine, in metres around its centre. */
@@ -87,6 +88,46 @@ private fun shapeOf(kind: Kind) = when (kind) {
         lower = floatArrayOf(0.75f, -0.16f, 2.5f, -0.16f, 2.8f, 0.05f, 2.35f, 0.45f, 0.85f, 0.42f),
         lip = -0.16f, teethFrom = 1.1f, teethTo = 2.55f, teeth = 4,
         stacks = floatArrayOf(-1.6f, -0.55f), cogX = -0.7f, cogY = -0.08f, cogR = 0.34f)
+    Kind.MAMMOTH -> Shape(
+        Metal.YELLOW, Metal.YELLOW_DARK, Metal.GLOW,
+        chassis = floatArrayOf(-2f, -0.6f, 0.9f, -0.62f, 1.1f, 0.25f, 0.85f, 0.45f, -1.8f, 0.45f, -2.05f, 0.15f),
+        cab = floatArrayOf(-1.75f, -0.6f, -1.55f, -1.35f, -0.9f, -1.55f, 0f, -1.4f, 0.35f, -0.65f),
+        window = floatArrayOf(-0.5f, -1.24f, -0.15f, -1.2f, 0.08f, -0.8f, -0.5f, -0.84f),
+        hingeX = 0.5f, hingeY = -0.75f,
+        upper = floatArrayOf(-0.2f, -0.38f, 0.8f, -0.58f, 1.7f, -0.2f, 2.05f, 0.4f, 1.6f, 0.44f, 0f, 0.38f),
+        lower = floatArrayOf(0.75f, -0.14f, 2.4f, -0.14f, 2.65f, 0.1f, 2.1f, 0.42f, 0.8f, 0.38f),
+        lip = -0.14f, teethFrom = 1.1f, teethTo = 2.4f, teeth = 4,
+        stacks = floatArrayOf(-1.75f, -0.6f), cogX = -0.75f, cogY = -0.1f, cogR = 0.3f)
+    Kind.VOLT -> Shape(
+        Metal.YELLOW, Metal.YELLOW_DARK, Metal.GLOW,
+        chassis = floatArrayOf(-1.75f, -0.3f, 0.7f, -0.42f, 0.95f, 0.1f, 0.6f, 0.36f, -1.55f, 0.36f, -1.85f, 0.1f),
+        cab = floatArrayOf(-0.9f, -0.32f, -0.6f, -1.02f, 0.05f, -1.1f, 0.5f, -0.4f),
+        window = floatArrayOf(-0.25f, -0.92f, 0.04f, -0.94f, 0.28f, -0.54f, -0.25f, -0.58f),
+        hingeX = 0.45f, hingeY = -0.48f,
+        upper = floatArrayOf(-0.12f, -0.18f, 0.75f, -0.4f, 1.35f, -0.12f, 1.62f, 0.22f, 0f, 0.24f),
+        lower = floatArrayOf(0.62f, -0.1f, 1.98f, -0.1f, 2.15f, 0f, 1.75f, 0.2f, 0.66f, 0.3f),
+        lip = -0.1f, teethFrom = 0.98f, teethTo = 2f, teeth = 6,
+        stacks = floatArrayOf(-0.95f, -0.3f), cogX = -0.95f, cogY = 0.02f, cogR = 0.24f)
+    Kind.PLOUGH -> Shape(
+        0xFFB04A3C.toInt(), 0xFF4A1A16.toInt(), Metal.HOT,
+        chassis = floatArrayOf(-2f, -0.5f, 1.1f, -0.5f, 1.25f, 0.35f, -1.9f, 0.42f),
+        cab = floatArrayOf(-0.3f, -0.5f, -0.25f, -1.45f, 0.55f, -1.5f, 1f, -0.55f),
+        window = floatArrayOf(0.05f, -1.28f, 0.45f, -1.3f, 0.72f, -0.8f, 0.05f, -0.82f),
+        hingeX = 0.95f, hingeY = -0.5f,
+        upper = floatArrayOf(-0.12f, -0.2f, 0.7f, -0.28f, 1.35f, 0.2f, 0f, 0.26f),
+        lower = floatArrayOf(1f, -0.1f, 2.35f, -0.1f, 2.15f, 0.25f, 1.05f, 0.32f),
+        lip = -0.1f, teethFrom = 1.4f, teethTo = 2.2f, teeth = 4,
+        stacks = floatArrayOf(-0.6f, -0.5f), cogX = -0.7f, cogY = -0.04f, cogR = 0.26f)
+    Kind.ZAPPER -> Shape(
+        0xFF8A5A9C.toInt(), 0xFF35203F.toInt(), Metal.HOT,
+        chassis = floatArrayOf(-1.6f, -0.32f, 0.7f, -0.4f, 0.82f, 0.32f, -1.4f, 0.4f, -1.65f, 0.1f),
+        cab = floatArrayOf(-0.4f, -0.32f, -0.32f, -0.95f, 0.18f, -0.98f, 0.52f, -0.38f),
+        window = floatArrayOf(-0.12f, -0.83f, 0.14f, -0.84f, 0.33f, -0.5f, -0.12f, -0.52f),
+        hingeX = 0.42f, hingeY = -0.46f,
+        upper = floatArrayOf(-0.12f, -0.16f, 0.75f, -0.26f, 1.45f, 0.2f, 0f, 0.22f),
+        lower = floatArrayOf(0.6f, -0.1f, 1.95f, -0.1f, 1.7f, 0.18f, 0.65f, 0.28f),
+        lip = -0.1f, teethFrom = 0.95f, teethTo = 1.8f, teeth = 5,
+        stacks = floatArrayOf(), cogX = -0.65f, cogY = 0.04f, cogR = 0.2f)
     Kind.LEAPER -> Shape(
         0xFF5FAE8B.toInt(), 0xFF1D4335.toInt(), Metal.HOT,
         chassis = floatArrayOf(-1.4f, -0.5f, 0.55f, -0.55f, 0.75f, 0.05f, -1.1f, 0.12f, -1.45f, -0.15f),
@@ -214,6 +255,12 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
     }
 
     private val window = polygon(*shape.window)
+    private val spikeLevel = levels[Part.SPIKES] ?: 0
+    private val spikes = Path().apply { // along the back, one more for each level
+        val from = shape.chassis[0] + 0.12f
+        for (i in 0 until if (kind == Kind.MAMMOTH) maxOf(3, spikeLevel) else spikeLevel) { val x = from + i * 0.25f; val y = shape.chassis[1] + 0.06f; moveTo(x - 0.14f, y); lineTo(x - 0.1f, y - 0.42f); lineTo(x + 0.13f, y); close() }
+    }
+    private val padded = (levels[Part.PADDING] ?: 0) > 0
     private val toothSize = 0.2f + 0.022f * jawLevel + if (kind == Kind.RAM) 0.06f else 0f
     private val lowerTeeth = teeth(shape.teethFrom, shape.teethTo, shape.lip, -toothSize)
     private val upperTeeth = teeth(shape.teethFrom - shape.hingeX + 0.08f, shape.teethTo - shape.hingeX, shape.lip - shape.hingeY - 0.16f, toothSize)
@@ -252,8 +299,15 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
         c.translate(m.x, m.y)
         c.rotate(m.angle * 180 / PI.toFloat())
         val jaw = (m.jawOpen * (1 - m.snap)).coerceIn(0f, 1f)
-        if (m.firing) blaze(c, time) else if (m.lighting) { flash.alpha = 255; c.drawCircle(1.95f, -0.75f, 0.14f + 0.07f * sin(time * 40), flash) }
+        if (kind == Kind.ZAPPER) { if (m.firing) volt.draw(c, -1.05f, -1.9f, 5.5f, -0.4f, time, 0.6f) else if (m.lighting) for (k in 0..2) volt.draw(c, -1.05f, -1.75f, -1.05f + (k - 1) * 0.9f, -2.5f + abs(k - 1) * 0.5f, time + k, 0.2f) }
+        else if (m.firing) blaze(c, time) else if (m.lighting) { flash.alpha = 255; c.drawCircle(1.95f, -0.75f, 0.14f + 0.07f * sin(time * 40), flash) }
         draw(c, jaw, m.wheelTurn, m.squash[0], m.squash[1], m.armour / m.spec.armour, m.hurt, time, gas, boosting)
+        if (m.chill > 0f) { // frost, until it thaws
+            frost.alpha = (150 * minOf(1f, m.chill)).toInt()
+            c.drawPath(chassisShape, frost); c.drawPath(cabShape, frost)
+            frost.alpha = (230 * minOf(1f, m.chill)).toInt()
+            for (k in 0 until 4) { c.drawPath(drip, frost); c.translate(0.6f, 0f) }
+        }
         c.restore()
     }
 
@@ -290,6 +344,8 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
         when (kind) {
             Kind.MAGNET -> horseshoe(c)
             Kind.TORCH -> burner(c)
+            Kind.ZAPPER -> coil(c)
+            Kind.PLOUGH -> tail(c)
             Kind.SAPPER -> for (i in 0 until 3) charges.charge(c, -1.6f + i * 0.5f, -0.6f - (i % 2) * 0.1f, time)
             else -> {}
         }
@@ -306,6 +362,8 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
 
         chassis.draw(c)
         stripes?.let { c.drawPath(it, stripe) }
+        if (spikeLevel > 0 || kind == Kind.MAMMOTH) { c.drawPath(spikes, tooth); c.drawPath(spikes, outline) }
+        if (padded) { c.drawRoundRect(shape.chassis[0] - 0.14f, 0.1f, shape.chassis[0] + 0.12f, 0.5f, 0.1f, 0.1f, soot); c.drawRoundRect(shape.hingeX + 0.1f, 0.2f, shape.hingeX + 0.75f, 0.46f, 0.12f, 0.12f, soot); c.drawRoundRect(shape.hingeX + 0.16f, 0.25f, shape.hingeX + 0.69f, 0.34f, 0.05f, 0.05f, gun) }
         for (p in armour) p.draw(c)
 
         // Piston from the cab to the top jaw.
@@ -331,6 +389,8 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
         if (health < 0.4f) { crackAt(c, shape.chassis[0] * 0.75f, 0.1f); crackAt(c, shape.hingeX - 0.5f, shape.hingeY - 0.2f) }
 
         if (kind == Kind.BUFFER) bumper(c, jaw)
+        if (kind == Kind.MAMMOTH) { c.drawPath(tusk, tuskEdge); c.drawPath(tusk, tuskBone) }
+        if (kind == Kind.VOLT) { c.drawLine(-1.45f, -0.35f, -1.45f, -0.95f, rodDark); c.drawCircle(-1.45f, -1.05f, 0.24f, soot); c.drawCircle(-1.45f, -1.05f, 0.17f, blue); volt.draw(c, -1.45f, -1.05f, -0.7f, -0.95f, time, 0.16f) }
         if (kind == Kind.LEAPER) coils(c, rear, front)
         if (kind == Kind.DRONE) rotors(c, time) else if (kind == Kind.DIGGER) crawler(c, turn, rear, front) else {
             wheel(c, -spec.wheelBase / 2, AXLE_Y - rear, turnDeg)
@@ -382,6 +442,29 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
     private val magnetTip = line(Metal.STEEL_LIGHT, 0.2f)
 
     private val charges = DrumArt()
+    private val volt = Volt(); private val blue = solid(Volt.BLUE)
+    private val frost = solid(0xFFC9F2FF.toInt())
+    private val chassisShape = polygon(*shape.chassis); private val cabShape = polygon(*shape.cab)
+    private val drip = polygon(-1.35f, 0.3f, -1f, 0.3f, -1.18f, 0.85f)
+    private val tusk = Path().apply { moveTo(1.25f, 0.18f); quadTo(2.3f, 0.75f, 2.95f, -0.35f) }
+    private val tuskEdge = line(Metal.SOOT, 0.34f); private val tuskBone = line(0xFFFFF3D0.toInt(), 0.2f)
+
+    /** A zapper's coil: rings around a post with a ball on top. */
+    private fun coil(c: Canvas) {
+        c.drawLine(-1.05f, -0.3f, -1.05f, -1.5f, rodDark)
+        for (k in 0 until 4) { c.drawLine(-1.38f + k * 0.05f, -0.5f - k * 0.26f, -0.72f - k * 0.05f, -0.5f - k * 0.26f, rodDark); c.drawLine(-1.36f + k * 0.05f, -0.5f - k * 0.26f, -0.74f - k * 0.05f, -0.5f - k * 0.26f, copper) }
+        c.drawCircle(-1.05f, -1.7f, 0.3f, soot); c.drawCircle(-1.05f, -1.7f, 0.22f, blue)
+    }
+    private val copper = line(0xFFE39A45.toInt(), 0.1f)
+
+    /** The steel shield on a plough's tail that a plain bite can't dent, and the snow it carries. */
+    private fun tail(c: Canvas) {
+        for (k in 0 until 4) c.drawCircle(-1.65f + k * 0.4f, -0.62f - 0.12f * (k % 2), 0.36f, snow)
+        shield.draw(c)
+        c.drawRect(-2.32f, -0.75f, -2f, -0.5f, hot.apply { alpha = 255 }); c.drawRect(-2.32f, -0.1f, -2f, 0.15f, hot)
+    }
+    private val snow = solid(0xFFF1F8FC.toInt())
+    private val shield = Plate(floatArrayOf(-2.4f, -1.25f, -2f, -1.15f, -1.92f, 0.4f, -2.4f, 0.5f), Metal.STEEL_LIGHT, Metal.GUN_LIGHT, 0.08f, 0.35f)
 
     /** A torch's gas bottle and long burner. */
     private fun burner(c: Canvas) {

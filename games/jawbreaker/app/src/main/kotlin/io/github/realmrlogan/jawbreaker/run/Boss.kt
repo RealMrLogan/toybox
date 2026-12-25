@@ -1,12 +1,13 @@
 package io.github.realmrlogan.jawbreaker.run
 
-enum class BossKind { CRUSHER, SMELTER, EXPRESS, REFINER, CLAW, OVERLORD }
+enum class BossKind { CRUSHER, SMELTER, EXPRESS, REFINER, CLAW, OVERLORD, AVALANCHE, DYNAMO }
 
 /**
  * A machine that keeps ahead of the player and blocks the way. It has [HEARTS] parts to bite off, and only
  * while it is [open]. Each boss has its own way of getting there; [act] decides that.
  */
-abstract class Boss(startX: Float, track: Track, private val heartArmour: Float, val bolts: Int) {
+abstract class Boss(startX: Float, track: Track, heartArmour: Float, val bolts: Int) {
+    private val heartArmour = if (track.overdrive) Overdrive.heartArmour(track.boss!!, heartArmour) else heartArmour
     var x = startX; protected set
     var y = track.groundY(startX); private set
     var speed = 0f; protected set
@@ -14,7 +15,7 @@ abstract class Boss(startX: Float, track: Track, private val heartArmour: Float,
     var stride = 0f; private set
     var hearts = HEARTS; private set
     var hurt = 0f; private set
-    private var left = heartArmour
+    private var left = this.heartArmour
 
     val beaten get() = hearts == 0
     val health get() = if (beaten) 0f else (hearts - 1 + left / heartArmour) / HEARTS
@@ -68,6 +69,8 @@ abstract class Boss(startX: Float, track: Track, private val heartArmour: Float,
             BossKind.REFINER -> Refiner(x, track)
             BossKind.CLAW -> Claw(x, track)
             BossKind.OVERLORD -> Overlord(x, track)
+            BossKind.AVALANCHE -> Avalanche(x, track)
+            BossKind.DYNAMO -> Dynamo(x, track)
         }
     }
 }

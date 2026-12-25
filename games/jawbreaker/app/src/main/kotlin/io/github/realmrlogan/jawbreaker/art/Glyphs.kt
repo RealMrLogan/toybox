@@ -32,6 +32,9 @@ object Glyphs {
         cubicTo(9f, 7f, 2.5f, 7f, 2.5f, 12f); cubicTo(2.5f, 17f, 9f, 17f, 12f, 12f); close()
     }
 
+    val JOBS = Glyph { addRoundRect(4.5f, 4.5f, 19.5f, 21.5f, 2f, 2f, Path.Direction.CW); moveTo(9f, 3f); lineTo(15f, 3f); moveTo(8f, 10f); lineTo(16f, 10f); moveTo(8f, 14f); lineTo(16f, 14f); moveTo(8f, 18f); lineTo(13f, 18f) }
+    val CROWN = Glyph { moveTo(3.5f, 19.5f); lineTo(20.5f, 19.5f); moveTo(4f, 16f); lineTo(3f, 6.5f); lineTo(8f, 10.5f); lineTo(12f, 4f); lineTo(16f, 10.5f); lineTo(21f, 6.5f); lineTo(20f, 16f); close() }
+
     private val parts = Part.entries.associateWith {
         Glyph(when (it) {
             Part.ENGINE -> { { moveTo(4f, 17f); addArc(3.5f, 5f, 20.5f, 22f, 180f, 180f); moveTo(12f, 14f); lineTo(16f, 8.5f) } } // a rev counter
@@ -41,6 +44,8 @@ object Glyphs {
             Part.TYRES -> { { addCircle(12f, 12f, 9f, Path.Direction.CW); addCircle(12f, 12f, 3.5f, Path.Direction.CW) } }
             Part.SCOOP -> { { moveTo(5f, 4f); lineTo(5f, 12f); cubicTo(5f, 22f, 19f, 22f, 19f, 12f); lineTo(19f, 4f); moveTo(5f, 8f); lineTo(9f, 8f); moveTo(15f, 8f); lineTo(19f, 8f); moveTo(9f, 4f); lineTo(9f, 12f); cubicTo(9f, 16f, 15f, 16f, 15f, 12f); lineTo(15f, 4f) } }
             Part.WELDER -> { { moveTo(12f, 5f); lineTo(12f, 19f); moveTo(5f, 12f); lineTo(19f, 12f) } }
+            Part.SPIKES -> { { moveTo(2.5f, 20f); lineTo(21.5f, 20f); moveTo(3.5f, 20f); lineTo(6.5f, 5f); lineTo(9.5f, 20f); lineTo(12f, 5f); lineTo(14.5f, 20f); lineTo(17.5f, 5f); lineTo(20.5f, 20f) } }
+            Part.PADDING -> { { addRoundRect(3f, 8f, 21f, 16f, 4f, 4f, Path.Direction.CW); moveTo(9f, 8f); lineTo(9f, 16f); moveTo(15f, 8f); lineTo(15f, 16f); moveTo(12f, 2.5f); lineTo(12f, 4.5f); moveTo(12f, 19.5f); lineTo(12f, 21.5f) } }
             Part.GADGET -> { { moveTo(5f, 4f); lineTo(19f, 4f); moveTo(5f, 20f); lineTo(19f, 20f); moveTo(7f, 4f); lineTo(17f, 20f); moveTo(17f, 4f); lineTo(7f, 20f) } } // an hourglass
         })
     }
@@ -52,6 +57,8 @@ object Glyphs {
             Gadget.SPRINGS -> { { moveTo(6f, 21f); lineTo(18f, 21f); lineTo(6f, 16.5f); lineTo(18f, 12.5f); lineTo(6f, 8.5f); lineTo(18f, 5f); lineTo(6f, 3f) } }
             Gadget.SHOCK -> { { moveTo(14f, 2.5f); lineTo(6f, 13.5f); lineTo(12f, 13.5f); lineTo(10f, 21.5f); lineTo(18f, 10.5f); lineTo(12f, 10.5f); close() } }
             Gadget.SHIELD -> { { addCircle(12f, 12f, 9.5f, Path.Direction.CW); addArc(6f, 6f, 18f, 18f, 190f, 70f) } }
+            Gadget.SAW -> { { addPath(cog(10.5f, 9, 3.4f), 12f, 12f); addCircle(12f, 12f, 2.5f, Path.Direction.CW) } }
+            Gadget.FIX -> { { moveTo(4.5f, 20f); lineTo(13f, 11.5f); moveTo(20f, 7f); lineTo(16.5f, 10.5f); lineTo(13.5f, 7.5f); lineTo(17f, 4f); cubicTo(12f, 1.5f, 8.5f, 6f, 10.5f, 10f); moveTo(20f, 7f); cubicTo(22f, 12f, 18f, 15.5f, 13.5f, 13.5f) } }
         })
     }
     fun of(gadget: Gadget) = gadgets.getValue(gadget)
