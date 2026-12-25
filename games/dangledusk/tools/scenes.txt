@@ -1,0 +1,79 @@
+# What each scene is made of. Director (in the tests) moves whatever has a ~ about by that much, plays every version thousands of times, keeps the best, hangs the fireflies on a way through that is hard to find, and writes Scenes.kt.
+# Lantern Street: threads, boards, thorns, drums
+tip Swipe across the thread to snip it; friend 8 1.5; spark 8 7; pin 8 8.6; want 1
+tip Snip one side, and it swings; friend 11.5~1 1.7; spark 6 5; pin 3.6 8; pin 9 8; want 2
+friend 4~1 1.7; spark 9 5; pin 6~1 8; pin 9.5~1 8.3; pin 12.5 7.6; want 2
+friend 13~1 3~1; spark 3 6.5~.5; pin 7.5~1 8.2; pin 2 8.4; want 2
+tip Drums make it jump; friend 11.5~2 3~1; spark 4.5 7; pin 4.5 8.5; drum 4.7~.3 1.6 2.4 -22~8; board 8 4.5~.6 2 90; want 1
+friend 13.5 5~.5; spark 6~1 6; pin 3 8.3; pin 8 8.3; drum 9.5~2 1.4~.4 2.6 -15~12; thorn 12.5~.6 2 .6; want 2
+friend 2.4 1.8; spark 12~1 6.6; pin 9.5~1 8.4; pin 14.2 8.2; pin 12.5~.5 3.4~.8; thorn 6~1 3~1 .6; board 5~1 5.5~.8 2.2 60~20; want 3
+friend 4.4~1 1.6; spark 8 5.4; pin 5 8.3; pin 11 8.3; board 6.4~.5 3.6~.4 2.2 -25~15; drum 12.4~.8 2~.4 2.4 30~12; thorn 8.4~.6 1.8 .6; want 2
+friend 14 6.4~.4; spark 3 7~.4; pin 3 8.6; drum 3.3~.3 1.4 2.4 -20~8; drum 8~1 1.5~.4 2.4 -12~10; thorn 11.5~.6 5.4~.8 .6; pin 9~1 8.4 5~.6; want 2
+friend 2.6 4.6~.4; spark 8 5.4; pin 5~.6 8.4; pin 8.4~.6 8.5; pin 12 7.8; thorn 5.4~.6 2.4~.6 .7; board 4~.6 7~.4 2 80~20; drum 12~.8 1.6 2.4 28~12; want 3
+friend 14 2; spark 2.4 5.6; pin 2 8.4; pin 5.6~.6 8.4; pin 9.6~.6 8.4 5.2~.6; thorn 7.6~.6 1.8 .7; thorn 11.4~.5 5.8~.7 .6; drum 11.2~.8 1.3 2 -8~14; want 3
+tip Snip a sandbag when Lady Pilfer is under it; friend 14.2 1.9; boss MAGPIE 5 30; path 2 1.9 12 1.9; bag 3.5 8.5 2; bag 7 8.5 2.6; bag 10.5 8.5 2
+# Whispering Bamboo: spools and fans
+tip A spool throws its own thread; friend 13~.6 1.8; spark 4 6.4; pin 4 8.4; pin 1.8 7.6; spool 7~.8 5.6~.6 2.4; want 2
+friend 3 1.8; spark 12.6 7; pin 12.6 8.5; spool 9.6~.6 4.6~.6 2.6; spool 5.6~.8 5.8~.8 1.9; want 3
+tip Tap a fan, and it blows; friend 11~1 1.8; spark 5 7~.4; pin 5 8.5; fan 2.4 4.4~.8 0; want 2
+friend 2.6 5~.5; spark 10 7; pin 10 8.5; fan 13.4 4~.8 180; fan 7~1 1 70~25; thorn 4.6~.8 3~.6 .6; want 3
+friend 13.6 2; spark 2.6 6.6; pin 2.6 8.4; spool 5.8~.6 6~.6 2.4; spool 10.4~.6 6.2~.6 1.9; thorn 8~.6 2.6~.8 .7; thorn 11.8~.5 4.4~.6 .5; want 3
+friend 8 1.6; spark 8 7.6; pin 6 8.6; pin 10 8.6; board 8 5.6 2.6 0; spool 3.4~.5 5~.6 2; spool 12.6~.5 5~.6 2; fan 1.4 3~.5 0; thorn 5.6 2.8~.5 .5; want 3
+friend 13.4 6.4~.5; spark 3 4; pin 3~.8 8; spool 7.6~.8 6.4~.6 2.2; fan 1.2 3.6~.5 10~15; drum 11~.8 1.6 2.4 -10~14; want 3
+friend 14.2 2.4~.8; spark 2.6 7; pin 2.6 8.5; spool 5.2~.4 5.2~.5 1.9; spool 8.8~.5 6~.5 1.8; fan 6.6~.6 1.2 50~25; thorn 10.6~.6 2.6~.5 .6; board 12.4~.4 5.2~.4 2 90~10; want 3
+friend 2.4 2; spark 13.6 7; pin 13.6 8.5; fan 15.4 5~.4 180; spool 9.4~.6 6.4~.5 2; fan 12~.6 2.4~.5 150~15; thorn 6~.6 1.8~.6 .6; thorn 5~.5 6~.5 .5; want 4
+friend 14 1.8; spark 5 5; pin 2.4 8.2; pin 7.2 8.4; spool 10.6~.6 7~.5 1.8; fan 15 5~.6 180; board 11.6~.4 3.4~.4 2.6 75~15; thorn 8.6~.5 2 .6; want 4
+friend 2.4 2~.4; spark 14 6.6; pin 14 8.5; spool 11~.5 5.6~.5 2.3; spool 7.2~.6 6~.6 1.9; thorn 9~.5 1.6~.6 .6; thorn 4.8~.5 4.6~.6 .5; fan 8.6~.6 1 115~20; want 3
+tip Slinkum lies low, then dashes; friend 14.2 1.9; boss STOAT 7 32; path 1.8 1.9 12.2 1.9; bag 3 8.5 2; bag 6 8.5 3; bag 9 8.5 2; bag 12 8.5 3
+# The Moonlit Sea: jellyfish
+tip A jellyfish swims up. Tap it to let go; friend 10~1 1.8; spark 5 6.4; pin 5 8.4; jelly 5 2; fan 1.4 6.6 0; want 3
+friend 13.4 5; spark 3 7; pin 3 8.5; jelly 6.6~.5 2.4~.4; spool 6~.5 6~.5 1.7; drum 9.6~.6 2.2~.5 2.4 -14~10; want 3
+friend 3 6.6; spark 12 7; pin 12 8.6; jelly 9~1 2.2~.4; board 12~.4 3.6~.4 2.4 22~8; fan 14.6 6.4~.5 180; thorn 6~.6 4~.6 .6; want 3
+friend 8 6.4; spark 3 5; pin 1.6 8.2; pin 5 8.4; jelly 10~.8 2.2~.5; thorn 7~.4 3.2~.4 .6; fan 14.6 5.6~.6 180; board 8 5.1 2.4 0; want 4
+friend 13.6 2; spark 2.8 6; pin 2.8 8.5; jelly 3~.3 1.8; fan 1 5~.6 0; thorn 6.4~.4 2~.5 .7; spool 9~.6 6~.6 2.1; want 4
+friend 2.4 7.2; spark 8 4.4; pin 5.6 8.4; pin 10.4 8.4; jelly 11.6~.5 2~.4; fan 15 6~.6 180; fan 9.4~.5 7~.5 180; thorn 6.4~.5 3.2~.4 .5; thorn 3.2~.4 4.6~.4 .6; want 4
+friend 14 7; spark 2.4 3; pin 2.4 8.4; pin 6~.6 8.6 6; jelly 9~.8 1.8~.4; thorn 11.6~.4 4~.5 .7; fan 7~.6 5.6~.6 0; thorn 9.4~.6 7.8 .5; want 4
+friend 8 1.8; spark 8 7; pin 8 8.6; board 8 4 4 0; jelly 3~.6 2.6~.5; jelly 13~.6 2.6~.5; fan 8 5.4 0; fan 1 5.6~.6 -10~15; thorn 5.4~.4 2 .5; want 4
+friend 2.2 4.4; spark 13 4; pin 10.6 8.2; pin 14.8 8.2; jelly 7.6~.6 2~.5; jelly 5~.6 5.4~.5; thorn 9.6~.5 5.2~.5 .6; fan 11~.6 6.8 180; thorn 4.6~.5 2.4 .6; want 5
+friend 13.6 4.4; spark 2.4 7; pin 2.4 8.6; drum 2.6~.2 1.4 2.4 -16~6; jelly 7~.6 4.4~.6; spool 10.6~.5 6.6~.4 1.6; thorn 9.6~.5 2.6~.5 .7; thorn 12~.4 6.6 .5; fan 4.6~.5 7~.4 0; want 4
+friend 2.4 7; spark 14 6.6; pin 14 8.6; jelly 11~.5 2~.4; fan 15.2 4.6~.5 180; thorn 8.6~.5 5.6~.5 .6; spool 7~.5 3.6~.5 1.7; jelly 4.6~.5 2~.4; fan 7~.4 7.4 180; want 5
+tip Old Gulper never stops. Aim ahead of him; friend 14.2 1.9; boss ANGLER 8 33; path 2 3 12 3; bag 2.6 8.6 1.6; bag 6 8.6 2.2; bag 9.4 8.6 1.6; bag 12.6 8.6 2.2
+# Caravan Dunes: the lamp and rails
+tip Slide the lamp, and far shadows move; friend 10~1.5 1.7; spark 5 7.2; pin 5 8.6; board 6.4~.6 3.8~.5 3.4 -24~10 3; want 2
+friend 12 1.7; spark 5 7; pin 5 8.5; drum 6~.6 2~.4 2.4 -12~8 2.6; thorn 9~.6 3~.5 .6 -1.4; want 2
+tip Slide a pin along its rail; friend 13 2; spark 3 5; rail 3 8 12 8 0 0; thorn 8~.6 5.4~.4 .7; want 2
+friend 3 2; spark 12 5; rail 5 8.2 13 8.2 .88 0; board 6~.5 3.6~.4 3 0 2.6; thorn 8~.6 6.2~.3 .5 1.4; want 3
+friend 14 5; spark 2.6 6.4; pin 2.6 8.5; drum 4~.6 2~.3 2 0~6 2.2; drum 9~.6 1.6~.3 2 0~8 -2.2; thorn 12~.4 2.6~.4 .7; want 3
+friend 8 6.6; spark 3 3.6; rail 1.6 7.6 6.4 7.6 .3 0; pin 8 2; spool 11~.6 5.6~.6 2; board 8 5.3 3 0 1.6; thorn 9.4~.5 3.4~.4 .5 -2; want 4
+friend 2.4 1.8; spark 13 7; pin 13 8.6; board 11.4~.4 4.4~.4 3 20~8 2.4; board 6.4~.4 3.4~.4 3 15~8 -2.4; fan 15 2.6~.5 170; thorn 4.4~.4 5.4 .5; want 3
+friend 14 1.8; spark 4 4.6; rail 2 8.2 9 8.2 .28 0; spool 11.6~.5 6.4~.4 1.7; thorn 7~.4 3~.5 .7 2; thorn 12.6~.4 4~.4 .5 -1.6; drum 9.6~.5 1.2 2 -8~10; want 4
+friend 2.6 6.8; spark 13 5.6; pin 11 8.4; pin 15 8.2; jelly 9~.6 2~.4; thorn 6~.4 4.4~.5 .7 2.4; thorn 10~.5 6.4~.4 .5 -1.6; fan 14.8 7~.4 180; want 4
+friend 13.6 6.4; spark 2.4 7; pin 2.4 8.6; board 4~.4 3.6~.4 2.6 -18~8 1.8; jelly 8~.5 1.6~.3; spool 10.6~.5 6~.5 1.8; thorn 11~.4 3~.5 .7; thorn 6~.4 6~.3 .4 2; want 4
+friend 8 1.7; spark 2.4 6.6; rail 2.4 8.4 7 8.4 0 0; drum 13.4~.4 2.4~.4 2 50~12 1.4; board 8 4.2~.3 3.4 0 -1.6; thorn 11~.4 1.6 .6; spool 11~.5 6.8~.4 1.8; thorn 5~.4 2~.4 .5 1.6; want 4
+tip Wait until Prince Parasol folds it up; friend 14.2 1.9; boss JACKAL 8 42; path 2 1.9 12 1.9; bag 3 8.6 2; bag 6 8.6 2.6; bag 9 8.6 2; bag 12 8.6 2.6
+# The Clockwork Palace: doors, mills and reels
+tip In at one door, out of the other; friend 13 3~.5; spark 4 6; pin 4 8.4; door 4 1.6 90 9~.6 6.6~.5 0; want 1
+friend 6~2 1.8; spark 11.6 7; pin 11.6 8.5; mill 11.2~.6 3.4~.4 3 0 70; thorn 8.6~.6 1.4 .5; want 1
+tip Hold a reel to wind the thread in; friend 12.6 6~.4; spark 5 3; reel 5 8.2 1.4 0; pin 1.6 5.4; thorn 7.6~.4 3.6~.4 .7; fan 1 6.6 0; want 3
+friend 2.6 5; spark 8 5.4; pin 6 8.4; pin 10 8.4; door 13~.5 2 110~15 6~.6 2~.4 100~20; mill 9.6~.4 2.6~.4 2.6 0 -80; want 2
+friend 14 5~.6; spark 2.6 7; pin 2.6 8.6; door 2.6 1.4 90 7~.5 7~.4 0~15; mill 9.4~.5 4~.4 2.6 0 90; spool 11~.5 6.4~.5 1.6; thorn 14 2.6~.4 .6; thorn 12.6~.4 7.8~.3 .5; want 2
+friend 8 4.6; spark 13 3.6; reel 13 8.4 1.6 0; pin 15 6.4; door 9.4~.4 1.4 90 2.4~.4 4.6~.6 20~20; thorn 6~.4 7~.4 .5; mill 5.4~.4 3~.4 2 0 100; want 3
+friend 14 4.4~.4; spark 2.6 6.6; pin 2.6 8.5; mill 3~.3 2.4 3 0 -60; door 6.6~.4 1.2 90 10~.4 2.4~.5 70~20; thorn 12~.4 2.4~.4 .6; want 2
+friend 2.4 2; spark 9 4.4; reel 6.6 8.4 2 0; reel 11.6 8.4 2 0; thorn 5.6~.4 4~.4 .6; mill 4.4~.4 6~.3 2.4 0 75; spool 13.6~.4 4.4~.4 1.7; want 3
+friend 13.8 5; spark 2.4 4.4; reel 2.4 8.4 1.4 0; spool 6~.5 6.8~.4 1.7; door 9~.4 1.4 90 8~.4 5~.4 0~20; door 4.6~.4 1.2 90 12~.4 8 -90; thorn 11~.4 2.4~.4 .6; want 3
+friend 8 1.7; spark 8 7; pin 8 8.6; mill 8 5 3.4 0 -55; door 2.6~.4 2.4~.4 45~15 13.4~.4 6.4~.4 180; jelly 13~.4 2.2~.4; thorn 5.4~.4 3~.3 .5; thorn 10.6~.4 3.6~.3 .5; fan 1 6~.5 0; want 3
+friend 2.2 7; spark 14 4; reel 14 8.4 1.6 0; pin 12~.4 1.4; door 10~.4 1.4 90 5~.4 1.4 80~15; mill 10.4~.4 5.4~.3 2.6 0 65; spool 7.6~.4 6.6~.4 1.6; thorn 4~.3 4~.4 .6; fan 6.6~.4 3.4 115~15; want 4
+tip Which window will Tom look out of?; friend 14.2 1.9; boss CUCKOO 10 34; path 2.6 2.4 5.2 4 7.8 2.4 10.4 4; bag 2.6 8.6 2.4; bag 5.2 8.6 1.6; bag 7.8 8.6 2.4; bag 10.4 8.6 1.6
+# Storm Peak: moths, draughts, and everything else
+tip Moths want the light. Don't dawdle!; friend 13 2; spark 4 5; pin 2 8.4; pin 6 8.4; pin 9.6~.5 8.4; moth 1 2.4; want 3
+tip Here the wind never stops; friend 13~1 2.6~.8; spark 3.4 7; pin 3.4 8.5; draught 7 4.5 10 9 3 1; spool 8~.7 6.2~.6 1.8; thorn 9~1 2~.8 .6; want 2
+friend 2.6 2; spark 13 6.6; pin 13 8.5; fan 15.2 4.4~.4 180; moth 8 1; draught 6 4 2.4 8 0 14; thorn 6~.3 7.6 .5; spool 9.4~.4 6~.4 1.8; want 3
+friend 14 6; spark 2.6 5; pin 1.4 8.4; pin 4.6 8.4; draught 9.4 4.4 2.4 8.8 0 16; thorn 9.4 8 .5; drum 6.6~.4 1.4 2 -12~10; moth 13 1; fan 7.4~.4 5~.4 0; want 3
+friend 8 1.7; spark 3 7; pin 3 8.6; mill 3.4~.3 3.4 2.6 0 80; board 8 4~.3 3 0 2.4; moth 14 7; spool 12~.4 5.4~.4 2; draught 13.4 3 3 6 -8 10; thorn 5.6~.4 2.4 .5; want 4
+friend 13.6 2; spark 6 4.4; reel 4 8.4 1.6 0; pin 8.4 8.4; moth 1 1; moth 15 7.6; thorn 9.6~.4 3.6~.4 .6; spool 11.4~.4 6.6~.4 1.6; draught 11.8 2.6 1.6 5 0 10; want 4
+friend 2.4 6.6; spark 13.4 7; pin 13.4 8.6; door 13.4 1.4 90 8.6~.4 4~.4 180; thorn 5.4~.4 3.4~.4 .7; thorn 4.4~.4 6.8~.4 .5; draught 6 4 2 8 -3 9; moth 2 1; fan 11~.4 3.6~.4 150~20; want 3
+friend 14 1.8; spark 2.4 6; rail 2.4 8.5 8 8.5 0 0; moth 1 1; thorn 6~.4 4.6~.4 .6 1.8; jelly 10~.4 2~.4; spool 12~.4 6.4~.4 1.5; draught 8 3 2 6 6 0; thorn 13~.3 4.6 .4; want 4
+friend 8 6.4; spark 13 5; pin 11 8.4; pin 15 8.4; door 13~.4 1.4 90 2.6~.4 2~.4 70~15; board 8 5 2.6 0 1.8; mill 5~.4 6.4~.3 2.2 0 90; moth 15 1; draught 10.4 4 2 5 -6 6; want 3
+friend 2.4 2; spark 8 4; pin 5.6 8.4; pin 8~.4 8.5; pin 10.4 8.4; moth 1 7; moth 15 7; moth 15 1; thorn 5~.4 4~.4 .6; spool 12.4~.4 5~.4 1.8; drum 12~.5 1.4 2.2 24~12; want 4
+friend 14 7; spark 2.4 7; pin 2.4 8.6; drum 2.6~.2 1.4 2.2 -14~6; jelly 6.4~.4 4.6~.4; door 10~.4 8.2 -90 6~.4 1.2 80~12; moth 13 1; thorn 8.6~.4 3.4~.4 .5 2; draught 12 4 2.4 8 4 13; fan 4.4~.4 7~.3 0; want 4
+tip This is the last one. Snuff him out!; friend 14.2 1.9; boss SNUFFER 15 52; path 2.2 1.9 4.8 3.4 7.4 1.9 10 3.4 12 1.9; bag 2.2 8.6 2; bag 4.8 8.6 2.6; bag 7.4 8.6 2; bag 10 8.6 2.6; bag 12 8.6 2
