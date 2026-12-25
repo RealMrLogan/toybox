@@ -11,6 +11,7 @@ import io.github.realmrlogan.jawbreaker.art.Metal
 import io.github.realmrlogan.jawbreaker.art.MachineArt
 import io.github.realmrlogan.jawbreaker.art.Panel
 import io.github.realmrlogan.jawbreaker.art.Scenery
+import io.github.realmrlogan.jawbreaker.art.Sprite
 import io.github.realmrlogan.jawbreaker.art.TrackArt
 import io.github.realmrlogan.jawbreaker.art.WeatherArt
 import io.github.realmrlogan.jawbreaker.art.fade
@@ -66,14 +67,14 @@ class RunScene(
     private val u = minOf(h / 380f, 1.5f * density)
     private val tallBoss = when (run.boss) { is Claw, is Overlord -> 3f; is Dynamo -> 3.4f; is Avalanche -> 1.5f; else -> 0f }
     private var viewH = VIEW_H + tallBoss
-    private val scenery = Scenery(w, h, run.track.theme)
+    private val scenery = Scenery(w, h, run.track.theme, h / VIEW_H)
     private val art = (run.track.waves.flatMap { it.kinds.toList() } + run.player.kind).distinct()
-        .associateWith { MachineArt(it, if (it.isPlayers) run.player.spec else specOf(it), if (it.isPlayers) levels else emptyMap(), coat) }
+        .associateWith { MachineArt(it, if (it.isPlayers) run.player.spec else specOf(it), if (it.isPlayers) levels else emptyMap(), coat, h / VIEW_H) }
     private val paintwork = coat.light
     private val bossArt = run.boss?.let(BossArt::of)
-    private val hazards = HazardArt()
-    private val trackArt = TrackArt()
-    private val gear = GearIcon()
+    private val hazards = HazardArt(h / VIEW_H)
+    private val trackArt = TrackArt(h / VIEW_H)
+    private val gear = GearIcon(0.62f * h / VIEW_H)
     private val weather = WeatherArt(run.track, w.toFloat(), h.toFloat())
 
     /** Set when the run is over and its rewards are known. */
@@ -145,7 +146,7 @@ class RunScene(
     private val chunk = polygon(-0.28f, -0.12f, 0.1f, -0.2f, 0.3f, 0.06f, 0.02f, 0.2f, -0.24f, 0.12f)
     private val mineBody = solid(Metal.IRON)
     private val mineLamp = solid(Metal.HOT)
-    private val bolt = BoltIcon()
+    private val bolt = BoltIcon(0.34f * h / VIEW_H)
 
     private val plate = Panel(Metal.GUN_LIGHT, Metal.GUN)
     private val plateDown = Panel(Metal.IRON, Metal.GUN)
@@ -257,6 +258,15 @@ class RunScene(
         }
     }
 
+    /** One flying plate for each colour that anything has come apart in. */
+    private val plates = ArrayList<Pair<Int, Sprite>>()
+    private fun scrap(color: Int): Sprite {
+        for (i in plates.indices) if (plates[i].first == color) return plates[i].second
+        val made = Sprite.round(0.35f, h / VIEW_H) { c -> scrapPaint.color = color; c.drawPath(chunk, scrapPaint); c.drawPath(chunk, scrapEdge) }
+        plates += color to made
+        return made
+    }
+
     private fun say(s: String) { callout = s; calloutLeft = 1.1f }
     private val gadgetIcon = Glyphs.of(run.gadget)
     private fun rnd(size: Float) = (rnd.nextFloat() * 2 - 1) * size
@@ -352,8 +362,7 @@ class RunScene(
                 Bit.SMOKE -> { smokePaint.alpha = (110 * t).toInt(); c.drawCircle(px[i], py[i], 0.12f + (1 - t) * 0.45f, smokePaint) }
                 Bit.SCRAP -> {
                     c.save(); c.translate(px[i], py[i]); c.rotate(life[i] * 500 + i * 40)
-                    scrapPaint.color = tint[i]
-                    c.drawPath(chunk, scrapPaint); c.drawPath(chunk, scrapEdge)
+                    scrap(tint[i]).draw(c)
                     c.restore()
                 }
                 Bit.BOLT -> bolt.draw(c, px[i], py[i], 0.26f, life[i] * 400)

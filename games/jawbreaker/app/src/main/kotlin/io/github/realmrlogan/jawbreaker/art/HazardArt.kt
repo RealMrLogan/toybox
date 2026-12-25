@@ -18,7 +18,7 @@ private const val STEP = 0.5f
 private const val CAR = 7f // length of one flatcar with its gap
 
 /** Fuel drums, sappers' charges and barrels. */
-class DrumArt {
+class DrumArt(/** See [Sprite]. */ scale: Float = 0f) {
     private val soot = solid(Metal.SOOT)
     private val red = solid(0xFFC8372B.toInt()); private val redLight = solid(0xFFE8604A.toInt())
     private val band = solid(Metal.STEEL); private val wood = solid(0xFF8A5A34.toInt()); private val woodLight = solid(0xFFB07B4B.toInt())
@@ -29,12 +29,18 @@ class DrumArt {
     fun drum(c: Canvas, x: Float, y: Float, lit: Boolean, time: Float) {
         c.save(); c.translate(x, y)
         if (lit) { val s = 1.06f + 0.06f * sin(time * 40); c.scale(s, s) }
+        (if (lit && (time * 12).toInt() % 2 == 0) flashing else plain).draw(c)
+        c.restore()
+    }
+    private val plain = Sprite.round(0.75f, scale) { can(it, red) }
+    private val flashing = Sprite.round(0.75f, scale) { can(it, spark) }
+
+    private fun can(c: Canvas, side: android.graphics.Paint) {
         c.drawRoundRect(-0.5f, -0.72f, 0.5f, 0.66f, 0.14f, 0.14f, soot)
-        c.drawRoundRect(-0.42f, -0.64f, 0.42f, 0.58f, 0.1f, 0.1f, if (lit && (time * 12).toInt() % 2 == 0) spark else red)
+        c.drawRoundRect(-0.42f, -0.64f, 0.42f, 0.58f, 0.1f, 0.1f, side)
         c.drawRect(-0.36f, -0.6f, -0.16f, 0.54f, redLight)
         c.drawRect(-0.46f, -0.3f, 0.46f, -0.22f, soot); c.drawRect(-0.46f, 0.26f, 0.46f, 0.34f, soot)
         c.drawPath(flame, spark)
-        c.restore()
     }
 
     fun charge(c: Canvas, x: Float, y: Float, time: Float) {
@@ -61,8 +67,8 @@ class DrumArt {
 }
 
 /** Paints special ground, everything that works on a clock, and what lies or flies about. World metres. */
-class HazardArt {
-    private val drums = DrumArt()
+class HazardArt(/** See [Sprite]. */ scale: Float = 0f) {
+    private val drums = DrumArt(scale)
     private val soot = solid(Metal.SOOT); private val iron = solid(Metal.IRON); private val steel = solid(Metal.STEEL)
     private val hot = solid(Metal.HOT); private val glow = solid(Metal.GLOW); private val white = solid(0xFFFFF3D0.toInt())
     private val lampOff = solid(Metal.RUST_DARK)
@@ -95,6 +101,16 @@ class HazardArt {
     private val pylon = Plate(floatArrayOf(-0.3f, -3.2f, 0.3f, -3.2f, 0.55f, 0f, -0.55f, 0f), 0xFF8B7DD0.toInt(), 0xFF322A60.toInt(), 0.08f, 0.4f)
     private val ring = line(Metal.STEEL, 0.2f)
     private val saw = cog(0.85f, 14, 0.24f); private val sawEdge = line(Metal.SOOT, 0.16f)
+
+    private val car = Sprite(0f, -0.15f, CAR, 0.55f, scale) { deck.draw(it) }
+    private val truck = Sprite.round(0.36f, scale) { it.drawPath(wheel, steel); it.drawCircle(0f, 0f, 0.12f, soot) }
+    private val bucket = Sprite(-1.2f, -1.05f, 1.2f, 0.95f, scale) { ladle.draw(it) }
+    private val rock = Sprite.round(1f, scale) { boulder.draw(it) }
+    private val blade = Sprite.round(0.95f, scale) { c -> c.drawPath(saw, sawEdge); c.drawPath(saw, steel); c.drawCircle(0f, 0f, 0.42f, iron); c.drawCircle(0f, 0f, 0.16f, hot); c.drawCircle(0.28f, 0f, 0.07f, steel) }
+    private val hook = Sprite(-1.8f, -2.4f, 1.8f, 1.2f, scale) { c -> c.drawPath(anchor, anchorEdge); c.drawPath(anchor, anchorSteel); c.drawCircle(0f, -1.75f, 0.3f, anchorEdge); c.drawCircle(0f, -1.75f, 0.3f, anchorSteel) }
+    private val missile = Sprite(-1.5f, -4.4f, 1.5f, 0.3f, scale) { c -> rocket.draw(c); c.drawPath(cone, soot); c.scale(0.86f, 0.9f); c.drawPath(cone, hot); c.drawCircle(0f, -2f, 0.36f, soot); c.drawCircle(0f, -2f, 0.24f, glow) }
+    private val spike = Sprite(-1.1f, -2.4f, 1.1f, 0.15f, scale) { c -> c.drawPath(icicle, icicleEdge); c.drawPath(icicle, ice); c.drawLine(-0.45f, -2f, -0.2f, -1f, gleam) }
+    private val tower = Sprite(-0.7f, -3.35f, 0.7f, 0.15f, scale) { c -> pylon.draw(c); for (k in 0 until 4) c.drawLine(-0.46f, -0.7f - k * 0.6f, 0.46f, -0.7f - k * 0.6f, ring) }
 
     /** Special ground, painted over the plain steel between [left] and [right]. */
     fun patches(c: Canvas, track: Track, left: Float, right: Float, time: Float) {
@@ -139,8 +155,8 @@ class HazardArt {
                     val slide = (time * p.speed / CAR); var x = p.from + (slide - floor(slide)) * CAR - CAR
                     while (x < p.to) {
                         c.save(); c.translate(x, track.groundY(x + CAR / 2)); c.rotate(atan(track.slope(x + CAR / 2)) * 180 / PI.toFloat())
-                        for (wx in floatArrayOf(1.4f, CAR - 1.7f)) { c.save(); c.translate(wx, 0.75f); c.rotate(time * p.speed * 160); c.drawPath(wheel, steel); c.drawCircle(0f, 0f, 0.12f, soot); c.restore() }
-                        deck.draw(c)
+                        for (wx in floatArrayOf(1.4f, CAR - 1.7f)) { c.save(); c.translate(wx, 0.75f); c.rotate(time * p.speed * 160); truck.draw(c); c.restore() }
+                        car.draw(c)
                         for (k in 0 until 3) { c.save(); c.translate(2.2f + k * 1.2f, -0.03f); if (p.speed < 0) c.scale(-1f, 1f); c.drawPath(chevron, if (p.speed > 0) glow else hot); c.restore() }
                         c.restore()
                         x += CAR
@@ -199,8 +215,7 @@ class HazardArt {
                 c.save(); c.clipRect(-3f, -30f, 3f, 0f)
                 c.translate(if (stage == Fixture.Stage.WARN) sin(time * 60) * 0.05f else 0f, -up)
                 if (stage == Fixture.Stage.ACT) for (k in 0 until 6) { val s = (time * 4 + k / 6f) % 1f; c.drawCircle(sin(k * 7f) * 0.3f, 0.2f + s * 2.6f, 0.55f * (1.1f - s), if (s < 0.4f) glow else hot) }
-                rocket.draw(c); c.drawPath(cone, soot); c.scale(0.86f, 0.9f); c.drawPath(cone, hot)
-                c.drawCircle(0f, -2f, 0.36f, soot); c.drawCircle(0f, -2f, 0.24f, glow)
+                missile.draw(c)
                 c.restore()
                 if (blink) c.drawRect(-f.rig.half, -0.25f, f.rig.half, 0f, danger)
                 c.drawRect(-1.5f, -0.06f, 1.5f, 0.5f, soot)
@@ -214,8 +229,7 @@ class HazardArt {
             }
             Rig.COIL -> for (side in floatArrayOf(-1.9f, 1.9f)) {
                 c.save(); c.translate(side, 0f)
-                pylon.draw(c)
-                for (k in 0 until 4) c.drawLine(-0.46f, -0.7f - k * 0.6f, 0.46f, -0.7f - k * 0.6f, ring)
+                tower.draw(c)
                 val on = stage == Fixture.Stage.ACT || stage == Fixture.Stage.WARN
                 if (on) c.drawCircle(0f, -3.5f, 0.6f + 0.5f * if (stage == Fixture.Stage.WARN) t else 1f, liveHaze)
                 c.drawCircle(0f, -3.5f, 0.56f, soot); c.drawCircle(0f, -3.5f, 0.45f, if (on) blue else steel)
@@ -247,7 +261,7 @@ class HazardArt {
             c.translate(0f, -8f); c.rotate(lean)
             c.drawLine(0f, 0f, 0f, long - 1.8f, cable)
             c.translate(0f, long)
-            c.drawPath(anchor, anchorEdge); c.drawPath(anchor, anchorSteel); c.drawCircle(0f, -1.75f, 0.3f, anchorEdge); c.drawCircle(0f, -1.75f, 0.3f, anchorSteel)
+            hook.draw(c)
         }
         if (f.rig == Rig.ICICLE) {
             // Grows back while it rests, shakes, then drops and bursts.
@@ -256,7 +270,7 @@ class HazardArt {
             else {
                 c.save(); c.translate(if (stage == Fixture.Stage.WARN) sin(time * 45) * 0.08f else 0f, y)
                 if (stage == Fixture.Stage.REST) { c.translate(0f, -2.2f); c.scale(0.4f + 0.6f * t, t); c.translate(0f, 2.2f) }
-                c.drawPath(icicle, icicleEdge); c.drawPath(icicle, ice); c.drawLine(-0.45f, -2f, -0.2f, -1f, gleam)
+                spike.draw(c)
                 c.restore()
             }
         }
@@ -274,7 +288,7 @@ class HazardArt {
             val tip = when (stage) { Fixture.Stage.REST -> 0f; Fixture.Stage.WARN -> t; Fixture.Stage.ACT -> if (t < 0.8f) 1f else (1 - t) * 5 }
             c.translate(0f, -4.1f); c.rotate(sin(time * 1.4f + f.x) * 4 * (1 - tip) - 38 * tip)
             c.drawOval(-0.9f, -1.2f, 0.9f, -0.6f, slag); c.drawOval(-0.6f, -1.12f, 0.6f, -0.7f, glow)
-            ladle.draw(c)
+            bucket.draw(c)
         }
         if (f.rig == Rig.CROSSING && stage == Fixture.Stage.ACT) { // an engine comes straight out of the picture and goes again
             val s = minOf(1f, t * 8, (1 - t) * 8)
@@ -307,7 +321,7 @@ class HazardArt {
                 c.drawCircle(s.x - s.vx * 0.05f, s.y - s.vy * 0.05f, 0.42f, slagDeep)
                 c.drawCircle(s.x, s.y, 0.6f, slagDeep); c.drawCircle(s.x, s.y, 0.48f, slag); c.drawCircle(s.x - 0.1f, s.y - 0.1f, 0.24f, glow)
             }
-            Shot.Load.ROCK -> { c.save(); c.translate(s.x, s.y); c.rotate(s.age * 200); boulder.draw(c); c.restore() }
+            Shot.Load.ROCK -> { c.save(); c.translate(s.x, s.y); c.rotate(s.age * 200); rock.draw(c); c.restore() }
             Shot.Load.SNOWBALL -> {
                 val r = Shot.snowRadius(s.age)
                 c.save(); c.translate(s.x, s.y); c.rotate(-s.age * 190)
@@ -330,7 +344,7 @@ class HazardArt {
             }
             Shot.Load.SAW -> {
                 c.save(); c.translate(s.x, s.y); c.rotate(s.age * 1300)
-                c.drawPath(saw, sawEdge); c.drawPath(saw, steel); c.drawCircle(0f, 0f, 0.42f, iron); c.drawCircle(0f, 0f, 0.16f, hot); c.drawCircle(0.28f, 0f, 0.07f, steel)
+                blade.draw(c)
                 c.restore()
             }
             Shot.Load.BARREL -> drums.barrel(c, s.x, s.y, -s.age * 420)

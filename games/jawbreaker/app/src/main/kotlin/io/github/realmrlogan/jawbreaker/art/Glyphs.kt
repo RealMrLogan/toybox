@@ -65,16 +65,22 @@ object Glyphs {
 }
 
 /** A golden gear, the thing to look for on every track. */
-class GearIcon {
+class GearIcon(/** How many pixels its radius takes; see [Sprite]. */ pixels: Float = 0f) {
     private val teeth = cog(1f, 9, 0.24f)
     private val edge = line(Metal.SOOT, 0.24f); private val gold = solid(Metal.YELLOW); private val light = solid(Metal.GLOW)
     private val hole = solid(Metal.SOOT); private val empty = solid(fade(Metal.STEEL, 0.4f))
 
     fun draw(c: Canvas, x: Float, y: Float, r: Float, turn: Float = 0f, found: Boolean = true) {
         c.save(); c.translate(x, y); c.scale(r, r); c.rotate(turn)
+        (if (found) here else missing).draw(c)
+        c.restore()
+    }
+    private val here = Sprite.round(1.2f, pixels) { paint(it, true) }
+    private val missing = Sprite.round(1.2f, pixels) { paint(it, false) }
+
+    private fun paint(c: Canvas, found: Boolean) {
         c.drawPath(teeth, edge); c.drawPath(teeth, if (found) gold else empty)
         if (found) c.drawCircle(0f, 0f, 0.56f, light)
         c.drawCircle(0f, 0f, 0.3f, hole)
-        c.restore()
     }
 }

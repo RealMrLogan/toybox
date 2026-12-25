@@ -158,7 +158,7 @@ class Panel(light: Int, dark: Int) {
 }
 
 /** The bolt that stands for money: a hex nut seen from the front. */
-class BoltIcon {
+class BoltIcon(/** How many pixels its radius takes; see [Sprite]. */ pixels: Float = 0f) {
     private val nut = Path().apply {
         for (i in 0 until 6) {
             val a = PI / 3 * i
@@ -176,8 +176,8 @@ class BoltIcon {
     fun draw(c: Canvas, x: Float, y: Float, r: Float, turn: Float = 0f) {
         c.save()
         c.translate(x, y); c.scale(r, r); c.rotate(turn)
-        c.drawPath(nut, outline); c.drawPath(nut, fill)
-        c.drawCircle(0f, 0f, 0.42f, hole)
+        face.draw(c)
         c.restore()
     }
+    private val face = Sprite.round(1.2f, pixels) { c -> c.drawPath(nut, outline); c.drawPath(nut, fill); c.drawCircle(0f, 0f, 0.42f, hole) }
 }

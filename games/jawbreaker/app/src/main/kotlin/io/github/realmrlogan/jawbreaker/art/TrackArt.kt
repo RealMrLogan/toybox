@@ -8,7 +8,7 @@ import kotlin.math.floor
 import kotlin.math.sin
 
 /** Upper roads, springs, walls of scrap and the shredder. World metres. */
-class TrackArt {
+class TrackArt(/** See [Sprite]. */ scale: Float = 0f) {
     private val soot = solid(Metal.SOOT); private val steel = solid(Metal.STEEL); private val iron = solid(Metal.IRON); private val gun = solid(Metal.GUN); private val rust = solid(Metal.RUST)
     private val hot = solid(Metal.HOT); private val yellow = solid(Metal.YELLOW)
     private val shine = line(fade(Metal.STEEL_LIGHT, 0.7f), 0.05f)
@@ -22,6 +22,22 @@ class TrackArt {
     private val hull = Plate(floatArrayOf(-9f, -7.4f, -0.6f, -7.4f, -0.2f, -6.4f, -0.2f, 0.3f, -9f, 0.3f), 0xFF8E3A2A.toInt(), 0xFF2B1210.toInt(), 0.12f, 0.7f)
     private val roller = cog(1.55f, 11, 0.42f)
     private val glare = Glare()
+
+    private val heap = Sprite(-1.3f, -4.4f, 1.3f, 0.3f, scale) { c ->
+        for (i in 0 until 4) {
+            c.save(); c.translate(if (i % 2 == 0) -0.15f else 0.2f, -0.45f - i * 0.82f); c.rotate(i * 11f - 14f)
+            (if (i % 2 == 0) slab else chunk).draw(c)
+            c.restore()
+        }
+        c.save(); c.translate(0.1f, -3.55f); c.rotate(20f); c.drawPath(scrap, soot); c.scale(0.8f, 0.8f); c.drawPath(scrap, rust); c.drawCircle(0f, 0f, 0.2f, soot); c.restore()
+        c.save(); c.translate(-0.5f, -1.75f); c.rotate(-25f); c.scale(0.85f, 0.85f); c.drawPath(scrap, soot); c.scale(0.8f, 0.8f); c.drawPath(scrap, steel); c.drawCircle(0f, 0f, 0.2f, soot); c.restore()
+    }
+    private val roll = Sprite.round(1.75f, scale) { c ->
+        c.drawCircle(0f, 0f, 1.7f, soot); c.drawPath(roller, steel); c.drawCircle(0f, 0f, 0.7f, gun); c.drawCircle(0f, 0f, 0.26f, soot)
+        for (i in 0 until 3) { c.rotate(120f); c.drawCircle(0.48f, 0f, 0.1f, steel) }
+    }
+    private val wall = Sprite(-9.2f, -7.6f, 0f, 0.5f, scale) { hull.draw(it) }
+    private val launchPad = Sprite(-1.3f, -0.25f, 1.3f, 0.2f, scale) { pad.draw(it) }
 
     fun behind(c: Canvas, run: Run, left: Float, right: Float, time: Float) {
         for (d in run.track.decks) if (d.to > left && d.from < right) deck(c, run, d, left, right)
@@ -51,7 +67,7 @@ class TrackArt {
         c.save(); c.translate(x, y)
         c.drawRect(-1.1f, -0.05f, 1.1f, 0.2f, soot)
         for (p in 0..1) for (k in -1..1) for (i in 0 until 2) c.drawLine(k * 0.65f - 0.22f + 0.44f * (i % 2), -0.02f - i * 0.16f, k * 0.65f + 0.22f - 0.44f * (i % 2), -0.18f - i * 0.16f, if (p == 0) coilDark else coil)
-        c.translate(0f, -0.4f); pad.draw(c)
+        c.translate(0f, -0.4f); launchPad.draw(c)
         for (k in 0 until 3) { // arrows that climb out of the pad
             val t = (time * 0.9f + k / 3f) % 1f
             c.save(); c.translate(0f, -0.5f - 2.2f * t); c.scale(1.5f, 1.5f); yellow.alpha = (230 * (1 - t)).toInt(); c.drawPath(chevron, yellow); c.restore()
@@ -63,26 +79,19 @@ class TrackArt {
     private fun gate(c: Canvas, g: Gate, y: Float) {
         val lean = if (g.armour < 40f) 5f else 0f
         c.save(); c.translate(g.x, y); c.rotate(lean)
-        for (i in 0 until 4) {
-            c.save(); c.translate(if (i % 2 == 0) -0.15f else 0.2f, -0.45f - i * 0.82f); c.rotate(i * 11f - 14f)
-            (if (i % 2 == 0) slab else chunk).draw(c)
-            c.restore()
-        }
-        c.save(); c.translate(0.1f, -3.55f); c.rotate(20f); c.drawPath(scrap, soot); c.scale(0.8f, 0.8f); c.drawPath(scrap, rust); c.drawCircle(0f, 0f, 0.2f, soot); c.restore()
-        c.save(); c.translate(-0.5f, -1.75f); c.rotate(-25f); c.scale(0.85f, 0.85f); c.drawPath(scrap, soot); c.scale(0.8f, 0.8f); c.drawPath(scrap, steel); c.drawCircle(0f, 0f, 0.2f, soot); c.restore()
+        heap.draw(c)
         c.restore()
     }
 
     /** A wall on wheels with two toothed rollers that turn into each other. */
     fun shredder(c: Canvas, x: Float, y: Float, time: Float) {
         c.save(); c.translate(x, y + sin(time * 40) * 0.03f)
-        hull.draw(c)
+        wall.draw(c)
         for (k in 0 until 6) c.drawRect(-8.6f + k * 1.5f, -6.9f, -7.8f + k * 1.5f, -6.6f, if ((time * 4 + k).toInt() % 2 == 0) hot else iron)
         glare.draw(c, -1.9f, -5.7f)
         for (k in 0..1) {
             c.save(); c.translate(-0.55f, -3.6f + k * 2.5f); c.rotate(time * 260 * if (k == 0) 1 else -1)
-            c.drawCircle(0f, 0f, 1.7f, soot); c.drawPath(roller, steel); c.drawCircle(0f, 0f, 0.7f, gun); c.drawCircle(0f, 0f, 0.26f, soot)
-            for (i in 0 until 3) { c.rotate(120f); c.drawCircle(0.48f, 0f, 0.1f, steel) }
+            roll.draw(c)
             c.restore()
         }
         c.restore()
