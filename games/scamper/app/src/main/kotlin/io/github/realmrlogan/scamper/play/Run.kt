@@ -6,7 +6,7 @@ import kotlin.math.roundToInt
 enum class Phase { RUNNING, FINISHED, OUT }
 
 /** Things worth a sound or a splash. */
-enum class Event { LANE, BUMP, JUMP, LAND, SLIDE, COIN, PICKUP, POP, HIT, FALL, SMASH, FINISH, OUT }
+enum class Event { LANE, BUMP, JUMP, BOUNCE, LAND, SLIDE, COIN, PICKUP, POP, HIT, FALL, SMASH, FINISH, OUT }
 
 /** A trail's three stars, as bits. */
 object Star {
@@ -32,9 +32,10 @@ private const val SLIDING = 0.7f
 private const val LEAST_JUMP = 5.4f // metres: a slowed runner still clears a gap
 private const val GLIDE = 2.2f      // metres a second
 private const val DIVE = 20f
+private const val PAD_REACH = 2f    // a jump onto a pad counts too
 
-/** One run along a [course]. Plain rules with no drawing, so tests can play whole trails. */
-class Run(val route: Route, val runner: Runner, val gentle: Boolean = false, seed: Int = route.trail?.index ?: 0) {
+/** One run along a [course]. Plain rules with no drawing, so tests can play whole trails. With [helped] it starts in a bubble. */
+class Run(val route: Route, val runner: Runner, val gentle: Boolean = false, seed: Int = route.trail?.seed ?: 0, helped: Boolean = false) {
     val course = Course(route, seed)
 
     var phase = Phase.RUNNING; private set
@@ -51,7 +52,7 @@ class Run(val route: Route, val runner: Runner, val gentle: Boolean = false, see
     var safe = 0f; private set
     var magnet = 0f; private set
     var stampede = 0f; private set
-    var shield = runner.shielded; private set
+    var shield = runner.shielded || helped; private set
     var slide = 0f; private set
     var airborne = false; private set
     /** Seconds since the flag or the last heart. */
@@ -74,6 +75,8 @@ class Run(val route: Route, val runner: Runner, val gentle: Boolean = false, see
     private var firstObstacle = 0
     private var firstCoin = 0
     private var firstPickup = 0
+    private var firstPad = 0
+    private var bounced = false       // thrown up by a pad: no diving until landing
     private var rest = 0f
 
     val coinsOnTrail get() = course.coins.size
@@ -104,7 +107,7 @@ class Run(val route: Route, val runner: Runner, val gentle: Boolean = false, see
 
     fun jump() { if (phase == Phase.RUNNING) { wantJump = BUFFER_S; wantSlide = 0f } }
 
-    fun duck() { if (phase == Phase.RUNNING) { wantSlide = BUFFER_S; wantJump = 0f; if (airborne) climb = -DIVE } }
+    fun duck() { if (phase == Phase.RUNNING) { wantSlide = BUFFER_S; wantJump = 0f; if (airborne && !bounced) climb = -DIVE } }
 
     /** Whether a wall stands beside the runner on that side. Bumping into one costs nothing. */
     private fun blocked(to: Int) = (course.height(to, distance + speed * runner.laneS) ?: 0f) > y + STEP_UP
@@ -129,6 +132,7 @@ class Run(val route: Route, val runner: Runner, val gentle: Boolean = false, see
         distance += speed * dt
         moveAcross(dt)
         moveUp(dt)
+        bounce()
         collect(dt)
         meet()
         if (phase == Phase.RUNNING && distance >= route.length) { phase = Phase.FINISHED; slide = 0f; events += Event.FINISH }
@@ -179,6 +183,19 @@ class Run(val route: Route, val runner: Runner, val gentle: Boolean = false, see
         }
     }
 
+    private fun bounce() {
+        while (firstPad < course.pads.size && course.pads[firstPad].at < distance - 1f) firstPad++
+        val pad = course.pads.getOrNull(firstPad)?.takeIf { it.at < distance + 0.5f } ?: return
+        for (p in listOfNotNull(pad, course.pads.getOrNull(firstPad + 1)?.takeIf { it.at == pad.at })) {
+            if (p.used || abs(laneX(p.lane) - x) > 1.1f || y > PAD_REACH) continue
+            p.used = true
+            bounced = true
+            slide = 0f
+            leap(BOUNCE_H, 2 * BOUNCE_BEFORE / speed)
+            events += Event.BOUNCE
+        }
+    }
+
     private fun leap(height: Float, seconds: Float) {
         airborne = true
         overEdge = 0f
@@ -189,12 +206,14 @@ class Run(val route: Route, val runner: Runner, val gentle: Boolean = false, see
     private fun land(floor: Float) {
         y = floor
         airborne = false
+        bounced = false
         overEdge = 0f
         events += Event.LAND
     }
 
     private fun fall() {
         y = 0f
+        bounced = false
         leap(1.2f, maxOf(0.6f, (TILE + 1f) / speed)) // straight back out, and over the rest of the gap
         if (safe > 0f) return
         events += Event.FALL
@@ -219,10 +238,10 @@ class Run(val route: Route, val runner: Runner, val gentle: Boolean = false, see
         for (i in firstPickup until course.pickups.size) {
             val p = course.pickups[i]
             if (p.at - distance > 1f) break
-            if (p.taken || !offered(p) || abs(p.at - distance) > 0.9f || abs(laneX(p.lane) - x) > 1.1f || abs(p.y - (y + 0.6f)) > 1.4f) continue
+            if (p.taken || abs(p.at - distance) > 0.9f || abs(laneX(p.lane) - x) > 1.1f || abs(p.y - (y + 0.6f)) > 1.4f) continue
             p.taken = true
             events += Event.PICKUP
-            when (p.power) {
+            when (powerOf(p)) {
                 Power.MAGNET -> magnet = MAGNET_S
                 Power.SHIELD -> shield = true
                 Power.STAMPEDE -> stampede = runner.stampedeS
@@ -231,8 +250,8 @@ class Run(val route: Route, val runner: Runner, val gentle: Boolean = false, see
         }
     }
 
-    /** A heart only shows up for someone who has lost one. */
-    fun offered(p: Pickup) = p.power != Power.HEART || (hearts < HEARTS && !gentle)
+    /** What [p] gives: a heart is a magnet instead for anyone who has them all. */
+    fun powerOf(p: Pickup) = if (p.power == Power.HEART && (hearts == HEARTS || gentle)) Power.MAGNET else p.power
 
     private fun meet() {
         while (firstObstacle < course.obstacles.size && course.obstacles[firstObstacle].at < distance - 4f) firstObstacle++
@@ -255,12 +274,12 @@ class Run(val route: Route, val runner: Runner, val gentle: Boolean = false, see
     private fun touches(o: Obstacle): Boolean {
         val deep = if (o.kind == Kind.BOULDER) 0.9f else 0.6f
         if (abs(o.place(distance) - distance) > deep) return false
-        if (!o.wide && abs(laneX(o.lane) - x) > 0.95f) return false
+        if (!o.wide && abs(o.x(distance) - x) > 0.95f) return false
         val tall = if (slide > 0f && !airborne) SLIDING else STANDING
         return when (o.kind) {
             Kind.LOW -> y < 0.6f
             Kind.HIGH -> y + tall > 1.05f && y < 2.4f
-            Kind.TALL -> y < 2.4f
+            Kind.TALL, Kind.PENGUIN -> y < 2.4f
             Kind.BOULDER -> y < 1.5f
         }
     }

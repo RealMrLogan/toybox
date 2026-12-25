@@ -19,6 +19,7 @@ class Sounds(assets: AssetManager) {
             Event.LANE -> "turn"
             Event.BUMP -> "bump"
             Event.JUMP -> "jump"
+            Event.BOUNCE -> "bounce"
             Event.LAND -> "land"
             Event.SLIDE -> "slide"
             Event.COIN -> "coin"

@@ -18,6 +18,6 @@ class TrailView(c: Context, private val game: Game) : GameSurface(c) {
 
     override fun frame(dt: Float) = synchronized(game) {
         game.step(dt)
-        trail.draw(game.run, game.camera, game.shot, game.best, if (game.paused) 0f else dt)
+        trail.draw(game.run, game.camera, game.shot, game.best, if (game.playing && !game.live) 0f else dt, game.hat)
     }
 }

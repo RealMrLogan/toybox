@@ -14,12 +14,15 @@ const LANE = 2.2, TRACK = 3.3;
 const MOSS = mix(P.leaf, P.jungle, 0.3), GRASS = mix(P.leaf, P.lime, 0.4);
 const EARTH = mix(P.clay, P.sand, 0.45), RUIN = mix(P.stone, P.sand, 0.35), RED = mix(P.clay, P.tomato, 0.4);
 const NIGHT = [0.13, 0.12, 0.27], CAVE = [0.29, 0.26, 0.5], SEA = mix(P.lagoon, P.sky, 0.3);
+const SNOW = mix(mix(P.white, P.sky, 0.1), P.ocean, 0.07), ICE = mix(P.sky, P.white, 0.3), PINE = mix(P.jungle, P.ocean, 0.18), LILAC = mix(P.orchid, P.white, 0.55), PUFF = mix(P.hibiscus, P.white, 0.72);
 export const ZONES = [
   { id: 'jungle', name: 'Jungle', skyTop: '#59c7e6', fog: '#d9f2d4', light: '#fff4d2', shade: '#a9c4d6', shadow: '#1c5a4b', bankY: 0 },
   { id: 'river', name: 'River', skyTop: '#4fb4ee', fog: '#d3f1f5', light: '#fffaf0', shade: '#a8c2e6', shadow: '#165a72', bankY: -0.6 },
   { id: 'ruins', name: 'Ruins', skyTop: '#e58fb0', fog: '#ffe2bb', light: '#ffeec2', shade: '#c3b3dc', shadow: '#5d4a78', bankY: 0 },
   { id: 'canyon', name: 'Canyon', skyTop: '#3fa9dc', fog: '#ffd9a8', light: '#fff0cc', shade: '#c9aed0', shadow: '#7c3148', bankY: 0 },
   { id: 'caves', name: 'Glow caves', skyTop: '#120f2e', fog: '#2f2a66', light: '#dfe4ff', shade: '#9490dd', shadow: '#0c0a22', bankY: 0 },
+  { id: 'peaks', name: 'Frosty Peaks', skyTop: '#4f9fe6', fog: '#ffe0d6', light: '#fff3dc', shade: '#a9bdee', shadow: '#3f62a8', bankY: 0 },
+  { id: 'isles', name: 'Cloud Isles', skyTop: '#5f86f2', fog: '#ffd3e6', light: '#fff4e0', shade: '#bdb4ee', shadow: '#6c58b8', bankY: -2.2 },
 ].map((z) => ({ ...z, sun: [-0.45, 1, 0.55] }));
 
 // ---- shared parts ----
@@ -418,6 +421,100 @@ const caves = [
   ['glow-fern', 'Glow fern', (b) => { times(7, (i) => { const a = i * 51.4; frond(b, { yaw: a, length: i % 2 ? 0.95 : 1.2, width: 0.17, rise: i % 2 ? 1.9 : 1.3, drop: 0.7, color: i % 2 ? P.lagoon : mix(P.lagoon, P.lime, 0.5), steps: 3 }); }); b.tris.forEach((t) => { t.glow = 0.5; }); times(5, (i) => b.ball(0.07, P.lime, { at: [Math.sin(i * 1.3) * 0.55, 1.05 + (i % 3) * 0.2, Math.cos(i * 1.3) * 0.55], sides: 6, bands: 4, glow: 1 })); }],
 ];
 
+// ---- 6. Frosty Peaks: blue-shadowed snow in warm morning light ----
+const heap = (b, at, r, scale, seed, { color = SNOW, detail = 2 } = {}) => b.rock(r, (d) => mix(mix(color, P.ocean, 0.16), light(color, 0.6), d[1] * 0.5 + 0.5), { at, scale, detail, bump: lump(seed, 0.2) });
+const icicles = (b, x0, x1, y, z, n, long) => times(n, (i) => { const x = x0 + ((i + 0.5) / n) * (x1 - x0), l = long * (i % 2 ? 1 : 0.8); b.lathe([[0, -l], [((x1 - x0) / n) * 0.52, 0]], i % 2 ? P.sky : mix(P.sky, P.lagoon, 0.45), { at: [x, y, z + (i % 2 ? 0.03 : -0.03)], sides: 5, smooth: false, glow: 0.25 }); });
+const snowPine = (b, x, z, s) => { b.cylinder(0.2 * s, 0.8 * s, P.cocoa, { at: [x, 0, z], sides: 6 }); [[1.25, 0.6, 1.6], [0.98, 1.6, 1.45], [0.68, 2.55, 1.3]].forEach(([r, y, h], i) => { b.lathe([[0, 0], [r * s, 0], [0, h * s]], mix(PINE, P.leaf, i * 0.12), { at: [x, y * s, z], sides: 8, smooth: false }).lathe([[r * s * 0.62, h * s * 0.42], [0, h * s * 1.03]], light(SNOW, 0.4), { at: [x, y * s, z], sides: 8, smooth: false }); }); };
+const peaks = [
+  ['path', 'Packed snow tile', (b) => slabTile(b, mix(ICE, P.ocean, 0.3), mix(ICE, P.ocean, 0.4), (c) => {
+    surface(c, mix(SNOW, P.ocean, 0.2), mix(P.sky, P.ocean, 0.6)); [[-0.45, -1.1, 0.48], [0.48, 0.5, 0.42], [-0.5, 1.35, 0.32]].forEach(([x, z, r], i) => c.poly(blob(r, 131 + i, { points: 7 }).map(([a, d]) => [x + a, 0.006, z + d * 1.3]), mix(SNOW, P.ocean, 0.09)));
+    each((s) => c.poly([[0.55 + s * 0.12 - 0.025, 0.009, -0.6], [0.55 + s * 0.12 - 0.025, 0.009, -1.7], [0.55 + s * 0.12 + 0.025, 0.009, -1.7], [0.55 + s * 0.12 + 0.025, 0.009, -0.6]].reverse(), mix(P.sky, P.ocean, 0.5)));
+  })],
+  ['under', 'Gap floor', (b) => under(b, mix(P.ocean, P.ink, 0.25), (c) => { [[-2.2, -0.8, 0.7], [-0.4, 0.7, 0.8], [1.5, -0.5, 0.75], [2.6, 1.1, 0.5]].forEach(([x, z, r], i) => c.poly(blob(r, 141 + i, { points: 6 }).map(([a, d]) => [x + a, -0.595, z + d]), mix(P.ocean, P.sky, 0.35))); })],
+  ['side', 'Snowfield and peaks', (b) => bank(b, {
+    seed: 54, bumps: 0.75, rise: (k) => 0.4 + 10.5 * Math.pow(k, 1.05), shelf: (i) => [light(SNOW, 0.1), mix(SNOW, P.ocean, 0.04), mix(SNOW, P.ocean, 0.1)][i], rows: (y, v) => (y < 1.6 ? mix(SNOW, P.ocean, 0.14 + v * 0.12) : v > 0.6 && y < 8 ? mix(P.slate, P.ocean, 0.3) : mix(light(SNOW, 0.3), P.ocean, v * 0.24)),
+    edge: (c) => { const r = rnd2(17); times(9, (i) => heap(c, [r(3.55, 3.8), 0, -5.4 + i * 1.33], r(0.24, 0.42), [1, 0.62, 1.3], i, { detail: 1 })); times(3, (i) => { c.box(0.08, 1.0, 0.08, P.tomato, { at: [3.55, 0, -4.6 + i * 4], bevel: 0 }).box(0.1, 0.2, 0.1, P.cream, { at: [3.55, 0.7, -4.6 + i * 4], bevel: 0 }); }); },
+  })],
+  ['low', 'Stuck toboggan', (b) => {
+    heap(b, [-0.5, 0.04, 0], 0.5, [0.95, 0.62, 0.72], 3); heap(b, [0.62, 0.02, 0.05], 0.36, [1, 0.6, 0.85], 5);
+    const sled = make((c) => { each((s) => c.loft([{ p: [-0.95, 0.06, s * 0.24], r: 0.04 }, { p: [0.62, 0.06, s * 0.24], r: 0.04 }, { p: [0.88, 0.16, s * 0.24], r: 0.04 }, { p: [0.9, 0.36, s * 0.24], r: 0.04 }], P.butter, { sides: 5, round: 1, up: [0, 0, 1] })); times(3, (i) => c.box(1.6, 0.07, 0.17, i === 1 ? P.cream : P.tomato, { at: [-0.14, 0.2, -0.2 + i * 0.2], bevel: 0 })); each((s) => c.box(0.08, 0.16, 0.5, P.clay, { at: [s * 0.55 - 0.1, 0.06, 0], bevel: 0 })); });
+    b.add(sled, { at: [0.02, 0.2, 0.02], rot: [0, 0, 5] });
+  }],
+  ['high', 'Ski gate', (b) => {
+    each((s) => { times(5, (i) => b.cylinder(0.085, 0.56, i % 2 ? P.cream : P.tomato, { at: [s * 1.0, i * 0.55, 0], sides: 7 })); heap(b, [s * 1.0, 0, 0], 0.26, [1, 0.6, 1], 4 + s, { detail: 1 }); });
+    b.box(1.86, 0.98, 0.1, P.tomato, { at: [0, 1.66, 0], bevel: 0.02 }).box(1.86, 0.2, 0.12, P.cream, { at: [0, 1.7, 0], bevel: 0 }); b.poly([[0, 1.95, 0.07], [0.34, 2.24, 0.07], [0.34, 2.46, 0.07], [0, 2.2, 0.07], [-0.34, 2.46, 0.07], [-0.34, 2.24, 0.07]], P.butter);
+    heap(b, [0, 2.7, 0], 0.5, [2.1, 0.26, 0.42], 9); icicles(b, -0.92, 0.92, 1.67, 0, 7, 0.62);
+  }],
+  ['tall', 'Snowman', (b) => {
+    const snow = { color: light(SNOW, 0.2) }; heap(b, [0, 0.52, 0], 0.82, [1, 0.8, 0.86], 3, snow); heap(b, [0, 1.4, 0], 0.6, [1, 0.88, 0.95], 5, snow); b.ball(0.46, light(SNOW, 0.35), { at: [0, 2.12, 0], sides: 12, bands: 7 });
+    b.torus(0.4, 0.11, P.tomato, { at: [0, 1.8, 0], sides: 12, tube: 5 }).box(0.2, 0.62, 0.09, P.tomato, { at: [0.24, 1.2, 0.5], rot: [-8, 0, 8], bevel: 0 }).box(0.21, 0.1, 0.1, P.butter, { at: [0.29, 1.24, 0.5], rot: [-8, 0, 8], bevel: 0 });
+    b.cone(0.09, 0.46, P.tangerine, { at: [0, 2.1, 0.4], rot: [84, 0, 0], sides: 7 }); each((s) => { b.ball(0.06, P.ink, { at: [s * 0.16, 2.24, 0.4], sides: 7, bands: 4 }); b.loft([{ p: [s * 0.5, 1.45, 0], r: 0.045 }, { p: [s * 0.82, 1.85, 0.05], r: 0.03 }], P.cocoa, { sides: 5, round: 1 }); }); times(2, (i) => b.ball(0.065, P.ink, { at: [0, 1.2 + i * 0.28, 0.55], sides: 6, bands: 3 }));
+    b.cylinder(0.5, 0.07, P.ocean, { at: [0, 2.48, 0], sides: 12 }).cylinder(0.31, 0.42, P.ocean, { at: [0, 2.53, 0], sides: 11 }).cylinder(0.32, 0.11, P.butter, { at: [0, 2.55, 0], sides: 11 });
+  }],
+  ['wide-low', 'Snow fort wall', (b) => {
+    times(6, (i) => b.box(1.06, 0.42, 0.52, i % 2 ? ICE : light(SNOW, 0.3), { at: [-2.72 + i * 1.088, 0, 0], bevel: 0.05 })); times(4, (i) => b.box(0.78, 0.28, 0.46, i % 2 ? light(SNOW, 0.3) : ICE, { at: [-2.55 + i * 1.7, 0.42, 0], bevel: 0.05 }));
+    [-1.7, 0, 1.7].forEach((x, i) => { b.box(0.06, 0.42, 0.06, P.cocoa, { at: [x, 0.4, 0], bevel: 0 }); for (const s of [1, -1]) { const q = [[x, 0.82, s * 0.02], [x + 0.42, 0.7, s * 0.02], [x, 0.58, s * 0.02]]; b.poly(s < 0 ? q : [...q].reverse(), [P.tomato, P.butter, P.tomato][i]); } }); each((s) => heap(b, [s * 2.9, 0, 0.18], 0.36, [1.1, 0.6, 0.9], 6, { detail: 1 }));
+    for (const x of [-2.72, -0.55, 1.63]) b.box(0.62, 0.13, 0.03, P.tomato, { at: [x, 0.15, 0.255], bevel: 0 });
+  }],
+  ['wide-high', 'Icicle beam', (b) => {
+    each((s) => { b.box(0.42, 2.7, 0.42, P.cocoa, { at: [s * 3.15, 0, 0], bevel: 0.05 }); heap(b, [s * 3.15, 0, 0.05], 0.5, [1, 0.6, 1], 8 + s, { detail: 1 }); }); logX(b, { length: 6.9, r: 0.24, y: 2.52, sides: 8 }); [-2.2, 0, 2.2].forEach((x, i) => heap(b, [x, 2.78, 0], 0.62, [1.9, 0.3, 0.52], i + 4));
+    times(6, (i) => { const x = -2.44 + i * 0.976; b.box(0.93, 0.62, 0.09, i % 2 ? P.cream : P.tomato, { at: [x, 1.82, 0], bevel: 0 }); }); icicles(b, -2.9, 2.9, 1.84, 0, 17, 0.78);
+  }],
+  ['snowy-pine', 'Snowy pine', (b) => snowPine(b, 0, 0, 1.25)],
+  ['cabin', 'Log cabin', (b) => {
+    times(5, (i) => b.box(3.0, 0.38, 2.5, i % 2 ? P.clay : dark(P.clay, 0.12), { at: [0, i * 0.38, 0], bevel: 0 })); b.gable(2.9, 1.5, 2.48, P.clay, { side: P.sand, at: [0, 1.9, 0] }); each((s) => { b.box(2.35, 0.16, 3.0, P.cocoa, { at: [s * 0.86, 2.55, 0], rot: [0, 0, -s * 45], bevel: 0 }).box(2.3, 0.2, 3.1, light(SNOW, 0.35), { at: [s * 0.97, 2.67, 0], rot: [0, 0, -s * 45], bevel: 0.05 }); });
+    b.gable(1.0, 0.5, 3.12, light(SNOW, 0.35), { at: [0, 3.45, 0] }).box(0.7, 1.25, 0.08, P.tomato, { at: [-0.5, 0, 1.26], bevel: 0 }).box(0.75, 0.65, 0.08, P.cocoa, { at: [0.65, 0.65, 1.26], bevel: 0 }).box(0.6, 0.5, 0.1, P.butter, { at: [0.65, 0.72, 1.27], bevel: 0, glow: 0.8 }).box(0.5, 1.3, 0.5, P.slate, { at: [0.95, 2.6, -0.5], bevel: 0.04 }).box(0.62, 0.16, 0.62, light(SNOW, 0.35), { at: [0.95, 3.86, -0.5], bevel: 0.04 });
+  }],
+  ['igloo', 'Igloo', (b) => { b.ball(1.5, (p) => (Math.floor(Math.asin(Math.min(0.999, p[1] / Math.hypot(...p))) / (Math.PI / 8) + 0.01) + Math.floor((Math.atan2(p[0], p[2]) / (Math.PI * 2) + 1) * 14 + 0.01)) % 2 ? light(SNOW, 0.35) : ICE, { from: 0, sides: 14, bands: 4, smooth: false }); b.box(1.15, 1.0, 0.9, light(SNOW, 0.3), { at: [0, 0, 1.4], bevel: 0.2 }).box(0.68, 0.72, 0.05, mix(P.ocean, P.ink, 0.55), { at: [0, 0, 1.85], bevel: 0 }); b.cylinder(0.04, 0.8, P.cocoa, { at: [0, 1.45, 0], sides: 5 }); for (const s of [1, -1]) { const q = [[0, 2.24, s * 0.02], [0.5, 2.06, s * 0.02], [0, 1.88, s * 0.02]]; b.poly(s < 0 ? q : q.reverse(), P.tomato); } }],
+  ['ice-spikes', 'Ice spikes', (b) => { heap(b, [0, 0, 0], 0.9, [1.15, 0.36, 0.95], 5); [[0, 0, 2.3, 0.36, 0, 0], [0.5, 0.1, 1.5, 0.28, -20, 0], [-0.52, 0.1, 1.7, 0.28, 18, 0], [0.15, 0.45, 1.0, 0.22, -4, 24], [-0.3, 0.42, 0.7, 0.18, 12, 24]].forEach(([x, z, h, r, lean, tip], i) => crystal(b, { at: [x, 0, z], h, r, rot: [tip, i * 27, lean], color: i % 2 ? P.sky : mix(P.sky, P.lagoon, 0.5), glow: 0.3 })); }],
+  ['snow-boulders', 'Snowy rocks', (b) => { const stone = mix(P.slate, P.ocean, 0.2); rockAt(b, 0.9, stone, [0, 0.35, 0], 3); rockAt(b, 0.5, light(stone, 0.12), [1.05, 0.15, 0.3], 7); rockAt(b, 0.42, stone, [-1.0, 0.12, 0.4], 9); heap(b, [0, 0.86, 0], 0.62, [1.05, 0.34, 0.95], 6); heap(b, [1.05, 0.44, 0.28], 0.34, [1, 0.34, 1], 7, { detail: 1 }); }],
+  ['ski-post', 'Trail signs', (b) => { b.box(0.16, 2.5, 0.16, P.cocoa, { bevel: 0.02 }); [[1.95, P.tomato, 1], [1.5, P.butter, -1], [1.05, P.lagoon, 1]].forEach(([y, c, s]) => { const o = [[-0.55, 0], [0.45, 0], [0.75, 0.17], [0.45, 0.34], [-0.55, 0.34]].map(([x, h]) => [x * s, y + h]); const f = o.map(([x, h]) => [x, h, 0.13]), k = o.map(([x, h]) => [x, h, 0.05]); b.poly(s > 0 ? f : [...f].reverse(), c); b.poly(s > 0 ? [...k].reverse() : k, dark(c)); }); heap(b, [0, 2.52, 0], 0.2, [1.1, 0.6, 1.1], 3, { detail: 1 }); heap(b, [0, 0, 0], 0.5, [1.2, 0.5, 1], 4); each((s) => { b.box(0.13, 1.7, 0.05, s > 0 ? P.tomato : P.ocean, { at: [0.52 + s * 0.12, 0.05, -0.06], rot: [-7, 0, -s * 4], bevel: 0 }); }); }],
+];
+
+// ---- 7. Cloud Isles: lilac paving and pink clouds under a deep blue sky ----
+const cloud = (b, list, color, { low = 0.24, high = 0.35, glow = 0.3 } = {}) => list.forEach(([x, y, z, r, sy = 0.8, sz = 1], i) => b.rock(r, (d) => mix(mix(color, P.orchid, low), light(color, high), d[1] * 0.5 + 0.5), { at: [x, y, z], scale: [1, sy, sz], detail: 2, smooth: true, glow, rot: [0, sz === 1 ? i * 37 : 0, 0] }));
+const RAINBOW = [P.tomato, P.tangerine, P.butter, P.leaf, P.ocean, P.orchid];
+// A small island: grass on top at y, rock tapering to a point below.
+const isle = (b, r, y, deep, seed, grass = mix(P.leaf, P.lagoon, 0.22)) => { b.slab(blob(r, seed, { points: 9, rough: 0.09 }), 0.24, light(grass, 0.12), { side: grass, top: 0.95, at: [0, y - 0.24, 0] }); b.lathe([[0, y - deep], [r * 0.34, y - deep * 0.68], [r * 0.72, y - deep * 0.36], [r * 0.92, y - 0.22]], (p) => (p[1] > y - deep * 0.4 ? mix(P.clay, P.orchid, 0.25) : mix(P.cocoa, P.orchid, 0.4)), { sides: 9, smooth: false }); };
+const star = (b, at, r, color, { depth = 0.12, glow = 0.5, rot = [0, 0, 0] } = {}) => { const pts = Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * Math.PI * 2, q = i % 2 ? r * 0.48 : r; return [Math.sin(a) * q, Math.cos(a) * q, 0]; }); const m = make((c) => times(10, (i) => { const [p, q] = [pts[i], pts[(i + 1) % 10]], paint = i % 2 ? color : light(color, 0.25); c.tri([[0, 0, depth], q, p], paint, { glow }); c.tri([[0, 0, -depth], p, q], paint, { glow }); })); b.add(m, { at, rot }); };
+const grump = (b, x, y, z, s) => each((e) => {
+  const disc = (cx, cy, d, rx, ry, n, color, glow = 0) => b.poly(Array.from({ length: n }, (_, i) => { const a = (-i / n) * Math.PI * 2; return [x + cx * s + Math.sin(a) * rx * s, y + cy * s + Math.cos(a) * ry * s, z + d]; }), color, { glow });
+  disc(e * 0.17, 0, 0, 0.09, 0.105, 8, P.white, 0.4); disc(e * 0.15, -0.01, 0.012, 0.048, 0.062, 6, P.ink); b.box(0.21 * s, 0.05 * s, 0.05, P.ink, { at: [x + e * 0.17 * s, y + 0.085 * s, z + 0.02], rot: [0, 0, e * 20], bevel: 0 });
+});
+const bolt = (b, x, y, z, s) => { const o = [[0.06, 0], [-0.14, -0.2], [-0.02, -0.2], [-0.1, -0.42], [0.15, -0.14], [0.03, -0.14], [0.16, 0]].map(([a, c]) => [x + a * s, y + c * s]); for (const [i, j, k] of [[0, 1, 2], [0, 2, 5], [0, 5, 6], [2, 3, 4], [2, 4, 5]]) { const t = [i, j, k].map((q) => [...o[q], z]); b.tri(t, P.butter, { glow: 0.8 }); b.tri([...t].reverse().map(([a, c, d]) => [a, c, d - 0.03]), P.tangerine, { glow: 0.6 }); } };
+const STORM = mix(P.orchid, P.ocean, 0.35);
+const envelope = (b, y, r, colors, { sides = 10, x = 0, z = 0 } = {}) => b.lathe([[r * 0.24, 0], [r * 0.62, r * 0.5], [r * 0.96, r * 1.05], [r, r * 1.42], [r * 0.78, r * 1.95], [r * 0.4, r * 2.22], [0, r * 2.3]], (p) => colors[Math.floor((Math.atan2(p[0], p[2]) / (Math.PI * 2) + 1) * sides + 0.01) % sides % colors.length], { at: [x, y, z], sides, smooth: false });
+const isles = [
+  ['path', 'Sky paving tile', (b) => slabTile(b, mix(P.orchid, P.white, 0.25), mix(P.orchid, P.ink, 0.12), (c) => {
+    surface(c, LILAC, P.butter); times(3, (i) => each((s) => flat(c, s * 0.52 - 0.46, -1.9 + i * 1.3 + (s > 0 ? 0.28 : 0), s * 0.52 + 0.46, -0.72 + i * 1.3 + (s > 0 ? 0.12 : 0), 0.006, (i + (s > 0 ? 1 : 0)) % 2 ? light(LILAC, 0.24) : light(LILAC, 0.42))));
+  })],
+  ['under', 'Gap floor', (b) => under(b, mix(P.ocean, P.sky, 0.45), (c) => { [[-2.1, -0.6, 0.9], [0, 0.7, 1.0], [2.0, -0.4, 0.95]].forEach(([x, z, r], i) => c.poly(blob(r, 151 + i, { points: 8, rough: 0.12 }).map(([a, d]) => [x + a, -0.595, z + d]), PUFF, { glow: 0.2 })); })],
+  ['side', 'Sea of clouds', (b) => bank(b, {
+    seed: 64, shelfY: -2.2, bumps: 0.9, rise: (k) => 0.3 + 5.2 * k, shelf: (i, v) => [mix(P.sky, P.ocean, 0.12), mix(P.sky, PUFF, 0.35), mix(P.sky, PUFF, 0.65)][i], rows: (y, v) => mix(mix(PUFF, P.orchid, 0.16 + v * 0.1), light(PUFF, 0.45), Math.min(1, y * 0.2)),
+    edge: (c) => { const r = rnd2(23); times(7, (i) => cloud(c, [[r(3.7, 3.95), -0.62, -5.2 + i * 1.72, r(0.42, 0.6), 0.62]], i % 2 ? PUFF : light(PUFF, 0.35))); },
+  })],
+  ['low', 'Grumpy storm cloud', (b) => { cloud(b, [[-0.6, 0.27, 0, 0.36, 0.78], [0, 0.36, 0, 0.45, 0.82], [0.6, 0.27, 0, 0.36, 0.78]], STORM, { low: 0.1, high: 0.3, glow: 0.12 }); grump(b, 0, 0.42, 0.445, 1.25); each((s) => bolt(b, s * 0.64, 0.44, 0.38, 0.95)); }],
+  ['high', 'Rainbow curtain', (b) => {
+    each((s) => { pole(b, s * 1.0, 2.7, 0.07, P.butter); cloud(b, [[s * 1.0, 0.08, 0, 0.25, 0.7]], PUFF); }); b.loft([{ p: [-1.02, 2.62, 0], r: 0.06 }, { p: [1.02, 2.62, 0], r: 0.06 }], P.butter, { sides: 6, round: 1, up: [0, 1, 0] });
+    times(6, (i) => sheet(b, -0.93 + i * 0.31, -0.93 + i * 0.31 + 0.3, 2.6, i % 2 ? 1.08 : 1.2, i % 2 ? 0.03 : 0, RAINBOW[i], { sag: 0.05 })); each((s) => star(b, [s * 1.0, 2.86, 0], 0.24, P.butter));
+  }],
+  ['tall', 'Landed balloon', (b) => {
+    crate(b, [0, 0.03, 0], 0.7); b.torus(0.4, 0.07, P.cocoa, { at: [0, 0.74, 0], sides: 10, tube: 4 }); each((s) => each((q) => b.loft([{ p: [s * 0.3, 0.72, q * 0.3], r: 0.022 }, { p: [s * 0.2, 1.28, q * 0.2], r: 0.022 }], P.cocoa, { sides: 4, round: 1 })));
+    envelope(b, 1.2, 0.86, [P.tomato, P.cream]); each((s) => b.ball(0.13, P.butter, { at: [s * 0.44, 0.42, 0.3], scale: [1, 1.4, 1], sides: 7, bands: 4 })); star(b, [0, 2.45, 0.86], 0.3, P.butter, { depth: 0.07 });
+  }],
+  ['wide-low', 'Storm front', (b) => { times(6, (i) => cloud(b, [[-2.68 + i * 1.072, i % 2 ? 0.3 : 0.36, 0, i % 2 ? 0.6 : 0.66, i % 2 ? 0.58 : 0.64, 0.74]], STORM, { low: 0.1, high: 0.3, glow: 0.12 })); [-2.68, -0.536, 1.608].forEach((x) => grump(b, x, 0.42, 0.485, 1.15)); [-1.608, 0.536, 2.68].forEach((x) => bolt(b, x, 0.5, 0.47, 1.1)); }],
+  ['wide-high', 'Great rainbow curtain', (b) => {
+    each((s) => { pole(b, s * 3.18, 3.0, 0.12, P.butter, { sides: 7 }); cloud(b, [[s * 3.18, 0.1, 0, 0.42, 0.7], [s * 3.12, 2.95, 0, 0.5, 0.75]], PUFF); }); b.loft([{ p: [-3.15, 2.72, 0], r: 0.08 }, { p: [3.15, 2.72, 0], r: 0.08 }], P.butter, { sides: 6, round: 1, up: [0, 1, 0] });
+    times(12, (i) => sheet(b, -2.95 + i * 0.492, -2.95 + i * 0.492 + 0.48, 2.7, i % 2 ? 1.08 : 1.22, i % 2 ? 0.03 : 0, RAINBOW[i % 6], { sag: 0.06 })); [-1.5, 0, 1.5].forEach((x, i) => star(b, [x, 2.92 + (i === 1 ? 0.12 : 0), 0.05], i === 1 ? 0.4 : 0.28, P.butter));
+  }],
+  ['sky-tree', 'Floating orchard', (b) => { isle(b, 1.7, 1.9, 1.75, 3); b.loft([{ p: [0, 1.85, 0], r: 0.24 }, { p: [0.12, 2.8, 0], r: 0.16 }, { p: [0, 3.6, 0], r: 0.13 }], P.cocoa, { sides: 6, round: 1 }); [[0, 4.2, 0, 1.15, P.hibiscus], [0.95, 3.75, 0.3, 0.72, light(P.hibiscus, 0.35)], [-0.92, 3.8, 0.2, 0.78, P.orchid]].forEach(([x, y, z, r, c], i) => b.rock(r, shaded(c, 0.08, 0.25), { at: [x, y, z], scale: [1, 0.76, 1], bump: lump(i + 50) })); rockAt(b, 0.28, P.stone, [1.0, 1.95, 0.7], 4, [1, 0.8, 1], 1); }],
+  ['sky-falls', 'Island waterfall', (b) => { isle(b, 1.9, 2.6, 2.1, 6); b.poly(blob(0.75, 8, { points: 8, rough: 0.12 }).map(([x, z]) => [x, 2.63, z + 0.6]), P.sky, { glow: 0.2 }); b.loft([{ p: [0, 2.56, 1.35], r: [0.42, 0.07] }, { p: [0, 2.4, 1.86], r: [0.42, 0.07] }, { p: [0, 1.6, 2.0], r: [0.38, 0.06] }, { p: [0, 0.1, 2.05], r: [0.32, 0.05] }], (t, u) => (u > 0.42 && u < 0.58 ? P.white : P.sky), { sides: 12, up: [0, 0, 1], round: 1, glow: 0.3 }); cloud(b, [[0, 0.12, 2.0, 0.5, 0.6]], light(PUFF, 0.4)); [[-0.95, -0.3], [0.95, -0.45]].forEach(([x, z], i) => { b.cylinder(0.1, 0.4, P.cocoa, { at: [x, 2.6, z], sides: 5 }).lathe([[0, 0], [0.62, 0], [0, 1.6]], i ? P.jungle : P.leaf, { at: [x, 2.95, z], sides: 7, smooth: false }); }); }],
+  ['sky-mill', 'Island windmill', (b) => { isle(b, 1.5, 1.5, 1.4, 9); b.lathe([[0.62, 1.45], [0.42, 3.1]], P.cream, { sides: 8, smooth: false }).lathe([[0, 3.05], [0.58, 3.08], [0, 3.8]], P.tomato, { sides: 8, smooth: false }).box(0.36, 0.7, 0.1, P.lagoon, { at: [0, 1.5, 0.57], bevel: 0 }); times(4, (i) => { const w = make((c) => c.box(0.07, 1.25, 0.05, P.cocoa, { bevel: 0 }).box(0.32, 0.95, 0.03, RAINBOW[[0, 2, 4, 5][i]], { at: [0.19, 0.26, 0], bevel: 0 })); b.add(w, { at: [0, 2.9, 0.62], rot: [0, 0, 20 + i * 90] }); }); b.ball(0.12, P.butter, { at: [0, 2.9, 0.68], sides: 7, bands: 4 }); }],
+  ['balloons', 'Hot-air balloons', (b) => { [[0, 2.2, 0, 1.0, [P.lagoon, P.cream]], [1.7, 1.2, 0.5, 0.66, [P.butter, P.hibiscus]]].forEach(([x, y, z, r, c]) => { envelope(b, y, r, c, { x, z }); b.box(r * 0.44, r * 0.36, r * 0.44, P.clay, { at: [x, y - r * 0.82, z], bevel: 0 }); each((s) => b.loft([{ p: [x + s * r * 0.18, y - r * 0.5, z], r: 0.02 }, { p: [x + s * r * 0.2, y + 0.04, z], r: 0.02 }], P.cocoa, { sides: 4, round: 1 })); }); }],
+  ['cloud-heap', 'Cloud heap', (b) => cloud(b, [[0, 0.7, 0, 1.1, 0.8], [1.15, 0.4, 0.2, 0.75, 0.78], [-1.1, 0.42, 0.15, 0.8, 0.75], [0.35, 0.3, 0.75, 0.6, 0.7]], light(PUFF, 0.15))],
+  ['star-lamp', 'Star lamp', (b) => { cloud(b, [[0, 0.12, 0, 0.5, 0.6], [0.4, 0.05, 0.2, 0.34, 0.6]], PUFF); b.loft([{ p: [0, 0.1, 0], r: 0.09 }, { p: [0, 1.7, 0], r: 0.065 }, { p: [0.12, 2.15, 0], r: 0.05 }, { p: [0.5, 2.3, 0], r: 0.045 }], P.orchid, { sides: 6, round: 1 }); b.box(0.025, 0.24, 0.025, P.butter, { at: [0.5, 2.06, 0], bevel: 0 }); star(b, [0.5, 1.78, 0], 0.36, P.butter, { depth: 0.15, glow: 0.85 }); }],
+];
+
 // ---- pieces every zone shares ----
 const arrow = (c, y, z, s, color) => { c.poly([[-0.55 * s, y(z), z], [0, y(z - 0.5 * s), z - 0.5 * s], [0, y(z - 0.2 * s), z - 0.2 * s], [-0.55 * s, y(z + 0.3 * s), z + 0.3 * s]].reverse(), color); c.poly([[0.55 * s, y(z), z], [0, y(z - 0.5 * s), z - 0.5 * s], [0, y(z - 0.2 * s), z - 0.2 * s], [0.55 * s, y(z + 0.3 * s), z + 0.3 * s]], color); };
 const track = [
@@ -431,6 +528,19 @@ const track = [
     const up = (z) => y(z) + 0.012; arrow(b, up, 1.15, 1.25, P.tomato); arrow(b, up, 0.05, 1.25, P.tomato); arrow(b, up, -1.05, 1.25, P.tomato);
   }],
   ['boulder', 'Rolling boulder', 420, (b) => { b.rock(0.93, (d) => mix(P.stone, P.slate, 0.1 + 0.55 * noise(d.map((v) => v * 2.4 + 5), 4)), { detail: 3, bump: lump(12, 0.2) }); [[0, 0], [1, 2.1], [-0.6, 4.2], [0.5, 3.3]].forEach(([e, a], i) => { const n = [Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)]; b.ball(1, i % 2 ? MOSS : dark(P.slate, 0.12), { at: n.map((v) => v * 0.915), scale: [0.3, 0.26, 0.07], rot: [(-e * 180) / Math.PI, (a * 180) / Math.PI, 0], sides: 7, bands: 3 }); }); }, 'none'],
+  // Seen head-on and the same on both sides, so it looks right sliding either way.
+  ['penguin', 'Sledging penguin', 1000, (b) => {
+    each((z) => b.loft([{ p: [-0.8, 0.42, z * 0.36], r: 0.045 }, { p: [-0.72, 0.12, z * 0.36], r: 0.045 }, { p: [-0.5, 0.05, z * 0.36], r: 0.045 }, { p: [0.5, 0.05, z * 0.36], r: 0.045 }, { p: [0.72, 0.12, z * 0.36], r: 0.045 }, { p: [0.8, 0.42, z * 0.36], r: 0.045 }], P.butter, { sides: 5, round: 1, up: [0, 0, 1] })); times(3, (i) => b.box(1.44, 0.1, 0.27, i === 1 ? P.cream : P.tomato, { at: [0, 0.24, -0.3 + i * 0.3], bevel: 0 }));
+    heap(b, [0, 0.62, 0], 0.68, [1.05, 0.68, 0.8], 4); heap(b, [0, 1.12, -0.05], 0.52, [1.05, 0.72, 0.85], 7);
+    const coat = mix(P.ink, P.ocean, 0.25);
+    // Lying on its belly with its head up, looking at you.
+    b.ball(1, coat, { at: [0, 1.72, -0.2], scale: [0.52, 0.42, 0.68], sides: 13, bands: 8 }).ball(1, P.white, { at: [0, 1.63, -0.02], scale: [0.43, 0.34, 0.62], sides: 12, bands: 7 }); b.ball(0.44, coat, { at: [0, 2.13, 0.3], sides: 13, bands: 8 }); each((s) => { b.ball(1, P.white, { at: [s * 0.13, 2.1, 0.46], scale: [0.2, 0.24, 0.3], sides: 10, bands: 6 }).ball(0.062, P.ink, { at: [s * 0.16, 2.19, 0.745], scale: [1, 1.25, 0.6], sides: 8, bands: 4 }).ball(0.021, P.white, { at: [s * 0.16 + 0.02, 2.215, 0.775], sides: 5, bands: 3, glow: 0.6 }); b.ball(1, coat, { at: [s * 0.62, 1.86, 0.02], scale: [0.26, 0.07, 0.19], rot: [0, 0, s * 28], sides: 8, bands: 4 }).ball(1, P.tangerine, { at: [s * 0.24, 1.72, -0.86], scale: [0.14, 0.05, 0.18], rot: [-30, 0, 0], sides: 7, bands: 3 }); });
+    b.cone(0.105, 0.26, P.tangerine, { at: [0, 2.05, 0.7], rot: [90, 0, 0], sides: 7 }); b.lathe([[0.455, 2.27], [0.44, 2.38], [0.3, 2.56], [0, 2.64]], P.tomato, { at: [0, 0, 0.28], sides: 12 }).torus(0.42, 0.065, P.cream, { at: [0, 2.31, 0.28], sides: 12, tube: 4 }).ball(0.11, P.cream, { at: [0, 2.7, 0.28], sides: 8, bands: 4 });
+  }],
+  ['bounce', 'Bounce cloud', 640, (b) => {
+    times(10, (i) => { const a = (i / 10) * Math.PI * 2; b.rock(0.24, (d) => mix(PUFF, P.white, d[1] * 0.5 + 0.5), { at: [Math.sin(a) * 0.77, 0.12, Math.cos(a) * 0.77], scale: [1, 0.72, 1], detail: 1, smooth: true, glow: 0.15 }); });
+    b.lathe([[0.78, 0.2], [0.72, 0.28]], P.butter, { sides: 18, glow: 0.3 }).lathe([[0.72, 0.28], [0.42, 0.335], [0, 0.35]], P.hibiscus, { sides: 18, round: true, glow: 0.15 }); const up = (z) => 0.366 - z * z * 0.09; arrow(b, up, 0.36, 0.78, P.white); arrow(b, up, -0.08, 0.78, P.white); arrow(b, up, -0.44, 0.5, P.butter);
+  }],
   ['finish-arch', 'Finish arch', 1100, (b) => {
     each((s) => { b.loft([{ p: [s * 3.45, 0, 0], r: 0.36 }, { p: [s * 3.4, 1.8, 0], r: 0.25 }, { p: [s * 3.25, 3.6, 0], r: 0.24 }], (t) => (Math.floor(t * 6) % 2 ? P.cream : P.tomato), { sides: 9, round: 1 }); toadstool(b, { at: [s * 3.95, 0, 0.4], h: 0.5, r: 0.36, sides: 9, dots: null, cap: P.butter }); bloom(b, { at: [s * 3.25, 3.75, 0.3], r: 0.5, rot: [70, 0, 0], petals: 6 }); });
     times(12, (i) => { const u = i / 11 - 0.5, y = 3.55 - u * u * 1.2, w = 0.53; times(2, (r) => b.box(w, 0.42, 0.14, (i + r) % 2 ? P.ink : P.white, { at: [u * 5.9, y + r * 0.41, 0], rot: [0, 0, -u * 11], bevel: 0 })); });
@@ -452,6 +562,19 @@ const pickups = [
   ['stampede', 'Stampede horn', 420, (b) => { b.loft([{ p: [0.36, 0.3, 0], r: 0.03 }, { p: [0.35, 0.14, 0], r: 0.055 }, { p: [0.28, -0.01, 0], r: 0.08 }, { p: [0.17, -0.11, 0], r: 0.105 }, { p: [0.03, -0.14, 0], r: 0.13 }, { p: [-0.12, -0.09, 0], r: 0.155 }, { p: [-0.2, -0.03, 0], r: 0.17 }], (t) => ((t > 0.33 && t < 0.5) || t > 0.84 ? P.tomato : P.cream), { sides: 10, up: [0, 0, 1], round: 1, glow: 0.2 }); b.lathe([[0.15, 0], [0.25, 0.16], [0.27, 0.18], [0.2, 0.17], [0, 0.03]], (p) => (Math.hypot(p[0], p[2]) < 0.16 ? P.cocoa : P.butter), { at: [-0.19, -0.04, 0], rot: [0, 0, 48], sides: 14, glow: 0.2 }); times(3, (i) => b.box(0.05, 0.16, 0.05, P.tangerine, { at: [-0.42 + i * 0.15 - (i === 1 ? 0.04 : 0), 0.24 + (i ? 0.03 : -0.06), 0], rot: [0, 0, 62 - i * 28], bevel: 0, glow: 0.7 })); }],
 ].map(([id, name, limit, build]) => ({ id, name, group: 'pickups', limit, build, shade: 'air', reach: 0.25 }));
 
+// ---- hats ----
+// The brim's middle is at the origin and the front faces +z. HAT_SEATS in runners.mjs puts them on each animal.
+const hats = [
+  ['party', 'Party hat', (b) => { times(5, (i) => { const r = (t) => 0.15 * (1 - t / 5.3); b.lathe([[r(i), i * 0.075], [r(i + 1), (i + 1) * 0.075]], [P.hibiscus, P.butter, P.lagoon][i % 3], { sides: 12 }); }); b.rock(0.055, P.butter, { at: [0, 0.4, 0], detail: 1, glow: 0.3 }); }],
+  ['straw', 'Straw hat', (b) => { b.lathe([[0, -0.012], [0.25, -0.022], [0.25, 0], [0.14, 0.02]], P.sand, { sides: 14, smooth: false }).lathe([[0.146, 0.012], [0.142, 0.06]], P.tomato, { sides: 14 }).lathe([[0.14, 0.06], [0.125, 0.12], [0.075, 0.15], [0, 0.155]], light(P.sand, 0.18), { sides: 14, round: true }); bloom(b, { at: [0.1, 0.045, 0.115], r: 0.06, rot: [80, 38, 0], petals: 4 }); }],
+  ['bobble', 'Bobble hat', (b) => { b.lathe([[0.17, 0.05], [0.16, 0.11]], P.lagoon, { sides: 13 }).lathe([[0.16, 0.11], [0.132, 0.165]], P.cream, { sides: 13 }).lathe([[0.132, 0.165], [0.075, 0.215], [0, 0.23]], P.lagoon, { sides: 13, round: true }).torus(0.158, 0.036, P.tomato, { at: [0, 0.03, 0], sides: 13, tube: 5 }); b.rock(0.068, P.cream, { at: [0, 0.265, 0], detail: 1 }); }],
+  ['cowboy', 'Cowboy hat', (b) => { const n = 16, felt = P.clay, at = (a, r) => { const x = Math.sin(a) * r * 1.08, z = Math.cos(a) * r; return [x, 0.075 * Math.pow(Math.abs(Math.sin(a)), 2) * (r > 0.2 ? 1 : 0), z]; }; times(n, (i) => { const [a, c] = [(i / n) * Math.PI * 2, ((i + 1) / n) * Math.PI * 2], q = [at(a, 0.12), at(a, 0.25), at(c, 0.25), at(c, 0.12)]; b.poly(q, felt); const u = q.map(([x, y, z]) => [x, y - 0.014, z]); b.poly([...u].reverse(), dark(felt)); b.poly([q[1], u[1], u[2], q[2]], dark(felt, 0.1)); }); b.lathe([[0.135, 0], [0.13, 0.045]], P.butter, { sides: 12, scale: [1, 1, 1.12] }).lathe([[0.128, 0.045], [0.112, 0.15], [0.085, 0.175], [0, 0.152]], felt, { sides: 12, scale: [0.92, 1, 1.14] }); star(b, [0, 0.085, 0.142], 0.035, P.butter, { depth: 0.012 }); }],
+  ['pirate', 'Pirate hat', (b) => { const coat = mix(P.ink, P.ocean, 0.12); b.ball(0.155, coat, { from: 0, sides: 12, bands: 3 }).lathe([[0, 0], [0.155, 0]], coat, { sides: 12, rot: [180, 0, 0] }); const top = [[-0.27, 0.045], [-0.19, 0.12], [-0.09, 0.2], [0, 0.235], [0.09, 0.2], [0.19, 0.12], [0.27, 0.045]]; for (const s of [1, -1]) { const z = (x, y) => s * (0.15 - Math.abs(x) * 0.36 + y * 0.16); times(6, (i) => { const [[x0, y0], [x1, y1]] = [top[i], top[i + 1]]; const q = [[x0, -0.01, z(x0, 0)], [x1, -0.01, z(x1, 0)], [x1, y1, z(x1, y1)], [x0, y0, z(x0, y0)]], rim = [[x0, y0, z(x0, y0)], [x1, y1, z(x1, y1)], [x1 * 1.03, y1 + 0.022, z(x1, y1)], [x0 * 1.03, y0 + 0.022, z(x0, y0)]]; for (const [f, c] of [[q, coat], [rim, P.butter]]) { b.poly(s > 0 ? f : [...f].reverse(), c); b.poly((s > 0 ? [...f].reverse() : f).map(([x, y, d]) => [x, y, d - s * 0.014]), dark(c, 0.2)); } }); } paw(b, [0, 0.105, 0.178], 0.13, P.cream); }],
+  ['wizard', 'Wizard hat', (b) => { const c = mix(P.orchid, P.ocean, 0.45); b.lathe([[0, -0.012], [0.235, -0.02], [0.235, 0], [0.14, 0.015]], c, { sides: 13, smooth: false }).lathe([[0.142, 0.01], [0.13, 0.055]], P.butter, { sides: 12 }); b.loft([{ p: [0, 0.05, 0], r: 0.13 }, { p: [0, 0.2, -0.01], r: 0.085 }, { p: [0.02, 0.32, -0.035], r: 0.05 }, { p: [0.065, 0.4, -0.06], r: 0.018 }], c, { sides: 10, round: 1 }); star(b, [0, 0.13, 0.112], 0.042, P.butter, { depth: 0.014, rot: [-18, 0, 0] }); star(b, [0.03, 0.17, -0.112], 0.045, P.butter, { depth: 0.014, rot: [18, 0, 0] }); }],
+  ['viking', 'Viking helmet', (b) => { b.lathe([[0.16, 0.03], [0.15, 0.1], [0.1, 0.165], [0, 0.19]], P.slate, { sides: 12, round: true }).lathe([[0.17, -0.01], [0.172, 0.045], [0.15, 0.05]], P.butter, { sides: 12, smooth: false }).loft([[0.03, 0.166], [0.115, 0.146], [0.178, 0.09], [0.2, 0], [0.178, -0.09], [0.115, -0.146], [0.03, -0.166]].map(([y, z]) => ({ p: [0, y, z], r: [0.024, 0.008] })), P.butter, { sides: 4, up: [1, 0, 0] }); each((s) => { b.loft([{ p: [s * 0.13, 0.09, 0], r: 0.042 }, { p: [s * 0.215, 0.13, 0], r: 0.036 }, { p: [s * 0.235, 0.225, 0], r: 0.012 }], P.cream, { sides: 7, round: 1, up: [0, 0, 1] }); }); }],
+  ['crown', 'Crown', (b) => { const n = 12, g = mix(P.butter, P.tangerine, 0.12), R = 0.15; times(n, (i) => { const [a, c] = [(i / n) * Math.PI * 2, ((i + 1) / n) * Math.PI * 2], P0 = (t, y) => [Math.sin(t) * (R + y * 0.16), y, Math.cos(t) * (R + y * 0.16)], [h0, h1] = i % 2 ? [0.19, 0.09] : [0.09, 0.19], q = [P0(a, 0), P0(c, 0), P0(c, h1), P0(a, h0)]; b.poly(q, i % 2 ? g : light(g, 0.15), { glow: 0.15 }); b.poly([...q].reverse().map(([x, y, z]) => [x * 0.93, y, z * 0.93]), dark(g, 0.2)); if (i % 2) b.rock(0.022, P.tomato, { at: P0(a, 0.2), detail: 1, glow: 0.3 }); }); b.torus(0.153, 0.018, g, { at: [0, 0.012, 0], sides: 12, tube: 3 }); b.ball(0.032, P.lagoon, { at: [0, 0.055, 0.157], scale: [1, 1, 0.5], sides: 6, bands: 3, glow: 0.4 }); }],
+].map(([id, name, build]) => ({ id, name, group: 'hats', limit: 250, build, shade: 'air', reach: 0.08 }));
+
 export const KINDS = { low: 'low', high: 'high', tall: 'tall', 'wide-low': 'low', 'wide-high': 'high' };
 // Fair hit boxes: a little smaller than the art, so a near miss is a miss.
 const BOXES = { low: [-0.85, 0, -0.25, 0.85, 0.62, 0.25], high: [-1, 1.05, -0.12, 1, 2.6, 0.12], tall: [-0.75, 0, -0.45, 0.75, 2.6, 0.45], 'wide-low': [-3.3, 0, -0.25, 3.3, 0.66, 0.25], 'wide-high': [-3.3, 1.05, -0.12, 3.3, 2.6, 0.12] };
@@ -462,6 +585,6 @@ const zone = (id, list) => list.map(([part, name, build]) => {
   if (['path', 'under', 'side'].includes(part)) return { id: `${part}-${id}`, name, group: 'ground', zone: id, limit: LIMIT[part], build, shade: part === 'side' ? 'ground' : 'none' };
   return { id: part, name, group: 'scenery', zone: id, limit: LIMIT.scenery, build };
 });
-export const MODELS = [...zone('jungle', jungle), ...zone('river', river), ...zone('ruins', ruins), ...zone('canyon', canyon), ...zone('caves', caves), ...track, ...pickups];
+export const MODELS = [...zone('jungle', jungle), ...zone('river', river), ...zone('ruins', ruins), ...zone('canyon', canyon), ...zone('caves', caves), ...zone('peaks', peaks), ...zone('isles', isles), ...track, ...pickups, ...hats];
 
 export const buildModel = (def) => fitted(def.limit, () => make(def.build));

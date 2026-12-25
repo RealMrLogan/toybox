@@ -5,7 +5,7 @@ import { availableParallelism } from 'node:os';
 import { basename } from 'node:path';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { MODELS, ZONES, buildModel } from './models.mjs';
-import { RUNNERS, PIVOTS, PARENTS, CLIPS } from './runners.mjs';
+import { RUNNERS, PIVOTS, PARENTS, CLIPS, HAT_SEATS } from './runners.mjs';
 import { fitted, unit } from './builder.mjs';
 
 const RAYS = 40;
@@ -190,6 +190,6 @@ if (!isMainThread) {
       .on('message', ([i, entry]) => { models[i] = entry; }).on('error', fail).on('exit', done);
   })));
   const rows = (list) => `[\n${list.map((m) => '  ' + JSON.stringify(m)).join(',\n')}\n]`;
-  if (!only.length) writeFileSync(root + 'test/resources/manifest.json', `{\n"zones": ${rows(ZONES)},\n"models": ${rows(models)}\n}\n`);
+  if (!only.length) writeFileSync(root + 'test/resources/manifest.json', `{\n"zones": ${rows(ZONES)},\n"models": ${rows(models)},\n"seats": ${JSON.stringify(HAT_SEATS)}\n}\n`);
   console.log(`${models.length} models, ${models.reduce((s, m) => s + m.triangles, 0)} triangles`);
 }
