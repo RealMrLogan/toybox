@@ -4,6 +4,10 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import io.github.realmrlogan.jawbreaker.garage.Coat
+import io.github.realmrlogan.jawbreaker.garage.Hat
+import io.github.realmrlogan.jawbreaker.garage.Look
+import io.github.realmrlogan.jawbreaker.garage.Teeth
+import io.github.realmrlogan.jawbreaker.garage.Wheels
 import io.github.realmrlogan.jawbreaker.garage.Part
 import io.github.realmrlogan.jawbreaker.run.AXLE_Y
 import io.github.realmrlogan.jawbreaker.run.Kind
@@ -224,8 +228,14 @@ private fun shapeOf(kind: Kind) = when (kind) {
 private const val FULL_LOOK = 5
 
 /** Draws one kind of machine. [levels] makes the player's upgrades visible. Reuse one instance per kind. */
-class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Part, Int> = emptyMap(), coat: Coat = Coat.YELLOW, /** See [Sprite]. */ scale: Float = 0f) {
+class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Part, Int> = emptyMap(), wearing: Look = Look(), /** See [Sprite]. */ scale: Float = 0f,
+    /** Covered in gold, for the hauler that everyone is after. */
+    gilded: Boolean = false,
+) {
     private val shape = shapeOf(kind)
+    // Only the player dresses up.
+    private val look = if (kind.isPlayers) wearing else Look()
+    private val wear = WearArt()
     val length = spec.jawX - spec.tailX
     private val jawLevel = minOf(levels[Part.JAW] ?: 0, FULL_LOOK + 2)
     private val armourLevel = minOf(levels[Part.ARMOUR] ?: 0, FULL_LOOK)
@@ -235,8 +245,8 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
         FloatArray(2 * (2 + minOf(levels[Part.ENGINE] ?: 0, FULL_LOOK) / 2)) { if (it % 2 == 0) first + 0.05f - 0.2f * (it / 2) else shape.stacks[1] }
     }
 
-    private val light = if (kind.isPlayers) coat.light else shape.light
-    private val dark = if (kind.isPlayers) coat.dark else shape.dark
+    private val light = if (gilded) Coat.GOLD.light else if (kind.isPlayers) look.coat.light else shape.light
+    private val dark = if (gilded) Coat.GOLD.dark else if (kind.isPlayers) look.coat.dark else shape.dark
     private val chassis = Plate(shape.chassis, light, dark)
     private val cab = Plate(shape.cab, mix(light, Metal.STEEL_LIGHT, 0.12f), dark)
     private val upper = Plate(shape.upper, light, dark)
@@ -246,7 +256,7 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
         Plate(floatArrayOf(x, -0.24f, x + 0.55f, -0.24f, x + 0.5f, 0.28f, x + 0.06f, 0.28f), if (brass) 0xFFE0A94A.toInt() else Metal.STEEL, if (brass) 0xFF6B4313.toInt() else Metal.GUN, rivetGap = 0.2f)
     }
     private val bin = if (kind != Kind.HAULER) null else
-        Plate(floatArrayOf(-2.8f, -1.35f, -0.05f, -1.35f, -0.15f, -0.2f, -2.65f, -0.2f), Metal.RUST, Metal.RUST_DARK)
+        Plate(floatArrayOf(-2.8f, -1.35f, -0.05f, -1.35f, -0.15f, -0.2f, -2.65f, -0.2f), if (gilded) Coat.GOLD.light else Metal.RUST, if (gilded) Coat.GOLD.dark else Metal.RUST_DARK)
     private val stripes = if (kind != Kind.RAM) null else Path().apply {
         for (i in 0 until 4) {
             val x = -1.75f + i * 0.62f
@@ -261,7 +271,7 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
         for (i in 0 until if (kind == Kind.MAMMOTH) maxOf(3, spikeLevel) else spikeLevel) { val x = from + i * 0.25f; val y = shape.chassis[1] + 0.06f; moveTo(x - 0.14f, y); lineTo(x - 0.1f, y - 0.42f); lineTo(x + 0.13f, y); close() }
     }
     private val padded = (levels[Part.PADDING] ?: 0) > 0
-    private val toothSize = 0.2f + 0.022f * jawLevel + if (kind == Kind.RAM) 0.06f else 0f
+    private val toothSize = 0.2f + 0.022f * jawLevel + (if (kind == Kind.RAM) 0.06f else 0f) + look.teeth.longer
     private val lowerTeeth = teeth(shape.teethFrom, shape.teethTo, shape.lip, -toothSize)
     private val upperTeeth = teeth(shape.teethFrom - shape.hingeX + 0.08f, shape.teethTo - shape.hingeX, shape.lip - shape.hingeY - 0.16f, toothSize)
     private val mouth = Path()
@@ -274,7 +284,7 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
     private val iron = solid(Metal.IRON)
     private val gun = solid(Metal.GUN)
     private val steel = solid(Metal.STEEL)
-    private val tooth = solid(if (jawLevel >= 3) 0xFFFFF3D0.toInt() else Metal.STEEL_LIGHT)
+    private val tooth = solid(if (look.teeth != Teeth.STEEL) look.teeth.color else if (jawLevel >= 3) 0xFFFFF3D0.toInt() else Metal.STEEL_LIGHT)
     private val hot = solid(Metal.HOT)
     private val eye = solid(shape.eye)
     private val stripe = solid(Metal.HOT)
@@ -289,7 +299,7 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
         val w = (to - from) / shape.teeth
         for (i in 0 until shape.teeth) {
             val x = from + i * w
-            moveTo(x, y); lineTo(x + w * 0.62f, y + tall); lineTo(x + w * 0.95f, y); close()
+            moveTo(x, y); lineTo(x + w * (0.62f - look.teeth.bent * 0.6f), y + tall); lineTo(x + w * 0.95f, y); close()
         }
     }
 
@@ -298,10 +308,12 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
         c.save()
         c.translate(m.x, m.y)
         c.rotate(m.angle * 180 / PI.toFloat())
+        val size = m.spec.size
+        c.scale(size, size)
         val jaw = (m.jawOpen * (1 - m.snap)).coerceIn(0f, 1f)
         if (kind == Kind.ZAPPER) { if (m.firing) volt.draw(c, -1.05f, -1.9f, 5.5f, -0.4f, time, 0.6f) else if (m.lighting) for (k in 0..2) volt.draw(c, -1.05f, -1.75f, -1.05f + (k - 1) * 0.9f, -2.5f + abs(k - 1) * 0.5f, time + k, 0.2f) }
         else if (m.firing) blaze(c, time) else if (m.lighting) { flash.alpha = 255; c.drawCircle(1.95f, -0.75f, 0.14f + 0.07f * sin(time * 40), flash) }
-        draw(c, jaw, m.wheelTurn, m.squash[0], m.squash[1], m.armour / m.spec.armour, m.hurt, time, gas, boosting)
+        draw(c, jaw, m.wheelTurn, m.squash[0] / size, m.squash[1] / size, m.armour / m.spec.armour, m.hurt, time, gas, boosting)
         if (m.chill > 0f) { // frost, until it thaws
             frost.alpha = (150 * minOf(1f, m.chill)).toInt()
             c.drawPath(chassisShape, frost); c.drawPath(cabShape, frost)
@@ -514,17 +526,7 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
     private val tread = line(Metal.SOOT, 1f); private val belly = line(Metal.GUN, 0.7f)
     private val sprocket = cog(0.31f, 8, 0.07f)
 
-    private val fire = Path()
-    private fun flame(c: Canvas, time: Float) {
-        val long = 1.5f + 0.35f * sin(time * 60) + 0.12f * boostLevel
-        for (k in 0..1) {
-            val s = 1f - 0.45f * k
-            fire.rewind()
-            fire.moveTo(-1.9f, -0.2f * s); fire.lineTo(-1.9f - long * s, 0.03f * sin(time * 90)); fire.lineTo(-1.9f, 0.2f * s); fire.close()
-            hot.alpha = 255
-            c.drawPath(fire, if (k == 0) hot else flash.apply { alpha = 255 })
-        }
-    }
+    private fun flame(c: Canvas, time: Float) = wear.flame(c, look.flame, 1.5f + 0.35f * sin(time * 60) + 0.12f * boostLevel, time)
 
     private fun wheel(c: Canvas, x: Float, y: Float, deg: Float) {
         c.save()
@@ -552,7 +554,7 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
             b.draw(c)
         }
     }
-    private val body = Sprite(shape.chassis[0] - 1f, -2.1f, shape.lower.max() + 0.2f, 0.7f, scale) { c ->
+    private val body = Sprite(shape.chassis[0] - 1f, -2.6f, shape.lower.max() + 0.2f, 0.7f, scale) { c ->
         when (kind) {
             Kind.MAGNET -> horseshoe(c)
             Kind.TORCH -> burner(c)
@@ -564,6 +566,11 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
         lower.draw(c)
         cab.draw(c)
         c.drawPath(window, soot)
+        if (look.hat != Hat.NONE) { // in the middle of the roof
+            val roof = shape.cab.filterIndexed { i, _ -> i % 2 == 1 }.min()
+            val along = (0 until shape.cab.size / 2).filter { shape.cab[2 * it + 1] < roof + 0.12f }.map { shape.cab[2 * it] }
+            c.save(); c.translate(along.average().toFloat(), roof + 0.04f); wear.hat(c, look.hat); c.restore()
+        }
     }
     private val topJaw = Sprite(-0.4f, -0.9f, shape.upper.max() + 0.3f, 1f, scale) { c ->
         c.drawPath(upperTeeth, tooth); c.drawPath(upperTeeth, outline)
@@ -575,11 +582,13 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
         if (spikeLevel > 0 || kind == Kind.MAMMOTH) { c.drawPath(spikes, tooth); c.drawPath(spikes, outline) }
         if (padded) { c.drawRoundRect(shape.chassis[0] - 0.14f, 0.1f, shape.chassis[0] + 0.12f, 0.5f, 0.1f, 0.1f, soot); c.drawRoundRect(shape.hingeX + 0.1f, 0.2f, shape.hingeX + 0.75f, 0.46f, 0.12f, 0.12f, soot); c.drawRoundRect(shape.hingeX + 0.16f, 0.25f, shape.hingeX + 0.69f, 0.34f, 0.05f, 0.05f, gun) }
         for (p in armour) p.draw(c)
+        wear.mark(c, look.mark, polygon(*shape.chassis), shape.chassis.filterIndexed { i, _ -> i % 2 == 0 }.min(), shape.chassis.filterIndexed { i, _ -> i % 2 == 1 }.min(), shape.chassis.filterIndexed { i, _ -> i % 2 == 0 }.max(), shape.chassis.filterIndexed { i, _ -> i % 2 == 1 }.max())
     }
     private val gearWheel = Sprite.round(shape.cogR * 1.1f, scale) { c ->
         c.drawPath(gear, steel); c.drawCircle(0f, 0f, shape.cogR * 0.42f, iron); c.drawCircle(0f, shape.cogR * 0.22f, shape.cogR * 0.12f, steel)
     }
-    private val roadWheel = Sprite.round(spec.wheelR * 1.06f, scale) { c ->
+    private val roadWheel = Sprite.round(spec.wheelR * 1.16f, scale) { c ->
+        if (look.wheels != Wheels.STEEL) { wear.wheel(c, look.wheels, spec.wheelR, tyre); return@round }
         val r = spec.wheelR
         c.drawPath(tyre, soot)
         c.drawCircle(0f, 0f, r * 0.8f, iron)

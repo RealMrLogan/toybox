@@ -14,10 +14,16 @@ import io.github.realmrlogan.jawbreaker.garage.Coat
 import io.github.realmrlogan.jawbreaker.garage.ENDLESS
 import io.github.realmrlogan.jawbreaker.garage.Garage
 import io.github.realmrlogan.jawbreaker.garage.GarageActivity
-import io.github.realmrlogan.jawbreaker.garage.MapActivity
+import io.github.realmrlogan.jawbreaker.garage.Hat
+import io.github.realmrlogan.jawbreaker.garage.MenuView
 import io.github.realmrlogan.jawbreaker.garage.Part
 import io.github.realmrlogan.jawbreaker.garage.PrefsGarageStore
 import io.github.realmrlogan.jawbreaker.garage.Ride
+import io.github.realmrlogan.jawbreaker.menu.Menu
+import io.github.realmrlogan.jawbreaker.menu.MenuHost
+import io.github.realmrlogan.jawbreaker.menu.MenuState
+import io.github.realmrlogan.jawbreaker.menu.Page
+import io.github.realmrlogan.jawbreaker.menu.Tab
 import io.github.realmrlogan.jawbreaker.run.Gadget
 import io.github.realmrlogan.jawbreaker.run.RunActivity
 import io.github.realmrlogan.jawbreaker.run.Worlds
@@ -48,12 +54,17 @@ class ScreensTest {
         dispatchTouchEvent(MotionEvent.obtain(now, now, action, x, y, 0))
     }
 
-    /** Draws [view] and checks that nothing was left unpainted. The picture is kept in build/screens. */
+    /** Touches what goes by [name] on the menu screen that was drawn last. */
+    private fun MenuView.tap(name: String) { val (x, y) = menu!!.ui.find(name)!!; touch(MotionEvent.ACTION_DOWN, x, y) }
+
+    /** Draws [view] and checks that nothing was left unpainted. The menus are kept in build/screens. */
     private fun picture(view: View, name: String): Bitmap {
         val b = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(b))
-        File("build/screens").mkdirs()
-        File("build/screens/$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        if (!name.startsWith("track")) { // hundreds of those, and writing them takes longer than the test
+            File("build/screens").mkdirs()
+            File("build/screens/$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
         for (x in 0 until b.width step 40) for (y in 0 until b.height step 40)
             assertEquals("$name has a hole at $x,$y", 255, Color.alpha(b.getPixel(x, y)))
         return b
@@ -61,27 +72,70 @@ class ScreensTest {
 
     @Test fun `the garage leads to the map`() {
         val garage = Robolectric.buildActivity(GarageActivity::class.java).setup().get()
-        val view = screenOf(garage)
+        val view = screenOf(garage) as MenuView
         picture(view, "garage")
-        view.touch(MotionEvent.ACTION_DOWN, 100f, view.height - 80f)
-        assertEquals(MapActivity::class.java.name, shadowOf(garage).nextStartedActivity.component!!.className)
+        view.tap("Drive"); picture(view, "drive")
+        view.tap("Map"); picture(view, "map")
+        view.tap(Worlds.name(1)) // still locked
+        assertEquals(null, shadowOf(garage).nextStartedActivity)
+        view.tap(Worlds.name(0))
+        assertEquals(RunActivity::class.java.name, shadowOf(garage).nextStartedActivity.component!!.className)
+    }
+
+    @Test fun `back goes up one screen and then out`() {
+        val garage = Robolectric.buildActivity(GarageActivity::class.java).setup().get()
+        val view = screenOf(garage) as MenuView
+        picture(view, "garage"); view.tap("Drive"); picture(view, "drive"); view.tap("Map")
+        garage.onBackPressed()
+        assertEquals(Page.DRIVE, view.menu!!.state.page)
+        assertEquals(false, garage.isFinishing)
+        garage.onBackPressed()
+        assertTrue(garage.isFinishing)
+    }
+
+    /** Every screen on a tablet, a phone and a small phone: painted all over, with nothing to touch that is off the screen or too small. */
+    @Test fun `every menu screen fits every size`() {
+        val app = RuntimeEnvironment.getApplication(); Robolectric.buildActivity(GarageActivity::class.java).setup() // loads the font
+        val store = PrefsGarageStore(app); val garage = Garage(store); val career = Career(store, garage)
+        val host = object : MenuHost {
+            override fun drive(track: Int, overdrive: Boolean) {}
+            override fun exit() {}
+            override fun soundOn() = true
+            override fun toggleSound() {}
+            override fun clank() {}
+        }
+        for ((w, h) in listOf(1280 to 800, 800 to 360, 640 to 360)) for (page in Page.entries) {
+            val menu = Menu(garage, career, w, h, MenuState(), host)
+            menu.go(page)
+            val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            menu.draw(Canvas(b), 0.1f)
+            for (x in 0 until w step 20) for (y in 0 until h step 20) assertEquals("$page has a hole at $x,$y", 255, Color.alpha(b.getPixel(x, y)))
+            for (name in menu.ui.names) { val (x, y) = menu.ui.find(name)!!; assertTrue("$page: $name at $x,$y on $w", x > 0 && x < w && y > 0 && y < h) }
+            assertTrue("$page", menu.ui.names.containsAll(Tab.entries.map { it.title }))
+        }
+    }
+
+    @Test fun `cosmetics can be tried on bought and worn`() {
+        val app = RuntimeEnvironment.getApplication()
+        app.getSharedPreferences("garage", Context.MODE_PRIVATE).edit().putInt("bolts", 300).commit()
+        val view = screenOf(Robolectric.buildActivity(GarageActivity::class.java).setup().get()) as MenuView
+        picture(view, "garage"); view.tap("Style"); picture(view, "style"); view.tap("Hat"); picture(view, "hats")
+        view.tap("Siren"); picture(view, "siren")
+        val wardrobe = PrefsGarageStore(app).let { Career(it, Garage(it)).wardrobe }
+        assertEquals(Hat.NONE, wardrobe.look.hat)
+        view.tap("Buy"); picture(view, "siren-bought")
+        assertEquals(Hat.SIREN, wardrobe.look.hat)
+        assertEquals(50, PrefsGarageStore(app).bolts)
+        view.tap("Traffic cone"); picture(view, "cone"); view.tap("Buy")
+        assertEquals(Hat.SIREN, wardrobe.look.hat)
     }
 
     @Test fun `exit closes the game`() {
         val garage = Robolectric.buildActivity(GarageActivity::class.java).setup().get()
-        val view = screenOf(garage)
-        view.touch(MotionEvent.ACTION_DOWN, view.width * 0.45f + 60f, 60f)
+        val view = screenOf(garage) as MenuView
+        picture(view, "garage")
+        view.tap("Exit")
         assertTrue(garage.isFinishing)
-    }
-
-    @Test fun `the map opens the first track and not a locked one`() {
-        val map = Robolectric.buildActivity(MapActivity::class.java).setup().get()
-        val view = screenOf(map)
-        picture(view, "map")
-        view.touch(MotionEvent.ACTION_UP, view.width * 0.4f, view.height * 0.35f)
-        assertEquals(null, shadowOf(map).nextStartedActivity)
-        view.touch(MotionEvent.ACTION_UP, view.width * 0.14f, view.height * 0.35f)
-        assertEquals(RunActivity::class.java.name, shadowOf(map).nextStartedActivity.component!!.className)
     }
 
     /** Exactly what version 1.7 wrote. If this fails, players lose their progress. */
@@ -115,15 +169,17 @@ class ScreensTest {
         }.commit()
         val store = PrefsGarageStore(app); val garage = Garage(store); val career = Career(store, garage)
         assertEquals(listOf(144, 144, 1234, 48), listOf(career.totalStars, career.totalGears, career.farthest, career.newestOpen))
-        assertEquals(listOf(Ride.GOLIATH, Coat.GOLD, Gadget.SHIELD), listOf(career.ride, career.coat, career.gadget))
+        assertEquals(listOf(Ride.GOLIATH, Coat.GOLD, Gadget.SHIELD), listOf(career.ride, career.wardrobe.look.coat, career.gadget))
         assertEquals(3 to 5, garage.level(Part.WELDER) to garage.level(Part.GADGET))
         assertTrue(career.overdriveOpen)
         assertEquals(0, career.totalCrowns)
-        val map = Robolectric.buildActivity(MapActivity::class.java).setup().get(); val view = screenOf(map)
-        view.touch(MotionEvent.ACTION_UP, view.width * 0.2f, 70f) // overdrive, then the first plate of the newest world, which isn't finished
-        picture(view, "map-overdrive")
-        view.touch(MotionEvent.ACTION_UP, view.width * 0.14f, view.height * 0.35f)
-        assertEquals(null, shadowOf(map).nextStartedActivity)
+        assertTrue(garage.wasFull(Part.GADGET)) // and the cosmetic for a part that was full before there were any
+        assertTrue(career.wardrobe.owns(Hat.DISH))
+        val screen = Robolectric.buildActivity(GarageActivity::class.java).setup().get(); val view = screenOf(screen) as MenuView
+        picture(view, "garage-1_13"); view.tap("Drive"); picture(view, "drive"); view.tap("Map"); picture(view, "map")
+        view.tap("Overdrive"); picture(view, "map-overdrive")
+        view.tap(Worlds.name(48)) // open, but not finished
+        assertEquals(null, shadowOf(screen).nextStartedActivity)
     }
 
     @Test fun `back pauses a run before it leaves`() {

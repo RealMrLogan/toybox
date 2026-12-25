@@ -85,12 +85,20 @@ private const val POWER_BITE = 2f
 private const val MAGNET_SCOOP = 9f
 private const val CANISTER_FIXES = 0.3f
 private const val LOOP_BOLTS = 10
+private const val GIANT = 1.75f
+private const val GIANT_ARMOUR = 420f
+private const val GOLD_ARMOUR = 130f
+private const val GOLD_SPEED = 0.88f     // of the player's own top speed
+private const val SLAG_BELOW = 8f
+private const val SLAG_RISE = 0.92f      // metres a second
+private const val SLAG_FAR = 11f
+private const val SLAG_HURRY = 3.2f
 private const val LEFT_BEHIND = 26f      // an enemy further back than this catches up off screen
 
 enum class Phase { READY, PLAYING, PAUSED, WAITING, WON, LOST }
 
 /** Something the screen should show; the rules don't depend on them. */
-enum class Effect { BITE, HURT, EATEN, BOOM, BOLT, FLIP, WRECKED, CHASER, MINE, CLANG, RAISE, SLAM, PART, BOSS_DOWN, FINISH, GEAR, SHOCK, SHIELD, SPRING, GATE, SHRED, BURN, SPLASH, LOB, STEAM, HORN, CLANG_BACK, PLATED, CHILL, ZAP, SAW, FIX, SNOW, THORNS, CRASH, POWER, LOOP, CREAK }
+enum class Effect { BITE, HURT, EATEN, BOOM, BOLT, FLIP, WRECKED, CHASER, MINE, CLANG, RAISE, SLAM, PART, BOSS_DOWN, /** Too late, or not enough of what was asked for. */ MISSED, FINISH, GEAR, SHOCK, SHIELD, SPRING, GATE, SHRED, BURN, SPLASH, LOB, STEAM, HORN, CLANG_BACK, PLATED, CHILL, ZAP, SAW, FIX, SNOW, THORNS, CRASH, POWER, LOOP, CREAK }
 class Event(val effect: Effect, val x: Float, val y: Float, val amount: Int = 0, val kind: Kind = Kind.BREAKER)
 
 class Mine(val x: Float, var y: Float) { var age = 0f; var vy = 0f }
@@ -166,12 +174,58 @@ class Run(
     val jawTip get() = player.worldX(player.spec.jawX, 0f)
 
     /** How far along the track, or how much of the boss is gone. */
-    val progress get() = if (boss != null) 1 - boss.health else (player.x / track.finishX).coerceIn(0f, 1f)
+    val progress get() = when {
+        boss != null -> 1 - boss.health
+        prize != null -> 1 - (prize!!.armour / prize!!.spec.armour).coerceIn(0f, 1f)
+        aim.goal == Goal.HUNT -> eaten / aim.need.toFloat()
+        aim.goal == Goal.SURVIVE -> time / aim.clock
+        else -> player.x / track.finishX
+    }.coerceIn(0f, 1f)
     val over get() = phase == Phase.WON || phase == Phase.LOST
 
-    /** Finish, eat enough, and finish with more than half the armour. */
-    val stars get() = if (phase != Phase.WON) 0 else
-        1 + (if (eaten >= track.eatTarget) 1 else 0) + (if (player.armour > player.spec.armour / 2) 1 else 0)
+    private val aim = track.aim
+    /** The gold hauler to catch or the giant to beat, once it is there. */
+    var prize: Machine? = null; private set
+    /** Bolts picked up off the road, which is what a bolt rush counts. */
+    var picked = 0; private set
+    val tricks get() = player.flips + player.loops
+    /** Seconds left on the clock; only for a goal that has one. */
+    val clockLeft get() = maxOf(0f, aim.clock - time)
+    /** What the goal counts, and how many of them earn the second star. */
+    val count get() = when (aim.goal) { Goal.STUNT -> tricks; Goal.COLLECT -> picked; else -> eaten }
+    val countTarget get() = if (aim.goal == Goal.FINISH) track.eatTarget else aim.need
+    /** The surface of the rising slag on a climb. */
+    var slagY = Float.MAX_VALUE; private set
+
+    /** Earns the second star; see [Goal.star]. */
+    val mastered get() = when (aim.goal) {
+        Goal.RACE -> clockLeft > aim.clock * 0.2f
+        Goal.HUNT -> clockLeft > aim.clock * 0.25f
+        Goal.CHASE -> clockLeft > aim.clock * 0.5f
+        Goal.DUEL -> clockLeft > 0f
+        Goal.COLLECT -> picked >= aim.need * 4 / 3
+        else -> count >= countTarget
+    }
+
+    /** One for the goal, one for doing it well, and one for finishing with more than half the armour. */
+    val stars get() = if (phase != Phase.WON) 0 else 1 + (if (mastered) 1 else 0) + (if (player.armour > player.spec.armour / 2) 1 else 0)
+
+    /** Whether the goal is met, or missed for good. */
+    private fun verdict(): Phase? {
+        if (!player.alive) return Phase.LOST
+        if (boss != null) return if (boss.beaten) Phase.WON else null
+        val there = player.x >= track.finishX
+        val late = aim.clock > 0f && time >= aim.clock
+        return when (aim.goal) {
+            Goal.FINISH, Goal.CLIMB, Goal.STUNT -> if (there) Phase.WON else null
+            Goal.RACE -> if (there) Phase.WON else if (late) Phase.LOST else null
+            Goal.HUNT -> if (eaten >= aim.need) Phase.WON else if (late || there) Phase.LOST else null
+            Goal.COLLECT -> if (there) (if (picked >= aim.need) Phase.WON else Phase.LOST) else null
+            Goal.SURVIVE -> if (late || there) Phase.WON else null
+            Goal.CHASE -> if (prize?.alive == false) Phase.WON else if (late || there) Phase.LOST else null
+            Goal.DUEL -> if (prize?.alive == false) Phase.WON else if (there) Phase.LOST else null
+        }
+    }
 
     fun start() { if (phase == Phase.READY || phase == Phase.PAUSED || phase == Phase.WAITING) phase = Phase.PLAYING }
     /** Leaves the pause card, but waits for a pedal, so that nobody is caught with their thumbs in the air. */
@@ -234,7 +288,7 @@ class Run(
         if (phase != Phase.PLAYING) return
         time += dt
         mercy = maxOf(0f, mercy - dt)
-        while (boss == null && nextWave < track.waves.size && player.x >= track.waves[nextWave].x) spawn(track.waves[nextWave++])
+        sendWaves(dt)
 
         shield = maxOf(0f, shield - dt)
         for (i in powers.indices) powers[i] = maxOf(0f, powers[i] - dt)
@@ -290,13 +344,45 @@ class Run(
         pickUp()
         if (track.shredder > 0f) shred(dt)
 
-        if (!player.alive) {
-            phase = Phase.LOST
-            events += Event(Effect.WRECKED, player.x, player.y)
-        } else if (boss == null && player.x >= track.finishX || boss?.beaten == true) {
-            phase = Phase.WON
-            events += Event(Effect.FINISH, player.x, player.y)
+        if (aim.goal == Goal.CLIMB) riseSlag(dt)
+
+        phase = verdict() ?: return
+        events += Event(if (phase == Phase.WON) Effect.FINISH else if (player.alive) Effect.MISSED else Effect.WRECKED, player.x, player.y)
+    }
+
+    /** Hunters wait at their places along the road. On a road that only goes on until the goal is met, they keep coming instead. */
+    private fun sendWaves(dt: Float) {
+        if (boss != null) return
+        if (aim.goal.hasPrize && prize == null) prize = prizeOf(aim.goal).also(enemies::add)
+        if (!aim.goal.roams) {
+            while (nextWave < track.waves.size && player.x >= track.waves[nextWave].x) spawn(track.waves[nextWave++])
+            return
         }
+        lull += dt
+        val crowd = if (aim.goal.hasPrize) 2 else 3
+        if (lull < (if (aim.goal.hasPrize) 14f else 7f) && (aim.goal.hasPrize || enemies.isNotEmpty()) || enemies.size > crowd) return
+        lull = 0f
+        spawn(track.waves[nextWave++ % track.waves.size])
+    }
+    private var lull = 3f
+
+    private fun prizeOf(goal: Goal): Machine {
+        val tough = track.toughness
+        val duel = goal == Goal.DUEL
+        val kind = if (duel) BackHalf.giant(track.theme) else Kind.HAULER
+        val base = specOf(kind)
+        val spec = if (duel) base.grown(GIANT).copy(armour = GIANT_ARMOUR * tough * (if (kind == Kind.RAM || kind == Kind.LEAPER || kind == Kind.NIPPER) 1.7f else 1f), bite = base.bite * biteScale(tough) * 1.3f, topSpeed = if (kind.leads) player.spec.topSpeed * 0.65f else player.spec.topSpeed + CHASER_EDGE)
+            else base.copy(armour = GOLD_ARMOUR * tough, bite = base.bite * biteScale(tough), topSpeed = player.spec.topSpeed * GOLD_SPEED, pull = base.pull + 6f, bolts = 80)
+        return Machine(kind, spec.copy(bolts = if (duel) 120 else 80), if (kind.leads) player.x + 26f else player.x - 16f, track)
+    }
+
+    /** Molten metal fills the shaft from below, and hurries when it has fallen far behind. */
+    private fun riseSlag(dt: Float) {
+        if (slagY == Float.MAX_VALUE) slagY = track.groundY(0f) + SLAG_BELOW
+        val behind = slagY - player.y
+        slagY -= (if (behind > SLAG_FAR) SLAG_HURRY else SLAG_RISE) * dt
+        for (e in enemies) if (e.y > slagY) hurtEnemy(e, 999f)
+        if (player.y + 0.6f > slagY) { burn(player, dt * 1.6f); player.vx -= player.vx * SLAG_DRAG * dt }
     }
 
     /** The boss blocks the way, and only gives when it is bitten while it is open. */
@@ -596,7 +682,7 @@ class Run(
             val spec = base.copy(
                 armour = base.armour * tough,
                 bite = base.bite * biteScale(tough),
-                topSpeed = if (kind.leads) base.topSpeed else maxOf(base.topSpeed, player.spec.topSpeed + CHASER_EDGE),
+                topSpeed = if (kind.leads) player.spec.topSpeed * 0.65f else maxOf(base.topSpeed, player.spec.topSpeed + CHASER_EDGE),
             )
             enemies += Machine(kind, spec, x, track).apply { vx = if (kind.leads || track.shredder > 0f) 7f else player.vx }
         }
@@ -608,7 +694,7 @@ class Run(
         val lead = e.x - player.x
         if (!e.kind.leads && lead < -LEFT_BEHIND) {
             e.x = player.x - LEFT_BEHIND + 2f
-            e.y = track.floorY(e.x, player.y - 1f) - e.spec.wheelR - AXLE_Y
+            e.y = track.floorY(e.x, player.y - 1f) - e.spec.wheelR - e.spec.axle
             e.vx = player.vx; e.vy = 0f; e.angle = 0f; e.spin = 0f
         }
         val want = when {
@@ -754,6 +840,7 @@ class Run(
         for (i in boltTaken.indices) {
             if (boltTaken[i] || abs(track.boltX[i] - player.x) > reach || abs(track.boltY[i] - player.y) > reach - 0.7f) continue
             boltTaken[i] = true
+            picked++
             earn(1)
             events += Event(Effect.BOLT, track.boltX[i], track.boltY[i], 1)
         }

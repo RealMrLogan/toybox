@@ -36,10 +36,10 @@ class RunActivity : JawbreakerActivity() {
             onBank = { garage.earn(it.takeUnpaid()); career.keep(track, it) },
             onOver = { career.finished(track, it) },
             hasNext = { career.hasNext(track, overdrive) },
-            coat = career.coat,
+            look = career.wardrobe.look,
             kept = { if (track == ENDLESS) 0 else career.gears(track) },
             farthest = { if (track == ENDLESS) career.farthest else null },
-            onNext = { track++ },
+            onNext = { career.next(track)?.let { track = it } },
             onSound = { store.muted = !store.muted; sounds.muted = store.muted },
             onGarage = ::finish,
         )

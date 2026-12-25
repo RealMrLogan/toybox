@@ -1,5 +1,6 @@
 package io.github.realmrlogan.jawbreaker.garage
 
+import io.github.realmrlogan.jawbreaker.run.Goal
 import io.github.realmrlogan.jawbreaker.run.Overdrive
 import io.github.realmrlogan.jawbreaker.run.Run
 import io.github.realmrlogan.jawbreaker.run.Worlds
@@ -68,7 +69,7 @@ class JobsTest {
     @Test fun `overdrive is harder than the track it comes from`() {
         for (i in 0 until Worlds.size) {
             val track = Worlds.track(i); val again = Overdrive.of(track)
-            assertTrue(track.name, again.toughness > track.toughness && again.enemyCount > track.enemyCount && again.eatTarget <= again.enemyCount)
+            assertTrue(track.name, again.toughness > track.toughness && (again.enemyCount > track.enemyCount || track.aim.goal != Goal.FINISH) && again.eatTarget <= again.enemyCount)
             assertEquals(track.name, track.gearX.toList(), again.gearX.toList())
         }
     }

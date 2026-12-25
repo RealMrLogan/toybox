@@ -8,21 +8,34 @@ import kotlin.math.cos
 
 enum class Theme { SCRAPYARD, FOUNDRY, DEPOT, REFINERY, SHIPYARD, MOON, ICE, POWER }
 
-/** Eight tracks in one place. The last one is a boss. */
+/** Eight tracks in one place. The last one is a boss, and behind it are eight more: see [BackHalf]. */
 interface World {
     val title: String
     val names: List<String>
     fun track(index: Int): Track
 }
 
-/** Every world in order. Tracks are numbered straight through all of them. */
+/**
+ * Every world in order. Players' progress is saved by a track's number, so numbers never change: first come the front halves of
+ * all the worlds, straight through, and then the back halves in the same order.
+ */
 object Worlds {
+    /** In one half of a world. */
     const val TRACKS = 8
+    const val IN_WORLD = 2 * TRACKS
     val all: List<World> = listOf(Scrapyard, Foundry, Depot, Refinery, Shipyard, Moonworks, DeepFreeze, Powerhouse)
-    val size = all.size * TRACKS
+    /** How many tracks lead from the first boss to the last. */
+    val front = all.size * TRACKS
+    val size = 2 * front
 
-    fun track(index: Int) = all[index / TRACKS].track(index % TRACKS)
-    fun name(index: Int) = all[index / TRACKS].names[index % TRACKS]
+    fun world(index: Int) = index % front / TRACKS
+    /** The place of a track in its own world, from 0 to 15. */
+    fun place(index: Int) = index % TRACKS + if (index < front) 0 else TRACKS
+    fun number(world: Int, place: Int) = world * TRACKS + place % TRACKS + if (place < TRACKS) 0 else front
+
+    fun track(index: Int) = if (index < front) all[world(index)].track(index % TRACKS) else BackHalf.track(world(index), index % TRACKS)
+    fun name(index: Int) = if (index < front) all[world(index)].names[index % TRACKS] else BackHalf.name(world(index), index % TRACKS)
+    fun goal(index: Int) = if (index < front) Goal.FINISH else BackHalf.goals[index % TRACKS]
 }
 
 /** Turns every world after the first up or down at once. Raised twice, as playtesters found the game too easy. */
@@ -143,8 +156,8 @@ internal class Layout {
     fun wave(vararg kinds: Kind, toughness: Float = 0f) { waves += Wave(x, *kinds, toughness = toughness) }
     fun hint(text: String) { hints += Hint(x, text) }
 
-    fun track(name: String, theme: Theme, eat: Int, toughness: Float, boss: BossKind? = null, endless: Boolean = false) =
-        Track.of(pieces, waves, name, hints, eat, if (endless) toughness else toughness * HARDER, boss, theme, patches, fixtures, drums, decks, springs, gates, shredder, meteors, endless, wind, dark, loops, secrets)
+    fun track(name: String, theme: Theme, eat: Int, toughness: Float, boss: BossKind? = null, endless: Boolean = false, aim: Aim = Aim()) =
+        Track.of(pieces, waves, name, hints, eat, if (endless) toughness else toughness * HARDER, boss, theme, patches, fixtures, drums, decks, springs, gates, shredder, meteors, endless, wind, dark, loops, secrets, aim)
 
     private companion object {
         const val UNDER = 2.7f // room for a machine under a bridge

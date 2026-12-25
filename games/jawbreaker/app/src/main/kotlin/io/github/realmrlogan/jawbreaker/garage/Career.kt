@@ -28,19 +28,6 @@ enum class Ride(val kind: Kind, val title: String, val perk: String, val stars: 
     VOLT(Kind.VOLT, "Volt", "Every meal charges its boost", 0, crowns = 12),
 }
 
-/** Paint for the player's machines, opened by golden gears. Drawn by [light] and [dark]. */
-enum class Coat(val light: Int, val dark: Int, val gears: Int) {
-    YELLOW(0xFFF7C11E.toInt(), 0xFFB4760A.toInt(), 0),
-    RED(0xFFE2503A.toInt(), 0xFF7A1C14.toInt(), 3),
-    BLUE(0xFF4FA3E0.toInt(), 0xFF1C4A78.toInt(), 10),
-    GREEN(0xFF7CC24F.toInt(), 0xFF2F6426.toInt(), 20),
-    PINK(0xFFF07FB4.toInt(), 0xFF8E2C60.toInt(), 34),
-    CHROME(0xFFEAF1F6.toInt(), 0xFF7C8B98.toInt(), 50),
-    GOLD(0xFFFFE27A.toInt(), 0xFFC07A12.toInt(), 80),
-    FROST(0xFFA9F0FF.toInt(), 0xFF2E7C9C.toInt(), 120),
-    VIOLET(0xFFB98CFF.toInt(), 0xFF4A2590.toInt(), 160),
-}
-
 /** The track number of the endless run, which isn't one of the worlds' tracks. */
 const val ENDLESS = -1
 
@@ -48,35 +35,28 @@ const val ENDLESS = -1
 class Career(private val store: GarageStore, private val garage: Garage) {
     fun stars(track: Int) = store.stars(track).coerceIn(0, 3)
     val totalStars get() = (0 until Worlds.size).sumOf(::stars)
-    fun worldStars(world: Int) = (0 until Worlds.TRACKS).sumOf { stars(world * Worlds.TRACKS + it) }
+    fun worldStars(world: Int) = (0 until Worlds.IN_WORLD).sumOf { stars(Worlds.number(world, it)) }
 
-    /** The first track is always open; each finish opens the next, and a boss opens the next world. */
-    fun isOpen(track: Int) = track == 0 || stars(track - 1) > 0
-    val newestOpen get() = (0 until Worlds.size).last(::isOpen)
+    /** The first track is always open; each finish opens the next. A boss opens the next world and the back half of its own. */
+    fun isOpen(track: Int) = when {
+        track == 0 -> true
+        track >= Worlds.front && track % Worlds.TRACKS == 0 -> stars(track - Worlds.front + Worlds.TRACKS - 1) > 0
+        else -> stars(track - 1) > 0
+    }
+    val newestOpen get() = (0 until Worlds.front).last(::isOpen)
 
     fun isOpen(ride: Ride) = totalStars >= ride.stars && totalCrowns >= ride.crowns
     val ride get() = Ride.entries.firstOrNull { it.name == store.ride && isOpen(it) } ?: Ride.BREAKER
     val nextRide get() = Ride.entries.firstOrNull { !isOpen(it) }
     fun choose(ride: Ride) { if (isOpen(ride)) store.ride = ride.name }
 
-    val canSwap get() = isOpen(Ride.entries[1])
-
-    /** Takes the next machine out of the shed, going round. */
-    fun swap() { choose(Ride.entries.filter(::isOpen).after(ride)) }
-
     fun gears(track: Int) = store.gears(track)
     val totalGears get() = (0 until Worlds.size).sumOf { Integer.bitCount(gears(it) and ALL_GEARS) }
 
     val gadgets get() = Gadget.entries.filter { it.gears <= totalGears }
     val gadget get() = gadgets.firstOrNull { it.name == store.gadget } ?: Gadget.MINES
-    val nextGadget get() = Gadget.entries.firstOrNull { it.gears > totalGears }
-    fun swapGadget() { store.gadget = gadgets.after(gadget).name }
+    fun choose(gadget: Gadget) { if (gadget in gadgets) store.gadget = gadget.name }
 
-    val coats get() = Coat.entries.filter { it.gears <= totalGears }
-    val coat get() = coats.firstOrNull { it.name == store.coat } ?: Coat.YELLOW
-    val nextCoat get() = Coat.entries.firstOrNull { it.gears > totalGears }
-    fun swapCoat() { store.coat = coats.after(coat).name }
-    private fun <T> List<T>.after(it: T) = this[(indexOf(it) + 1) % size]
 
     /** The endless run opens with the first boss. */
     val endlessOpen get() = isOpen(Worlds.TRACKS)
@@ -87,12 +67,20 @@ class Career(private val store: GarageStore, private val garage: Garage) {
     fun isOpenInOverdrive(track: Int) = overdriveOpen && stars(track) > 0
     fun crown(track: Int) = store.crown(track)
     val totalCrowns get() = (0 until Worlds.size).count(::crown)
-    fun worldCrowns(world: Int) = (0 until Worlds.TRACKS).count { crown(world * Worlds.TRACKS + it) }
+    fun worldCrowns(world: Int) = (0 until Worlds.IN_WORLD).count { crown(Worlds.number(world, it)) }
 
     /** Whether the track after [track] can be driven in the same way. */
-    fun hasNext(track: Int, overdrive: Boolean) = track != ENDLESS && track + 1 < Worlds.size && (!overdrive || isOpenInOverdrive(track + 1))
+    fun hasNext(track: Int, overdrive: Boolean) = track != ENDLESS && next(track)?.let { !overdrive || isOpenInOverdrive(it) } ?: false
+
+    /** Straight on through the world, and past a boss to the next world. The last boss leads to its back half instead. */
+    fun next(track: Int): Int? = when {
+        track == Worlds.front - 1 -> track + Worlds.front - Worlds.TRACKS + 1
+        track >= Worlds.front && track % Worlds.TRACKS == Worlds.TRACKS - 1 -> null
+        else -> track + 1
+    }
 
     val jobs = Jobs(store)
+    val wardrobe = Wardrobe(store, garage, this)
 
     /** How hard everything hits the player. It drops after every second loss in a row on a track, until the track is beaten. */
     fun enemyBite(track: Int) = EASING[(store.losses(track) / 2).coerceIn(EASING.indices)]
@@ -102,7 +90,7 @@ class Career(private val store: GarageStore, private val garage: Garage) {
 
     /** [seed] only matters to the endless run. */
     fun newRun(track: Int, seed: Int = 0, overdrive: Boolean = false): Run {
-        gearsBefore = totalGears; farthestBefore = farthest
+        gearsBefore = totalGears; farthestBefore = farthest; ownedBefore = wardrobe.owned
         return if (track == ENDLESS) build(Endless.track(seed), 1f) else if (overdrive) build(Overdrive.of(Worlds.track(track)), overdriveBite(track)) else build(Worlds.track(track), enemyBite(track))
     }
     private fun build(track: Track, bite: Float) = Run(track, garage.playerSpec(ride.kind), ride.kind, bite, gadget, garage.level(Part.GADGET))
@@ -110,6 +98,8 @@ class Career(private val store: GarageStore, private val garage: Garage) {
     // What there was when the run began, to tell what is news at its end.
     private var gearsBefore = totalGears
     private var farthestBefore = farthest
+    private var ownedBefore = emptyList<Wear>()
+    private fun wearNews() = (wardrobe.owned - ownedBefore.toSet()).map { "New ${it.slot.title.lowercase()}: ${it.title}!" }
 
     /** Saves what counts even when [run] is left half way: golden gears, and how far an endless one got. */
     fun keep(track: Int, run: Run) {
@@ -126,7 +116,7 @@ class Career(private val store: GarageStore, private val garage: Garage) {
         val paid = jobs.collect()
         garage.earn(paid.sumOf { it.reward })
         val jobNews = paid.map { "Job done! +${it.reward}" }
-        if (track == ENDLESS) return Outcome(0, 0, news = (if (farthest > farthestBefore) listOf("Your longest run ever!") else emptyList()) + jobNews)
+        if (track == ENDLESS) return Outcome(0, 0, news = (if (farthest > farthestBefore) listOf("Your longest run ever!") else emptyList()) + wearNews() + jobNews)
         val news = gearNews() + jobNews
         if (run.track.overdrive) return overdriven(track, run, news)
         if (run.phase != Phase.WON) {
@@ -137,13 +127,13 @@ class Career(private val store: GarageStore, private val garage: Garage) {
         val before = stars(track)
         val waiting = nextRide
         val gained = maxOf(0, run.stars - before)
-        val bonus = (gained * STAR_BONUS + if (before == 0) FIRST_FINISH_BONUS else 0) * (1 + track / Worlds.TRACKS)
+        val bonus = (gained * STAR_BONUS + if (before == 0) FIRST_FINISH_BONUS else 0) * (1 + Worlds.world(track))
         if (gained > 0) store.setStars(track, run.stars)
         if (bonus > 0) garage.earn(bonus)
         val nextWorld = (track + 1) / Worlds.TRACKS
-        val opensWorld = before == 0 && (track + 1) % Worlds.TRACKS == 0 && nextWorld < Worlds.all.size
+        val opensWorld = before == 0 && track < Worlds.front && (track + 1) % Worlds.TRACKS == 0 && nextWorld < Worlds.all.size
         return Outcome(run.stars, bonus, waiting?.takeIf(::isOpen), if (opensWorld) Worlds.all[nextWorld].title else null,
-            news + if (before == 0 && track == Worlds.TRACKS - 1) listOf("Endless run is open!") else emptyList())
+            (if (before == 0 && track < Worlds.front && track % Worlds.TRACKS == Worlds.TRACKS - 1) listOf("Eight new tracks behind the boss!") else emptyList()) + news + (if (before == 0 && track == Worlds.TRACKS - 1) listOf("Endless run is open!") else emptyList()) + wearNews())
     }
 
     private fun overdriven(track: Int, run: Run, news: List<String>): Outcome {
@@ -153,15 +143,14 @@ class Career(private val store: GarageStore, private val garage: Garage) {
         if (crown(track)) return Outcome(run.stars, 0, news = news)
         val waiting = Ride.entries.filterNot(::isOpen)
         store.setCrown(track)
-        val bonus = CROWN_BONUS * (1 + track / Worlds.TRACKS)
+        val bonus = CROWN_BONUS * (1 + Worlds.world(track))
         garage.earn(bonus)
-        return Outcome(run.stars, bonus, waiting.firstOrNull(::isOpen), news = listOf("Crown $totalCrowns of ${Worlds.size}!") + news)
+        return Outcome(run.stars, bonus, waiting.firstOrNull(::isOpen), news = listOf("Crown $totalCrowns of ${Worlds.size}!") + news + wearNews())
     }
 
     private fun gearNews(): List<String> {
         val now = gearsBefore + 1..totalGears
-        return Gadget.entries.filter { it.gears in now }.map { "New gadget: ${it.title}!" } +
-            if (Coat.entries.any { it.gears in now }) listOf("New paint in the garage!") else emptyList()
+        return Gadget.entries.filter { it.gears in now }.map { "New gadget: ${it.title}!" }
     }
 
     companion object {

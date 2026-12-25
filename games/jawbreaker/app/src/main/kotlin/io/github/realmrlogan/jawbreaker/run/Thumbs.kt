@@ -2,7 +2,7 @@ package io.github.realmrlogan.jawbreaker.run
 
 enum class Button(val title: String) {
     BRAKE("Brake"), GAS("Gas"), BOOST("Boost"), GADGET(""), PAUSE(""),
-    GARAGE("Garage"), SOUND("Sound"), RESUME("Go"), AGAIN("Again"), NEXT("Next");
+    GARAGE("Menu"), SOUND("Sound"), RESUME("Go"), AGAIN("Again"), NEXT("Next");
 
     /** Works for as long as it is held. */
     val isPedal get() = this == BRAKE || this == GAS || this == BOOST

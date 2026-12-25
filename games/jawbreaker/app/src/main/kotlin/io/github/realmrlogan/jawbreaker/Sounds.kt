@@ -21,7 +21,7 @@ class Sounds(context: Context, muted: Boolean) {
 
     private val effects = mapOf(
         Effect.BITE to R.raw.bite, Effect.HURT to R.raw.hurt, Effect.EATEN to R.raw.eaten, Effect.BOOM to R.raw.boom,
-        Effect.BOLT to R.raw.bolt, Effect.FLIP to R.raw.flip, Effect.WRECKED to R.raw.lose, Effect.CHASER to R.raw.chaser,
+        Effect.BOLT to R.raw.bolt, Effect.FLIP to R.raw.flip, Effect.WRECKED to R.raw.lose, Effect.MISSED to R.raw.lose, Effect.CHASER to R.raw.chaser,
         Effect.MINE to R.raw.mine, Effect.CLANG to R.raw.clang, Effect.RAISE to R.raw.press_up, Effect.SLAM to R.raw.slam,
         Effect.PART to R.raw.piston, Effect.BOSS_DOWN to R.raw.boom, Effect.FINISH to R.raw.win,
         Effect.BURN to R.raw.burn, Effect.SPLASH to R.raw.splash, Effect.LOB to R.raw.lob, Effect.STEAM to R.raw.steam,
