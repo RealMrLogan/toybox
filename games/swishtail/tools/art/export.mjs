@@ -56,7 +56,8 @@ const jobs = {
     await save(`${art}/ui/logo.webp`, `()=>sprite(1100,400,g=>{stroke(g,[[70,330],[380,300],[760,322],[1000,250],[1046,130]],46,{color:'#d6301f',a:.95,dry:.55,shape:'out'});g.font='270px "Caveat Brush"';g.textAlign='center';g.lineJoin='round';g.strokeStyle='#fffaf0';g.lineWidth=26;g.strokeText('Swishtail',535,262);g.fillStyle=INK;g.fillText('Swishtail',535,262)},6)`, 0, { q: .9 })
   },
   async icon() {
-    const back = `g=>{g.drawImage(paper(432,432).canvas,0,0);wash(g,smooth(ring(216,206,150,150,18,.012),6),'#f0673a',{a:1.3,amount:.05});stroke(g,[[-20,372],[140,330],[300,352],[460,300]],74,{color:'#3f9fb8',dry:.45,shape:'flat'})}`
+    // The dry brush of the water rubs holes in the paper, so more paper goes under it: icons can't be see-through.
+    const back = `g=>{g.drawImage(paper(432,432).canvas,0,0);wash(g,smooth(ring(216,206,150,150,18,.012),6),'#f0673a',{a:1.3,amount:.05});stroke(g,[[-20,372],[140,330],[300,352],[460,300]],74,{color:'#3f9fb8',dry:.45,shape:'flat'});g.globalCompositeOperation='destination-over';g.fillStyle='#f7f0df';g.fillRect(0,0,432,432)}`
     const front = `g=>{const k=432/512*.56;g.translate(216-250*k,216-262*k);g.scale(k,k);smudge(g,'wow')}`
     const res = `${main}/res/drawable-nodpi`
     await save(`${res}/ic_launcher_background.webp`, `()=>sprite(432,432,${back},5)`, 0, { q: .9 })

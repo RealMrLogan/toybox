@@ -4,7 +4,7 @@ A sideloaded Android store and launcher for a curated set of games, and the game
 
 - Package: `io.github.realmrlogan.toybox`. Kotlin with plain platform Views, no AndroidX. minSdk 30 (Android 11, so Fire tablets on Fire OS 8 work).
 - Installs and removals ask the user to confirm. Updates to games Toybox installed happen silently on Android 12+ (Android 11 asks for each one), both while the store is open and from a background job that runs while the device is idle. A game can't be opened from Toybox while it updates: its icon is greyed under a progress ring until Android has installed the update, or it failed or was cancelled.
-- Putting a game away archives it on Android 15+ (its progress is kept, and Android shows a confirm dialog), and removes it on Android 11–14 (its progress is lost, and the dialog says so).
+- Removing a game archives it on Android 15+ (its progress is kept, and Android shows a confirm dialog), and removes it on Android 11–14 (its progress is lost, and the dialog says so).
 
 ## Build
 
@@ -36,9 +36,9 @@ Merging to `main` releases what changed. Games are released by `.github/workflow
 ## Setting up a device (admin)
 
 1. Sideload Toybox and open it.
-2. Tap **Allow** on the "For admins" card and turn on *Install unknown apps* for Toybox.
-3. Allow notifications when asked. They announce new games and suggest putting away unused ones.
-4. Optional: long-press the "Let's play!" title to open the admin menu, then turn on *Usage access*. Without it, tidy-up suggestions only count games opened from Toybox, not from the home screen.
+2. Tap **Allow** on the "Finish setting up" card and turn on *Install unknown apps* for Toybox.
+3. Allow notifications when asked. They announce new games and suggest removing unused ones.
+4. Optional: turn on *Usage access* in the **Settings** tab. Without it, tidy-up suggestions only count games opened from Toybox, not from the home screen.
 
 ## Layout
 
@@ -51,7 +51,8 @@ At the repo root: `app/` (the store), `games/` (the games), `gamekit/` (code the
 - `store/`: use cases (refresh, get, update, put away, bring back, sync), `StoreEvents` for screens, and `Ports.kt`: the interfaces the store needs from the device.
 - `device/`: Android adapters implementing those ports: HTTP downloads with sha256 checks, catalog and image caches, installed apps and usage, PackageInstaller, notifications, prefs.
 - `system/`: Android entry points: install and unarchive receivers, and the periodic `SyncJob`.
-- `ui/`: the home screen (`StoreActivity`, with one file per tab), the game page, the put-away dialog, and the toy-box look.
+- `ui/`: the home screen (`StoreActivity`, with one file per tab), the game page, the remove dialog, and the look: colours, type and buttons in `Look.kt`, game icons in `GameIcon.kt`, tiles and cards in `Cards.kt`. The font is Rubik, under the OFL in `assets/fonts/`.
+  `ScreensTest` opens every screen at phone and tablet sizes with the real games and saves pictures in `app/build/screens`.
 - `Toybox.kt`: the composition root.
 
 `catalog/`, `library/` and `store/` import nothing from Android. Their tests run on the JVM.

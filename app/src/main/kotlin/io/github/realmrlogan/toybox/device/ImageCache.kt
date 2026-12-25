@@ -2,16 +2,24 @@ package io.github.realmrlogan.toybox.device
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.os.Handler
+import android.os.Looper
 import android.util.LruCache
 import io.github.realmrlogan.toybox.store.Artwork
 import java.io.File
+import java.util.concurrent.Executors
 
 /** Icons and screenshots, kept in app storage (not the cache dir) so they show offline. */
 class ImageCache(private val dir: File) : Artwork {
     init { dir.mkdirs() }
 
+    /** Decodes for screens. Its own thread, so pictures already on the device never wait for the network. */
+    val decoding = Executors.newSingleThreadExecutor()
+    private val fetching = Executors.newSingleThreadExecutor()
+    private val main = Handler(Looper.getMainLooper())
+
     /** Decoded images, so redrawing a screen doesn't flicker or decode again. */
-    private val memory = object : LruCache<String, Bitmap>(16 shl 20) {
+    private val memory = object : LruCache<String, Bitmap>(32 shl 20) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
     }
 
@@ -20,11 +28,26 @@ class ImageCache(private val dir: File) : Artwork {
 
     private fun fileFor(url: String) = File(dir, sha256Hex(url))
 
-    fun has(url: String) = fileFor(url).exists()
+    /**
+     * Gives [onLoaded] the image on the main thread: straight away if it's decoded already, else once it is.
+     * With [fetch], an image that isn't on the device is downloaded first. Null when there is none to show.
+     */
+    fun show(url: String, maxWidthPx: Int, fetch: Boolean = false, onLoaded: (Bitmap?) -> Unit) {
+        inMemory(url, maxWidthPx)?.let { return onLoaded(it) }
+        decoding.execute {
+            val bitmap = load(url, maxWidthPx)
+            if (bitmap != null || !fetch) main.post { onLoaded(bitmap) }
+            else fetching.execute {
+                runCatching { fetch(url) }
+                val fetched = load(url, maxWidthPx)
+                main.post { onLoaded(fetched) }
+            }
+        }
+    }
 
     /** Decodes the cached image scaled down to about [maxWidthPx], or null if it isn't cached. */
-    fun load(url: String, maxWidthPx: Int): Bitmap? {
-        memory.get("$maxWidthPx@$url")?.let { return it }
+    private fun load(url: String, maxWidthPx: Int): Bitmap? {
+        inMemory(url, maxWidthPx)?.let { return it }
         val f = fileFor(url)
         if (!f.exists()) return null
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -49,6 +72,6 @@ class ImageCache(private val dir: File) : Artwork {
     /** Deletes images no longer referenced by the catalog. */
     override fun keepOnly(urls: Collection<String>) {
         val keep = urls.map { sha256Hex(it) }.toSet()
-        dir.listFiles()?.filter { it.name !in keep }?.forEach { it.delete() }
+        dir.listFiles()?.filter { it.name !in keep && it.extension != "part" }?.forEach { it.delete() }
     }
 }

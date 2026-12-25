@@ -77,7 +77,7 @@ The release notes are the titles of the commits that touched the game's folder, 
 Android refuses an update signed with a different key, so a moved game starts afresh: people uninstall the old copy, losing its progress, and get the new one from Toybox.
 
 1. If the game is in the store, delete its `catalog/<game>.json` and let the catalog deploy. While it's listed, the catalog refuses the new key.
-2. On each device, uninstall the old copy in Android's settings. Toybox's "Put away" isn't enough on Android 15 and later: it keeps the old key along with the progress.
+2. On each device, uninstall the old copy in Android's settings. Toybox's "Remove game" isn't enough on Android 15 and later: it keeps the old key along with the progress.
 3. List the game again from this repo, as in the quick start.
 
 An old copy that nobody uninstalls keeps working. Toybox tries to update it only if the new `versionCode` is higher than its own.
@@ -86,4 +86,4 @@ An old copy that nobody uninstalls keeps working. Toybox tries to update it only
 
 The catalog never ships a release it refuses: wrong signer, version not higher, wrong package, debug build, purchases or ads, or not exactly one APK. The game stays at the version already published, the rest of the catalog still deploys, and the Catalog job goes red with the reason in its annotations.
 
-To remove a game from the store, delete its `catalog/<game>.json`. It disappears from Get games. Devices that already have it keep it, and Toybox offers to put it away.
+To remove a game from the store, delete its `catalog/<game>.json`. It disappears from Get games. Devices that already have it keep it, and Toybox offers to remove it.

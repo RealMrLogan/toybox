@@ -3,15 +3,12 @@ package io.github.realmrlogan.toybox.ui
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.view.WindowInsets
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Toast
@@ -22,29 +19,27 @@ import io.github.realmrlogan.toybox.library.Game
 import io.github.realmrlogan.toybox.store.Store
 import io.github.realmrlogan.toybox.store.UNANSWERED_MILLIS
 
-/** One game's page: its own pictures and words from the catalog, and the one action that fits (Get, Play, Bring back). */
+/** One game's page: its own pictures and words from the catalog, and the one action that fits (Get, Play, Bring back), and what can be done with it. */
 class GameActivity : Activity() {
     companion object {
         private const val EXTRA_PACKAGE = "io.github.realmrlogan.toybox.GAME"
+        private const val MAX_WIDTH_DP = 880
         fun intent(context: Context, pkg: String) = Intent(context, GameActivity::class.java).putExtra(EXTRA_PACKAGE, pkg)
     }
 
     private lateinit var store: Store
     private lateinit var images: ImageCache
     private lateinit var pkg: String
-    private lateinit var root: LinearLayout
+    private lateinit var scroll: ScrollView
+    private lateinit var content: LinearLayout
     private var game: Game? = null
-    private val veils = mutableMapOf<String, ProgressVeil>()
-    private var scroll: ScrollView? = null
-    private var insetTop = 0
-    private var insetBottom = 0
-    private val tablet get() = resources.configuration.smallestScreenWidthDp >= 600
+    private val veils = Veils()
     private val onEvent: (Boolean) -> Unit = { reload ->
         if (reload) {
             // Loading the shelf can wait on the network, so swap Play for "Updating…" (or back) before that.
             if (game?.installed?.archived == false) render()
             reload()
-        } else veils.forEach { (pkg, veil) -> veil.show(store.events.progress[pkg]) }
+        } else veils.show(store.events.progress)
     }
 
     private val releaseUnanswered = Runnable { store.releaseUnanswered() }
@@ -56,16 +51,22 @@ class GameActivity : Activity() {
         images = Toybox.of(this).images
         pkg = intent.getStringExtra(EXTRA_PACKAGE) ?: return finish()
         drawEdgeToEdge()
-        root = column()
-        root.setOnApplyWindowInsetsListener { v, insets ->
-            val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-            v.setPadding(bars.left, 0, bars.right, 0)
-            insetTop = bars.top
-            insetBottom = bars.bottom
-            render()
-            insets
+        content = column(28)
+        scroll = ScrollView(this).apply {
+            clipToPadding = false
+            isFillViewport = true
+            addView(FrameLayout(context).apply {
+                val width = minOf(dp(MAX_WIDTH_DP), resources.displayMetrics.widthPixels)
+                addView(content, FrameLayout.LayoutParams(width, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL))
+            })
+            setOnApplyWindowInsetsListener { v, insets ->
+                val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+                insets
+            }
         }
-        setContentView(root)
+        content.setPadding(dp(20), dp(12), dp(20), dp(32))
+        setContentView(scroll)
     }
 
     override fun onResume() {
@@ -73,21 +74,20 @@ class GameActivity : Activity() {
         store.events.visibleScreens++
         store.events.listen(onEvent)
         onEvent(true)
-        root.postDelayed(releaseUnanswered, UNANSWERED_MILLIS)
+        scroll.postDelayed(releaseUnanswered, UNANSWERED_MILLIS)
     }
 
     override fun onPause() {
         super.onPause()
         store.events.visibleScreens--
         store.events.unlisten(onEvent)
-        root.removeCallbacks(releaseUnanswered)
+        scroll.removeCallbacks(releaseUnanswered)
     }
 
     private fun reload() {
         store.io.execute {
             val shelf = store.shelf()
             val found = (shelf.myGames + shelf.putAway + shelf.toGet).firstOrNull { it.packageName == pkg }
-            found?.listing?.screenshotUrls?.forEach { runCatching { images.fetch(it) } }
             runOnUiThread {
                 if (isDestroyed) return@runOnUiThread
                 if (found == null) return@runOnUiThread finish() // removed, or left the catalog uninstalled
@@ -99,133 +99,84 @@ class GameActivity : Activity() {
 
     private fun render() {
         val game = game ?: return
-        val keptScroll = scroll?.scrollY ?: 0
+        val y = scroll.scrollY
         veils.clear()
-        root.removeAllViews()
-        root.background = DotsDrawable(this, Palette.tileFor(game.packageName))
+        content.removeAllViews()
+        content.addView(iconButton(R.drawable.ic_back, "Back") { finish() }.lp(dp(48), dp(48)))
 
-        val header = row(14).apply {
-            setPadding(dp(20), insetTop + dp(10), dp(20), dp(12))
-            addView(backButton(), LinearLayout.LayoutParams(dp(56), dp(56)))
-            addView(SquareFrame(this@GameActivity).apply {
-                val size = dp(56)
-                background = chunky(Palette.WHITE, 16, shadowDp = 3, pressable = false)
-                setPadding(0, 0, dp(3), dp(3))
-                rotation = -3f
-                fillIcon(this, game, store, size - dp(3))
-                addView(progressVeil(game.packageName, veils).apply { show(store.events.progress[game.packageName]) })
-            }, LinearLayout.LayoutParams(dp(56), dp(56)))
-            addView(title(game.name, if (tablet) 34 else 28).apply {
-                maxLines = 1
-                ellipsize = TextUtils.TruncateAt.END
-            }.lp(0, weight = 1f))
+        val words = column(8).apply {
+            addView(title(game.name, if (wide) 34 else 28))
+            game.listing?.summary?.takeIf { it.isNotBlank() }?.let { addView(prose(it)) }
         }
+        val top = row(if (wide) 24 else 18, liveIcon(game, store, if (wide) 136 else 104, veils), words.lp(0, weight = 1f))
+        if (wide) {
+            words.addView(mainAction(game).lp(dp(260)).apply { (layoutParams as LinearLayout.LayoutParams).topMargin = dp(8) })
+            content.addView(top)
+        } else content.addView(column(20, top, mainAction(game).lp()))
 
-        val sheet = column(20).apply {
-            background = GradientDrawable().apply {
-                val r = dp(32).toFloat()
-                cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
-                setColor(Palette.WHITE)
-                setStroke(dp(3), Palette.INK)
-            }
-            setPadding(dp(20), dp(24), dp(20), dp(20))
-            game.listing?.summary?.takeIf { it.isNotBlank() }?.let { addView(text(it, 19, Fonts.heavy)) }
-            game.listing?.screenshotUrls?.takeIf { it.isNotEmpty() }?.let { addView(screenshots(it)) }
-            game.listing?.description?.takeIf { it.isNotBlank() }?.let {
-                addView(text(it, 17, color = 0xFF2A2238.toInt()).apply { setLineSpacing(0f, 1.4f) })
-            }
+        game.listing?.screenshotUrls?.takeIf { it.isNotEmpty() }?.let { content.addView(screenshots(it)) }
+        game.listing?.description?.takeIf { it.isNotBlank() }?.let {
+            content.addView(section("About", prose(it)))
         }
-        val scroll = ScrollView(this).apply {
-            isFillViewport = true
-            addView(column().apply {
-                addView(header)
-                addView(sheet, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            })
-        }
-        this.scroll = scroll
-        root.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        if (game.installed?.archived == false) content.addView(section("Manage", *manageRows(game)))
+        version(game)?.let { content.addView(prose(it, 14)) }
         // render() runs again on install progress; keep the reader where they were.
-        scroll.post { scroll.scrollTo(0, keptScroll) }
-
-        root.addView(row(12, *actions(game)).apply {
-            setBackgroundColor(Palette.WHITE)
-            setPadding(dp(16), dp(14), dp(16), dp(14) + insetBottom)
-        })
+        scroll.post { scroll.scrollTo(0, y) }
     }
 
-    private fun backButton() = FrameLayout(this).apply {
-        background = chunky(Palette.WHITE, 99, shadowDp = 3)
-        addView(icon(R.drawable.ic_back, 26), FrameLayout.LayoutParams(dp(26), dp(26), Gravity.CENTER).apply {
-            rightMargin = dp(3); bottomMargin = dp(3)
-        })
-        contentDescription = "Back"
-        setOnClickListener { finish() }
+    private fun section(label: String, vararg children: View) = column(12, title(label, 20), *children)
+
+    /** What can be done with a game on the device, one row each. */
+    private fun manageRows(game: Game): Array<View> = arrayOf(
+        actionRow(R.drawable.ic_trash, "Remove game", if (store.canArchive) "Frees up space and keeps your progress." else
+            "Frees up space. Your progress is deleted too.", ink = Palette.DANGER) {
+            RemoveDialog.show(this, store, game, suggested = false) {}
+        },
+    )
+
+    private fun version(game: Game): String? {
+        val listing = game.listing ?: return null
+        val megabytes = maxOf(1, (listing.size + 500_000) / 1_000_000)
+        return listOf(listing.versionName.takeIf { it.isNotBlank() }?.let { "Version $it" }, "$megabytes MB").filterNotNull().joinToString(" · ")
     }
 
     private fun screenshots(urls: List<String>): View {
-        val height = dp(if (tablet) 300 else 220)
-        val strip = row(14).apply { setPadding(0, dp(4), dp(20), dp(10)) }
+        val height = dp(if (wide) 260 else 200)
+        val strip = row(12)
         urls.forEachIndexed { i, url ->
-            val image = ImageView(this).apply {
-                scaleType = ImageView.ScaleType.FIT_CENTER
-                adjustViewBounds = true
-                background = chunky(0xFFE8F6FF.toInt(), 18, pressable = false)
-                setPadding(dp(3), dp(3), dp(3) + dp(SHADOW_DP), dp(3) + dp(SHADOW_DP))
+            val image = RoundedPicture(this, dp(16).toFloat()).apply {
                 contentDescription = "Screenshot ${i + 1} of ${urls.size}"
-                rotation = floatArrayOf(-1.5f, 1f, 0f)[i % 3]
             }
-            val bitmap = images.inMemory(url, height * 2)
-            if (bitmap != null) image.setImageBitmap(bitmap)
-            else store.io.execute {
-                val loaded = images.load(url, height * 2)
-                image.post { if (loaded != null) image.setImageBitmap(loaded) }
+            images.show(url, height * 2, fetch = true) { picture ->
+                if (picture != null) {
+                    image.lp(height * picture.width / picture.height, height)
+                    image.bitmap = picture
+                }
             }
-            strip.addView(image, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, height))
+            if (image.bitmap == null) image.lp(height * 8 / 5, height) // until it loads
+            strip.addView(image)
         }
         return HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
-            clipToPadding = false
             addView(strip)
         }
     }
 
-    private fun actions(game: Game): Array<View> {
+    private fun mainAction(game: Game): View {
         val installed = game.installed
         val busy = store.events.progress.containsKey(game.packageName)
-        val online = store.online
+        fun waiting(label: String, iconRes: Int? = null) = button(label, iconRes, heightDp = 56, onClick = null)
+        fun main(label: String, iconRes: Int, onClick: () -> Unit) = button(label, iconRes, ButtonStyle.MAIN, 56, onClick = onClick)
         return when {
-            installed != null && !installed.archived -> arrayOf(
-                FrameLayout(this).apply {
-                    background = chunky(Palette.WHITE, 24)
-                    addView(icon(R.drawable.ic_put_away, 28), FrameLayout.LayoutParams(dp(28), dp(28), Gravity.CENTER).apply {
-                        rightMargin = dp(SHADOW_DP); bottomMargin = dp(SHADOW_DP)
-                    })
-                    contentDescription = "Put away ${game.name}"
-                    setOnClickListener { PutAwayDialog.show(this@GameActivity, store, game, fromTidy = false) {} }
-                }.lp(dp(72), dp(72)),
-                if (busy) pill("Updating…", null, null, heightDp = 72, sizeSp = 28, onClick = null).lp(0, weight = 1f)
-                else pill("Play", R.drawable.ic_play, Palette.PINK, heightDp = 72, sizeSp = 30) {
+            installed != null && !installed.archived ->
+                if (busy) waiting("Updating…")
+                else main("Play", R.drawable.ic_play) {
                     if (!store.launch(game.packageName)) Toast.makeText(this, "Can't open ${game.name}", Toast.LENGTH_SHORT).show()
-                }.lp(0, weight = 1f),
-            )
-            installed != null -> arrayOf(
-                when {
-                    busy -> pill("Bringing back…", null, null, heightDp = 72, sizeSp = 26, onClick = null)
-                    online -> pill("Bring back", R.drawable.ic_get, Palette.PURPLE, Palette.WHITE, heightDp = 72, sizeSp = 28) {
-                        store.bringBack(game.packageName)
-                    }
-                    else -> pill("Needs internet", R.drawable.ic_offline, null, heightDp = 72, sizeSp = 26, onClick = null)
-                }.lp(0, weight = 1f),
-            )
-            else -> arrayOf(
-                when {
-                    busy -> pill("Getting…", null, null, heightDp = 72, sizeSp = 28, onClick = null)
-                    online -> pill("Get", R.drawable.ic_get, Palette.INK, Palette.WHITE, heightDp = 72, sizeSp = 30) {
-                        store.get(game.listing!!)
-                    }
-                    else -> pill("Needs internet", R.drawable.ic_offline, null, heightDp = 72, sizeSp = 26, onClick = null)
-                }.lp(0, weight = 1f),
-            )
+                }
+            busy -> waiting(if (installed != null) "Bringing back…" else "Getting…")
+            !store.online -> waiting("Needs internet", R.drawable.ic_offline)
+            installed != null -> main("Bring back", R.drawable.ic_get) { store.bringBack(game.packageName) }
+            else -> main("Get", R.drawable.ic_get) { store.get(game.listing!!) }
         }
     }
 }
