@@ -3,7 +3,7 @@
 A sideloaded Android store and launcher for a curated set of games, and the games themselves. Each folder in [`games/`](games) is its own Android app. Online, it installs and updates games from a catalog. Offline, it is a launcher for the games already installed.
 
 - Package: `io.github.realmrlogan.toybox`. Kotlin with plain platform Views, no AndroidX. minSdk 30 (Android 11, so Fire tablets on Fire OS 8 work).
-- Installs and removals ask the user to confirm. Updates to games Toybox installed happen silently on Android 12+ (Android 11 asks for each one), both while the store is open and from a background job that runs while the device is idle.
+- Installs and removals ask the user to confirm. Updates to games Toybox installed happen silently on Android 12+ (Android 11 asks for each one), both while the store is open and from a background job that runs while the device is idle. A game can't be opened from Toybox while it updates: its icon is greyed under a progress ring until Android has installed the update, or it failed or was cancelled.
 - Putting a game away archives it on Android 15+ (its progress is kept, and Android shows a confirm dialog), and removes it on Android 11–14 (its progress is lost, and the dialog says so).
 
 ## Build

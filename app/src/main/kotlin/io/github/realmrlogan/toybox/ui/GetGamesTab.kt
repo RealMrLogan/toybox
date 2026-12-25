@@ -50,7 +50,7 @@ private fun StoreActivity.featuredCard(game: Game) = column().apply {
             FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT).apply {
                 leftMargin = dp(14); topMargin = dp(14)
             })
-        addView(progressOverlay(game.packageName, progressLabels, store.events.progress[game.packageName]))
+        addView(progressVeil(game.packageName, veils).apply { show(store.events.progress[game.packageName]) })
     }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, heroHeight))
     addView(View(context).apply { setBackgroundColor(Palette.INK) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(3)))
     addView(row(12).apply {

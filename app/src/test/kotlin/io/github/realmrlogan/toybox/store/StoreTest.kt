@@ -31,6 +31,7 @@ class StoreTest {
 
     private var catalog = Catalog(emptyList())
     private var online = true
+    private var downloadFails = false
     private var onDevice = listOf<InstalledApp>()
     private val memory = FakeMemory()
     private val events = StoreEvents { it.run() }
@@ -48,7 +49,7 @@ class StoreTest {
             },
             apps = object : Apps {
                 override fun list(catalogPackages: Set<String>) = onDevice
-                override fun launch(pkg: String) = true
+                override fun launch(pkg: String) = true.also { log += "launch $pkg" }
                 override fun canInstall() = true
                 override fun hasUsageAccess() = false
             },
@@ -66,7 +67,10 @@ class StoreTest {
                 override fun tidy(pkg: String, name: String) { log += "notify tidy $pkg" }
                 override fun clearConfirm(pkg: String) { log += "clear $pkg" }
             },
-            downloader = Downloader { url, dest, _, _, _ -> log += "download $url"; dest.writeText("apk") },
+            downloader = Downloader { url, dest, _, _, _ ->
+                if (downloadFails) throw IOException("dropped")
+                log += "download $url"; dest.writeText("apk")
+            },
             downloads = dir,
             events = events,
             logger = Logger { _, _ -> },
@@ -146,6 +150,53 @@ class StoreTest {
         store.get(app("a.game"))
         assertEquals(listOf("download https://x/a.game.apk", "install a.game"), log)
         assertTrue(events.progress.containsKey("a.game")) // until Android reports back
+    }
+
+    @Test fun `a game can't be opened until its update is installed`() {
+        store.get(app("a.game"))
+        log.clear()
+        assertFalse(store.launch("a.game"))
+        assertTrue(store.launch("b.game"))
+        store.onStatus(Operation.INSTALL, "a.game", InstallStatus.SUCCESS, null, null)
+        assertTrue(store.launch("a.game"))
+        assertEquals(listOf("launch b.game", "clear a.game", "launch a.game"), log)
+    }
+
+    @Test fun `a game can be opened again after its download fails`() {
+        downloadFails = true
+        store.get(app("a.game"))
+        assertTrue(store.launch("a.game"))
+    }
+
+    @Test fun `an update waiting on a notification or an abandoned confirm leaves the game playable`() {
+        store.get(app("a.game"))
+        store.onStatus(Operation.INSTALL, "a.game", InstallStatus.NEEDS_USER, null, FakePrompt())
+        assertTrue(store.launch("a.game"))
+
+        events.visibleScreens = 1
+        store.get(app("a.game"))
+        store.get(app("b.game"))
+        store.onStatus(Operation.INSTALL, "a.game", InstallStatus.NEEDS_USER, null, FakePrompt())
+        assertFalse(store.launch("a.game"))
+        store.releaseUnanswered()
+        assertTrue(store.launch("a.game"))
+        assertFalse(store.launch("b.game")) // still installing, no confirm involved
+    }
+
+    @Test fun `updates start only while the store is on screen, and not after a no`() {
+        catalog = Catalog(listOf(app(self), app("a.game")))
+        onDevice = listOf(installed(self), installed("a.game"))
+        store.refresh()
+        store.updateGames(store.shelf())
+        assertEquals(emptyList<String>(), log)
+
+        events.visibleScreens = 1
+        store.updateGames(store.shelf())
+        assertEquals(listOf("download https://x/a.game.apk", "install a.game"), log)
+        store.onStatus(Operation.INSTALL, "a.game", InstallStatus.ABORTED, null, null)
+        log.clear()
+        store.updateGames(store.shelf())
+        assertEquals(emptyList<String>(), log)
     }
 
     @Test fun `putting away archives where Android can`() {
