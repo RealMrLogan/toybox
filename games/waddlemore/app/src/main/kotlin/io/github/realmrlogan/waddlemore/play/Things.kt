@@ -9,7 +9,7 @@ import kotlin.math.sin
 const val ROAD = 3f
 
 /** Signs side by side over the road. They hang face down until [shown], and are written for the flock that comes. */
-class Gate(val x: Float, val lanes: Int, val nest: Nest? = null, val last: Boolean = true) {
+class Gate(val x: Float, val lanes: Int, val test: Test, val last: Boolean = true) {
     var signs: Array<Sign> = emptyArray()
     /** When the signs turned over, below 0 before that. */
     var shown = -1f
@@ -18,13 +18,26 @@ class Gate(val x: Float, val lanes: Int, val nest: Nest? = null, val last: Boole
     /** The ducks that came, and what each sign makes of them. */
     var came = 0; var results = IntArray(0)
     val wide get() = ROAD * 2 / lanes
-    fun lane(y: Float) = ((y + ROAD) / wide).toInt().coerceIn(0, lanes - 1)
+    /** Ways that were tried and brought the wrong number, one bit each. They stay shut. */
+    var tried = 0
+    /** The way at [y], or the nearest one that isn't shut. */
+    fun lane(y: Float): Int { val at = ((y + ROAD) / wide).toInt().coerceIn(0, lanes - 1); var best = at; var far = 99f; for (l in 0 until lanes) if (tried shr l and 1 == 0 && abs(middle(l) - y) < far) { far = abs(middle(l) - y); best = l }; return best }
     fun middle(lane: Int) = -ROAD + wide * (lane + 0.5f)
-    val best: Int get() { var b = 0; for (i in 1 until signs.size) if (signs[i].of(came) > signs[b].of(came)) b = i; return b }
+    /** Which way brings what the test wants, for a flock of [n]. Only when there is just this one gate before it. */
+    fun right(n: Int): Int { for (i in signs.indices) if (signs[i].of(n) == test.target) return i; return 0 }
 }
 
-/** Wants exactly [target] ducks to come by. */
-class Nest(val x: Float, val index: Int, val steps: Int) { var puzzle: Puzzle? = null; val target get() = puzzle?.target ?: 0; /** 1 when the egg was won, -1 when not. */ var result = 0; var time = 0f }
+/** What waits after a gate. A wall and a bridge let nobody by without the right number; a golden nest only asks once. */
+enum class TestKind { WALL, BRIDGE, NEST }
+
+/** Wants exactly [target] ducks. [index] tells the nests of a road apart. */
+class Test(val x: Float, val kind: TestKind, val index: Int, val steps: Int) {
+    var puzzle: Puzzle? = null; val target get() = puzzle?.target ?: 0
+    /** 1 when the number was right, -1 when a nest got another. A wall and a bridge stay at 0 until they get it. */
+    var result = 0; var time = 0f
+    /** Wrong numbers so far, and when the last one came. */
+    var misses = 0; var missed = -9f
+}
 
 /** Snappers standing across the road, from [y0] to [y1]. Each one that's left takes a duck. */
 class Band(val x: Float, val y0: Float, val y1: Float, var left: Int) { val all = left; var met = false; val y get() = (y0 + y1) / 2 }
@@ -66,6 +79,6 @@ class Boss(val kind: BossKind, val whole: Int, val most: Int) {
 }
 
 enum class What {
-    FLIP, TICK, LEAVE, BEST, GOOD, RUSH, HIT, SNAP, FALL, EGG, NO_EGG, JOIN, KNOCK, BOSS_COMES, BOSS_BUMP, BOSS_AWAY, BOSS_BEATEN, HOME, TEN, WON, LOST,
+    FLIP, TICK, LEAVE, OPEN, SHUT, GOOD, RUSH, HIT, SNAP, FALL, EGG, NO_EGG, JOIN, KNOCK, BOSS_COMES, BOSS_BUMP, BOSS_AWAY, BOSS_BEATEN, HOME, TEN, WON, LOST,
 }
 class Event(val what: What, val x: Float, val y: Float, val n: Int)

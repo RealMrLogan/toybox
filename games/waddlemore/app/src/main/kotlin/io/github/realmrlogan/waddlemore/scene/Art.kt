@@ -25,6 +25,7 @@ val Enum<*>.file get() = name.lowercase()
 class Art(assets: AssetManager) {
     val snappers = Array(2) { assets.small("road/snapper-$it") }
     val cubes = Array(4) { assets.small("road/cube-$it") }
+    val bricks = Array(2) { assets.small("road/brick-$it") }
     val balls = Array(6) { assets.small("road/ball-$it") }
     val tops = Array(3) { assets.small("road/top-$it") }
     val mallets = Array(5) { assets.small("road/mallet-$it") }

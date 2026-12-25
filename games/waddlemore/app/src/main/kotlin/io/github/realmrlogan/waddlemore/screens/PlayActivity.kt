@@ -377,9 +377,9 @@ class PlayActivity : Activity() {
             else if (run.won) {
                 add("${run.n} $many home" + if (run.n > most && most > 0) ", your most yet!" else "!")
                 if (now and 2 == 0) add("Golden eggs: ${Integer.bitCount(me.eggs(p))} of ${p.nests}. Bring a nest just the number it shows.")
-                if (now and 4 == 0) add("Best signs: ${run.smart} of ${run.asked}. Miss one at most for a star.")
-            } else if (run.away) add("Pick the best sign, and the whole flock bumps at once.")
-            else add("The flock ran out. Pick the sign that makes the most.")
+                if (now and 4 == 0) add("Right the first time: ${run.smart} of ${run.asked}. Miss one at most for a star.")
+            } else if (run.away) add("Get the number right the first time, and the whole flock bumps at once.")
+            else add("The flock ran out. Go round what stands in the way.")
             for (t in flocks) add("New flock: ${t.title}!")
             if (!hadEndless && me.endlessOpen) add("The Long Parade is open!")
         }.joinToString("\n")

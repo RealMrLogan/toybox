@@ -15,6 +15,7 @@ import io.github.realmrlogan.waddlemore.play.Bot
 import io.github.realmrlogan.waddlemore.play.Place
 import io.github.realmrlogan.waddlemore.play.ROAD
 import io.github.realmrlogan.waddlemore.play.Stage
+import io.github.realmrlogan.waddlemore.play.TestKind
 import io.github.realmrlogan.waddlemore.play.Run
 import io.github.realmrlogan.waddlemore.screens.RoadCard
 import io.github.realmrlogan.waddlemore.screens.PlayActivity
@@ -132,7 +133,25 @@ class ScreensTest {
 
     @Test fun `a golden nest`() {
         save(*(0 until 48).map { it to 7 }.toTypedArray()); controller; settle(); road(10)
-        play(6000) { r -> r.nests.any { it.x - r.x in 2f..7f } }; picture("nest"); play(200); picture("nest-after")
+        play(6000) { r -> r.tests.any { it.kind == TestKind.NEST && it.x - r.x in 2f..7f } }; picture("nest"); play(200); picture("nest-after")
+    }
+
+    @Test fun `walls and bridges`() {
+        save(*(0 until 48).map { it to 7 }.toTypedArray()); saved.edit().putInt("p0stage", 2).putInt("p0points1", 10).apply(); controller; settle(); road(11)
+        val shots = HashSet<String>(); val r = game.run!!; val bot = Bot(r, 4, 1f); var missed = 0
+        fun snap(name: String) { if (shots.add(name)) picture(name) }
+        repeat(6000) {
+            if (r.over || shots.size >= 8) return@repeat
+            val g = r.gate; if (g != null && missed < 1 && r.asked > 0) { r.aim = g.middle((g.right(r.n) + 1) % g.lanes); r.go() } else bot.look()
+            frames(1); if (r.back != null) missed = 1
+            for (q in r.tests) {
+                val kind = q.kind.name.lowercase(); val on = q.x - r.x
+                if (q.target > 0 && q.result == 0 && g == null && on in 1.6f..3f) snap("$kind-near"); if (q.result == 1 && r.time - q.time in 0.18f..0.3f) snap("$kind-open")
+                if (q.misses > 0 && r.time - q.missed in 0.1f..0.2f) snap("shut"); if (q.misses > 0 && r.gate?.test === q && r.time - r.gate!!.shown > 0.4f) snap("again")
+            }
+            if (g != null && g.x - r.x < 3.6f) snap("sum")
+        }
+        assertTrue("$shots", shots.containsAll(listOf("sum", "wall-near", "wall-open", "bridge-near", "bridge-open", "shut", "again")))
     }
 
     @Test fun `every boss`() {
