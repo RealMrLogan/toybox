@@ -1,5 +1,7 @@
 package io.github.realmrlogan.scamper.scene
 
+import io.github.realmrlogan.gamekit.gl.Rig
+import io.github.realmrlogan.gamekit.gl.Track
 import kotlin.math.abs
 import kotlin.math.sqrt
 

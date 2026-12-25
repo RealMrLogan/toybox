@@ -1,0 +1,11 @@
+# Once a month: one pull request for the workflows' actions and one for the build's libraries.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories: [/, /.github/actions/setup]
+    schedule: { interval: monthly }
+    groups: { actions: { patterns: ['*'] } }
+  - package-ecosystem: gradle
+    directory: /
+    schedule: { interval: monthly }
+    groups: { libraries: { patterns: ['*'] } }

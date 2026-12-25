@@ -18,12 +18,11 @@ val packageId = "io.github.realmrlogan.${project.name}"
 val ciVersion = findProperty("versionCode")?.toString()?.toInt()
 
 android {
+    androidDefaults()
     namespace = packageId
-    compileSdk = 37
     defaultConfig {
         applicationId = packageId
-        minSdk = 30
-        targetSdk = 37
+        targetSdk = TARGET_SDK
         versionCode = ciVersion ?: 1
         versionName = if (ciVersion != null) "1.${ciVersion - 1000}" else "1.0"
     }
@@ -34,10 +33,6 @@ android {
             isShrinkResources = true
         }
     }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
-    }
 }
 
 // Runs once the game's own build file has set the title.
@@ -46,4 +41,8 @@ androidComponents.finalizeDsl { android ->
     android.buildTypes.getByName("debug").manifestPlaceholders["appLabel"] = "${game.title.get()} Dev"
 }
 
-dependencies { "testImplementation"("junit:junit:4.13.2") }
+val libs = the<VersionCatalogsExtension>().named("libs")
+dependencies {
+    implementation(project(":gamekit"))
+    testImplementation(libs.findLibrary("junit").get())
+}

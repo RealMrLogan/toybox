@@ -9,7 +9,7 @@ import io.github.realmrlogan.flapjack.ButtonStyle
 import io.github.realmrlogan.flapjack.FlapjackActivity
 import io.github.realmrlogan.flapjack.Icon
 import io.github.realmrlogan.flapjack.leadingIcon
-import io.github.realmrlogan.flapjack.dp
+import io.github.realmrlogan.gamekit.dp
 import io.github.realmrlogan.flapjack.pill
 import io.github.realmrlogan.flapjack.cosmetics.PrefsProfileStore
 import io.github.realmrlogan.flapjack.cosmetics.Shop

@@ -1,17 +1,14 @@
 package io.github.realmrlogan.jawbreaker
 
 import android.content.Context
-import android.media.AudioAttributes
-import android.media.SoundPool
+import io.github.realmrlogan.gamekit.gameSounds
 import io.github.realmrlogan.jawbreaker.run.Effect
 import io.github.realmrlogan.jawbreaker.run.Event
 import io.github.realmrlogan.jawbreaker.run.Phase
 
 /** Plays the game's sounds. Nothing depends on hearing them: each has a match on the screen. */
 class Sounds(context: Context, muted: Boolean) {
-    private val pool = SoundPool.Builder().setMaxStreams(8).setAudioAttributes(
-        AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),
-    ).build()
+    private val pool = gameSounds(streams = 8)
 
     private val effects = mapOf(
         Effect.BITE to R.raw.bite, Effect.HURT to R.raw.hurt, Effect.EATEN to R.raw.eaten, Effect.BOOM to R.raw.boom,

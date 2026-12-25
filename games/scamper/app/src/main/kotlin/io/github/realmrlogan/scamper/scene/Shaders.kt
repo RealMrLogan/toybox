@@ -113,6 +113,3 @@ uniform float uHorizon;
 out vec4 color;
 void main() { color = vec4(mix(uFog, uTop, smoothstep(uHorizon, uHorizon + 0.9, vUp)), 1.0); }
 """
-
-/** `#version` has to be the first line, before any `#define`. */
-internal fun String.hoistVersion(): String = lines().sortedBy { !it.startsWith("#version") }.joinToString("\n")

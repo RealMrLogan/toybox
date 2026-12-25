@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.pm.ApplicationInfo
 import android.graphics.drawable.LayerDrawable
-import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -15,15 +14,14 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import android.window.OnBackInvokedCallback
-import android.window.OnBackInvokedDispatcher
+import io.github.realmrlogan.gamekit.BackListener
+import io.github.realmrlogan.gamekit.dp
+import io.github.realmrlogan.gamekit.goFullscreen
+import io.github.realmrlogan.gamekit.showIf
 import io.github.realmrlogan.scamper.ButtonStyle
 import io.github.realmrlogan.scamper.Fonts
 import io.github.realmrlogan.scamper.Icon
-import io.github.realmrlogan.scamper.IconDrawable
 import io.github.realmrlogan.scamper.Palette
-import io.github.realmrlogan.scamper.dp
-import io.github.realmrlogan.scamper.goFullscreen
 import io.github.realmrlogan.scamper.leaf
 import io.github.realmrlogan.scamper.leafButton
 import io.github.realmrlogan.scamper.look
@@ -35,12 +33,12 @@ import io.github.realmrlogan.scamper.play.TRAILS_PER_ZONE
 import io.github.realmrlogan.scamper.play.Trail
 import io.github.realmrlogan.scamper.play.Zone
 import io.github.realmrlogan.scamper.scene.Shot
-import io.github.realmrlogan.scamper.showIf
 import kotlin.random.Random
 
 /** The whole game on one screen: the trail, with a menu or another card over it. */
 class PlayActivity : Activity() {
     private val game = Game()
+    private val backListener = BackListener(this, ::back)
     private val progress by lazy { Progress(PrefsStore(this)) }
     private lateinit var sounds: Sounds
     private lateinit var trailView: TrailView
@@ -97,7 +95,7 @@ class PlayActivity : Activity() {
         gentle = leafButton(this, "Gentle", ButtonStyle.PLAIN, Icon.SNAIL, textSp = 18f) { progress.gentle = !progress.gentle; showSwitches() }
         bank = label("", 26f).apply {
             background = leaf(Palette.CREAM, 20)
-            setCompoundDrawablesRelative(IconDrawable(Icon.COIN, Palette.INK, dp(28)), null, null, null)
+            setCompoundDrawablesRelative(Icon.COIN.drawable(Palette.INK, dp(28)), null, null, null)
             compoundDrawablePadding = dp(8)
             setPadding(dp(12), dp(8), dp(18), dp(8))
         }
@@ -227,7 +225,7 @@ class PlayActivity : Activity() {
                 text = if (open) "${t.step + 1}\n${starsText(won)}" else ""
                 contentDescription = if (open) "${t.title}, $won of 3 stars" else "${t.title}, locked"
                 look(if (!open) ButtonStyle.LOCKED else if (t == progress.furthest) ButtonStyle.PRIMARY else ButtonStyle.SECONDARY, null)
-                foreground = if (open) null else IconDrawable(Icon.LOCK, ButtonStyle.LOCKED.text, dp(22))
+                foreground = if (open) null else Icon.LOCK.drawable(ButtonStyle.LOCKED.text, dp(22))
                 foregroundGravity = Gravity.CENTER
                 gravity = Gravity.CENTER
             }
@@ -279,7 +277,7 @@ class PlayActivity : Activity() {
         bank.showIf(card === title || card === picker)
         bank.text = progress.coins.toString()
         bank.contentDescription = "${progress.coins} coins"
-        listenForBack(card !== title)
+        backListener.listen(card !== title)
     }
 
     // ---- What the buttons do
@@ -386,21 +384,10 @@ class PlayActivity : Activity() {
         if (synchronized(game) { game.playing && !game.paused && game.run.phase == Phase.RUNNING }) hold() else home()
     }
 
-    @SuppressLint("GestureBackNavigation") // Android 12 and below only; onBack does the job after that
-    @Deprecated("Android 13 and up use onBack instead")
+    @SuppressLint("GestureBackNavigation") // Android 12 and below only; backListener does the job after that
+    @Deprecated("Android 13 and up use backListener instead")
     override fun onBackPressed() {
         @Suppress("DEPRECATION")
         if (title.visibility == View.VISIBLE) super.onBackPressed() else back()
-    }
-
-    private val onBack: Any? = if (Build.VERSION.SDK_INT >= 33) OnBackInvokedCallback(::back) else null
-    private var listening = false
-
-    private fun listenForBack(on: Boolean) {
-        if (Build.VERSION.SDK_INT < 33 || on == listening) return
-        listening = on
-        val callback = onBack as OnBackInvokedCallback
-        if (on) onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback)
-        else onBackInvokedDispatcher.unregisterOnBackInvokedCallback(callback)
     }
 }

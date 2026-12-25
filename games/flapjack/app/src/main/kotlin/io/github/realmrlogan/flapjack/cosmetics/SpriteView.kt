@@ -11,7 +11,7 @@ import android.widget.TextView
 import io.github.realmrlogan.flapjack.Cosmetic
 import io.github.realmrlogan.flapjack.Fonts
 import io.github.realmrlogan.flapjack.Palette
-import io.github.realmrlogan.flapjack.dp
+import io.github.realmrlogan.gamekit.dp
 import io.github.realmrlogan.flapjack.GOLD_COIN
 import io.github.realmrlogan.flapjack.drawCoin
 import android.view.View

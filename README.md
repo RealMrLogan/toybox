@@ -42,7 +42,7 @@ Merging to `main` releases what changed. Games are released by `.github/workflow
 
 ## Layout
 
-At the repo root: `app/` (the store), `games/` (the games), `buildSrc/` (the build setup the games share), `catalog/` (what the store offers), `tools/` (the release and catalog scripts and their tests), `docs/`, `.github/workflows/` (CI, release, catalog).
+At the repo root: `app/` (the store), `games/` (the games), `gamekit/` (code the games share), `buildSrc/` (the build setup they share), `catalog/` (what the store offers), `tools/` (the release and catalog scripts and their tests), `docs/`, `.github/workflows/` (CI, release, catalog).
 
 `app/src/main/kotlin/io/github/realmrlogan/toybox/`
 

@@ -1,8 +1,8 @@
 package io.github.realmrlogan.snackhorizon.screens
 
 import android.content.res.AssetManager
-import android.media.AudioAttributes
-import android.media.SoundPool
+import io.github.realmrlogan.gamekit.gameSounds
+import io.github.realmrlogan.gamekit.load
 import io.github.realmrlogan.snackhorizon.play.Journey
 import io.github.realmrlogan.snackhorizon.play.Phase
 import io.github.realmrlogan.snackhorizon.play.Round
@@ -15,20 +15,17 @@ private const val HURRY_S = 10
 class Sounds(assets: AssetManager) {
     var muted = false
 
-    private val pool = SoundPool.Builder().setMaxStreams(6).setAudioAttributes(
-        AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
-    ).build()
+    private val pool = gameSounds()
 
-    private fun load(assets: AssetManager, name: String) = assets.openFd("sounds/$name.wav").use { pool.load(it, 1) }
-    private val pop = load(assets, "pop")
-    private val gulp = load(assets, "gulp")
-    private val grow = load(assets, "grow")
-    private val whoosh = load(assets, "whoosh")
-    private val swallowed = load(assets, "swallowed")
-    private val power = load(assets, "power")
-    private val tick = load(assets, "tick")
-    private val over = load(assets, "over")
-    private val win = load(assets, "win")
+    private val pop = pool.load(assets, "pop")
+    private val gulp = pool.load(assets, "gulp")
+    private val grow = pool.load(assets, "grow")
+    private val whoosh = pool.load(assets, "whoosh")
+    private val swallowed = pool.load(assets, "swallowed")
+    private val power = pool.load(assets, "power")
+    private val tick = pool.load(assets, "tick")
+    private val over = pool.load(assets, "over")
+    private val win = pool.load(assets, "win")
 
     // What the round looked like last frame.
     private var round: Round? = null

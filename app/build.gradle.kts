@@ -2,20 +2,11 @@ import java.util.Properties
 
 plugins { id("com.android.application") }
 
-// The release key never lives in the repo. CI passes it through TOYBOX_* env vars (from repo secrets);
-// locally it comes from ~/.config/android-signing/toybox/keystore.properties. With neither, assembleRelease
-// yields an unsigned APK rather than a debug-signed one.
+// The release key never lives in the repo. A local release build signs with ~/.config/android-signing/toybox if it's
+// there and is unsigned otherwise; CI signs with tools/sign.sh, after the build.
 val keyProps = Properties().apply {
-    val ciStore = System.getenv("TOYBOX_KEYSTORE_PATH")
-    if (ciStore != null) {
-        this["storeFile"] = ciStore
-        this["storePassword"] = System.getenv("TOYBOX_KEYSTORE_PASSWORD")
-        this["keyAlias"] = System.getenv("TOYBOX_KEY_ALIAS")
-        this["keyPassword"] = System.getenv("TOYBOX_KEY_PASSWORD")
-    } else {
-        val keyFile = File(System.getProperty("user.home"), ".config/android-signing/toybox/keystore.properties")
-        if (keyFile.exists()) keyFile.inputStream().use { load(it) }
-    }
+    val keyFile = File(System.getProperty("user.home"), ".config/android-signing/toybox/keystore.properties")
+    if (keyFile.exists()) keyFile.inputStream().use { load(it) }
 }
 
 // Where the store reads its catalog (published by .github/workflows/catalog.yml). Override with -PtoyboxCatalogUrl=...
@@ -25,12 +16,11 @@ val catalogUrl = findProperty("toyboxCatalogUrl")?.toString() ?: "https://realmr
 val ciVersion = findProperty("versionCode")?.toString()?.toInt()
 
 android {
+    androidDefaults()
     namespace = "io.github.realmrlogan.toybox"
-    compileSdk = 37
     defaultConfig {
         applicationId = "io.github.realmrlogan.toybox"
-        minSdk = 30
-        targetSdk = 37
+        targetSdk = TARGET_SDK
         versionCode = ciVersion ?: 1
         versionName = if (ciVersion != null) "1.${ciVersion - 1000}" else "1.0"
     }
@@ -55,13 +45,9 @@ android {
             signingConfig = signingConfigs.findByName("release")
         }
     }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
-    }
 }
 
 dependencies {
-    testImplementation("junit:junit:4.13.2")
-    testImplementation("org.json:json:20240303") // android.jar's org.json is a stub on the JVM
+    testImplementation(libs.junit)
+    testImplementation(libs.json) // android.jar's org.json is a stub on the JVM
 }

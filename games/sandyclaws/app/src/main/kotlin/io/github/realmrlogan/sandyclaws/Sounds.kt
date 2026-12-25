@@ -1,8 +1,7 @@
 package io.github.realmrlogan.sandyclaws
 
 import android.content.Context
-import android.media.AudioAttributes
-import android.media.SoundPool
+import io.github.realmrlogan.gamekit.gameSounds
 
 enum class Sound(val file: Int) {
     FLING(R.raw.fling), POWER(R.raw.power), THUD(R.raw.thud), SAND(R.raw.sand), WOOD(R.raw.wood), GLASS(R.raw.glass),
@@ -11,9 +10,7 @@ enum class Sound(val file: Int) {
 
 /** Short effects. Never needed to play: everything they say is also on screen. */
 class Sounds(context: Context, var muted: Boolean) {
-    private val pool = SoundPool.Builder().setMaxStreams(6).setAudioAttributes(
-        AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
-    ).build()
+    private val pool = gameSounds()
     private val ids = Sound.entries.associateWith { pool.load(context, it.file, 1) }
     private val lastNs = LongArray(Sound.entries.size)
 

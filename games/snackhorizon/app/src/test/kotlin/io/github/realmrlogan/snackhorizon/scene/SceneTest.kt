@@ -1,5 +1,6 @@
 package io.github.realmrlogan.snackhorizon.scene
 
+import io.github.realmrlogan.gamekit.gl.Model
 import io.github.realmrlogan.snackhorizon.play.Journey
 import io.github.realmrlogan.snackhorizon.play.KINDS
 import io.github.realmrlogan.snackhorizon.play.Mode

@@ -5,7 +5,6 @@ import android.app.Activity
 import android.content.pm.ApplicationInfo
 import android.content.res.Configuration
 import android.graphics.drawable.GradientDrawable
-import android.os.Build
 import android.os.Bundle
 import android.text.SpannableString
 import android.text.Spanned
@@ -19,14 +18,14 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import android.window.OnBackInvokedCallback
-import android.window.OnBackInvokedDispatcher
+import io.github.realmrlogan.gamekit.BackListener
+import io.github.realmrlogan.gamekit.dp
+import io.github.realmrlogan.gamekit.goFullscreen
+import io.github.realmrlogan.gamekit.showIf
 import io.github.realmrlogan.snackhorizon.ButtonStyle
 import io.github.realmrlogan.snackhorizon.Fonts
 import io.github.realmrlogan.snackhorizon.Icon
 import io.github.realmrlogan.snackhorizon.Palette
-import io.github.realmrlogan.snackhorizon.dp
-import io.github.realmrlogan.snackhorizon.goFullscreen
 import io.github.realmrlogan.snackhorizon.look
 import io.github.realmrlogan.snackhorizon.pill
 import io.github.realmrlogan.snackhorizon.play.Journey
@@ -34,11 +33,11 @@ import io.github.realmrlogan.snackhorizon.play.Mode
 import io.github.realmrlogan.snackhorizon.play.Progress
 import io.github.realmrlogan.snackhorizon.play.Skin
 import io.github.realmrlogan.snackhorizon.play.Stage
-import io.github.realmrlogan.snackhorizon.showIf
 
 /** The whole game on one screen: the stage, with a menu or another card over it. */
 class PlayActivity : Activity() {
     private val game = Game()
+    private val backListener = BackListener(this, ::back)
     private val progress by lazy { Progress(PrefsStore(this)) }
     private lateinit var sounds: Sounds
     private lateinit var stageView: StageView
@@ -207,7 +206,7 @@ class PlayActivity : Activity() {
         pause.showIf(card == null)
         dust.showIf(card === menu || card === skinCard)
         sound.showIf(card === menu || card === pauseCard)
-        listenForBack(card !== menu)
+        backListener.listen(card !== menu)
     }
 
     // ---- What the buttons do
@@ -339,21 +338,10 @@ class PlayActivity : Activity() {
         else if (game.paused || game.journey.over) home() else hold()
     }
 
-    @SuppressLint("GestureBackNavigation") // Android 12 and below only; onBack does the job after that
-    @Deprecated("Android 13 and up use onBack instead")
+    @SuppressLint("GestureBackNavigation") // Android 12 and below only; backListener does the job after that
+    @Deprecated("Android 13 and up use backListener instead")
     override fun onBackPressed() {
         @Suppress("DEPRECATION")
         if (menu.visibility == View.VISIBLE) super.onBackPressed() else back()
-    }
-
-    private val onBack: Any? = if (Build.VERSION.SDK_INT >= 33) OnBackInvokedCallback(::back) else null
-    private var listening = false
-
-    private fun listenForBack(on: Boolean) {
-        if (Build.VERSION.SDK_INT < 33 || on == listening) return
-        listening = on
-        val callback = onBack as OnBackInvokedCallback
-        if (on) onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback)
-        else onBackInvokedDispatcher.unregisterOnBackInvokedCallback(callback)
     }
 }

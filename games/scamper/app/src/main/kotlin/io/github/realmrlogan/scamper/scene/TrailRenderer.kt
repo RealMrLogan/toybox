@@ -1,6 +1,12 @@
 package io.github.realmrlogan.scamper.scene
 
 import android.opengl.GLES30.*
+import io.github.realmrlogan.gamekit.gl.Mesh
+import io.github.realmrlogan.gamekit.gl.Model
+import io.github.realmrlogan.gamekit.gl.Program
+import io.github.realmrlogan.gamekit.gl.Rig
+import io.github.realmrlogan.gamekit.gl.color
+import io.github.realmrlogan.gamekit.gl.defining
 import io.github.realmrlogan.scamper.play.Floor
 import io.github.realmrlogan.scamper.play.Kind
 import io.github.realmrlogan.scamper.play.LANES
@@ -12,7 +18,6 @@ import io.github.realmrlogan.scamper.play.Run
 import io.github.realmrlogan.scamper.play.Runner
 import io.github.realmrlogan.scamper.play.TILE
 import io.github.realmrlogan.scamper.play.WALL_H
-import io.github.realmrlogan.scamper.play.Zone
 import io.github.realmrlogan.scamper.play.laneX
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -22,7 +27,8 @@ import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.sin
 
-private const val FLOATS = 8          // per instance
+private const val COLUMNS = 2         // of four floats, per instance
+private const val FLOATS = COLUMNS * 4
 private const val MAX_INSTANCES = 1200
 private const val AHEAD = 92f         // metres drawn
 private const val BEHIND = 8f
@@ -51,8 +57,6 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
     private val whole = FloatArray(16)
     private val part = FloatArray(16)
 
-    private class Mesh(val vao: Int, val indexCount: Int)
-
     /** How a batch is painted: the ground catches shadows, things cast them, and pickups do neither. */
     private enum class Layer { GROUND, UNDER, THING, FLOATING }
 
@@ -65,31 +69,10 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
 
     private class Animal(val runner: Runner, rig: Rig, val meshes: List<Mesh?>) { val pose = Pose(rig) }
 
-    private class Program(vertex: String, fragment: String) {
-        val id = glCreateProgram()
-        init {
-            for ((type, source) in listOf(GL_VERTEX_SHADER to vertex, GL_FRAGMENT_SHADER to fragment)) {
-                val s = glCreateShader(type)
-                glShaderSource(s, source)
-                glCompileShader(s)
-                val ok = IntArray(1)
-                glGetShaderiv(s, GL_COMPILE_STATUS, ok, 0)
-                check(ok[0] != 0) { glGetShaderInfoLog(s) }
-                glAttachShader(id, s)
-            }
-            glLinkProgram(id)
-            val ok = IntArray(1)
-            glGetProgramiv(id, GL_LINK_STATUS, ok, 0)
-            check(ok[0] != 0) { glGetProgramInfoLog(id) }
-        }
-        private val places = HashMap<String, Int>()
-        fun at(name: String) = places.getOrPut(name) { glGetUniformLocation(id, name) }
-    }
-
     /** Call for every new context: after a lost one, nothing from before is left. */
     fun create() {
         things = Program(THING_VERTEX, PAINT_FRAGMENT)
-        shadows = Program("#define SHADOW\n$THING_VERTEX".hoistVersion(), SHADOW_FRAGMENT)
+        shadows = Program(THING_VERTEX.defining("SHADOW"), SHADOW_FRAGMENT)
         body = Program(BODY_VERTEX, PAINT_FRAGMENT)
         sky = Program(SKY_VERTEX, SKY_FRAGMENT)
         val id = IntArray(1)
@@ -223,7 +206,7 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
     private fun modelOf(p: Power) = when (p) { Power.MAGNET -> "magnet"; Power.SHIELD -> "shield"; Power.STAMPEDE -> "stampede"; Power.HEART -> "heart" }
 
     private fun put(name: String, layer: Layer, x: Float, y: Float, z: Float, yaw: Float = 0f, scale: Float = 1f, roll: Float = 0f) {
-        val b = batches.getOrPut(name) { Batch(upload(Model.parse(readModel(name))), layer) }
+        val b = batches.getOrPut(name) { Batch(Mesh.upload(Model.parse(readModel(name)), COLUMNS), layer) }
         if ((b.count + 1) * FLOATS > b.data.size) b.data = b.data.copyOf(b.data.size * 2)
         val f = b.data
         var i = b.count++ * FLOATS
@@ -245,25 +228,6 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
         glBindBuffer(GL_ARRAY_BUFFER, instanceBuffer)
         glBufferData(GL_ARRAY_BUFFER, MAX_INSTANCES * FLOATS * 4, null, GL_STREAM_DRAW) // a fresh block, so the GPU never waits
         glBufferSubData(GL_ARRAY_BUFFER, 0, floats.remaining() * 4, floats)
-    }
-
-    private fun upload(m: Model): Mesh {
-        val vao = IntArray(1)
-        val buffers = IntArray(2)
-        glGenVertexArrays(1, vao, 0)
-        glGenBuffers(2, buffers, 0)
-        glBindVertexArray(vao[0])
-        glBindBuffer(GL_ARRAY_BUFFER, buffers[0])
-        glBufferData(GL_ARRAY_BUFFER, m.vertices.remaining(), m.vertices, GL_STATIC_DRAW)
-        glVertexAttribPointer(0, 3, GL_FLOAT, false, Model.STRIDE, 0)
-        glVertexAttribPointer(1, 4, GL_BYTE, true, Model.STRIDE, 12)
-        glVertexAttribPointer(2, 4, GL_UNSIGNED_BYTE, true, Model.STRIDE, 16)
-        for (i in 0..2) glEnableVertexAttribArray(i)
-        for (i in 3..4) glVertexAttribDivisor(i, 1)
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, buffers[1])
-        glBufferData(GL_ELEMENT_ARRAY_BUFFER, m.indices.remaining(), m.indices, GL_STATIC_DRAW)
-        glBindVertexArray(0)
-        return Mesh(vao[0], m.indexCount)
     }
 
     // ---- Drawing
@@ -341,7 +305,7 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
 
     private fun load(runner: Runner): Animal {
         val rig = Rig.parse(readModel(runner.name.lowercase()))
-        return Animal(runner, rig, rig.parts.map { p -> p.model?.let(::upload) })
+        return Animal(runner, rig, rig.parts.map { p -> p.model?.let { Mesh.upload(it, COLUMNS) } })
     }
 
     private fun stand(x: Float, y: Float, yaw: Float, scale: Float) {
@@ -356,7 +320,7 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
 
     /** A round shadow right under the runner: it shows where a jump will land. */
     private fun blob(run: Run, look: Look, camera: Camera) {
-        if (discFor != skyVao) { disc = upload(roundShadow()); discFor = skyVao }
+        if (discFor != skyVao) { disc = Mesh.upload(roundShadow(), COLUMNS); discFor = skyVao }
         val lane = (run.x / LANE_W + 1.5f).toInt().coerceIn(0, LANES - 1)
         val floor = run.course.height(lane, run.distance) ?: return
         stand(run.x, minOf(floor, WALL_H) + 0.03f, 0f, 0.55f - 0.1f * minOf(2f, run.y - floor))
@@ -368,7 +332,7 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
     }
 
     private fun bubble(run: Run, look: Look, camera: Camera) {
-        val m = batches.getOrPut("shield") { Batch(upload(Model.parse(readModel("shield"))), Layer.FLOATING) }.mesh
+        val m = batches.getOrPut("shield") { Batch(Mesh.upload(Model.parse(readModel("shield")), COLUMNS), Layer.FLOATING) }.mesh
         world(body, look, camera)
         stand(run.x, run.y + if (run.slide > 0f) 0.45f else 0.7f, clock, 2.3f + 0.08f * sin(clock * 5f))
         glUniformMatrix4fv(body.at("uModel"), 1, false, whole, 0)
@@ -397,25 +361,7 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
         glUniform1f(p.at("uAlpha"), 1f)
     }
 
-    private fun color(at: Int, rgb: Int, alpha: Float = -1f) {
-        val r = (rgb shr 16 and 255) / 255f
-        val g = (rgb shr 8 and 255) / 255f
-        val b = (rgb and 255) / 255f
-        if (alpha < 0f) glUniform3f(at, r, g, b) else glUniform4f(at, r, g, b, alpha)
-    }
-
-    /** ES 3.0 has no "start at instance n", so the instance columns are pointed there instead. */
-    private fun drawMany(b: Batch) {
-        if (b.count <= 0) return
-        glBindVertexArray(b.mesh.vao)
-        glBindBuffer(GL_ARRAY_BUFFER, instanceBuffer)
-        for (i in 0..1) {
-            glEnableVertexAttribArray(3 + i)
-            glVertexAttribPointer(3 + i, 4, GL_FLOAT, false, FLOATS * 4, (b.first * FLOATS + 4 * i) * 4)
-        }
-        glDrawElementsInstanced(GL_TRIANGLES, b.mesh.indexCount, GL_UNSIGNED_SHORT, 0, b.count)
-        glBindVertexArray(0)
-    }
+    private fun drawMany(b: Batch) = b.mesh.drawMany(instanceBuffer, b.first, b.count)
 
     private companion object {
         const val BOULDER_R = 0.95f

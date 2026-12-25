@@ -10,7 +10,7 @@ import android.view.MotionEvent
 import android.view.View
 import io.github.realmrlogan.snackhorizon.Fonts
 import io.github.realmrlogan.snackhorizon.Palette
-import io.github.realmrlogan.snackhorizon.starPath
+import io.github.realmrlogan.gamekit.starPath
 import io.github.realmrlogan.snackhorizon.play.Hole
 import io.github.realmrlogan.snackhorizon.play.Journey
 import io.github.realmrlogan.snackhorizon.play.Mode

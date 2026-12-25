@@ -1,14 +1,14 @@
 package io.github.realmrlogan.flapjack
 
+import android.content.Context
 import android.content.res.AssetManager
 import android.graphics.Color
-import android.content.Context
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.LayerDrawable
-import android.graphics.drawable.StateListDrawable
 import android.widget.Button
+import io.github.realmrlogan.gamekit.dp
+import io.github.realmrlogan.gamekit.onALip
 
 /** "Dusk Arcade" palette, from the design canvas. Cosmetic colours live in the catalog, not here. */
 object Palette {
@@ -75,17 +75,8 @@ fun Context.pillBackground(style: ButtonStyle): Drawable {
         setColor(style.fill)
         if (style.stroke != 0) setStroke(dp(2), style.stroke)
     }
-    fun layered(pressed: Boolean): LayerDrawable {
-        val shadow = GradientDrawable().apply { cornerRadius = radius; setColor(style.shadow) }
-        return LayerDrawable(arrayOf(shadow, face())).apply {
-            setLayerInset(0, 0, lip, 0, 0)
-            if (pressed) setLayerInset(1, 0, lip, 0, 0) else setLayerInset(1, 0, 0, 0, lip)
-        }
-    }
-    return if (lip == 0) face() else StateListDrawable().apply {
-        addState(intArrayOf(android.R.attr.state_pressed), layered(pressed = true))
-        addState(intArrayOf(), layered(pressed = false))
-    }
+    fun base() = GradientDrawable().apply { cornerRadius = radius; setColor(style.shadow) }
+    return if (lip == 0) face() else onALip(lip, ::base, ::face)
 }
 
 /** Restyles a platform Button as a design pill. */

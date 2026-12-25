@@ -1,6 +1,5 @@
 package io.github.realmrlogan.sandyclaws
 
-import android.app.Activity
 import android.content.Context
 import android.content.res.AssetManager
 import android.content.res.Resources
@@ -16,10 +15,8 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.LayerDrawable
-import android.view.View
-import android.view.WindowInsets
-import android.view.WindowInsetsController
 import android.widget.Button
+import io.github.realmrlogan.gamekit.dp
 
 /** Heavy wax crayon colours, from the style board. */
 object Palette {
@@ -43,14 +40,6 @@ object Fonts {
         if (::display.isInitialized) return
         display = Typeface.Builder(assets, "fonts/Fredoka.ttf").setFontVariationSettings("'wght' 700").build()
     }
-}
-
-fun Context.dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-
-/** Hides status bar, nav bar and the tablet taskbar; an edge swipe shows them briefly. */
-fun Activity.goFullscreen() = window.insetsController?.run {
-    hide(WindowInsets.Type.systemBars())
-    systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
 }
 
 /** Drawn, not written, so non-readers can tell buttons apart. */
@@ -155,5 +144,3 @@ fun Button.look(icon: Icon?, sizeDp: Int, fill: Int) {
 /** Loads a picture at its own size; the files are drawn for the big screens and scaled when shown. */
 fun Resources.picture(id: Int): Bitmap =
     BitmapFactory.decodeResource(this, id, BitmapFactory.Options().apply { inScaled = false })
-
-fun View.showIf(on: Boolean) { visibility = if (on) View.VISIBLE else View.GONE }

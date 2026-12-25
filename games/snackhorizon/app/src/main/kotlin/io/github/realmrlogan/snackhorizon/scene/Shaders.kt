@@ -2,9 +2,6 @@ package io.github.realmrlogan.snackhorizon.scene
 
 import io.github.realmrlogan.snackhorizon.play.DARK_DEPTH
 
-/** `#version` has to be the first line, before any `#define`. */
-internal fun String.hoistVersion(): String = lines().sortedBy { !it.startsWith("#version") }.joinToString("\n")
-
 /** Stands a model in the stage: stretch, turn, lean, move. With SHADOW defined, flattens it onto the ground away from the sun. */
 internal const val THING_VERTEX = """#version 300 es
 layout(location = 0) in vec3 aPosition;

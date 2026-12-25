@@ -72,7 +72,7 @@ class GamesTest(unittest.TestCase):
         self.assertEqual(games.to_check(self.root, "base"), ["frogger"])
         self.write("buildSrc/build.gradle.kts", "shared")
         self.commit()
-        self.assertEqual(games.to_check(self.root, "base"), ["app", "frog", "frogger", "newt"])
+        self.assertEqual(games.to_check(self.root, "base"), ["app", "gamekit", "frog", "frogger", "newt"])
 
 
 if __name__ == "__main__":

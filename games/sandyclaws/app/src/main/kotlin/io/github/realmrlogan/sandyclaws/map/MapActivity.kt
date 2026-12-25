@@ -15,8 +15,8 @@ import io.github.realmrlogan.sandyclaws.Fonts
 import io.github.realmrlogan.sandyclaws.Icon
 import io.github.realmrlogan.sandyclaws.Palette
 import io.github.realmrlogan.sandyclaws.R
-import io.github.realmrlogan.sandyclaws.dp
-import io.github.realmrlogan.sandyclaws.goFullscreen
+import io.github.realmrlogan.gamekit.dp
+import io.github.realmrlogan.gamekit.goFullscreen
 import io.github.realmrlogan.sandyclaws.look
 import io.github.realmrlogan.sandyclaws.play.PlayActivity
 import io.github.realmrlogan.sandyclaws.progress.LevelId
@@ -24,7 +24,7 @@ import io.github.realmrlogan.sandyclaws.progress.PrefsProfileStore
 import io.github.realmrlogan.sandyclaws.progress.Progress
 import io.github.realmrlogan.sandyclaws.progress.WINS_TO_MOVE_ON
 import io.github.realmrlogan.sandyclaws.roundButton
-import io.github.realmrlogan.sandyclaws.showIf
+import io.github.realmrlogan.gamekit.showIf
 
 private const val BUTTON = 72 // dp
 

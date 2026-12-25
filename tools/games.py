@@ -16,8 +16,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_catalog  # noqa: E402
 
 # A change here can break any game, so it checks them all.
-SHARED = ("buildSrc/", "gradle/", "gradle.properties", "gradlew", "settings.gradle.kts", "build.gradle.kts",
-          ".github/workflows/")
+SHARED = ("gamekit/", "buildSrc/", "gradle/", "gradle.properties", "gradlew", "settings.gradle.kts", "build.gradle.kts",
+          ".github/")
 
 
 def git(root, *args):
@@ -55,7 +55,7 @@ def to_release(root, only=None):
 
 def to_check(root, base):
     changed = git(root, "diff", "--name-only", f"{base}...HEAD")
-    modules = ["app", *games(root)]
+    modules = ["app", "gamekit", *games(root)]
     if any(f.startswith(SHARED) for f in changed):
         return modules
     return [m for m in modules if any(f.startswith("app/" if m == "app" else f"games/{m}/") for f in changed)]

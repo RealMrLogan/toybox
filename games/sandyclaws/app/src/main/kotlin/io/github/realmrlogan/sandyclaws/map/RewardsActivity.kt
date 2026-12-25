@@ -16,8 +16,8 @@ import io.github.realmrlogan.sandyclaws.Fonts
 import io.github.realmrlogan.sandyclaws.Icon
 import io.github.realmrlogan.sandyclaws.Palette
 import io.github.realmrlogan.sandyclaws.R
-import io.github.realmrlogan.sandyclaws.dp
-import io.github.realmrlogan.sandyclaws.goFullscreen
+import io.github.realmrlogan.gamekit.dp
+import io.github.realmrlogan.gamekit.goFullscreen
 import io.github.realmrlogan.sandyclaws.picture
 import io.github.realmrlogan.sandyclaws.play.pictureId
 import io.github.realmrlogan.sandyclaws.progress.PrefsProfileStore

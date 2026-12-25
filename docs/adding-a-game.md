@@ -24,7 +24,17 @@ For a game called `mygame`:
    { "repo": "RealMrLogan/toybox", "package": "io.github.realmrlogan.mygame", "game": "mygame" }
    ```
 
-What every game shares (SDK levels, version numbers, shrinking) is in `buildSrc/src/main/kotlin/toybox-game.gradle.kts`.
+The build setup every game shares is in `buildSrc/`, and library versions are in `gradle/libs.versions.toml`.
+
+## Shared code
+
+`gamekit/` is a library every game can use. Look there before writing any of this again:
+
+- fullscreen, `dp`, Back handling, sound pools, and buttons that press down onto a lip
+- drawn icons: `Shapes` has the common ones, and a game adds its own as lines on a 24×24 grid
+- `gl/`: reading `.glb` models with animations, shaders, instanced drawing, and `GameSurface`, the view that runs a 3D game
+
+Move something there once a second game needs it. Rules, colours, fonts and saved progress stay in the game.
 
 ## What the game must be
 
@@ -54,7 +64,7 @@ Without `icon.png`, Toybox shows the game's own launcher icon once it's installe
 Merging to `main` releases every game that is listed in `catalog/` and has changed since its last release. Other games are left alone, and so is Toybox itself. Changes to `*.md` files don't count.
 
 - A run that fails is caught up by the next one, because each game is compared with its own last release.
-- Changes to the shared build setup don't release anything by themselves. To release a game anyway, run the Games workflow by hand and name it.
+- Changes to `gamekit/` or the shared build setup don't release anything by themselves. To release a game anyway, run the Games workflow by hand and name it.
 - `versionCode` is `1100 + the Games workflow's run number`. **Never change** that scheme, the signing key, or a released game's folder name: installed copies would stop updating.
 
 ## Moving in a game that was released with another key

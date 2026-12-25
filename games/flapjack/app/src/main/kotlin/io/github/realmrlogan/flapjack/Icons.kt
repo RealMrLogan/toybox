@@ -8,6 +8,7 @@ import android.graphics.PixelFormat
 import android.graphics.drawable.Drawable
 import android.view.View
 import android.widget.Button
+import io.github.realmrlogan.gamekit.dp
 
 /** Small drawn icons for buttons, so non-readers can tell actions apart. */
 enum class Icon { BACK, PLAY, COIN, LOCK, MENU }

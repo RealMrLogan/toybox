@@ -19,7 +19,7 @@ import io.github.realmrlogan.flapjack.cosmetics.PrefsProfileStore
 import io.github.realmrlogan.flapjack.cosmetics.Shop
 import io.github.realmrlogan.flapjack.Slot
 import io.github.realmrlogan.flapjack.cosmetics.SpriteView
-import io.github.realmrlogan.flapjack.dp
+import io.github.realmrlogan.gamekit.dp
 import io.github.realmrlogan.flapjack.Outfit
 import io.github.realmrlogan.flapjack.drawFlapjack
 import io.github.realmrlogan.flapjack.pill

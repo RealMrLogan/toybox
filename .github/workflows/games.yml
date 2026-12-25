@@ -27,7 +27,7 @@ jobs:
     outputs:
       games: ${{ steps.plan.outputs.games }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0 # the last releases' tags say what changed
       - id: plan
@@ -50,8 +50,6 @@ jobs:
         game: ${{ fromJSON(needs.plan.outputs.games) }}
     env:
       GAME: ${{ matrix.game }}
-      # Toybox's signing certificate. Installed copies only update to the same key.
-      EXPECTED_SIGNER: ef936b3370070d12f719e4bffffead3d0ec473c7d574c13d8832073cce798015
     steps:
       # Every game's versionCode is 1100 + this workflow's run number: always higher, never reused. It starts at
       # 1100 because Flapjack had reached 1010 in its own repo. Changing the scheme would stop updates.
@@ -60,19 +58,10 @@ jobs:
           echo "VERSION_CODE=$((1100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
           echo "VERSION_NAME=1.$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
           echo "TAG=$GAME-v1.$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-      - uses: gradle/actions/wrapper-validation@v6
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
-      - uses: gradle/actions/setup-gradle@v6
-      # The runner image's SDK lags; this installs platform 37 and current build-tools.
-      - uses: android-actions/setup-android@v4
-        with:
-          log-accepted-android-sdk-licenses: false
+      - uses: ./.github/actions/setup
 
       - name: Test and build
         run: ./gradlew ":$GAME:testDebugUnitTest" ":$GAME:lintDebug" ":$GAME:assembleRelease" -PversionCode="$VERSION_CODE"
@@ -84,22 +73,8 @@ jobs:
           TOYBOX_KEY_ALIAS: ${{ secrets.TOYBOX_KEY_ALIAS }}
           TOYBOX_KEY_PASSWORD: ${{ secrets.TOYBOX_KEY_PASSWORD }}
         run: |
-          keystore="$RUNNER_TEMP/release.jks"
-          trap 'rm -f "$keystore"' EXIT
-          printf '%s' "$TOYBOX_KEYSTORE_B64" | base64 -d > "$keystore"
-          apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
-          # A game first released with another key carries that key's proof that it handed over to Toybox's.
-          # Only signature scheme v3 can hold the proof; every device Toybox supports reads it.
-          handover=()
-          lineage="games/$GAME/signing-lineage"
-          if [ -f "$lineage" ]; then
-            handover=(--lineage "$lineage" --rotation-min-sdk-version 28 --v1-signing-enabled false --v2-signing-enabled false)
-          fi
-          "$apksigner" sign --ks "$keystore" --ks-key-alias "$TOYBOX_KEY_ALIAS" \
-            --ks-pass env:TOYBOX_KEYSTORE_PASSWORD --key-pass env:TOYBOX_KEY_PASSWORD "${handover[@]}" \
-            --out "$GAME-$VERSION_NAME.apk" "games/$GAME/app/build/outputs/apk/release/$GAME-release-unsigned.apk"
-          signer=$("$apksigner" verify --print-certs "$GAME-$VERSION_NAME.apk" | sed -nE 's/.*certificate SHA-256 digest: //p' | sort -u)
-          if [ "$signer" != "$EXPECTED_SIGNER" ]; then echo "::error::signed by $signer, expected $EXPECTED_SIGNER"; exit 1; fi
+          tools/sign.sh "games/$GAME/app/build/outputs/apk/release/$GAME-release-unsigned.apk" \
+            "$GAME-$VERSION_NAME.apk" "games/$GAME/signing-lineage"
 
       - name: Publish GitHub Release
         env:

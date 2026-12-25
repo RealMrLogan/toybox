@@ -1,5 +1,7 @@
 package io.github.realmrlogan.scamper.scene
 
+import io.github.realmrlogan.gamekit.gl.Model
+import io.github.realmrlogan.gamekit.gl.Rig
 import io.github.realmrlogan.scamper.play.LANE_W
 import io.github.realmrlogan.scamper.play.Route
 import io.github.realmrlogan.scamper.play.Run

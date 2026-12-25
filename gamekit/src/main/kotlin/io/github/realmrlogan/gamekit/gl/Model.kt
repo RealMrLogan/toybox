@@ -1,4 +1,4 @@
-package io.github.realmrlogan.scamper.scene
+package io.github.realmrlogan.gamekit.gl
 
 import org.json.JSONObject
 import java.nio.ByteBuffer
@@ -26,7 +26,7 @@ class Clip(val name: String, val seconds: Float, val tracks: List<Track>)
 /** One part's turn (as a quaternion) or shift over time. [values] holds 4 or 3 numbers for each of [times]. */
 class Track(val part: Int, val turns: Boolean, val times: FloatArray, val values: FloatArray)
 
-/** An animal: parts that move, and the ways they move. Parents always come before their children. */
+/** A figure: parts that move, and the ways they move. Parents always come before their children. */
 class Rig(val parts: List<Part>, val clips: Map<String, Clip>) {
     companion object {
         fun parse(file: ByteArray): Rig = Glb(file).rig()

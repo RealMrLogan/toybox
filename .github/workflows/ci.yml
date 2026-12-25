@@ -1,11 +1,14 @@
 name: CI
 
-# Checks every pull request and branch push: the store and games that changed, or all of them when shared build
+# Checks every pull request: the store and games that changed, or all of them when shared build
 # files did. No secrets, so pull requests from forks work too.
 on:
   pull_request:
-  push:
-    branches-ignore: [main]
+
+# A newer push makes the run for the older one pointless.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -14,7 +17,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
       - name: Tool tests
@@ -28,23 +31,13 @@ jobs:
           modules=$(python3 -I tools/games.py check origin/main)
           echo "Checking: $modules" >> "$GITHUB_STEP_SUMMARY"
           echo "tasks=$(jq -r '[.[] | ":\(.):testDebugUnitTest", ":\(.):lintDebug", ":\(.):assembleDebug"] | join(" ")' <<< "$modules")" >> "$GITHUB_OUTPUT"
-      - uses: gradle/actions/wrapper-validation@v6
-      - uses: actions/setup-java@v6
+      - uses: ./.github/actions/setup
         if: steps.changed.outputs.tasks != ''
-        with:
-          distribution: temurin
-          java-version: 21
-      - uses: gradle/actions/setup-gradle@v6
-        if: steps.changed.outputs.tasks != ''
-      # The runner image's SDK lags; this installs platform 37 and current build-tools.
-      - uses: android-actions/setup-android@v4
-        if: steps.changed.outputs.tasks != ''
-        with:
-          log-accepted-android-sdk-licenses: false
       - name: Tests, lint and build
         if: steps.changed.outputs.tasks != ''
         run: ./gradlew ${{ steps.changed.outputs.tasks }} --continue
-      - uses: actions/upload-artifact@v7 # to try a change on a device
+      # To try a change on a device.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: steps.changed.outputs.tasks != ''
         with:
           name: debug-apks

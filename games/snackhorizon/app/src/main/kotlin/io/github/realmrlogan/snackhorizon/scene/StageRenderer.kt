@@ -1,6 +1,11 @@
 package io.github.realmrlogan.snackhorizon.scene
 
 import android.opengl.GLES30.*
+import io.github.realmrlogan.gamekit.gl.Mesh
+import io.github.realmrlogan.gamekit.gl.Model
+import io.github.realmrlogan.gamekit.gl.Program
+import io.github.realmrlogan.gamekit.gl.color
+import io.github.realmrlogan.gamekit.gl.defining
 import io.github.realmrlogan.snackhorizon.play.BLOCKS
 import io.github.realmrlogan.snackhorizon.play.DARK_DEPTH
 import io.github.realmrlogan.snackhorizon.play.Journey
@@ -21,7 +26,8 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 private const val MAX_HOLES = 5
-private const val FLOATS = 12       // per instance
+private const val COLUMNS = 3       // of four floats, per instance
+private const val FLOATS = COLUMNS * 4
 private const val MAX_INSTANCES = 1500
 private const val EYE_TILT = 0.66f   // radians
 private const val SPILL = 10        // ground tiles drawn past the map on stages without streets
@@ -75,33 +81,10 @@ class StageRenderer(private val readModel: (name: String) -> ByteArray) {
         var count = 0
     }
 
-    private class Mesh(val vao: Int, val vbo: Int, val ibo: Int, val indexCount: Int)
-
-    private class Program(vertex: String, fragment: String) {
-        val id = glCreateProgram()
-        init {
-            for ((type, source) in listOf(GL_VERTEX_SHADER to vertex, GL_FRAGMENT_SHADER to fragment)) {
-                val s = glCreateShader(type)
-                glShaderSource(s, source)
-                glCompileShader(s)
-                val ok = IntArray(1)
-                glGetShaderiv(s, GL_COMPILE_STATUS, ok, 0)
-                check(ok[0] != 0) { glGetShaderInfoLog(s) }
-                glAttachShader(id, s)
-            }
-            glLinkProgram(id)
-            val ok = IntArray(1)
-            glGetProgramiv(id, GL_LINK_STATUS, ok, 0)
-            check(ok[0] != 0) { glGetProgramInfoLog(id) }
-        }
-        private val places = HashMap<String, Int>()
-        fun at(name: String) = places.getOrPut(name) { glGetUniformLocation(id, name) }
-    }
-
     /** Call for every new context: after a lost one, nothing from before is left. */
     fun create() {
         things = Program(THING_VERTEX, THING_FRAGMENT)
-        shadows = Program("#define SHADOW\n$THING_VERTEX".hoistVersion(), SHADOW_FRAGMENT)
+        shadows = Program(THING_VERTEX.defining("SHADOW"), SHADOW_FRAGMENT)
         ground = Program(GROUND_VERTEX, GROUND_FRAGMENT)
         val id = IntArray(1)
         glGenBuffers(1, id, 0)
@@ -113,7 +96,7 @@ class StageRenderer(private val readModel: (name: String) -> ByteArray) {
         powers = Power.entries.associateWith { read("pickup-${it.name.lowercase()}") }
         rivalRing = read("ring-rival")
         eyes = Mood.entries.associateWith { read("eyes-${it.name.lowercase()}") }
-        edge = upload(plainSquare(PITCH * (BLOCKS + 2 * SPILL)))
+        edge = Mesh.upload(plainSquare(PITCH * (BLOCKS + 2 * SPILL)), COLUMNS)
         glEnable(GL_CULL_FACE)
         glClearColor(0f, 0f, 0f, 1f)
     }
@@ -139,7 +122,7 @@ class StageRenderer(private val readModel: (name: String) -> ByteArray) {
     private fun open(round: Round) {
         shown = round
         if (stage != round.stage) {
-            loaded.values.forEach(::delete)
+            loaded.values.forEach(Mesh::delete)
             loaded.clear()
             stage = round.stage
             tile = mesh("ground-${round.stage.name.lowercase()}")
@@ -148,31 +131,7 @@ class StageRenderer(private val readModel: (name: String) -> ByteArray) {
     }
 
     private fun mesh(name: String) = loaded.getOrPut(name) { read(name) }
-    private fun read(name: String) = upload(Model.parse(readModel(name)))
-
-    private fun upload(m: Model): Mesh {
-        val vao = IntArray(1)
-        val buffers = IntArray(2)
-        glGenVertexArrays(1, vao, 0)
-        glGenBuffers(2, buffers, 0)
-        glBindVertexArray(vao[0])
-        glBindBuffer(GL_ARRAY_BUFFER, buffers[0])
-        glBufferData(GL_ARRAY_BUFFER, m.vertices.remaining(), m.vertices, GL_STATIC_DRAW)
-        glVertexAttribPointer(0, 3, GL_FLOAT, false, Model.STRIDE, 0)
-        glVertexAttribPointer(1, 4, GL_BYTE, true, Model.STRIDE, 12)
-        glVertexAttribPointer(2, 4, GL_UNSIGNED_BYTE, true, Model.STRIDE, 16)
-        for (i in 0..5) glEnableVertexAttribArray(i)
-        for (i in 3..5) glVertexAttribDivisor(i, 1)
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, buffers[1])
-        glBufferData(GL_ELEMENT_ARRAY_BUFFER, m.indices.remaining(), m.indices, GL_STATIC_DRAW)
-        glBindVertexArray(0)
-        return Mesh(vao[0], buffers[0], buffers[1], m.indexCount)
-    }
-
-    private fun delete(m: Mesh) {
-        glDeleteVertexArrays(1, intArrayOf(m.vao), 0)
-        glDeleteBuffers(2, intArrayOf(m.vbo, m.ibo), 0)
-    }
+    private fun read(name: String) = Mesh.upload(Model.parse(readModel(name)), COLUMNS)
 
     private fun gatherHoles(journey: Journey, skin: Skin) {
         holeCount = 0
@@ -360,27 +319,11 @@ class StageRenderer(private val readModel: (name: String) -> ByteArray) {
         if (p === ground) glUniform3fv(p.at("uHoleColor"), MAX_HOLES, holeColors, 0)
     }
 
-    private fun color(at: Int, rgb: Int, alpha: Float = -1f) {
-        val r = (rgb shr 16 and 255) / 255f
-        val g = (rgb shr 8 and 255) / 255f
-        val b = (rgb and 255) / 255f
-        if (alpha < 0f) glUniform3f(at, r, g, b) else glUniform4f(at, r, g, b, alpha)
-    }
-
-    /** ES 3.0 has no "start at instance n", so the instance columns are pointed there instead. */
-    private fun drawMany(m: Mesh, first: Int, count: Int) {
-        if (count <= 0) return
-        glBindVertexArray(m.vao)
-        glBindBuffer(GL_ARRAY_BUFFER, instanceBuffer)
-        for (i in 0..2) glVertexAttribPointer(3 + i, 4, GL_FLOAT, false, FLOATS * 4, (first * FLOATS + 4 * i) * 4)
-        glDrawElementsInstanced(GL_TRIANGLES, m.indexCount, GL_UNSIGNED_SHORT, 0, count)
-        glBindVertexArray(0)
-    }
+    private fun drawMany(m: Mesh, first: Int, count: Int) = m.drawMany(instanceBuffer, first, count)
 
     /** One square under everything, in the middle of the map. */
     private fun drawOne(m: Mesh) {
         glBindVertexArray(m.vao)
-        for (i in 3..5) glDisableVertexAttribArray(i)
         glVertexAttrib4f(3, 0f, 0f, 0f, 0f)
         glVertexAttrib4f(4, 0f, 1f, 0f, 1f)
         glVertexAttrib4f(5, 1f, 1f, 1f, 1f)
