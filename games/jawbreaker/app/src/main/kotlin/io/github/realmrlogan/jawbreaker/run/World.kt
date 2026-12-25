@@ -39,7 +39,7 @@ object Worlds {
 }
 
 /** Turns every world after the first up or down at once. Raised twice, as playtesters found the game too easy. */
-private const val HARDER = 1.8f
+internal const val HARDER = 1.8f
 
 /** Lays a track out from left to right: each call adds ground, or puts something where the ground ends so far. */
 internal class Layout {
@@ -156,8 +156,8 @@ internal class Layout {
     fun wave(vararg kinds: Kind, toughness: Float = 0f) { waves += Wave(x, *kinds, toughness = toughness) }
     fun hint(text: String) { hints += Hint(x, text) }
 
-    fun track(name: String, theme: Theme, eat: Int, toughness: Float, boss: BossKind? = null, endless: Boolean = false, aim: Aim = Aim()) =
-        Track.of(pieces, waves, name, hints, eat, if (endless) toughness else toughness * HARDER, boss, theme, patches, fixtures, drums, decks, springs, gates, shredder, meteors, endless, wind, dark, loops, secrets, aim)
+    fun track(name: String, theme: Theme, eat: Int, toughness: Float, boss: BossKind? = null, endless: Boolean = false, gearless: Boolean = endless, aim: Aim = Aim()) =
+        Track.of(pieces, waves, name, hints, eat, if (endless) toughness else toughness * HARDER, boss, theme, patches, fixtures, drums, decks, springs, gates, shredder, meteors, endless, wind, dark, loops, secrets, aim, gearless)
 
     private companion object {
         const val UNDER = 2.7f // room for a machine under a bridge

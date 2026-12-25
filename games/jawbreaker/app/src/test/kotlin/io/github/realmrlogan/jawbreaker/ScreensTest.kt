@@ -10,6 +10,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import io.github.realmrlogan.jawbreaker.garage.Career
+import io.github.realmrlogan.jawbreaker.garage.Challenge
 import io.github.realmrlogan.jawbreaker.garage.Coat
 import io.github.realmrlogan.jawbreaker.garage.ENDLESS
 import io.github.realmrlogan.jawbreaker.garage.Garage
@@ -19,6 +20,7 @@ import io.github.realmrlogan.jawbreaker.garage.MenuView
 import io.github.realmrlogan.jawbreaker.garage.Part
 import io.github.realmrlogan.jawbreaker.garage.PrefsGarageStore
 import io.github.realmrlogan.jawbreaker.garage.Ride
+import io.github.realmrlogan.jawbreaker.garage.ScrapRun
 import io.github.realmrlogan.jawbreaker.menu.Menu
 import io.github.realmrlogan.jawbreaker.menu.MenuHost
 import io.github.realmrlogan.jawbreaker.menu.MenuState
@@ -29,6 +31,8 @@ import io.github.realmrlogan.jawbreaker.run.RunActivity
 import io.github.realmrlogan.jawbreaker.run.Worlds
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -99,7 +103,7 @@ class ScreensTest {
         val store = PrefsGarageStore(app); val garage = Garage(store); val career = Career(store, garage)
         val host = object : MenuHost {
             override fun drive(track: Int, overdrive: Boolean) {}
-            override fun exit() {}
+            override fun driveScrap() {}; override fun drive(challenge: Challenge) {}; override fun exit() {}
             override fun soundOn() = true
             override fun toggleSound() {}
             override fun clank() {}
@@ -207,5 +211,51 @@ class ScreensTest {
             assertNotEquals(0, picture(view, "track-${track + 1}-paused").getPixel(view.width / 2, view.height / 2))
             run.resume().pause().stop().destroy()
         }
+    }
+
+    /** From the menu through a drive and back, as a player would. */
+    @Test fun `a scrap run is saved at every step`() {
+        val app = RuntimeEnvironment.getApplication()
+        val screen = Robolectric.buildActivity(GarageActivity::class.java).setup(); val view = screenOf(screen.get()) as MenuView
+        fun scrap() = PrefsGarageStore(app).let { Career(it, Garage(it)).scrap }
+        picture(view, "garage"); view.tap("Drive"); picture(view, "drive"); view.tap("Scrap run go"); picture(view, "scrap"); view.tap("Start")
+        picture(view, "scrap-part"); view.tap(scrap().run!!.offer[0].title); picture(view, "scrap-road"); view.tap("Road 1 go")
+        assertEquals(ScrapRun.Stage.DRIVE, scrap().run!!.stage)
+        screen.pause()
+        val run = Robolectric.buildActivity(RunActivity::class.java, shadowOf(screen.get()).nextStartedActivity).setup()
+        val road = screenOf(run.get()); picture(road, "scrap-drive")
+        run.get().onBackPressed(); picture(road, "scrap-paused"); run.get().onBackPressed()
+        assertTrue(run.get().isFinishing)
+        screen.resume(); picture(view, "scrap-again")
+        assertTrue("Drive on go" in view.menu!!.ui.names) // leaving isn't losing
+        view.tap("Give up"); picture(view, "scrap-sure"); assertNotNull(scrap().run)
+        view.tap("Give up"); assertNull(scrap().run)
+        // Nothing to go on with: the road closes at once instead of crashing.
+        assertTrue(Robolectric.buildActivity(RunActivity::class.java, RunActivity.scrap(app)).create().get().isFinishing)
+    }
+
+    @Test fun `today's run can be driven`() {
+        val screen = Robolectric.buildActivity(GarageActivity::class.java).setup(); val view = screenOf(screen.get()) as MenuView
+        picture(view, "garage"); view.tap("Drive"); picture(view, "drive"); view.tap("Today's run go")
+        val run = Robolectric.buildActivity(RunActivity::class.java, shadowOf(screen.get()).nextStartedActivity).setup()
+        picture(screenOf(run.get()), "today"); run.pause().stop().destroy()
+    }
+
+    /** What 1.27 wrote, with everything bought: the way on is a rebuild. */
+    @Test fun `an update keeps the progress that 1_27 saved`() {
+        val app = RuntimeEnvironment.getApplication()
+        app.getSharedPreferences("garage", Context.MODE_PRIVATE).edit().apply {
+            putInt("bolts", 777); for (p in Part.entries) { putInt("level_${p.name}", p.levels); putBoolean("full_${p.name}", true) }
+            for (i in 0 until 70) { putInt("stars_$i", 3); putInt("gears_$i", 7) }
+            putString("worn_HAT", "SIREN"); putBoolean("bought_HAT_SIREN", true); putString("coat", "GOLD")
+        }.commit()
+        val view = screenOf(Robolectric.buildActivity(GarageActivity::class.java).setup().get()) as MenuView
+        picture(view, "garage"); view.tap("Parts"); picture(view, "parts"); view.tap("Rebuild"); picture(view, "rebuild")
+        view.tap("Deep plate"); picture(view, "rebuild-pick"); view.tap("Rebuild"); picture(view, "rebuild-sure"); view.tap("Rebuild"); picture(view, "rebuilt")
+        val store = PrefsGarageStore(app); val garage = Garage(store); val career = Career(store, garage)
+        assertEquals(1, career.rebuild.rank); assertTrue(garage.levels().values.all { it == 0 })
+        assertEquals(listOf(777, 210, 210), listOf(garage.bolts, career.totalStars, career.totalGears))
+        assertEquals(Hat.SIREN, career.wardrobe.look.hat)
+        assertTrue(career.wardrobe.owns(Hat.DISH))
     }
 }

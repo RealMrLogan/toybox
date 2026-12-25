@@ -53,4 +53,22 @@ class PrefsGarageStore(context: Context) : GarageStore {
     override fun job(place: Int) = prefs.getInt("job_$place", place)
     override fun jobDone(place: Int) = prefs.getInt("job_done_$place", 0)
     override fun setJob(place: Int, job: Int, done: Int) = prefs.edit().putInt("job_$place", job).putInt("job_done_$place", done).apply()
+
+    override var rank: Int
+        get() = prefs.getInt("rank", 0)
+        set(value) = prefs.edit().putInt("rank", value).apply()
+    override fun keepsake(it: Keepsake) = prefs.getInt("keepsake_${it.name}", 0)
+    override fun setKeepsake(it: Keepsake, count: Int) = prefs.edit().putInt("keepsake_${it.name}", count).apply()
+    override fun paidRank(track: Int) = prefs.getInt("paid_$track", 0)
+    override fun setPaidRank(track: Int, rank: Int) = prefs.edit().putInt("paid_$track", rank).apply()
+    override var scrap: String?
+        get() = prefs.getString("scrap", null)
+        set(value) = prefs.edit().putString("scrap", value).apply()
+    override var scrapTier: Int
+        get() = prefs.getInt("scrap_tier", 0)
+        set(value) = prefs.edit().putInt("scrap_tier", value).apply()
+    private fun spell(weekly: Boolean) = if (weekly) "week" else "day"
+    override fun lastWon(weekly: Boolean) = prefs.getLong("won_${spell(weekly)}", -1)
+    override fun wins(weekly: Boolean) = prefs.getInt("wins_${spell(weekly)}", 0)
+    override fun setWon(weekly: Boolean, number: Long, wins: Int) = prefs.edit().putLong("won_${spell(weekly)}", number).putInt("wins_${spell(weekly)}", wins).apply()
 }

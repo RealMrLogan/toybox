@@ -26,11 +26,13 @@ class RunView(
     private val onBank: (Run) -> Unit,
     /** Records a finished run and says what it earned. */
     private val onOver: (Run) -> Outcome,
-    private val hasNext: () -> Boolean,
+    private val hasNext: () -> Boolean = { false },
     private val look: Look,
-    private val kept: () -> Int,
-    private val farthest: () -> Int?,
-    private val onNext: () -> Unit,
+    private val kept: () -> Int = { 0 },
+    private val farthest: () -> Int? = { null },
+    /** Whether the same run can be driven again. If not, winning it leads on to [onNext] and nowhere else. */
+    private val retry: Boolean = true,
+    private val onNext: () -> Unit = {},
     private val onSound: () -> Unit,
     private val onGarage: () -> Unit,
 ) : View(context) {
@@ -47,7 +49,7 @@ class RunView(
     }
 
     private fun newScene(outcome: Outcome? = null) {
-        scene = RunScene(run, levels, width, height, resources.displayMetrics.density, hasNext(), look, kept(), farthest(), { !sounds.muted }, sounds::play)
+        scene = RunScene(run, levels, width, height, resources.displayMetrics.density, hasNext(), look, kept(), farthest(), retry, { !sounds.muted }, sounds::play)
         scene?.outcome = outcome
     }
 
@@ -91,7 +93,7 @@ class RunView(
         when (button) {
             Button.GARAGE -> onGarage()
             Button.AGAIN -> restart()
-            Button.NEXT -> { onNext(); restart() }
+            Button.NEXT -> { onNext(); if (retry) restart() }
             Button.SOUND -> onSound()
             Button.PAUSE -> pause()
             Button.RESUME -> run.resume()

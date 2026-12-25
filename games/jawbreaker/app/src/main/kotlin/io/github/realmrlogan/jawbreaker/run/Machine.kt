@@ -43,6 +43,15 @@ data class Spec(
     val spikes: Float = 0f,     // armour that a hunter loses by biting it
     val padding: Float = 0f,    // share of the harm that crashes and hazards don't do
     val size: Float = 1f,       // a giant is drawn this much bigger
+    // What parts found on a scrap run and keepsakes of a rebuild add.
+    val bossBite: Float = 1f,   // how much harder it bites a boss
+    val thunder: Float = 0f,    // damage that every meal does to the hunters nearby
+    val frenzy: Float = 0f,     // seconds of double bite after a meal
+    val flipFix: Float = 0f,    // share of its armour that a flip or a loop mends
+    val longer: Float = 1f,     // how much longer canisters work
+    val rich: Float = 1f,       // how many more bolts everything pays
+    val charges: Int = 0,       // more goes with the gadget
+    val spare: Int = 0,         // times it gets up again with half its armour
     val roof: Float = 1f,       // share of the usual harm that landing on its roof does
 ) {
     /** How far the axles are below its middle. */

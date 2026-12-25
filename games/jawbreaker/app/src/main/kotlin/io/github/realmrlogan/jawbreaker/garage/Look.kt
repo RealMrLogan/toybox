@@ -18,6 +18,12 @@ sealed interface Need {
     data class Full(val part: Part) : Need
     /** The boss of a world, counted from 0. */
     data class Boss(val world: Int) : Need
+    /** A tier of the scrap run. */
+    data class Tier(val count: Int) : Need
+    /** Daily and weekly runs won, and rebuilds. */
+    data class Days(val count: Int) : Need
+    data class Weeks(val count: Int) : Need
+    data class Rank(val count: Int) : Need
 }
 
 /** Something to wear, just for looks. */
@@ -42,7 +48,9 @@ enum class Coat(override val title: String, light: Long, dark: Long, override va
     MIDNIGHT("Midnight", 0xFF4C5A86, 0xFF141A33, Need.Bolts(600)),
     LAVA("Lava", 0xFFFF7A2E, 0xFF3A0D08, Need.Boss(1)),
     TOXIC("Toxic", 0xFFD2F03C, 0xFF3B5A08, Need.Boss(3)),
-    BRASS("Brass plate", 0xFFE9B85A, 0xFF5E3A10, Need.Full(Part.ARMOUR));
+    BRASS("Brass plate", 0xFFE9B85A, 0xFF5E3A10, Need.Full(Part.ARMOUR)),
+    SUNRISE("Sunrise", 0xFFFFB35C, 0xFFB3366B, Need.Days(3)),
+    STEALTH("Stealth", 0xFF3B4047, 0xFF0C0E11, Need.Tier(2));
 
     val light = light.toInt(); val dark = dark.toInt()
     override val slot get() = Slot.PAINT
@@ -61,7 +69,10 @@ enum class Mark(override val title: String, override val need: Need) : Wear {
     WAVES("Waves", Need.Boss(4)),
     SNOW("Snowflakes", Need.Boss(6)),
     HAZARD("Hazard", Need.Crowns(5)),
-    PATCHES("Patchwork", Need.Full(Part.PADDING));
+    PATCHES("Patchwork", Need.Full(Part.PADDING)),
+    TALLY("Tally", Need.Tier(1)),
+    SUNBURST("Sunburst", Need.Days(1)),
+    COGS("Cogwork", Need.Rank(1));
 
     override val slot get() = Slot.MARK
 }
@@ -80,7 +91,9 @@ enum class Hat(override val title: String, override val need: Need) : Wear {
     CROWN("Crown", Need.Crowns(20)),
     CHIMNEY("Chimney", Need.Full(Part.ENGINE)),
     MAGNET("Big magnet", Need.Full(Part.SCOOP)),
-    DISH("Radar dish", Need.Full(Part.GADGET));
+    DISH("Radar dish", Need.Full(Part.GADGET)),
+    HALO("Halo", Need.Days(7)),
+    SKULL("Skull", Need.Tier(3));
 
     override val slot get() = Slot.HAT
 }
@@ -97,7 +110,10 @@ enum class Wheels(override val title: String, override val need: Need) : Wear {
     NEON("Neon", Need.Metres(2000)),
     CHECKS("Chequers", Need.Crowns(40)),
     MONSTER("Monster tyres", Need.Full(Part.TYRES)),
-    SPIKED("Spiked hubs", Need.Full(Part.SPIKES));
+    SPIKED("Spiked hubs", Need.Full(Part.SPIKES)),
+    RAINBOW("Rainbow", Need.Weeks(1)),
+    RUBY("Ruby", Need.Tier(4)),
+    ROYAL("Royal", Need.Rank(2));
 
     override val slot get() = Slot.WHEELS
 }
@@ -115,7 +131,10 @@ enum class Flame(override val title: String, outer: Long, inner: Long, val bits:
     STARRY("Starlight", 0xFF7A4FD0, 0xFFFFE9A8, Bits.STARS, Need.Metres(3000)),
     RAINBOW("Rainbow", 0xFFFF4F4F, 0xFFFFFFFF, Bits.RAINBOW, Need.Crowns(60)),
     JET("Blue jet", 0xFF2F9BFF, 0xFFFFFFFF, Bits.NONE, Need.Full(Part.BOOST)),
-    ARC("Welding arc", 0xFF9BE8FF, 0xFFFFFFFF, Bits.ZAPS, Need.Full(Part.WELDER));
+    ARC("Welding arc", 0xFF9BE8FF, 0xFFFFFFFF, Bits.ZAPS, Need.Full(Part.WELDER)),
+    COMET("Comet", 0xFF6FE3FF, 0xFFFFF6C8, Bits.STARS, Need.Weeks(2)),
+    DRAGON("Dragon", 0xFFE0201A, 0xFFFFE14F, Bits.PUFFS, Need.Tier(5)),
+    SUN("Sunfire", 0xFFFFB000, 0xFFFFFFFF, Bits.ZAPS, Need.Rank(3));
 
     enum class Bits { NONE, PUFFS, STARS, ZAPS, RAINBOW }
     val outer = outer.toInt(); val inner = inner.toInt()
@@ -134,7 +153,10 @@ enum class Teeth(override val title: String, color: Long, val longer: Float, val
     MOLARS("Moon rock", 0xFFCFC8E8, -0.04f, -0.3f, Need.Boss(5)),
     THUNDER("Thunder", 0xFF9DB0FF, 0.06f, 0.2f, Need.Boss(7)),
     COAL("Coal", 0xFF4A4F58, 0.02f, 0f, Need.Crowns(10)),
-    SHARK("Shark", 0xFFFFFFFF, 0.09f, 0.45f, Need.Full(Part.JAW));
+    SHARK("Shark", 0xFFFFFFFF, 0.09f, 0.45f, Need.Full(Part.JAW)),
+    SUN("Sunny", 0xFFFFE96B, 0.03f, 0.1f, Need.Days(14)),
+    BONE("Old bones", 0xFFEFE3BF, 0.07f, -0.2f, Need.Tier(6)),
+    DIAMOND("Diamond", 0xFFD8FBFF, 0.1f, 0f, Need.Rank(4));
 
     val color = color.toInt()
     override val slot get() = Slot.TEETH
@@ -173,6 +195,10 @@ class Wardrobe(private val store: GarageStore, private val garage: Garage, priva
         is Need.Metres -> career.farthest to need.count
         is Need.Full -> (if (garage.wasFull(need.part)) need.part.levels else garage.level(need.part)) to need.part.levels
         is Need.Boss -> (if (career.stars(Worlds.number(need.world, Worlds.TRACKS - 1)) > 0) 1 else 0) to 1
+        is Need.Tier -> store.scrapTier to need.count
+        is Need.Days -> store.wins(weekly = false) to need.count
+        is Need.Weeks -> store.wins(weekly = true) to need.count
+        is Need.Rank -> store.rank to need.count
     }
 
     val owned get() = all.filter(::owns)

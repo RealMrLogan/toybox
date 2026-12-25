@@ -32,7 +32,7 @@ enum class Ride(val kind: Kind, val title: String, val perk: String, val stars: 
 const val ENDLESS = -1
 
 /** Progress through the worlds: which tracks are open, the best stars on each, and which machine is out of the shed. */
-class Career(private val store: GarageStore, private val garage: Garage) {
+class Career(private val store: GarageStore, private val garage: Garage, today: () -> Long = { java.time.LocalDate.now().toEpochDay() }) {
     fun stars(track: Int) = store.stars(track).coerceIn(0, 3)
     val totalStars get() = (0 until Worlds.size).sumOf(::stars)
     fun worldStars(world: Int) = (0 until Worlds.IN_WORLD).sumOf { stars(Worlds.number(world, it)) }
@@ -80,6 +80,9 @@ class Career(private val store: GarageStore, private val garage: Garage) {
     }
 
     val jobs = Jobs(store)
+    val rebuild = Rebuild(store, garage)
+    val scrap = Scrapping(store, garage)
+    val challenges = Challenges(store, garage, today)
     val wardrobe = Wardrobe(store, garage, this)
 
     /** How hard everything hits the player. It drops after every second loss in a row on a track, until the track is beaten. */
@@ -90,9 +93,30 @@ class Career(private val store: GarageStore, private val garage: Garage) {
 
     /** [seed] only matters to the endless run. */
     fun newRun(track: Int, seed: Int = 0, overdrive: Boolean = false): Run {
-        gearsBefore = totalGears; farthestBefore = farthest; ownedBefore = wardrobe.owned
-        return if (track == ENDLESS) build(Endless.track(seed), 1f) else if (overdrive) build(Overdrive.of(Worlds.track(track)), overdriveBite(track)) else build(Worlds.track(track), enemyBite(track))
+        look()
+        return if (track == ENDLESS) build(Endless.track(seed), 1f) else if (overdrive) build(Overdrive.of(tougher(track)), overdriveBite(track)) else build(tougher(track), enemyBite(track))
     }
+    private fun tougher(track: Int) = Worlds.track(track).let { if (rebuild.rank == 0) it else it.retuned(it.toughness * rebuild.tougher) }
+
+    /** The next drive of the scrap run that is going on. */
+    fun newScrapRun(): Run { look(); return scrap.run!!.newRun(gadget) }
+    fun newChallenge(challenge: Challenge): Run { look(); return challenge.newRun() }
+
+    fun finishedScrap(run: Run): Outcome { val out = scrap.finished(run); return Outcome(out.stars, out.bonus, news = out.news + jobNews(run) + wearNews()) }
+    fun finishedChallenge(challenge: Challenge, run: Run): Outcome {
+        val won = run.phase == Phase.WON; val again = challenges.isWon(challenge)
+        val bonus = if (won) challenges.win(challenge) else 0
+        return Outcome(run.stars, bonus, news = (if (won && !again) listOf("${if (challenge.weekly) "Weekly" else "Daily"} runs won: ${challenges.won(challenge.weekly)}") else emptyList()) + jobNews(run) + wearNews())
+    }
+    private fun jobNews(run: Run): List<String> {
+        jobs.count(run)
+        val paid = jobs.collect()
+        garage.earn(paid.sumOf { it.reward })
+        return paid.map { "Job done! +${it.reward}" }
+    }
+
+    /** Remembers how things stand, to tell what is news at the end of a run. */
+    private fun look() { gearsBefore = totalGears; farthestBefore = farthest; ownedBefore = wardrobe.owned }
     private fun build(track: Track, bite: Float) = Run(track, garage.playerSpec(ride.kind), ride.kind, bite, gadget, garage.level(Part.GADGET))
 
     // What there was when the run began, to tell what is news at its end.
@@ -113,9 +137,7 @@ class Career(private val store: GarageStore, private val garage: Garage) {
     /** Records a finished [run]. Bolts picked up on the way are banked separately, as they are earned. */
     fun finished(track: Int, run: Run): Outcome {
         keep(track, run)
-        val paid = jobs.collect()
-        garage.earn(paid.sumOf { it.reward })
-        val jobNews = paid.map { "Job done! +${it.reward}" }
+        val jobNews = jobNews(run)
         if (track == ENDLESS) return Outcome(0, 0, news = (if (farthest > farthestBefore) listOf("Your longest run ever!") else emptyList()) + wearNews() + jobNews)
         val news = gearNews() + jobNews
         if (run.track.overdrive) return overdriven(track, run, news)
@@ -127,7 +149,9 @@ class Career(private val store: GarageStore, private val garage: Garage) {
         val before = stars(track)
         val waiting = nextRide
         val gained = maxOf(0, run.stars - before)
-        val bonus = (gained * STAR_BONUS + if (before == 0) FIRST_FINISH_BONUS else 0) * (1 + Worlds.world(track))
+        val bonus = (gained * STAR_BONUS + if (before == 0) FIRST_FINISH_BONUS else 0) * (1 + Worlds.world(track)) +
+            if (rebuild.pays(track)) RANK_BONUS * (1 + Worlds.world(track)) else 0
+        rebuild.pay(track)
         if (gained > 0) store.setStars(track, run.stars)
         if (bonus > 0) garage.earn(bonus)
         val nextWorld = (track + 1) / Worlds.TRACKS
@@ -159,6 +183,8 @@ class Career(private val store: GarageStore, private val garage: Garage) {
         const val STAR_BONUS = 25
         const val FIRST_FINISH_BONUS = 40
         const val CROWN_BONUS = 60
+        /** For finishing a track once more after a rebuild. */
+        const val RANK_BONUS = 70
         const val OVERDRIVE_AFTER = 4 * Worlds.TRACKS - 1
         private const val OVERDRIVE_LOSSES = 1000 // where its losses are saved, clear of the tracks' own
         private const val OVERDRIVE_STEP = 0.12f

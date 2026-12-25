@@ -32,6 +32,8 @@ import kotlin.random.Random
 private val PEDALS = listOf(Button.PAUSE, Button.BRAKE, Button.GAS, Button.GADGET, Button.BOOST)
 private val PAUSED = listOf(Button.GARAGE, Button.SOUND, Button.RESUME)
 private val LOST = listOf(Button.GARAGE, Button.AGAIN)
+private val STUCK = listOf(Button.GARAGE)
+private val ON = listOf(Button.NEXT)
 private val WON = listOf(Button.GARAGE, Button.AGAIN, Button.NEXT)
 
 private const val VIEW_H = 11.5f   // metres of world from top to bottom, standing still
@@ -60,6 +62,8 @@ class RunScene(
     private val kept: Int = 0,
     /** The longest endless run so far; null on a track with an end. */
     private val farthest: Int? = null,
+    /** Whether the same run can be driven again; see [RunView]. */
+    private val retry: Boolean = true,
     private val soundOn: () -> Boolean = { true },
     private val onEvent: (Event) -> Unit = {},
 ) {
@@ -72,7 +76,7 @@ class RunScene(
         .associateWith { MachineArt(it, if (it.isPlayers) run.player.spec else specOf(it), if (it.isPlayers) levels else emptyMap(), look, h / VIEW_H) }
     private val goal = run.track.aim.goal
     private val prizeArt = if (!goal.hasPrize) null else if (goal == Goal.CHASE) MachineArt(Kind.HAULER, specOf(Kind.HAULER), scale = h / VIEW_H, gilded = true)
-        else BackHalf.giant(run.track.theme).let { MachineArt(it, specOf(it), scale = 1.75f * h / VIEW_H) }
+        else Trail.giant(run.track.theme).let { MachineArt(it, specOf(it), scale = 1.75f * h / VIEW_H) }
     private val ask = when {
         goal != Goal.FINISH -> goal.ask.replace("%", "${run.track.aim.need}")
         run.track.overdrive -> "Overdrive! Tougher hunters, and more"
@@ -118,6 +122,7 @@ class RunScene(
         run.phase == Phase.PAUSED -> PAUSED
         !run.over -> PEDALS
         !showingResult -> emptyList()
+        !retry -> if (run.phase == Phase.WON) ON else STUCK
         run.phase == Phase.WON && hasNext -> WON
         else -> LOST
     }
@@ -265,6 +270,7 @@ class RunScene(
             Effect.SNOW -> { repeat(12) { add(Bit.SCRAP, e.x + rnd(0.8f), e.y + rnd(0.8f), run.player.vx * 0.5f + rnd(6f), -4 + rnd(4f), 0.9f, FROST) }; if (run.boosting) say("Smash!"); shake = maxOf(shake, 0.5f) }
             Effect.THORNS -> sparks(e.x, e.y, 6)
             Effect.CRASH -> { sparks(e.x, e.y + 1f, 16); repeat(6) { smoke(e.x + rnd(1.4f), e.y + 0.8f, rnd(4f), 0.8f) }; say("Crash! Land on your wheels"); shake = 1f }
+            Effect.REVIVE -> { repeat(4) { add(Bit.PULSE, e.x, e.y, run.player.vx, 0f, 0.3f + it * 0.12f, 0) }; say("Spare engine! Go on!"); shake = 1f }
             Effect.POWER -> { repeat(3) { add(Bit.PULSE, e.x, e.y, run.player.vx, 0f, 0.3f + it * 0.1f, 0) }; say(Power.entries[e.amount].title) }
             Effect.LOOP -> { sparks(e.x, e.y, 10); repeat(8) { add(Bit.BOLT, e.x, e.y, rnd(7f), -4 + rnd(4f), 0.8f, 0) }; say("Loop! +${e.amount}") }
             Effect.CREAK -> repeat(3) { smoke(e.x + rnd(1.5f), e.y + 0.3f, rnd(2f), 0.6f) }
@@ -433,7 +439,7 @@ class RunScene(
             c.drawCircle(x, y, 20 * u, well)
             r.set(x - 16 * u, y - 16 * u, x + 16 * u, y + 16 * u)
             dial.color = color
-            c.drawArc(r, -90f, 360 * left / p.seconds, false, dial)
+            c.drawArc(r, -90f, 360 * minOf(1f, left / (p.seconds * run.player.spec.longer)), false, dial)
             Glyphs.of(p).draw(c, x, y, 20 * u, color)
             x += 46 * u
         }
@@ -503,9 +509,9 @@ class RunScene(
         val p = buttons.getValue(Button.PAUSE)
         plate.draw(c, p, u, bolts = false)
         for (k in 0..1) c.drawRect(p.centerX() - 8 * u + k * 10 * u, p.centerY() - 8 * u, p.centerX() - 2 * u + k * 10 * u, p.centerY() + 8 * u, starWhite)
-        val m = buttons.getValue(Button.GADGET); val slots = run.gadget.charges
+        val m = buttons.getValue(Button.GADGET); val slots = run.slots
         for (i in 0 until slots) {
-            val x = m.centerX() + (i - (slots - 1) / 2f) * 16 * u; val y = m.top + 13 * u
+            val x = m.centerX() + (i - (slots - 1) / 2f) * minOf(16f, 62f / slots) * u; val y = m.top + 13 * u
             c.drawCircle(x, y, 6 * u, well)
             if (i < run.charges) c.drawCircle(x, y, 4 * u, alarm)
         }

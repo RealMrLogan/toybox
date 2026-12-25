@@ -49,6 +49,19 @@ interface GarageStore {
     /** Whether a part has ever been fitted to its last level. */
     fun full(part: Part): Boolean
     fun setFull(part: Part)
+    /** How often the machine was rebuilt, how often each keepsake was picked, and the last rank that a track paid out in. */
+    var rank: Int
+    fun keepsake(it: Keepsake): Int
+    fun setKeepsake(it: Keepsake, count: Int)
+    fun paidRank(track: Int): Int
+    fun setPaidRank(track: Int, rank: Int)
+    /** The scrap run that is going on, as [ScrapRun] writes it, and the highest tier won. */
+    var scrap: String?
+    var scrapTier: Int
+    /** The number of the last daily or weekly challenge won, and how many there were. */
+    fun lastWon(weekly: Boolean): Long
+    fun wins(weekly: Boolean): Int
+    fun setWon(weekly: Boolean, number: Long, wins: Int)
     /** The longest endless run, in metres. */
     var farthest: Int
     /** The name of the chosen [Ride]; null before the player has chosen one. */
@@ -70,8 +83,8 @@ class Garage(private val store: GarageStore) {
 
     fun levels() = Part.entries.associateWith { level(it) }
 
-    /** Price of the next level, or null when the part is finished. */
-    fun price(part: Part) = part.prices.getOrNull(level(part))
+    /** Price of the next level, or null when the part is finished. Every rebuild makes them dearer. */
+    fun price(part: Part) = part.prices.getOrNull(level(part))?.let { (it * (1 + DEARER * store.rank)).toInt() }
     fun canBuy(part: Part) = price(part)?.let { it <= bolts } ?: false
 
     fun buy(part: Part): Boolean {
@@ -88,32 +101,31 @@ class Garage(private val store: GarageStore) {
 
     fun earn(amount: Int) { store.bolts += amount }
 
-    fun playerSpec(ride: Kind = Kind.BREAKER): Spec {
-        val base = specOf(ride)
-        return base.copy(
-            topSpeed = base.topSpeed + 0.7f * gain(Part.ENGINE),
-            pull = base.pull + 0.8f * gain(Part.ENGINE),
-            bite = base.bite + 5f * gain(Part.JAW),
-            armour = base.armour + 25f * gain(Part.ARMOUR),
-            boost = base.boost + 1f * gain(Part.BOOST),
-            boostSeconds = base.boostSeconds + 0.4f * gain(Part.BOOST),
-            grip = base.grip * (1 + 0.12f * level(Part.TYRES)),
-            airSpin = base.airSpin * (1 + 0.05f * level(Part.TYRES)),
-            scoop = base.scoop + 0.8f * level(Part.SCOOP),
-            repair = base.repair + 5f * level(Part.WELDER),
-            spikes = base.spikes + 6f * level(Part.SPIKES),
-            padding = 0.09f * level(Part.PADDING),
-        )
-    }
-
-    /** The first five levels count in full. The rest give less engine, so a finished machine still fits the tracks. */
-    private fun gain(part: Part): Float {
-        val level = level(part)
-        val late = maxOf(0, level - EARLY_LEVELS)
-        return minOf(level, EARLY_LEVELS) + late * if (part == Part.ENGINE) 0.4f else 1f
-    }
+    fun playerSpec(ride: Kind = Kind.BREAKER) = Keepsake.entries.fold(spec(ride, ::level)) { spec, it -> store.keepsake(it).let { n -> if (n > 0) it.fit(spec, n) else spec } }
 
     companion object {
         const val EARLY_LEVELS = 5
+        private const val DEARER = 0.25f // for every rebuild
+
+        /** [ride] with parts of the given levels fitted. */
+        fun spec(ride: Kind, level: (Part) -> Int): Spec {
+            /** The first five levels count in full. The rest give less engine, so a finished machine still fits the tracks. */
+            fun gain(part: Part) = minOf(level(part), EARLY_LEVELS) + maxOf(0, level(part) - EARLY_LEVELS) * if (part == Part.ENGINE) 0.4f else 1f
+            val base = specOf(ride)
+            return base.copy(
+                topSpeed = base.topSpeed + 0.7f * gain(Part.ENGINE),
+                pull = base.pull + 0.8f * gain(Part.ENGINE),
+                bite = base.bite + 5f * gain(Part.JAW),
+                armour = base.armour + 25f * gain(Part.ARMOUR),
+                boost = base.boost + 1f * gain(Part.BOOST),
+                boostSeconds = base.boostSeconds + 0.4f * gain(Part.BOOST),
+                grip = base.grip * (1 + 0.12f * level(Part.TYRES)),
+                airSpin = base.airSpin * (1 + 0.05f * level(Part.TYRES)),
+                scoop = base.scoop + 0.8f * level(Part.SCOOP),
+                repair = base.repair + 5f * level(Part.WELDER),
+                spikes = base.spikes + 6f * level(Part.SPIKES),
+                padding = 0.09f * level(Part.PADDING),
+            )
+        }
     }
 }

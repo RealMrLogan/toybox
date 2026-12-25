@@ -6,7 +6,9 @@ import io.github.realmrlogan.jawbreaker.art.Metal
 import io.github.realmrlogan.jawbreaker.art.Scenery
 import io.github.realmrlogan.jawbreaker.art.fade
 import io.github.realmrlogan.jawbreaker.garage.Career
+import io.github.realmrlogan.jawbreaker.garage.Challenge
 import io.github.realmrlogan.jawbreaker.garage.ENDLESS
+import io.github.realmrlogan.jawbreaker.garage.ScrapRun
 import io.github.realmrlogan.jawbreaker.run.Goal
 import io.github.realmrlogan.jawbreaker.run.Theme
 import io.github.realmrlogan.jawbreaker.run.Track
@@ -19,7 +21,7 @@ internal class DrivePage(private val m: Menu) {
 
     fun draw() {
         val all = m.content
-        val split = all.l + all.w * 0.5f
+        val split = all.l + all.w * 0.38f
         val track = career.newestOpen; val world = Worlds.world(track)
         val worlds = Box(all.l, all.t, split - 5, all.b)
         ui.plate(worlds, Face.CARD)
@@ -34,25 +36,38 @@ internal class DrivePage(private val m: Menu) {
         ui.left("Worlds", worlds.l + 14, view.b + 22, 23f, Ink.TITLE)
         ui.lines("Eight worlds with 16 tracks each, and a boss in every one", worlds.l + 14, view.b + 44, worlds.w - 28, 13f)
         val low = Box(worlds.l + 11, worlds.b - 49, worlds.r - 11, worlds.b - 11)
+        val crowns = Box(low.l, low.t - 62, low.r, low.t - 30)
+        ui.button("Overdrive", crowns, if (career.overdriveOpen) Face.HOT else Face.WELL, if (career.overdriveOpen) Glyphs.CROWN else Glyphs.LOCK,
+            if (career.overdriveOpen) "Overdrive, ${career.totalCrowns} of ${Worlds.size}" else "Overdrive", 14f) {
+            if (career.overdriveOpen) { m.state.world = 0; m.state.overdrive = true; m.go(Page.WORLD) } else m.say("Beat ${Worlds.name(Career.OVERDRIVE_AFTER)} to open Overdrive")
+        }
         ui.left("Next: ${Worlds.all[world].title}, ${Worlds.name(track)}", worlds.l + 14, low.t - 14, 12.5f, Ink.GOLD, fit = worlds.w - 28)
         ui.button("Go", low.cell(0, 2), Face.MAIN, Glyphs.PLAY, size = 20f) { m.host.drive(track) }
         ui.button("Map", low.cell(1, 2), glyph = Glyphs.MAP, size = 18f) { m.state.world = world; m.state.overdrive = false; m.go(Page.WORLD) }
 
         val grid = Box(split + 5, all.t, all.r, all.b)
-        card(grid.cell(0, 1, 0, 2, 10f), "Overdrive", Glyphs.CROWN, "Every finished track again, with tougher hunters and a crown for each",
-            if (career.overdriveOpen) "${career.totalCrowns} of ${Worlds.size} crowns" else "Beat ${Worlds.name(Career.OVERDRIVE_AFTER)} to open", career.overdriveOpen) { m.state.world = 0; m.state.overdrive = true; m.go(Page.WORLD) }
-        card(grid.cell(0, 1, 1, 2, 10f), "Endless", Glyphs.LOOP, "One road without an end. It keeps getting harder",
+        val scrap = career.scrap.run
+        card(grid.cell(0, 2, 0, 2, 9f), "Scrap run", Glyphs.FLAG, "Start with a bare machine and build a new one on the way. No two runs are alike",
+            if (scrap != null) "Stop ${scrap.stop + 1} of ${ScrapRun.STOPS}" else "Tier ${career.scrap.open} is open", true) { m.go(Page.SCRAP) }
+        challenge(grid.cell(1, 2, 0, 2, 9f), career.challenges.day, Glyphs.CLOCK, "New one tomorrow")
+        challenge(grid.cell(0, 2, 1, 2, 9f), career.challenges.week, Glyphs.CALENDAR, career.challenges.daysLeft.let { if (it == 1) "Last day" else "$it days left" })
+        card(grid.cell(1, 2, 1, 2, 9f), "Endless", Glyphs.LOOP, "One road without an end. It keeps getting harder",
             if (!career.endlessOpen) "Beat ${Worlds.name(Worlds.TRACKS - 1)} to open" else if (career.farthest == 0) "How far can you get?" else "Best: ${count(career.farthest)} m", career.endlessOpen) { m.host.drive(ENDLESS) }
     }
 
-    private fun card(at: Box, title: String, glyph: Glyph, about: String, status: String, open: Boolean, act: () -> Unit) {
+    private fun challenge(at: Box, c: Challenge, glyph: Glyph, time: String) {
+        val won = career.challenges.isWon(c)
+        card(at, c.title, glyph, c.about, if (won) "Won! $time" else "+${c.reward} bolts", true, if (won) Face.KEY else Face.HOT) { m.host.drive(c) }
+    }
+
+    private fun card(at: Box, title: String, glyph: Glyph, about: String, status: String, open: Boolean, face: Face = Face.KEY, act: () -> Unit) {
         ui.plate(at, Face.CARD)
-        ui.icon(glyph, at.l + 26, at.t + 25, 26f, if (open) Ink.GOLD else Ink.DIM)
-        ui.left(title, at.l + 48, at.t + 25, 20f, if (open) Ink.WHITE else Ink.DIM, fit = at.w - 60)
-        ui.lines(about, at.l + 14, at.t + 52, at.w - 28, 12.5f)
-        val go = Box(at.r - 92, at.b - 43, at.r - 11, at.b - 11)
-        ui.left(status, at.l + 14, go.cy, 12.5f, Ink.GOLD, fit = go.l - at.l - 24)
-        if (open) ui.button("$title go", go, label = "Go", size = 18f, act = act) else { ui.plate(go, Face.WELL); ui.icon(Glyphs.LOCK, go.cx, go.cy, 18f, Ink.DIM); ui.tap("$title go", go) { m.say(status) } }
+        ui.icon(glyph, at.l + 21, at.t + 20, 21f, if (open) Ink.GOLD else Ink.DIM)
+        ui.left(title, at.l + 38, at.t + 20, 17f, if (open) Ink.WHITE else Ink.DIM, fit = at.w - 46)
+        ui.lines(about, at.l + 11, at.t + 42, at.w - 22, 12f)
+        val go = Box(at.r - 62, at.b - 38, at.r - 9, at.b - 9)
+        ui.left(status, at.l + 11, go.cy, 12.5f, Ink.GOLD, fit = go.l - at.l - 18)
+        if (open) ui.button("$title go", go, face, label = "Go", size = 17f, act = act) else { ui.plate(go, Face.WELL); ui.icon(Glyphs.LOCK, go.cx, go.cy, 18f, Ink.DIM); ui.tap("$title go", go) { m.say(status) } }
     }
 }
 

@@ -60,6 +60,9 @@ internal class WearArt {
             }, of(if (k == 0) 0xE6BFE9FF.toInt() else 0xF02C7FC0.toInt()))
             Mark.SNOW -> for (i in 0 until 6) c.at(left + wide * (i + 0.5f) / 6, mid + tall * 0.19f * if (i % 2 == 0) -1 else 1, 0.14f + 0.04f * (i % 2)) { for (k in 0..2) { rotate(60f); drawLine(0f, -1f, 0f, 1f, pen(0xF2FFFFFF.toInt(), 0.24f)) } }
             Mark.HAZARD -> { c.drawRect(left, mid - 0.02f, right, bottom, of(0xF0F7C11E.toInt())); var x = left - 0.3f; while (x < right) { c.drawPath(polygon(x, bottom, x + 0.3f, mid - 0.02f, x + 0.5f, mid - 0.02f, x + 0.2f, bottom), soot); x += 0.4f } }
+            Mark.TALLY -> for (g in 0..2) { val x = left + wide * (0.2f + 0.27f * g); for (k in 0..3) c.drawLine(x + k * 0.1f, mid - 0.17f, x + k * 0.1f, mid + 0.17f, pen(0xF2FFFFFF.toInt(), 0.045f)); c.drawLine(x - 0.07f, mid + 0.1f, x + 0.37f, mid - 0.1f, pen(0xF2FFFFFF.toInt(), 0.045f)) }
+            Mark.SUNBURST -> { val x = left + wide * 0.5f; for (k in 0 until 12) c.at(x, bottom, 1f, -90f + k * 16.4f) { drawPath(polygon(0f, 0f, wide, -wide * 0.075f, wide, wide * 0.075f), of(if (k % 2 == 0) 0xD9FFD04A.toInt() else 0xD9FF7A2E.toInt())) }; c.drawCircle(x, bottom, tall * 0.42f, of(0xFFFFF0B0.toInt())) }
+            Mark.COGS -> for (k in 0..3) c.at(left + wide * (0.16f + 0.23f * k), mid + tall * 0.12f * if (k % 2 == 0) 1 else -1, 1f, k * 20f) { val r = 0.2f - 0.03f * (k % 2); drawPath(cog(r, 9, r * 0.28f), of(0xF2FFCB3D.toInt())); drawCircle(0f, 0f, r * 0.4f, soot) }
             Mark.PATCHES -> {
                 val cloth = intArrayOf(0xFFE2503A.toInt(), 0xFF4FA3E0.toInt(), 0xFF7CC24F.toInt(), 0xFFF2E6C8.toInt(), 0xFFB98CFF.toInt())
                 for (i in 0 until 5) c.at(left + wide * (i + 0.5f) / 5, mid + tall * 0.12f * if (i % 2 == 0) 1 else -1, 1f, (i * 47 % 30 - 15).toFloat()) {
@@ -88,6 +91,8 @@ internal class WearArt {
             Hat.CROWN -> { shape(0xFFFFCB3D.toInt(), -0.38f, 0f, -0.46f, -0.5f, -0.2f, -0.28f, 0f, -0.62f, 0.2f, -0.28f, 0.46f, -0.5f, 0.38f, 0f); for (k in -1..1) drawCircle(k * 0.22f, -0.11f, 0.06f, of(if (k == 0) 0xFFE2503A.toInt() else 0xFF4FA3E0.toInt())) }
             Hat.CHIMNEY -> { drawRect(-0.24f, -0.8f, 0.24f, 0.02f, soot); for (j in 0..3) for (i in 0..1) drawRect(-0.2f + i * 0.21f - if (j % 2 == 0) 0f else 0.03f, -0.74f + j * 0.19f, -0.02f + i * 0.21f, -0.59f + j * 0.19f, of(0xFFB4553A.toInt())); drawRoundRect(-0.32f, -0.94f, 0.32f, -0.76f, 0.04f, 0.04f, soot); drawRect(-0.27f, -0.9f, 0.27f, -0.81f, of(0xFFD9825F.toInt())) }
             Hat.MAGNET -> { for (k in 0..1) { val p = if (k == 0) pen(Metal.SOOT, 0.32f) else pen(0xFFD8402A.toInt(), 0.2f); p.strokeCap = android.graphics.Paint.Cap.BUTT; drawArc(-0.26f, -0.5f, 0.26f, 0.02f, 0f, 180f, false, p); drawLine(-0.26f, -0.24f, -0.26f, -0.64f, p); drawLine(0.26f, -0.24f, 0.26f, -0.64f, p) }; drawRect(-0.36f, -0.78f, -0.16f, -0.62f, pale); drawRect(0.16f, -0.78f, 0.36f, -0.62f, pale); pen.strokeCap = android.graphics.Paint.Cap.ROUND }
+            Hat.HALO -> { drawOval(-0.4f, -0.72f, 0.4f, -0.46f, pen(Metal.SOOT, 0.18f)); drawOval(-0.4f, -0.72f, 0.4f, -0.46f, pen(0xFFFFE27A.toInt(), 0.1f)); drawLine(-0.24f, -0.68f, 0.05f, -0.71f, pen(0xFFFFFFFF.toInt(), 0.04f)) }
+            Hat.SKULL -> { drawRoundRect(-0.2f, -0.24f, 0.2f, 0.03f, 0.06f, 0.06f, of(0xFFF4F0E2.toInt())); drawRoundRect(-0.2f, -0.24f, 0.2f, 0.03f, 0.06f, 0.06f, edge); drawCircle(0f, -0.44f, 0.33f, of(0xFFF4F0E2.toInt())); drawCircle(0f, -0.44f, 0.33f, edge); drawCircle(-0.12f, -0.4f, 0.09f, soot); drawCircle(0.15f, -0.4f, 0.09f, soot); for (k in -1..1) drawLine(k * 0.1f, -0.13f, k * 0.1f, 0.01f, pen(Metal.SOOT, 0.035f)) }
             Hat.DISH -> { drawLine(0f, 0f, 0f, -0.3f, pen(Metal.SOOT, 0.14f)); at(0f, -0.42f, 1f, 35f) { drawArc(-0.44f, -0.44f, 0.44f, 0.44f, 0f, 180f, true, pale); drawArc(-0.44f, -0.44f, 0.44f, 0.44f, 0f, 180f, true, edge); drawLine(0f, 0f, 0f, -0.32f, pen(Metal.SOOT, 0.07f)); drawCircle(0f, -0.34f, 0.09f, of(Metal.HOT)) } }
         }
     }
@@ -113,6 +118,9 @@ internal class WearArt {
             Wheels.CHECKS -> { for (i in 0 until 8) drawArc(-rim, -rim, rim, rim, i * 45f, 45f, true, if (i % 2 == 0) pale else iron); drawCircle(0f, 0f, r * 0.17f, of(Metal.YELLOW)) }
             Wheels.SPIKED -> { drawCircle(0f, 0f, rim, gun); for (i in 0 until 6) at(0f, 0f, 1f, i * 60f) { drawPath(polygon(-r * 0.13f, -r * 0.24f, 0f, -r * 0.72f, r * 0.13f, -r * 0.24f), pale) }; drawCircle(0f, 0f, r * 0.24f, steel) }
             Wheels.MONSTER -> { drawCircle(0f, 0f, rim, of(Metal.YELLOW_DARK)); drawCircle(0f, 0f, r * 0.42f, iron); for (i in 0 until 6) at(0f, 0f, 1f, i * 60f) { drawCircle(0f, r * 0.3f, r * 0.09f, of(Metal.YELLOW)) } }
+            Wheels.RAINBOW -> for (i in RAINBOW.indices) drawCircle(0f, 0f, rim * (1 - i * 0.19f), of(RAINBOW[i]))
+            Wheels.RUBY -> { drawCircle(0f, 0f, rim, of(0xFF5E1020.toInt())); for (i in 0 until 6) at(0f, 0f, 1f, i * 60f) { drawPath(polygon(0f, -r * 0.14f, r * 0.13f, -r * 0.32f, 0f, -r * 0.5f, -r * 0.13f, -r * 0.32f), of(if (i % 2 == 0) 0xFFFF3B57.toInt() else 0xFFFF8094.toInt())) }; drawCircle(0f, 0f, r * 0.12f, of(0xFFFFCB3D.toInt())) }
+            Wheels.ROYAL -> { drawCircle(0f, 0f, rim, of(0xFF4A2590.toInt())); at(0f, 0f, rim * 0.92f) { drawPath(star, of(0xFFFFCB3D.toInt())) }; drawCircle(0f, 0f, r * 0.13f, of(0xFFFFF3D0.toInt())) }
             Wheels.STEEL -> {}
         }
     }
