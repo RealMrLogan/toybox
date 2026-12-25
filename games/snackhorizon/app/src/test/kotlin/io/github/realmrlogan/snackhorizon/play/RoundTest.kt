@@ -105,6 +105,51 @@ class RoundTest {
     }
 }
 
+class SideTripTest {
+    @Test fun `a side trip is one stage long`() {
+        val j = Journey(Stage.SEA, Mode.DRIFT, Random(1))
+        j.steer(0.001f, 0f)
+        j.round.player.mass = OUTGROWN; j.round.player.size = 6
+        repeat(300) { j.step(DT) }
+        assertTrue(j.won)
+        assertEquals(Stage.SEA, j.stage)
+    }
+
+    @Test fun `wound-up toys dash about without leaving the map or running into anything solid`() {
+        val r = Round(Stage.PLAYROOM, Mode.DRIFT, Random(1))
+        r.steer(0.001f, 0f)
+        val toys = r.things.filter { it.kind.moves == Moves.DASHES }
+        val from = toys.map { it.x to it.z }
+        repeat(1800) { r.step(DT) }
+        assertTrue(toys.zip(from).count { (t, was) -> hypot(t.x - was.first, t.z - was.second) > 2f } > toys.size / 2)
+        val solid = r.things.filter { it.kind.size >= 3 && it.kind.moves == Moves.NO && it.state == State.STANDING }
+        for (t in toys) if (t.state == State.STANDING) {
+            assertTrue(kotlin.math.abs(t.x) < MAP_HALF && kotlin.math.abs(t.z) < MAP_HALF)
+            for (o in solid) if (o !== t) assertTrue("${t.kind.id} in ${o.kind.id}", hypot(t.x - o.x, t.z - o.z) >= t.kind.radius + o.kind.radius - 0.2f)
+        }
+    }
+
+    @Test fun `a shoal keeps together`() {
+        val r = Round(Stage.SEA, Mode.DRIFT, Random(1))
+        val shoal = r.things.filter { it.kind.moves == Moves.SWIMS }.take(10)
+        for (minute in 0..2) {
+            for (a in shoal) for (b in shoal) assertTrue(hypot(a.x - b.x, a.z - b.z) < 12f)
+            repeat(3600) { r.step(DT) } // the clock hasn't started, but fish don't wait
+        }
+    }
+
+    @Test fun `it rains sweets that were swallowed before`() {
+        val r = Round(Stage.CANDY, Mode.DRIFT, Random(1))
+        r.steer(0.001f, 0f)
+        val gone = r.things.filter { it.kind.size == 1 }.onEach { it.state = State.GONE }
+        while (gone.none { it.state == State.LANDING }) r.step(DT)
+        assertTrue(r.sinceRain < 0.1f)
+        val falling = gone.filter { it.state == State.LANDING }
+        repeat(240) { r.step(DT) }
+        assertTrue(falling.any { it.state == State.STANDING && it.y == 0f })
+    }
+}
+
 class StageTest {
     @Test fun `every stage has something for every size, and enough of it`() {
         for (s in Stage.entries) {
@@ -242,6 +287,33 @@ class TwistTest {
         r.step(DT)
         assertEquals(Star.OUTGREW or Star.QUICK, r.stars)
     }
+
+    @Test fun `drifting earns the first star, and extra time doesn't make a round quick`() {
+        fun outgrown(mode: Mode, help: Float, seconds: Int): Int {
+            val r = Round(Stage.TOWN, mode, Random(1), help = help)
+            r.steer(0.001f, 0f)
+            repeat((seconds / DT).toInt()) { r.player.mass = 0; r.player.size = 1; r.step(DT) }
+            r.player.mass = OUTGROWN; r.player.size = 6
+            r.step(DT)
+            return r.stars and (Star.OUTGREW or Star.QUICK)
+        }
+        assertEquals(Star.OUTGREW, outgrown(Mode.DRIFT, 0f, 1))
+        assertEquals(Star.OUTGREW, outgrown(Mode.JOURNEY, 30f, 70))
+        assertEquals(Star.OUTGREW or Star.QUICK, outgrown(Mode.JOURNEY, 30f, 60))
+    }
+
+    @Test fun `only what the player bites goes in the book, not what the zoom out takes`() {
+        val r = Round(Stage.TOWN, Mode.DRIFT, Random(1))
+        val cone = r.things.first { it.kind.id == "cone" }
+        r.steer(0.001f, 0f)
+        r.player.x = cone.x; r.player.z = cone.z
+        r.step(DT)
+        assertTrue(r.tasted shr cone.kind.spot and 1 == 1)
+        r.player.mass = OUTGROWN; r.player.size = 6
+        repeat(300) { r.step(DT) }
+        assertEquals(Phase.OUTGROWN, r.phase)
+        assertTrue(Integer.bitCount(r.tasted) < Stage.TOWN.kinds.size)
+    }
 }
 
 class ProgressTest {
@@ -256,6 +328,42 @@ class ProgressTest {
         progress.reach(Stage.WORLD); progress.reach(Stage.TOWN)
         assertTrue(progress.unlocked(Stage.CITY) && progress.unlocked(Stage.WORLD))
         assertFalse(progress.unlocked(Stage.SOLAR))
+    }
+
+    @Test fun `side trips open with stars, and drifting alone earns enough for all of them`() {
+        assertFalse(progress.unlocked(Stage.PLAYROOM))
+        for (s in Stage.entries) {
+            if (s.sideTrip) assertTrue("$s", progress.unlocked(s)) else progress.reach(s)
+            progress.award(s, Star.OUTGREW)
+        }
+        assertEquals(Stage.GALAXY, progress.reached)
+    }
+
+    @Test fun `running out of time again and again buys more of it, until the stage is outgrown`() {
+        assertEquals(0f, progress.help(Stage.CITY))
+        progress.miss(Stage.CITY)
+        assertEquals(0f, progress.help(Stage.CITY))
+        progress.miss(Stage.CITY)
+        assertEquals(10f, progress.help(Stage.CITY))
+        repeat(9) { progress.miss(Stage.CITY) }
+        assertEquals(30f, progress.help(Stage.CITY))
+        assertEquals(0f, progress.help(Stage.TOWN))
+        progress.award(Stage.CITY, Star.OUTGREW)
+        assertEquals(0f, progress.help(Stage.CITY))
+    }
+
+    @Test fun `a full page wins its ring, which no stardust can buy`() {
+        for (s in Stage.entries) assertTrue("$s has one ring", Skin.entries.count { it.page == s } == 1)
+        val ring = Skin.prizeOf(Stage.SEA)
+        progress.earn(10_000)
+        assertFalse(progress.wear(ring))
+        assertEquals(1, progress.taste(Stage.SEA, 1))
+        assertEquals(0, progress.taste(Stage.SEA, 1))
+        assertEquals(1, progress.found(Stage.SEA))
+        progress.taste(Stage.SEA, (1 shl Stage.SEA.kinds.size) - 1)
+        assertTrue(progress.wear(ring))
+        assertEquals(ring, progress.skin)
+        assertEquals(10_000, progress.dust)
     }
 
     @Test fun `stars add up over several tries`() {

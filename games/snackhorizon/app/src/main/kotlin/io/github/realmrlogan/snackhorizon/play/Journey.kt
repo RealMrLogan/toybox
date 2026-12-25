@@ -4,9 +4,12 @@ import kotlin.random.Random
 
 const val ARRIVE_S = 1.5f // the big zoom out, second half: the view pulls back out of the hole into the new stage
 
-/** One go at the game: rounds, stage after stage, until the clock runs out or the galaxy is gone. */
-class Journey(from: Stage, val mode: Mode, private val rnd: Random = Random.Default) {
-    var round = Round(from, mode, rnd); private set
+/**
+ * One go at the game: rounds, stage after stage, until the clock runs out or there is nowhere bigger to go.
+ * [help] says how much extra time a stage gets.
+ */
+class Journey(from: Stage, val mode: Mode, private val rnd: Random = Random.Default, private val help: (Stage) -> Float = { 0f }) {
+    var round = Round(from, mode, rnd, help = help(from)); private set
     val stage get() = round.stage
 
     /** 0..1 of the way into a stage reached by outgrowing the last one; 1 where the journey began. */
@@ -46,7 +49,7 @@ class Journey(from: Stage, val mode: Mode, private val rnd: Random = Random.Defa
             dustBefore = dust
             swallowedBefore = swallowed
             rivalsBefore = rivalsSwallowed
-            round = Round(next, mode, rnd)
+            round = Round(next, mode, rnd, help = help(next))
             arrival = 0f
         }
     }

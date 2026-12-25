@@ -1,8 +1,8 @@
 # Snack Horizon
 
-Black hole Android game for kids: swallow a town, then a city, a world, a solar system and a galaxy. Built for low-end Android 11+ tablets (including Fire tablets), for the [Toybox](../../README.md) store.
+Black hole Android game for kids: swallow a town, then a city, a world, a solar system and a galaxy, with side trips to a playroom, the sea and candy land. Built for low-end Android 11+ tablets (including Fire tablets), for the [Toybox](../../README.md) store.
 
-- Package: `io.github.realmrlogan.snackhorizon`. It can still change, but only until the first release.
+- Package: `io.github.realmrlogan.snackhorizon`. It can never change, or installed copies would stop updating.
 - Kotlin with plain platform Views, no AndroidX and no game engine. The 3D is OpenGL ES 3.0. minSdk 30.
 
 ## Playing
@@ -11,9 +11,13 @@ Drag anywhere to steer. Things that fit fall in and make you bigger; outgrow a s
 
 - **Journey** has rival black holes and 90 seconds per stage, with three stars to earn in each.
 - **Showdown** is one stage for two minutes; the most mass wins.
-- **Drift** has no rivals and no clock.
+- **Drift** has no rivals and no clock, and earns the first star of each stage.
 
-Everything swallowed pays stardust, which buys new rings. They never change speed or size.
+Stars open the side trips. The numbers are set so that a child who only ever drifts can open all three.
+
+Everything swallowed pays stardust, which buys new rings. They never change speed or size. The collection book has a page for each stage, and a full page wins a ring that can't be bought.
+
+Running out of time twice in a row on a stage quietly adds 10 seconds to it, up to 30, until it is outgrown.
 
 Debug builds show the frame rate and the slowest frame's work in the bottom right corner.
 
@@ -30,17 +34,17 @@ Every CI run that touches the game also keeps its debug APK in the `debug-apks` 
 
 ## Releasing
 
-Not in the store yet. When it's ready, follow [Releasing a game](../../docs/adding-a-game.md#releasing).
+It's in the store, so every merge to `main` that changes it reaches players. See [Releasing](../../docs/adding-a-game.md#releasing).
 
 ## Layout
 
 `app/src/main/kotlin/io/github/realmrlogan/snackhorizon/`
 
-- `play/`: the rules, with no Android in them and unit-tested. `Catalog` lists everything there is to swallow, `Things` lays out a stage, `Round` plays one stage (all the tuning is at its top), `Journey` strings stages together, and `Progress` is what the player keeps.
-- `scene/`: the 3D. `StageRenderer` draws a journey, `Model` reads `.glb` files, `Camera` follows the player.
-- `screens/`: the one activity, the 3D view, and `HudView`, which draws everything flat and reads the thumb.
+- `play/`: the rules, with no Android in them and unit-tested. `Catalog` lists everything there is to swallow, `Things` lays out a stage, `Round` plays one stage (all the tuning is at its top), `Journey` strings stages together, and `Progress` is what the player keeps. Saved progress stores stages and rings by their place in the list, so only ever add new ones at the end.
+- `scene/`: the 3D. `StageRenderer` draws a journey, `Model` reads `.glb` files, `Camera` follows the player, and `Portrait` makes the still pictures in the book.
+- `screens/`: the one activity, the 3D view, `BookCard`, the collection book, and `HudView`, which draws everything flat and reads the thumb.
 
-`tools/make_sounds.py` makes the sound effects in `app/src/main/assets/sounds/`.
+`tools/make_sounds.py` makes the sound effects in `app/src/main/assets/sounds/`, and `tools/make_music.py` the music in `app/src/main/assets/music/`.
 
 The drawing thread steps the game and the main thread steers it, so both lock `Game`.
 

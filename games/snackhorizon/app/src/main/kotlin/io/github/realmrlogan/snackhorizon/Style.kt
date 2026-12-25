@@ -60,6 +60,11 @@ fun pill(c: Context, label: String, style: ButtonStyle, icon: Icon? = null, says
 fun Button.look(style: ButtonStyle, icon: Icon?, iconDp: Int = 28) =
     dress(context.pillBackground(style), style.text, icon?.drawable(style.text, context.dp(iconDp)))
 
+private val NOTE: Shape = {
+    moveTo(9f, 17.5f); lineTo(9f, 5.5f); lineTo(19f, 3.5f); lineTo(19f, 15.5f)
+    addCircle(6.5f, 17.5f, 2.5f, Path.Direction.CW); addCircle(16.5f, 15.5f, 2.5f, Path.Direction.CW)
+}
+
 /** Drawn, not written, so non-readers can tell buttons apart. */
 enum class Icon(private val shape: Shape, private val filled: Boolean = false) {
     PLAY(Shapes.PLAY, filled = true),
@@ -72,6 +77,15 @@ enum class Icon(private val shape: Shape, private val filled: Boolean = false) {
         moveTo(4f, 18.5f); lineTo(3.5f, 7f); lineTo(8.5f, 11.5f); lineTo(12f, 5f); lineTo(15.5f, 11.5f); lineTo(20.5f, 7f); lineTo(20f, 18.5f); close()
     }),
     RING({ addCircle(12f, 12f, 8.5f, Path.Direction.CW); addCircle(12f, 12f, 4f, Path.Direction.CW) }),
+    BOOK({
+        moveTo(12f, 6.5f); lineTo(12f, 19.5f)
+        moveTo(12f, 6.5f); quadTo(8f, 3.8f, 3f, 5f); lineTo(3f, 18f); quadTo(8f, 16.8f, 12f, 19.5f)
+        moveTo(12f, 6.5f); quadTo(16f, 3.8f, 21f, 5f); lineTo(21f, 18f); quadTo(16f, 16.8f, 12f, 19.5f)
+    }),
+    BEFORE({ moveTo(14.5f, 5.5f); lineTo(8f, 12f); lineTo(14.5f, 18.5f) }),
+    AFTER({ moveTo(9.5f, 5.5f); lineTo(16f, 12f); lineTo(9.5f, 18.5f) }),
+    MUSIC({ NOTE() }),
+    QUIET({ NOTE(); moveTo(3.5f, 3.5f); lineTo(20.5f, 20.5f) }),
     SOUND(Shapes.SOUND),
     SILENT(Shapes.SILENT),
     ;

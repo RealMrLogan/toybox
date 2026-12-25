@@ -21,6 +21,13 @@ private const val SAFE_S = 2.5f           // nobody can swallow a hole that has 
 private const val HOLE_MASS = 10
 private const val FLEE_SPEED = 3.4f       // well under any hole's
 private const val FLEE_FROM = 3.5f        // how near a hole has to come
+private const val DASH_SPEED = 6f
+private const val DASH_S = 0.7f           // a wound-up toy runs this long,
+private const val REST_S = 1.5f           // then waits this long for its spring
+private const val RAIN_EVERY_S = 9f
+private const val RAIN_AMOUNT = 16
+private const val RAIN_SPREAD = 6f
+private const val RAIN_HEIGHT = 15f
 private const val TURN = 0.028f           // radians per second, for stages that turn
 const val WAVE_EVERY_S = 5f
 const val WAVE_S = 0.9f                   // how long a wave takes to spread
@@ -88,22 +95,25 @@ private val RIVALS = arrayOf("Pip" to 0x4FA8FF, "Dot" to 0xFF6FB0, "Moss" to 0x5
 
 /**
  * One stage from tiny to outgrown: pure simulation, no Android types, no allocations while stepping.
- * On [autopilot] the player's hole steers itself: behind the menu, and in balance tests.
+ * [help] is extra time on the clock for a player who keeps running out of it. On [autopilot] the player's hole steers itself: behind the menu, and in balance tests.
  */
-class Round(val stage: Stage, val mode: Mode, private val rnd: Random = Random.Default, private val autopilot: Boolean = mode == Mode.DEMO) {
+class Round(
+    val stage: Stage, val mode: Mode, private val rnd: Random = Random.Default,
+    private val autopilot: Boolean = mode == Mode.DEMO, private val help: Float = 0f,
+) {
     val things = buildStage(stage, rnd)
     val player = Hole("You", PLAYER_COLOR, if (autopilot) Bot(rnd, 0.8f) else null)
     val holes: List<Hole> = buildList {
         add(player)
         if (mode != Mode.DRIFT) RIVALS.take(if (stage == Stage.TOWN) 3 else 4).forEachIndexed { i, (name, color) ->
-            add(Hole(name, color, Bot(rnd, 0.55f + 0.05f * i + 0.02f * stage.ordinal))) // slowcoaches first; later stages are harder
+            add(Hole(name, color, Bot(rnd, 0.55f + 0.05f * i + 0.02f * stage.level))) // slowcoaches first; later stages are harder
         }
     }
     val pops = Array(10) { Pop() }
     private var nextPop = 0
 
     var phase = if (autopilot) Phase.PLAYING else Phase.READY; private set
-    var left = if (mode == Mode.SHOWDOWN) SHOWDOWN_S else STAGE_S; private set
+    var left = if (mode == Mode.SHOWDOWN) SHOWDOWN_S else STAGE_S + help; private set
     val timed get() = mode == Mode.JOURNEY || mode == Mode.SHOWDOWN
 
     val pickups = Pickups(rnd, Power.entries.filter { it != Power.CLOCK || mode == Mode.JOURNEY })
@@ -114,9 +124,14 @@ class Round(val stage: Stage, val mode: Mode, private val rnd: Random = Random.D
     var powersTaken = 0; private set
     var dustFound = 0; private set
     var wave = 0f; private set // seconds since the last wave went out, for things that push
+    var sinceRain = 9f; private set
+    private var nextRain = RAIN_EVERY_S
+    private val solid = things.filter { it.kind.size >= 3 } // what running things can't run through
     private val pushers = things.filter { it.kind.pushes }
     var swallowed = 0; private set       // things the player has swallowed here
     var rivalsSwallowed = 0; private set
+    var tasted = 0; private set          // the kinds the player has bitten here, as bits by [Kind.spot]
+    var stuck = 0f; private set          // seconds the player has been over something too big
     private var collapse = 0f
 
     private var steerX = 0f
@@ -129,9 +144,13 @@ class Round(val stage: Stage, val mode: Mode, private val rnd: Random = Random.D
 
     /** The stars earned here, once the stage is outgrown. */
     val stars: Int get() {
-        if (mode != Mode.JOURNEY || (phase != Phase.COLLAPSING && phase != Phase.OUTGROWN)) return 0
-        return Star.OUTGREW or (if (left >= QUICK_S) Star.QUICK else 0) or (if (rivalsSwallowed > 0) Star.BIG_BITE else 0)
+        if (phase != Phase.COLLAPSING && phase != Phase.OUTGROWN) return 0
+        if (mode == Mode.DRIFT) return Star.OUTGREW
+        return Star.OUTGREW or (if (left - help >= QUICK_S) Star.QUICK else 0) or (if (rivalsSwallowed > 0) Star.BIG_BITE else 0)
     }
+
+    /** 0..1 of the way out of the stage. */
+    val wayOut get() = (player.mass / OUTGROWN.toFloat()).coerceAtMost(1f)
 
     /** A hole that could swallow the player is close. */
     val danger get() = holes.any { it.canSwallow(player) && hypot(it.x - player.x, it.z - player.z) < it.radius + 9f }
@@ -146,6 +165,7 @@ class Round(val stage: Stage, val mode: Mode, private val rnd: Random = Random.D
     fun step(dt: Float) {
         for (p in pops) if (p.age < POP_S) p.age += dt
         sincePower += dt
+        sinceRain += dt
         for (t in things) if (t.state == State.STANDING) t.travel(dt)
         if (stage.turns) turn(dt)
         when (phase) {
@@ -153,6 +173,7 @@ class Round(val stage: Stage, val mode: Mode, private val rnd: Random = Random.D
             Phase.COLLAPSING -> collapse(dt)
             else -> {}
         }
+        for (t in things) if (t.state == State.LANDING) land(t, dt)
         for (t in things) if (t.state == State.FALLING) fall(t, dt) // carries on after the bell
     }
 
@@ -173,12 +194,16 @@ class Round(val stage: Stage, val mode: Mode, private val rnd: Random = Random.D
         boost = maxOf(0f, boost - dt)
         if (mode != Mode.DEMO) pickups.step(player, dt)?.let(::take)
         if (pushers.isNotEmpty()) push(dt)
+        if (stage.rains) rain(dt)
         for (h in holes) move(h, dt)
         for (h in holes) for (o in holes) if (h.canSwallow(o) && hypot(h.x - o.x, h.z - o.z) < h.radius * 0.85f) swallow(h, o)
+        blocked = false
         for (t in things) if (t.state == State.STANDING) {
             if (t.kind.moves == Moves.FLEES) flee(t, dt)
+            if (t.kind.moves == Moves.DASHES) dash(t, dt)
             stand(t, dt)
         }
+        stuck = if (blocked) stuck + dt else 0f
         if (mode == Mode.DEMO) return
         if (mode != Mode.SHOWDOWN && player.mass >= OUTGROWN) { phase = Phase.COLLAPSING; return }
         if (timed) {
@@ -229,10 +254,63 @@ class Round(val stage: Stage, val mode: Mode, private val rnd: Random = Random.D
         val x = t.x + (t.x - from.x) / d * FLEE_SPEED * dt
         val z = t.z + (t.z - from.z) / d * FLEE_SPEED * dt
         t.yaw = atan2(t.x - from.x, t.z - from.z)
-        if (outside(x) || outside(z)) return
-        for (o in things) if (o.kind.size >= 3 && o.state == State.STANDING && hypot(o.x - x, o.z - z) < o.kind.radius + t.kind.radius) return
-        t.x = x; t.z = z
+        if (clear(t, x, z)) { t.x = x; t.z = z }
     }
+
+    private fun clear(t: Thing, x: Float, z: Float): Boolean {
+        if (outside(x) || outside(z)) return false
+        for (o in solid) if (o !== t && o.state == State.STANDING && hypot(o.x - x, o.z - z) < o.kind.radius + t.kind.radius) return false
+        return true
+    }
+
+    /** Runs straight ahead in short bursts, and turns to face somewhere new while it rests. */
+    private fun dash(t: Thing, dt: Float) {
+        t.wound -= dt
+        if (t.wound <= -REST_S) {
+            t.wound = DASH_S * (0.6f + 0.8f * rnd.nextFloat())
+            return
+        }
+        if (t.wound <= 0f) {
+            t.yaw += t.turn * dt / REST_S
+            return
+        }
+        val x = t.x + sin(t.yaw) * DASH_SPEED * dt
+        val z = t.z + cos(t.yaw) * DASH_SPEED * dt
+        if (clear(t, x, z)) { t.x = x; t.z = z } else t.wound = 0f
+        if (t.wound <= dt) t.turn = (rnd.nextFloat() * 2 - 1) * 2.6f
+    }
+
+    /** Every few seconds some of the small things already swallowed come down again, together, near the player. */
+    private fun rain(dt: Float) {
+        nextRain -= dt
+        if (nextRain > 0f || !player.inPlay) return
+        nextRain = RAIN_EVERY_S
+        val edge = MAP_HALF - RAIN_SPREAD - 2f
+        val angle = rnd.nextFloat() * 6.2832f
+        val away = 10f + player.radius
+        val x = (player.x + cos(angle) * away).coerceIn(-edge, edge)
+        val z = (player.z + sin(angle) * away).coerceIn(-edge, edge)
+        var fallen = 0
+        val from = rnd.nextInt(things.size) // so it isn't the same ones every time
+        for (i in things.indices) {
+            val t = things[(from + i) % things.size]
+            if (t.state != State.GONE || t.kind.size > 2) continue
+            val tx = x + (rnd.nextFloat() * 2 - 1) * RAIN_SPREAD
+            val tz = z + (rnd.nextFloat() * 2 - 1) * RAIN_SPREAD
+            if (!clear(t, tx, tz)) continue
+            if (things.any { it.state != State.GONE && it !== t && hypot(it.x - tx, it.z - tz) < it.kind.radius + t.kind.radius }) continue
+            t.drop(tx, tz, RAIN_HEIGHT + rnd.nextFloat() * 8f)
+            if (++fallen == RAIN_AMOUNT) break
+        }
+        if (fallen > 0) sinceRain = 0f
+    }
+
+    private fun land(t: Thing, dt: Float) {
+        t.fallSpeed += GRAVITY * dt
+        t.y -= t.fallSpeed * dt
+        if (t.y <= 0f) { t.y = 0f; t.fallSpeed = 0f; t.state = State.STANDING }
+    }
+    private var blocked = false
 
     /** The big zoom out, first half: the hole swells until it has taken the whole view, and everything drops in. */
     private fun collapse(dt: Float) {
@@ -293,7 +371,7 @@ class Round(val stage: Stage, val mode: Mode, private val rnd: Random = Random.D
             val reach = h.radius + r
             if (d2 > reach * reach) continue
             val d = sqrt(d2)
-            if (!h.fits(t.kind)) { if (d < h.radius + r * 0.4f) shake = 1f; continue }
+            if (!h.fits(t.kind)) { if (d < h.radius + r * 0.4f) { shake = 1f; if (h === player) blocked = true }; continue }
             if (d < h.radius - r * 0.25f) {
                 if (into == null || h.radius > into.radius) into = h
             } else if (d > 0f) {
@@ -306,7 +384,7 @@ class Round(val stage: Stage, val mode: Mode, private val rnd: Random = Random.D
         if (into != null) {
             drop(t, into)
             gain(into, t.kind.mass, t.x, t.z)
-            if (into === player) swallowed++
+            if (into === player) { swallowed++; tasted = tasted or (1 shl t.kind.spot) }
         }
     }
 
