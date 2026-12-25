@@ -47,6 +47,20 @@ interface Packages {
     fun reportUnarchival(unarchiveId: Int, result: Unarchival)
 }
 
+/** The games' saves: copies the store keeps, and what installed games can do with theirs. All blocking. */
+interface Saves {
+    /** Whether the store holds a copy of [pkg]'s save. */
+    fun kept(pkg: String): Boolean
+    /** Deletes the store's copy. */
+    fun forget(pkg: String)
+    /** Whether the installed [pkg] can hand over and clear its save; games from before this existed can't. */
+    fun handsOver(pkg: String): Boolean
+    /** Makes the store's copy match the game's save. False if that didn't work, so the game's save is the only one. */
+    fun collect(pkg: String): Boolean
+    /** Has the installed game forget its save and close. False if it didn't. */
+    fun clearInGame(pkg: String): Boolean
+}
+
 enum class Operation { INSTALL, UNINSTALL, ARCHIVE, UNARCHIVE }
 
 enum class InstallStatus { SUCCESS, NEEDS_USER, ABORTED, FAILED }

@@ -93,6 +93,10 @@ class GameActivity : Activity() {
                 if (found == null) return@runOnUiThread finish() // removed, or left the catalog uninstalled
                 game = found
                 render()
+                store.events.message?.let {
+                    store.events.message = null
+                    Toast.makeText(this, it, Toast.LENGTH_LONG).show()
+                }
             }
         }
     }
@@ -108,17 +112,20 @@ class GameActivity : Activity() {
             addView(title(game.name, if (wide) 34 else 28))
             game.listing?.summary?.takeIf { it.isNotBlank() }?.let { addView(prose(it)) }
         }
+        val action = column(10, mainAction(game).lp()).apply {
+            if (game.installed == null && game.keptSave) addView(prose("Your progress will come back.", 15, Palette.GOOD))
+        }
         val top = row(if (wide) 24 else 18, liveIcon(game, store, if (wide) 136 else 104, veils), words.lp(0, weight = 1f))
         if (wide) {
-            words.addView(mainAction(game).lp(dp(260)).apply { (layoutParams as LinearLayout.LayoutParams).topMargin = dp(8) })
+            words.addView(action.lp(dp(260)).apply { (layoutParams as LinearLayout.LayoutParams).topMargin = dp(8) })
             content.addView(top)
-        } else content.addView(column(20, top, mainAction(game).lp()))
+        } else content.addView(column(20, top, action.lp()))
 
         game.listing?.screenshotUrls?.takeIf { it.isNotEmpty() }?.let { content.addView(screenshots(it)) }
         game.listing?.description?.takeIf { it.isNotBlank() }?.let {
             content.addView(section("About", prose(it)))
         }
-        if (game.installed?.archived == false) content.addView(section("Manage", *manageRows(game)))
+        manageRows(game).takeIf { it.isNotEmpty() }?.let { content.addView(section("Manage", *it.toTypedArray())) }
         version(game)?.let { content.addView(prose(it, 14)) }
         // render() runs again on install progress; keep the reader where they were.
         scroll.post { scroll.scrollTo(0, y) }
@@ -126,13 +133,14 @@ class GameActivity : Activity() {
 
     private fun section(label: String, vararg children: View) = column(12, title(label, 20), *children)
 
-    /** What can be done with a game on the device, one row each. */
-    private fun manageRows(game: Game): Array<View> = arrayOf(
-        actionRow(R.drawable.ic_trash, "Remove game", if (store.canArchive) "Frees up space and keeps your progress." else
-            "Frees up space. Your progress is deleted too.", ink = Palette.DANGER) {
-            RemoveDialog.show(this, store, game, suggested = false) {}
-        },
-    )
+    /** What can be done with a game on the device, or with the save it left behind, one row each. */
+    private fun manageRows(game: Game): List<View> = buildList {
+        if (game.installed?.archived == false) add(actionRow(R.drawable.ic_trash, "Remove game",
+            if (store.canKeepSave(game)) "Frees up space. You can keep your progress." else "Frees up space. Your progress is deleted too.",
+            ink = Palette.DANGER) { RemoveDialog.show(this@GameActivity, store, game, suggested = false) {} })
+        if (store.canClearSave(game)) add(actionRow(R.drawable.ic_restart, "Clear save data", "Deletes your progress in this game.",
+            ink = Palette.DANGER) { ClearSaveDialog.show(this@GameActivity, store, game) })
+    }
 
     private fun version(game: Game): String? {
         val listing = game.listing ?: return null

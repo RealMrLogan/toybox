@@ -34,6 +34,7 @@ The build setup every game shares is in `buildSrc/`, and library versions are in
 - `exitToToybox()`, for the Exit button every game has
 - fullscreen, `dp`, Back handling, sound pools, music, and buttons that press down onto a lip
 - drawn icons: `Shapes` has the common ones, and a game adds its own as lines on a 24×24 grid
+- keeping the game's progress in Toybox, so that it survives deleting the game: [nothing to do](game-conventions.md#saved-progress)
 - `gl/`: reading `.glb` models with animations, shaders, instanced drawing, and `GameSurface`, the view that runs a 3D game
 
 Move something there once a second game needs it. Rules, colours, fonts and saved progress stay in the game.
@@ -69,7 +70,7 @@ Merging to `main` releases every game that is listed in `catalog/` and has chang
 The release notes are the titles of the commits that touched the game's folder, so write them for people who play it.
 
 - A run that fails is caught up by the next one, because each game is compared with its own last release.
-- Changes to `gamekit/` or the shared build setup don't release anything by themselves. To release a game anyway, run the Games workflow by hand and name it.
+- Changes to `gamekit/` or the shared build setup don't release anything by themselves. To release a game anyway, run the Games workflow by hand and name it, or enter `all` for every game in the store. Try one game on a device first: installed copies can't go back to an older version.
 - `versionCode` is the Games workflow's run number. **Never change** that scheme, the signing key, or a released game's folder name: installed copies would stop updating.
 
 ## Moving in a game that was released with another key

@@ -43,6 +43,11 @@ class GamesTest(unittest.TestCase):
     def test_only_listed_games_release(self):
         self.assertEqual(games.to_release(self.root), ["frog", "frogger"])  # newt isn't in catalog/
 
+    def test_all_releases_every_listed_game(self):
+        self.git("tag", "frog-v1.9")
+        self.git("tag", "frogger-v1.10")
+        self.assertEqual(games.to_release(self.root, "all"), ["frog", "frogger"])
+
     def test_only_the_game_changed_since_its_last_release_releases(self):
         self.git("tag", "frog-v1.9")
         self.git("tag", "frogger-v1.10")

@@ -2,7 +2,7 @@
 """Decides what CI has to work on, from what changed in git.
 
     games.py release [game]        JSON list of games to release: listed in catalog/ and changed since their last release.
-                                   Naming a game releases it even if nothing changed.
+                                   Naming a game releases it even if nothing changed; "all" does that for every listed game.
     games.py last <game>           the tag of its last release, or nothing
     games.py check <base commit>   JSON list of Gradle modules changed since then; all of them when shared files changed
 """
@@ -43,6 +43,9 @@ def changed_since_release(root, game):
 
 def to_release(root, only=None):
     listed = {e["game"] for e in build_catalog.load_entries(Path(root) / "catalog") if "game" in e}
+    everything = only == "all"
+    if everything:
+        only = None
     missing = (listed | ({only} if only else set())) - set(games(root))
     if missing:
         raise SystemExit(f"no such game: {', '.join(sorted(missing))}")
@@ -50,7 +53,7 @@ def to_release(root, only=None):
         if only not in listed:
             raise SystemExit(f"{only} isn't in the store yet; add catalog/{only}.json first")
         return [only]
-    return [g for g in sorted(listed) if changed_since_release(root, g)]
+    return [g for g in sorted(listed) if everything or changed_since_release(root, g)]
 
 
 def to_check(root, base):

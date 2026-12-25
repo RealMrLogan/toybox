@@ -2,6 +2,7 @@ package io.github.realmrlogan.toybox.store
 
 import io.github.realmrlogan.toybox.catalog.Catalog
 import io.github.realmrlogan.toybox.catalog.CatalogApp
+import io.github.realmrlogan.toybox.library.Game
 import io.github.realmrlogan.toybox.library.Shelf
 import io.github.realmrlogan.toybox.library.arrangeShelf
 import io.github.realmrlogan.toybox.library.planSync
@@ -18,8 +19,8 @@ const val UNANSWERED_MILLIS = 15_000L
 
 /**
  * The store's use cases: refresh the catalog, get, update, put away and restore games.
- * Blocking work runs on [io] (what screens load), [background] (the periodic job, restores)
- * or [installs] (one download at a time), so a long job never stalls a screen.
+ * Blocking work runs on [io] (what screens load), [background] (the periodic job, restores), [installs] (one
+ * download at a time) or [saving] (asking games for their saves), so a long job never stalls a screen.
  */
 class Store(
     /** The store's own package name. */
@@ -28,6 +29,7 @@ class Store(
     private val artwork: Artwork,
     private val apps: Apps,
     private val packages: Packages,
+    private val saves: Saves,
     private val memory: Memory,
     private val notifications: Notifications,
     private val downloader: Downloader,
@@ -40,6 +42,7 @@ class Store(
     val io = newExecutor()
     val background = newExecutor()
     private val installs = newExecutor()
+    private val saving = newExecutor()
 
     @Volatile var catalog: Catalog? = catalogFeed.cached()
         private set
@@ -59,6 +62,9 @@ class Store(
     /** Games whose install the user said no to since the store started; asking again on every visit would nag. */
     private val declined: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
+    /** Games being removed together with their save; it is forgotten once Android says the game is gone. */
+    private val forgetting: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
     init { downloads.mkdirs() }
 
     fun canInstall() = apps.canInstall()
@@ -72,7 +78,7 @@ class Store(
         val now = now()
         val installed = apps.list(catalog?.apps.orEmpty().map { it.packageName }.toSet())
         val kept = installed.map { it.packageName }.filter { now - memory.keptAt(it) < TIDY_AFTER_MILLIS }.toSet()
-        return arrangeShelf(catalog?.apps.orEmpty(), installed, memory.seen, kept, now, TIDY_AFTER_MILLIS, self)
+        return arrangeShelf(catalog?.apps.orEmpty(), installed, memory.seen, kept, now, TIDY_AFTER_MILLIS, self, saves::kept)
     }
 
     /** The user chose to keep [pkg]; tidy stops offering it for a while. */
@@ -130,15 +136,67 @@ class Store(
         }
     }
 
-    /** Puts a game away: archived where Android supports it (data kept), otherwise removed. */
-    fun putAway(pkg: String) {
+    /** Whether putting [game] away can keep its save: Android does that itself when archiving, otherwise the game must help. */
+    fun canKeepSave(game: Game) = game.installed.let { it == null || packages.canArchive || it.handsOverSave }
+
+    /** Whether there is a save of [game] that [clearSave] can reach. An installed game from before it could clear its own must be updated first. */
+    fun canClearSave(game: Game) = game.installed.let { if (it == null) game.keptSave else it.archived || it.handsOverSave }
+
+    /**
+     * Puts a game away. With [keepSave] it is archived where Android supports it, otherwise removed once the store has
+     * a copy of its save. Without, the game and its save both go.
+     */
+    fun putAway(pkg: String, keepSave: Boolean = true) = saving.execute {
         try {
-            if (packages.canArchive) packages.archive(pkg) else packages.uninstall(pkg)
+            when {
+                !keepSave -> removeWithSave(pkg)
+                packages.canArchive -> {
+                    forgetting -= pkg
+                    if (saves.handsOver(pkg)) saves.collect(pkg) // spare: the archived game may be deleted from the home screen
+                    packages.archive(pkg)
+                }
+                saves.handsOver(pkg) && !saves.collect(pkg) ->
+                    events.say("Couldn't keep its progress, so ${nameOf(pkg)} is still here. Try again.")
+                else -> {
+                    forgetting -= pkg
+                    packages.uninstall(pkg)
+                }
+            }
         } catch (e: Exception) {
             logger.log("putting $pkg away failed", e)
-            events.say("Couldn't put that game away.")
+            events.say("Couldn't remove that game.")
         }
     }
+
+    /** The save goes when Android reports the game gone, so saying no in Android's own dialog loses nothing. */
+    private fun removeWithSave(pkg: String) {
+        forgetting += pkg
+        packages.uninstall(pkg)
+    }
+
+    /**
+     * Deletes [pkg]'s save for good: the store's copy and the one in the game. An archived game can't be asked to
+     * forget its save, so it is removed instead, and Android asks the user to confirm.
+     */
+    fun clearSave(pkg: String) = saving.execute {
+        val name = nameOf(pkg)
+        try {
+            val installed = apps.list(setOf(pkg)).firstOrNull { it.packageName == pkg }
+            when {
+                installed?.archived == true -> return@execute removeWithSave(pkg)
+                events.progress.containsKey(pkg) -> return@execute events.say("$name is updating. Try again in a moment.")
+                installed != null && !saves.clearInGame(pkg) ->
+                    return@execute events.say("Couldn't clear the save data. Update $name and try again.")
+            }
+            saves.forget(pkg) // last: until the game's own save is gone, this copy does no harm
+            events.say("Save data cleared for $name.")
+        } catch (e: Exception) {
+            logger.log("clearing the save of $pkg failed", e)
+            events.say("Couldn't clear the save data for $name.")
+        }
+    }
+
+    private fun nameOf(pkg: String) = listing(pkg)?.name ?: pkg
 
     /** Brings an archived game back; Android calls [restore] once it agrees. */
     fun bringBack(pkg: String) {
@@ -168,7 +226,7 @@ class Store(
 
     /** Android's answer to an install, removal or archive. */
     fun onStatus(operation: Operation, pkg: String, status: InstallStatus, message: String?, prompt: Prompt?) {
-        val name = listing(pkg)?.name ?: pkg
+        val name = nameOf(pkg)
         unanswered -= pkg
         if (status != InstallStatus.SUCCESS) logger.log("$operation $pkg: $status $message", null)
         when (status) {
@@ -184,14 +242,17 @@ class Store(
             }
             InstallStatus.SUCCESS -> {
                 declined -= pkg
+                if (operation == Operation.UNINSTALL && forgetting.remove(pkg)) saves.forget(pkg)
                 notifications.clearConfirm(pkg)
                 events.clearProgress(pkg)
             }
             InstallStatus.ABORTED -> { // the user said no
                 if (operation == Operation.INSTALL) declined += pkg
+                forgetting -= pkg
                 events.clearProgress(pkg)
             }
             InstallStatus.FAILED -> {
+                forgetting -= pkg
                 events.clearProgress(pkg)
                 if (operation == Operation.INSTALL) events.say("Couldn't get $name. Try again later.")
             }
@@ -216,9 +277,12 @@ class Store(
 
     /**
      * The periodic job, run while the device sits idle so no game is killed mid-play by its own update:
-     * refresh, nudge about new or unused games, then update installed games (the store last). Blocking.
+     * keep saves the store has no copy of yet, refresh, nudge about new or unused games, then update installed games (the store last). Blocking.
      */
     fun backgroundSync() {
+        // Games hand their saves over when they're left. This covers one that hasn't been opened since it learned to.
+        shelf().myGames.filter { it.installed!!.handsOverSave && !it.keptSave && !events.progress.containsKey(it.packageName) }
+            .forEach { saves.collect(it.packageName) }
         if (!refresh()) return
         val plan = planSync(shelf(), self, memory.announced, memory::lastTidyNudge, now(), TIDY_AFTER_MILLIS)
         if (plan.announce.isNotEmpty()) {

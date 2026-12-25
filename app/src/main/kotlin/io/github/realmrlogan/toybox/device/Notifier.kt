@@ -35,7 +35,7 @@ class Notifier(
     }
 
     override fun tidy(pkg: String, name: String) =
-        post(ID_TIDY, "Put away $name?", "You haven't played it in a while", open(ID_TIDY, openTidy(pkg)))
+        post(ID_TIDY, "Remove $name?", "You haven't played it in a while", open(ID_TIDY, openTidy(pkg)))
 
     /** Android needs a tap to finish installing or updating [name]. */
     fun confirm(pkg: String, name: String, confirm: Intent) {
