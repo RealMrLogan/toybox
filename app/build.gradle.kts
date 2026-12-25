@@ -25,6 +25,7 @@ android {
         versionName = if (ciVersion != null) "1.${ciVersion - 1000}" else "1.0"
     }
     buildFeatures { buildConfig = true }
+    testOptions { unitTests.isIncludeAndroidResources = true }
     signingConfigs {
         if (keyProps.getProperty("storeFile") != null) create("release") {
             storeFile = file(keyProps.getProperty("storeFile"))
@@ -50,4 +51,7 @@ android {
 dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.json) // android.jar's org.json is a stub on the JVM
+    testImplementation(libs.robolectric) // opens the real screens in ScreensTest
 }
+
+tasks.withType<Test>().configureEach { maxHeapSize = "2g" }

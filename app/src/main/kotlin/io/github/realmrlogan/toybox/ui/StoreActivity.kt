@@ -17,13 +17,13 @@ import android.view.WindowInsets
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.TextView
 import android.widget.Toast
 import io.github.realmrlogan.toybox.R
 import io.github.realmrlogan.toybox.Toybox
 import io.github.realmrlogan.toybox.library.Game
 import io.github.realmrlogan.toybox.library.Shelf
 import io.github.realmrlogan.toybox.store.Store
+import io.github.realmrlogan.toybox.store.UNANSWERED_MILLIS
 
 /** Home: "My games" (the launcher) and "Get games" (the store), switched by two big tabs. */
 class StoreActivity : Activity() {
@@ -49,9 +49,13 @@ class StoreActivity : Activity() {
     private var tab = Tab.MINE
     private var shelf: Shelf? = null
     private var tidyFor: String? = null
-    internal val progressLabels = mutableMapOf<String, TextView>()
+    internal val veils = mutableMapOf<String, ProgressVeil>()
     internal val tablet get() = resources.configuration.smallestScreenWidthDp >= 600
-    private val onEvent: (Boolean) -> Unit = { reload -> if (reload) reload() else updateProgress() }
+    private val onEvent: (Boolean) -> Unit = { reload ->
+        updateProgress() // straight away: loading the shelf can wait on the network
+        if (reload) reload()
+    }
+    private val releaseUnanswered = Runnable { store.releaseUnanswered() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -97,7 +101,8 @@ class StoreActivity : Activity() {
         super.onResume()
         store.events.visibleScreens++
         store.events.listen(onEvent)
-        reload()
+        onEvent(true)
+        scroll.postDelayed(releaseUnanswered, UNANSWERED_MILLIS)
         store.io.execute {
             if (store.refresh()) store.updateGames(store.shelf())
         }
@@ -107,6 +112,7 @@ class StoreActivity : Activity() {
         super.onPause()
         store.events.visibleScreens--
         store.events.unlisten(onEvent)
+        scroll.removeCallbacks(releaseUnanswered)
         if (tab == Tab.GET) markSeen()
     }
 
@@ -134,8 +140,7 @@ class StoreActivity : Activity() {
     }
 
     private fun updateProgress() {
-        if (store.events.progress.keys.any { it !in progressLabels }) return render()
-        progressLabels.forEach { (pkg, label) -> showProgress(label, store.events.progress[pkg]) }
+        veils.forEach { (pkg, veil) -> veil.show(store.events.progress[pkg]) }
     }
 
     internal fun switchTo(next: Tab) {
@@ -149,7 +154,7 @@ class StoreActivity : Activity() {
     private fun render() {
         val shelf = shelf ?: return
         val y = scroll.scrollY
-        progressLabels.clear()
+        veils.clear()
         content.removeAllViews()
         scroll.background = DotsDrawable(this, if (tab == Tab.MINE) Palette.YELLOW else Palette.MINT)
         if (tab == Tab.MINE) renderMine(shelf) else renderGet(shelf)
@@ -198,7 +203,7 @@ class StoreActivity : Activity() {
             TileKind.PLAY -> true
             TileKind.AWAY, TileKind.GET -> store.online
         }
-        return gameTile(game, kind, store, size, enabled, progressLabels,
+        return gameTile(game, kind, store, size, enabled, veils,
             onClick = {
                 when (kind) {
                     TileKind.PLAY -> play(game)

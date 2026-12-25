@@ -14,13 +14,13 @@ import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.TextView
 import android.widget.Toast
 import io.github.realmrlogan.toybox.R
 import io.github.realmrlogan.toybox.Toybox
 import io.github.realmrlogan.toybox.device.ImageCache
 import io.github.realmrlogan.toybox.library.Game
 import io.github.realmrlogan.toybox.store.Store
+import io.github.realmrlogan.toybox.store.UNANSWERED_MILLIS
 
 /** One game's page: its own pictures and words from the catalog, and the one action that fits (Get, Play, Bring back). */
 class GameActivity : Activity() {
@@ -34,12 +34,20 @@ class GameActivity : Activity() {
     private lateinit var pkg: String
     private lateinit var root: LinearLayout
     private var game: Game? = null
-    private val progressLabels = mutableMapOf<String, TextView>()
+    private val veils = mutableMapOf<String, ProgressVeil>()
     private var scroll: ScrollView? = null
     private var insetTop = 0
     private var insetBottom = 0
     private val tablet get() = resources.configuration.smallestScreenWidthDp >= 600
-    private val onEvent: (Boolean) -> Unit = { reload -> if (reload) reload() else render() }
+    private val onEvent: (Boolean) -> Unit = { reload ->
+        if (reload) {
+            // Loading the shelf can wait on the network, so swap Play for "Updating…" (or back) before that.
+            if (game?.installed?.archived == false) render()
+            reload()
+        } else veils.forEach { (pkg, veil) -> veil.show(store.events.progress[pkg]) }
+    }
+
+    private val releaseUnanswered = Runnable { store.releaseUnanswered() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,13 +72,15 @@ class GameActivity : Activity() {
         super.onResume()
         store.events.visibleScreens++
         store.events.listen(onEvent)
-        reload()
+        onEvent(true)
+        root.postDelayed(releaseUnanswered, UNANSWERED_MILLIS)
     }
 
     override fun onPause() {
         super.onPause()
         store.events.visibleScreens--
         store.events.unlisten(onEvent)
+        root.removeCallbacks(releaseUnanswered)
     }
 
     private fun reload() {
@@ -90,7 +100,7 @@ class GameActivity : Activity() {
     private fun render() {
         val game = game ?: return
         val keptScroll = scroll?.scrollY ?: 0
-        progressLabels.clear()
+        veils.clear()
         root.removeAllViews()
         root.background = DotsDrawable(this, Palette.tileFor(game.packageName))
 
@@ -103,7 +113,7 @@ class GameActivity : Activity() {
                 setPadding(0, 0, dp(3), dp(3))
                 rotation = -3f
                 fillIcon(this, game, store, size - dp(3))
-                addView(progressOverlay(game.packageName, progressLabels, store.events.progress[game.packageName]))
+                addView(progressVeil(game.packageName, veils).apply { show(store.events.progress[game.packageName]) })
             }, LinearLayout.LayoutParams(dp(56), dp(56)))
             addView(title(game.name, if (tablet) 34 else 28).apply {
                 maxLines = 1

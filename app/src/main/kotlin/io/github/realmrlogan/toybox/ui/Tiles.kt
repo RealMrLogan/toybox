@@ -2,6 +2,9 @@ package io.github.realmrlogan.toybox.ui
 
 import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Paint
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.text.TextUtils
@@ -70,16 +73,18 @@ private fun Context.launcherIcon(pkg: String): Drawable? = try {
     null
 }
 
+private val GREYSCALE = Paint().apply { colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) }) }
+
 enum class TileKind { PLAY, AWAY, GET }
 
 /**
  * One game in a grid: a tilted chunky square with its picture, a name under it, and stickers for
- * "New", download/restore, and progress. [progressLabels] collects the progress label so a screen
- * can update it in place without rebuilding.
+ * "New", download/restore, and progress. A game being updated or brought back is greyed and can't be tapped.
+ * [veils] collects the progress veil so a screen can update the tile in place without rebuilding.
  */
 fun Context.gameTile(
     game: Game, kind: TileKind, store: Store, sizePx: Int, enabled: Boolean,
-    progressLabels: MutableMap<String, TextView>,
+    veils: MutableMap<String, ProgressVeil>,
     onClick: () -> Unit, onLongClick: () -> Unit,
 ): View {
     val away = kind == TileKind.AWAY
@@ -110,8 +115,8 @@ fun Context.gameTile(
             setMargins(0, 0, dp(2), dp(2))
         })
     }
-    val progress = progressOverlay(game.packageName, progressLabels, store.events.progress[game.packageName])
-    box.addView(progress, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+    val veil = progressVeil(game.packageName, veils)
+    box.addView(veil, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
 
     val name = text(game.name, 15, Fonts.heavy, if (away) Palette.TEXT_SOFT else Palette.INK).apply {
         gravity = Gravity.CENTER
@@ -122,15 +127,21 @@ fun Context.gameTile(
     return column(8).apply {
         addView(box, LinearLayout.LayoutParams(sizePx, sizePx))
         addView(name, LinearLayout.LayoutParams(sizePx, LinearLayout.LayoutParams.WRAP_CONTENT))
-        contentDescription = when (kind) {
-            TileKind.PLAY -> "Play ${game.name}"
-            TileKind.AWAY -> "Bring back ${game.name}"
-            TileKind.GET -> "${game.name}${if (game.isNew) ", new" else ""}"
-        }
         isFocusable = true
         setOnClickListener { onClick() }
         setOnLongClickListener { onLongClick(); true }
         if (!enabled) alpha = 0.8f
+        veil.onBusy = { busy ->
+            // A Get tile only opens the game's page, which is fine while it downloads.
+            isEnabled = !busy || kind == TileKind.GET
+            inner.setLayerType(if (busy) View.LAYER_TYPE_SOFTWARE else View.LAYER_TYPE_NONE, if (busy) GREYSCALE else null)
+            contentDescription = when (kind) {
+                TileKind.PLAY -> if (busy) "Updating ${game.name}" else "Play ${game.name}"
+                TileKind.AWAY -> if (busy) "Bringing back ${game.name}" else "Bring back ${game.name}"
+                TileKind.GET -> if (busy) "Getting ${game.name}" else "${game.name}${if (game.isNew) ", new" else ""}"
+            }
+        }
+        veil.show(store.events.progress[game.packageName])
     }
 }
 
@@ -140,18 +151,4 @@ fun Context.sticker(label: String, fill: Int, tilt: Float) = text(label, 13, Fon
     setPadding(dp(10), dp(4), dp(10), dp(4))
     rotation = tilt
     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-}
-
-/** A white veil with a percentage, shown while [pkg] downloads or installs. */
-fun Context.progressOverlay(pkg: String, labels: MutableMap<String, TextView>, fraction: Float?): TextView =
-    text("", 22, Fonts.display).apply {
-        gravity = Gravity.CENTER
-        background = GradientDrawable().apply { cornerRadius = dp(22).toFloat(); setColor(0xD9FFFFFF.toInt()) }
-        labels[pkg] = this
-        showProgress(this, fraction)
-    }
-
-fun showProgress(label: TextView, fraction: Float?) {
-    label.visibility = if (fraction == null) View.GONE else View.VISIBLE
-    if (fraction != null) label.text = if (fraction >= 1f) "…" else "${(fraction * 100).toInt()}%"
 }

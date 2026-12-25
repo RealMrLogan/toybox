@@ -6,11 +6,15 @@ import io.github.realmrlogan.toybox.library.Shelf
 import io.github.realmrlogan.toybox.library.arrangeShelf
 import io.github.realmrlogan.toybox.library.planSync
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 /** How long a game sits unplayed before the store offers to put it away. */
 const val TIDY_AFTER_MILLIS = 30L * 86_400_000L
+
+/** How long a screen of ours is back on top before an unanswered confirm counts as walked away from. */
+const val UNANSWERED_MILLIS = 15_000L
 
 /**
  * The store's use cases: refresh the catalog, get, update, put away and restore games.
@@ -49,13 +53,19 @@ class Store(
 
     val canArchive get() = packages.canArchive
 
+    /** Games whose confirm is on screen, waiting for the user. */
+    private val unanswered: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    /** Games whose install the user said no to since the store started; asking again on every visit would nag. */
+    private val declined: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
     init { downloads.mkdirs() }
 
     fun canInstall() = apps.canInstall()
     fun hasUsageAccess() = apps.hasUsageAccess()
 
-    /** Opens [pkg]; false if it can't be opened. */
-    fun launch(pkg: String) = apps.launch(pkg)
+    /** Opens [pkg]; false if it can't be opened, or is being updated: Android would close it mid-play to install. */
+    fun launch(pkg: String) = !events.progress.containsKey(pkg) && apps.launch(pkg)
 
     /** Blocking. Sorts the catalog and the device into shelves. */
     fun shelf(): Shelf {
@@ -159,16 +169,28 @@ class Store(
     /** Android's answer to an install, removal or archive. */
     fun onStatus(operation: Operation, pkg: String, status: InstallStatus, message: String?, prompt: Prompt?) {
         val name = listing(pkg)?.name ?: pkg
+        unanswered -= pkg
         if (status != InstallStatus.SUCCESS) logger.log("$operation $pkg: $status $message", null)
         when (status) {
             InstallStatus.NEEDS_USER -> if (prompt != null) {
-                if (events.visibleScreens > 0) prompt.show() else prompt.notify(name)
+                if (events.visibleScreens > 0) {
+                    unanswered += pkg
+                    prompt.show()
+                } else {
+                    // Nothing happens until the notification is tapped, maybe never, so leave the game playable.
+                    events.clearProgress(pkg)
+                    prompt.notify(name)
+                }
             }
             InstallStatus.SUCCESS -> {
+                declined -= pkg
                 notifications.clearConfirm(pkg)
                 events.clearProgress(pkg)
             }
-            InstallStatus.ABORTED -> events.clearProgress(pkg) // the user said no
+            InstallStatus.ABORTED -> { // the user said no
+                if (operation == Operation.INSTALL) declined += pkg
+                events.clearProgress(pkg)
+            }
             InstallStatus.FAILED -> {
                 events.clearProgress(pkg)
                 if (operation == Operation.INSTALL) events.say("Couldn't get $name. Try again later.")
@@ -177,9 +199,19 @@ class Store(
         events.changed()
     }
 
-    /** Starts updating games that have a newer version. Skips the store itself while a screen of ours is open. */
+    /** Frees games whose confirm the user left without answering, so they don't stay busy for good. */
+    fun releaseUnanswered() = unanswered.toList().forEach {
+        unanswered -= it
+        events.clearProgress(it)
+    }
+
+    /**
+     * Starts updating games that have a newer version, but only while a screen of ours is open: once the user has
+     * gone off to play, an update could close their game. Skips the store itself, and updates the user said no to.
+     */
     fun updateGames(shelf: Shelf) {
-        shelf.updates.filter { it.packageName != self }.forEach { get(it) }
+        if (events.visibleScreens == 0) return
+        shelf.updates.filter { it.packageName != self && it.packageName !in declined }.forEach { get(it) }
     }
 
     /**
