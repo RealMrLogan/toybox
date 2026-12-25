@@ -17,6 +17,8 @@ class Sounds(context: Context, muted: Boolean) {
         Effect.PART to R.raw.piston, Effect.BOSS_DOWN to R.raw.boom, Effect.FINISH to R.raw.win,
         Effect.BURN to R.raw.burn, Effect.SPLASH to R.raw.splash, Effect.LOB to R.raw.lob, Effect.STEAM to R.raw.steam,
         Effect.HORN to R.raw.horn, Effect.CLANG_BACK to R.raw.clang,
+        Effect.GEAR to R.raw.gear, Effect.SHOCK to R.raw.shock, Effect.SHIELD to R.raw.shield, Effect.SPRING to R.raw.spring,
+        Effect.GATE to R.raw.eaten, Effect.SHRED to R.raw.piston,
     ).mapValues { (_, id) -> pool.load(context, id, 1) }
     private val buy = pool.load(context, R.raw.buy, 1)
     private val boost = pool.load(context, R.raw.boost, 1)

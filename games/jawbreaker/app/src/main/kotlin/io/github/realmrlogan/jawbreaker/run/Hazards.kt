@@ -1,7 +1,7 @@
 package io.github.realmrlogan.jawbreaker.run
 
-/** Ground that isn't plain steel: molten metal, a train of moving flatcars, or oil. */
-enum class Footing { SLAG, FLATCARS, OIL }
+/** Ground that isn't plain steel: molten metal, a train of moving flatcars, oil, or water that slows. */
+enum class Footing { SLAG, FLATCARS, OIL, WATER }
 
 /** A stretch of special ground. [speed] is how fast flatcars carry what stands on them. */
 class Patch(val footing: Footing, val from: Float, val to: Float, val speed: Float = 0f)
@@ -13,7 +13,11 @@ enum class Rig(val restS: Float, val warnS: Float, val actS: Float, val half: Fl
     /** A train crosses here. */
     CROSSING(2.4f, 1.2f, 1.4f, 1.7f),
     /** Blows steam from below, which throws machines into the air. */
-    VENT(1.5f, 0.7f, 0.6f, 1.3f);
+    VENT(1.5f, 0.7f, 0.6f, 1.3f),
+    /** An anchor swings through on its chain. */
+    ANCHOR(1.2f, 0.9f, 0.6f, 1.6f),
+    /** A rocket takes off from a silo under the track. */
+    ROCKET(2f, 1.3f, 1f, 1.5f);
 
     val cycleS get() = restS + warnS + actS
 }
@@ -50,6 +54,8 @@ class Shot(val load: Load, var x: Float, var y: Float, var vx: Float, var vy: Fl
         SLAG,
         /** Hops along the track; drive under it. */
         BARREL,
+        /** A falling rock. */
+        ROCK,
         /** Lies with a lit fuse until something bats it back at the boss. */
         KEG,
     }

@@ -46,7 +46,7 @@ class Crusher(startX: Float, track: Track) : Boss(startX, track, heartArmour = 3
         run.events += Event(Effect.SLAM, pressX, run.track.groundY(pressX))
         if (run.jawTip <= pressX - PRESS_HALF) return
         run.harm(SLAM_DAMAGE)
-        run.player.vx = -7f; run.player.vy = -4f
+        run.player.vx = -5.5f; run.player.vy = -4f
     }
 
     private fun enter(next: State, seconds: Float) { state = next; clock = seconds }
@@ -64,6 +64,6 @@ class Crusher(startX: Float, track: Track) : Boss(startX, track, heartArmour = 3
         private const val REACT_GAP = 4.5f
         private const val MARCH_S = 2.2f
         private const val RAISE_S = 1.1f
-        private const val STUCK_S = 2.8f
+        private const val STUCK_S = 3.1f
     }
 }

@@ -1,5 +1,6 @@
 package io.github.realmrlogan.jawbreaker.garage
 
+import io.github.realmrlogan.jawbreaker.run.Gadget
 import io.github.realmrlogan.jawbreaker.run.Run
 import io.github.realmrlogan.jawbreaker.run.Worlds
 import io.github.realmrlogan.jawbreaker.run.drive
@@ -77,6 +78,38 @@ class CareerTest {
         for (i in 0 until 9) store.setStars(i, 3)
         assertEquals(listOf(Ride.HOPPER, Ride.DIGGER, Ride.BREAKER), List(3) { career.swap(); career.ride })
         assertEquals(Ride.SHUNTER, career.nextRide)
+    }
+
+    @Test fun `golden gears count once each and open gadgets and paint`() {
+        assertEquals(listOf(Gadget.MINES), career.gadgets)
+        for (i in 0 until 2) store.setGears(i, 7)
+        assertEquals(6, career.totalGears)
+        career.swapGadget(); career.swapCoat()
+        assertEquals(Gadget.SPRINGS, career.gadget)
+        assertEquals(Coat.RED, career.coat)
+        assertEquals(Gadget.SPRINGS, career.newRun(0).gadget)
+    }
+
+    @Test fun `gears are kept when a run is left half way and announced when it ends`() {
+        for (i in 1 until 3) store.setGears(i, if (i == 1) 7 else 3)
+        val run = career.newRun(0)
+        run.gears[1] = true
+        career.keep(0, run)
+        career.keep(0, run)
+        assertEquals(6, career.totalGears)
+        assertEquals(listOf("New gadget: Hop!"), career.finished(0, run).news)
+    }
+
+    @Test fun `the endless run opens with the first boss and remembers the farthest`() {
+        assertFalse(career.endlessOpen)
+        for (i in 0 until Worlds.TRACKS) store.setStars(i, 1)
+        assertTrue(career.endlessOpen)
+        val run = career.newRun(ENDLESS, seed = 2)
+        run.drive(1, goodDriver)
+        assertEquals(1, career.finished(ENDLESS, run).news.size)
+        assertEquals(run.distance, career.farthest)
+        assertEquals(Worlds.TRACKS, career.totalStars)
+        assertTrue(career.finished(ENDLESS, career.newRun(ENDLESS)).news.isEmpty())
     }
 
     @Test fun `beating a boss opens the next world once`() {

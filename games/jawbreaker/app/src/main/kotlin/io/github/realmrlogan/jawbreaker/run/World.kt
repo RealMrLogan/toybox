@@ -4,7 +4,7 @@ import io.github.realmrlogan.jawbreaker.run.flat as level
 import io.github.realmrlogan.jawbreaker.run.hill as rise
 import io.github.realmrlogan.jawbreaker.run.ramp as kick
 
-enum class Theme { SCRAPYARD, FOUNDRY, DEPOT, REFINERY }
+enum class Theme { SCRAPYARD, FOUNDRY, DEPOT, REFINERY, SHIPYARD, MOON }
 
 /** Eight tracks in one place. The last one is a boss. */
 interface World {
@@ -16,7 +16,7 @@ interface World {
 /** Every world in order. Tracks are numbered straight through all of them. */
 object Worlds {
     const val TRACKS = 8
-    val all: List<World> = listOf(Scrapyard, Foundry, Depot, Refinery)
+    val all: List<World> = listOf(Scrapyard, Foundry, Depot, Refinery, Shipyard, Moonworks)
     val size = all.size * TRACKS
 
     fun track(index: Int) = all[index / TRACKS].track(index % TRACKS)
@@ -31,6 +31,13 @@ internal class Layout {
     private val patches = ArrayList<Patch>()
     private val fixtures = ArrayList<Fixture>()
     private val drums = ArrayList<Float>()
+    private val decks = ArrayList<Deck>()
+    private val springs = ArrayList<Float>()
+    private val gates = ArrayList<Float>()
+    /** See [Track.shredder] and [Track.meteors]. */
+    var shredder = 0f
+    var meteors = false
+    val length get() = x
     private var x = 0f
     private var h = 0f
 
@@ -49,18 +56,25 @@ internal class Layout {
 
     fun slag(length: Float) = patch(Footing.SLAG, length)
     fun oil(length: Float) = patch(Footing.OIL, length)
+    fun water(length: Float) = patch(Footing.WATER, length)
     fun flatcars(length: Float, speed: Float) = patch(Footing.FLATCARS, length, speed)
     private fun patch(footing: Footing, length: Float, speed: Float = 0f) { patches += Patch(footing, x, x + length, speed); flat(length) }
 
     fun ladle() = fixture(Rig.LADLE)
     fun crossing() = fixture(Rig.CROSSING)
     fun vent() = fixture(Rig.VENT)
+    fun anchor() = fixture(Rig.ANCHOR)
+    fun rocket() = fixture(Rig.ROCKET)
     private fun fixture(rig: Rig) { fixtures += Fixture(rig, x, x * 0.37f % rig.cycleS) }
 
     fun drum() { drums += x }
-    fun wave(vararg kinds: Kind) { waves += Wave(x, *kinds) }
+    fun spring() { springs += x }
+    fun gate() { gates += x }
+    /** An upper road [high] metres over where the ground is now, from [ahead] metres further on. */
+    fun deck(length: Float, high: Float, ahead: Float = 0f) { decks += Deck(x + ahead, x + ahead + length, -h - high) }
+    fun wave(vararg kinds: Kind, toughness: Float = 0f) { waves += Wave(x, *kinds, toughness = toughness) }
     fun hint(text: String) { hints += Hint(x, text) }
 
-    fun track(name: String, theme: Theme, eat: Int, toughness: Float, boss: BossKind?) =
-        Track.of(pieces, waves, name, hints, eat, toughness, boss, theme, patches, fixtures, drums)
+    fun track(name: String, theme: Theme, eat: Int, toughness: Float, boss: BossKind? = null, endless: Boolean = false) =
+        Track.of(pieces, waves, name, hints, eat, toughness, boss, theme, patches, fixtures, drums, decks, springs, gates, shredder, meteors, endless)
 }

@@ -1,0 +1,73 @@
+package io.github.realmrlogan.jawbreaker.art
+
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
+import io.github.realmrlogan.gamekit.Shape
+import io.github.realmrlogan.gamekit.Shapes
+import io.github.realmrlogan.jawbreaker.garage.Part
+import io.github.realmrlogan.jawbreaker.run.Gadget
+
+/** A line icon on a 24×24 grid, for buttons that a child who can't read must still know. */
+class Glyph(shape: Shape) {
+    private val path = Path().apply(shape)
+    private val pen = line(Metal.STEEL_LIGHT, 2.8f)
+
+    fun draw(c: Canvas, x: Float, y: Float, size: Float, color: Int) {
+        pen.color = color
+        c.save(); c.translate(x - size / 2, y - size / 2); c.scale(size / 24, size / 24)
+        c.drawPath(path, pen)
+        c.restore()
+    }
+}
+
+object Glyphs {
+    val PLAY = Glyph(Shapes.PLAY); val AGAIN = Glyph(Shapes.AGAIN); val EXIT = Glyph(Shapes.EXIT); val HOME = Glyph(Shapes.HOME)
+    val SOUND = Glyph(Shapes.SOUND); val SILENT = Glyph(Shapes.SILENT); val LOCK = Glyph(Shapes.LOCK)
+    val NEXT = Glyph { moveTo(5f, 5.5f); lineTo(12f, 12f); lineTo(5f, 18.5f); moveTo(12.5f, 5.5f); lineTo(19.5f, 12f); lineTo(12.5f, 18.5f) }
+    val SWAP = Glyph { moveTo(4f, 8.5f); lineTo(19f, 8.5f); lineTo(15f, 4.5f); moveTo(20f, 15.5f); lineTo(5f, 15.5f); lineTo(9f, 19.5f) }
+    val DROP = Glyph { moveTo(12f, 3f); cubicTo(15f, 8f, 18.5f, 11f, 18.5f, 14.8f); cubicTo(18.5f, 23f, 5.5f, 23f, 5.5f, 14.8f); cubicTo(5.5f, 11f, 9f, 8f, 12f, 3f); close() }
+    val LOOP = Glyph {
+        moveTo(12f, 12f); cubicTo(15f, 7f, 21.5f, 7f, 21.5f, 12f); cubicTo(21.5f, 17f, 15f, 17f, 12f, 12f)
+        cubicTo(9f, 7f, 2.5f, 7f, 2.5f, 12f); cubicTo(2.5f, 17f, 9f, 17f, 12f, 12f); close()
+    }
+
+    private val parts = Part.entries.associateWith {
+        Glyph(when (it) {
+            Part.ENGINE -> { { moveTo(4f, 17f); addArc(3.5f, 5f, 20.5f, 22f, 180f, 180f); moveTo(12f, 14f); lineTo(16f, 8.5f) } } // a rev counter
+            Part.JAW -> { { moveTo(3.5f, 5f); lineTo(20.5f, 5f); moveTo(4.5f, 5f); lineTo(8f, 11f); lineTo(12f, 5f); lineTo(16f, 11f); lineTo(19.5f, 5f); moveTo(3.5f, 20f); lineTo(20.5f, 20f); moveTo(6f, 20f); lineTo(10f, 14f); lineTo(14f, 20f); lineTo(18f, 14f); lineTo(19.5f, 20f) } }
+            Part.ARMOUR -> { { moveTo(12f, 3f); lineTo(19.5f, 6f); lineTo(19f, 13f); lineTo(12f, 21f); lineTo(5f, 13f); lineTo(4.5f, 6f); close() } }
+            Part.BOOST -> { { moveTo(12.5f, 3f); cubicTo(14f, 8f, 18.5f, 10f, 18.5f, 15f); cubicTo(18.5f, 22.5f, 5.5f, 22.5f, 5.5f, 15f); cubicTo(5.5f, 12f, 8f, 11.5f, 8.5f, 9f); cubicTo(10.5f, 10f, 12.5f, 7f, 12.5f, 3f); close() } }
+            Part.TYRES -> { { addCircle(12f, 12f, 9f, Path.Direction.CW); addCircle(12f, 12f, 3.5f, Path.Direction.CW) } }
+            Part.SCOOP -> { { moveTo(5f, 4f); lineTo(5f, 12f); cubicTo(5f, 22f, 19f, 22f, 19f, 12f); lineTo(19f, 4f); moveTo(5f, 8f); lineTo(9f, 8f); moveTo(15f, 8f); lineTo(19f, 8f); moveTo(9f, 4f); lineTo(9f, 12f); cubicTo(9f, 16f, 15f, 16f, 15f, 12f); lineTo(15f, 4f) } }
+            Part.WELDER -> { { moveTo(12f, 5f); lineTo(12f, 19f); moveTo(5f, 12f); lineTo(19f, 12f) } }
+            Part.GADGET -> { { moveTo(5f, 4f); lineTo(19f, 4f); moveTo(5f, 20f); lineTo(19f, 20f); moveTo(7f, 4f); lineTo(17f, 20f); moveTo(17f, 4f); lineTo(7f, 20f) } } // an hourglass
+        })
+    }
+    fun of(part: Part) = parts.getValue(part)
+
+    private val gadgets = Gadget.entries.associateWith {
+        Glyph(when (it) {
+            Gadget.MINES -> { { addArc(5f, 8f, 19f, 22f, 180f, 180f); moveTo(3f, 16f); lineTo(21f, 16f); moveTo(12f, 8f); lineTo(12f, 4f); moveTo(6.5f, 9.5f); lineTo(4f, 7f); moveTo(17.5f, 9.5f); lineTo(20f, 7f) } }
+            Gadget.SPRINGS -> { { moveTo(6f, 21f); lineTo(18f, 21f); lineTo(6f, 16.5f); lineTo(18f, 12.5f); lineTo(6f, 8.5f); lineTo(18f, 5f); lineTo(6f, 3f) } }
+            Gadget.SHOCK -> { { moveTo(14f, 2.5f); lineTo(6f, 13.5f); lineTo(12f, 13.5f); lineTo(10f, 21.5f); lineTo(18f, 10.5f); lineTo(12f, 10.5f); close() } }
+            Gadget.SHIELD -> { { addCircle(12f, 12f, 9.5f, Path.Direction.CW); addArc(6f, 6f, 18f, 18f, 190f, 70f) } }
+        })
+    }
+    fun of(gadget: Gadget) = gadgets.getValue(gadget)
+}
+
+/** A golden gear, the thing to look for on every track. */
+class GearIcon {
+    private val teeth = cog(1f, 9, 0.24f)
+    private val edge = line(Metal.SOOT, 0.24f); private val gold = solid(Metal.YELLOW); private val light = solid(Metal.GLOW)
+    private val hole = solid(Metal.SOOT); private val empty = solid(fade(Metal.STEEL, 0.4f))
+
+    fun draw(c: Canvas, x: Float, y: Float, r: Float, turn: Float = 0f, found: Boolean = true) {
+        c.save(); c.translate(x, y); c.scale(r, r); c.rotate(turn)
+        c.drawPath(teeth, edge); c.drawPath(teeth, if (found) gold else empty)
+        if (found) c.drawCircle(0f, 0f, 0.56f, light)
+        c.drawCircle(0f, 0f, 0.3f, hole)
+        c.restore()
+    }
+}

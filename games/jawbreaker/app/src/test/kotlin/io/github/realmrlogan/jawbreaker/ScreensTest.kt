@@ -1,6 +1,7 @@
 package io.github.realmrlogan.jawbreaker
 
 import android.app.Activity
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -8,8 +9,15 @@ import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import io.github.realmrlogan.jawbreaker.garage.Career
+import io.github.realmrlogan.jawbreaker.garage.ENDLESS
+import io.github.realmrlogan.jawbreaker.garage.Garage
 import io.github.realmrlogan.jawbreaker.garage.GarageActivity
 import io.github.realmrlogan.jawbreaker.garage.MapActivity
+import io.github.realmrlogan.jawbreaker.garage.Part
+import io.github.realmrlogan.jawbreaker.garage.PrefsGarageStore
+import io.github.realmrlogan.jawbreaker.garage.Ride
+import io.github.realmrlogan.jawbreaker.run.Gadget
 import io.github.realmrlogan.jawbreaker.run.RunActivity
 import io.github.realmrlogan.jawbreaker.run.Worlds
 import org.junit.Assert.assertEquals
@@ -61,7 +69,7 @@ class ScreensTest {
     @Test fun `exit closes the game`() {
         val garage = Robolectric.buildActivity(GarageActivity::class.java).setup().get()
         val view = screenOf(garage)
-        view.touch(MotionEvent.ACTION_DOWN, view.width * 0.45f + 300f, 60f)
+        view.touch(MotionEvent.ACTION_DOWN, view.width * 0.45f + 60f, 60f)
         assertTrue(garage.isFinishing)
     }
 
@@ -75,8 +83,39 @@ class ScreensTest {
         assertEquals(RunActivity::class.java.name, shadowOf(map).nextStartedActivity.component!!.className)
     }
 
+    /** Exactly what version 1.7 wrote. If this fails, players lose their progress. */
+    @Test fun `an update keeps the progress that 1_7 saved`() {
+        val app = RuntimeEnvironment.getApplication()
+        app.getSharedPreferences("garage", Context.MODE_PRIVATE).edit().apply {
+            putInt("bolts", 321); putInt("level_ENGINE", 10); putInt("level_JAW", 7); putInt("level_ARMOUR", 4); putInt("level_BOOST", 1)
+            for (i in 0 until 32) putInt("stars_$i", 1 + i % 3)
+            putInt("losses_31", 3); putString("ride", "SHUNTER"); putBoolean("muted", true)
+        }.commit()
+        val store = PrefsGarageStore(app); val garage = Garage(store); val career = Career(store, garage)
+        assertEquals(321, garage.bolts)
+        assertEquals(listOf(10, 7, 4, 1, 0, 0, 0, 0), Part.entries.map(garage::level))
+        assertEquals((0 until 32).sumOf { 1 + it % 3 }, career.totalStars)
+        assertEquals(Ride.SHUNTER, career.ride)
+        assertTrue(store.muted)
+        assertEquals(32, career.newestOpen) // straight on to the first new track
+        assertTrue(career.endlessOpen)
+        assertEquals(Gadget.MINES, career.gadget)
+        val late = Robolectric.buildActivity(GarageActivity::class.java).setup().get()
+        picture(screenOf(late), "garage-late")
+    }
+
+    @Test fun `back pauses a run before it leaves`() {
+        val run = Robolectric.buildActivity(RunActivity::class.java, RunActivity.intent(RuntimeEnvironment.getApplication(), 0)).setup()
+        val view = screenOf(run.get())
+        view.touch(MotionEvent.ACTION_DOWN, view.width - 90f, view.height - 90f)
+        run.get().onBackPressed()
+        assertEquals(false, run.get().isFinishing)
+        run.get().onBackPressed()
+        assertTrue(run.get().isFinishing)
+    }
+
     @Test fun `every track drives pauses and closes`() {
-        for (track in 0 until Worlds.size) {
+        for (track in ENDLESS until Worlds.size) {
             val run = Robolectric.buildActivity(RunActivity::class.java, RunActivity.intent(RuntimeEnvironment.getApplication(), track)).setup()
             val view = screenOf(run.get())
             val start = picture(view, "track-${track + 1}-start")

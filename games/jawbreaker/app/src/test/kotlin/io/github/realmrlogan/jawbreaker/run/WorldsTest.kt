@@ -50,10 +50,40 @@ class WorldsTest {
         tracks.forEachIndexed { i, t -> assertEquals(t.name, Theme.entries[i / Worlds.TRACKS], t.theme) }
     }
 
+    @Test fun `every track hides three golden gears within reach`() {
+        for (t in tracks) {
+            assertEquals(t.name, Track.GEARS, t.gearX.size)
+            for (i in 0 until Track.GEARS) {
+                assertTrue(t.name, t.gearX[i] in 20f..t.finishX - 10f)
+                assertTrue(t.name, t.floorY(t.gearX[i], t.gearY[i]) - t.gearY[i] in 1f..4f)
+            }
+        }
+        assertEquals(0, Endless.track(1).gearX.size)
+    }
+
+    @Test fun `a machine fits under every upper road`() {
+        for (t in tracks + Endless.track(3)) for (d in t.decks) {
+            var x = d.from
+            while (x < d.to) { assertTrue("${t.name} at $x", t.groundY(x) - d.y > 2.4f || t.groundY(x) <= d.y); x += 0.5f }
+        }
+    }
+
+    @Test fun `the first tracks have not moved`() { // stars are saved by position
+        assertEquals(listOf("First Bite", "The Crusher", "The Smelter", "The Refiner", "Low Tide", "The Overlord"), listOf(0, 7, 15, 31, 32, 47).map(Worlds::name))
+    }
+
+    @Test fun `the endless run is the same for the same seed and gets harder`() {
+        val a = Endless.track(7); val b = Endless.track(7)
+        assertEquals(a.finishX, b.finishX, 0f)
+        assertEquals(a.waves.map { it.toughness }, a.waves.map { it.toughness }.sorted())
+        assertTrue(a.finishX > 5000f)
+    }
+
     @Test fun `nothing dangerous waits at the start`() {
         for (t in tracks) {
             assertTrue(t.name, t.fixtures.all { it.x > 30f })
             assertTrue(t.name, t.drums.all { it > 30f })
+            assertTrue(t.name, t.gates.all { it > 30f })
             assertTrue(t.name, t.patches.all { it.from > 20f })
         }
     }

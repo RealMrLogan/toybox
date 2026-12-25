@@ -16,6 +16,12 @@ class MemoryStore(override var bolts: Int = 0) : GarageStore {
     private val losses = HashMap<Int, Int>()
     override fun losses(track: Int) = losses[track] ?: 0
     override fun setLosses(track: Int, losses: Int) { this.losses[track] = losses }
+    private val gears = HashMap<Int, Int>()
+    override fun gears(track: Int) = gears[track] ?: 0
+    override fun setGears(track: Int, found: Int) { gears[track] = found }
+    override var gadget: String? = null
+    override var coat: String? = null
+    override var farthest = 0
     override var ride: String? = null
     override var muted = false
 }
@@ -38,7 +44,7 @@ class GarageTest {
 
     @Test fun `a finished part has no price`() {
         val garage = Garage(MemoryStore(10_000))
-        repeat(Garage.MAX_LEVEL) { assertTrue(garage.buy(Part.BOOST)) }
+        repeat(Part.BOOST.levels) { assertTrue(garage.buy(Part.BOOST)) }
         assertNull(garage.price(Part.BOOST))
         assertFalse(garage.buy(Part.BOOST))
     }

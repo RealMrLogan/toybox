@@ -87,6 +87,10 @@ SOUNDS = {
     "lob": lambda: mix(0.5, (0.8, sweep(90, 45, 0.4)), (0.6, noisy(10, 0.25))),
     "steam": lambda: mix(0.8, (0.8, noisy(1.4, 0.8))),
     "horn": lambda: render(0.8, lambda t: 0.4 * (tone(311, t) + tone(370, t) + 0.5 * tone(622, t)) * min(1, t * 25, (0.8 - t) * 12)),
+    "gear": lambda: mix(0.9, (0.6, notes([784, 988, 1319, 1568], 0.08, 0.5))),
+    "shock": lambda: mix(0.6, (0.7, noisy(1.5, 0.4)), (0.6, sweep(900, 80, 0.4)), (0.3, sweep(1400, 200, 0.3))),
+    "shield": lambda: render(0.6, lambda t: (0.5 * tone(330 + 260 * t, t) + 0.35 * tone(495 + 390 * t, t)) * min(1, t * 30, (0.6 - t) * 6)),
+    "spring": lambda: render(0.5, lambda t: 0.7 * math.sin(2 * math.pi * 210 * t + 5 * math.sin(2 * math.pi * 19 * t)) * decay(t, 0.45)),
     "engine": engine,
 }
 

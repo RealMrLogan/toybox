@@ -79,6 +79,12 @@ class HazardArt {
     private val plough = Plate(floatArrayOf(-1.8f, -0.9f, 1.8f, -0.9f, 1.5f, 0f, -1.5f, 0f), Metal.STEEL, Metal.GUN, 0.09f, 0.4f)
     private val pipe = Plate(floatArrayOf(-1.2f, -0.12f, 1.2f, -0.12f, 0.9f, 0.5f, -0.9f, 0.5f), Metal.STEEL, Metal.GUN, 0.08f, 0.4f)
     private val steam = solid(Metal.STEEL_LIGHT)
+    private val water = solid(0xCC2F7E96.toInt()); private val deep = solid(0xFF123C4C.toInt()); private val foam = line(0xFFBFE6EA.toInt(), 0.1f)
+    private val anchor = Path().apply { moveTo(0f, -1.4f); lineTo(0f, 0.7f); moveTo(-0.7f, -1f); lineTo(0.7f, -1f); addArc(-1.15f, -1.5f, 1.15f, 0.75f, 15f, 150f); moveTo(-1.4f, -0.4f); lineTo(-1.05f, -0.25f); moveTo(1.4f, -0.4f); lineTo(1.05f, -0.25f) }
+    private val anchorEdge = line(Metal.SOOT, 0.6f); private val anchorSteel = line(Metal.STEEL, 0.36f)
+    private val rocket = Plate(floatArrayOf(-0.75f, -2.9f, 0.75f, -2.9f, 0.85f, -0.6f, 1.35f, 0.1f, -1.35f, 0.1f, -0.85f, -0.6f), Metal.STEEL_LIGHT, Metal.GUN_LIGHT, 0.09f, 0.5f)
+    private val cone = polygon(-0.8f, -2.85f, 0f, -4.2f, 0.8f, -2.85f)
+    private val boulder = Plate(floatArrayOf(-0.75f, -0.2f, -0.35f, -0.75f, 0.4f, -0.65f, 0.8f, 0f, 0.45f, 0.65f, -0.4f, 0.7f), 0xFF8C8794.toInt(), 0xFF3B3746.toInt(), 0.1f, 0.9f)
     private val shape = Path()
 
     /** Special ground, painted over the plain steel between [left] and [right]. */
@@ -100,6 +106,11 @@ class HazardArt {
                     strip(c, track, p, -0.05f, 0.6f, oil)
                     var x = p.from + 0.8f
                     while (x < p.to - 1.6f) { c.drawLine(x, track.groundY(x) + 0.06f, x + 1.1f, track.groundY(x + 1.1f) + 0.06f, sheen); c.drawLine(x + 0.4f, track.groundY(x + 0.4f) + 0.22f, x + 1.4f, track.groundY(x + 1.4f) + 0.22f, sheen2); x += 2.6f }
+                }
+                Footing.WATER -> {
+                    strip(c, track, p, -0.55f, 1.4f, water); strip(c, track, p, 0.3f, 1.4f, deep)
+                    var x = p.from + 0.4f
+                    while (x < p.to - 1.4f) { val y = track.groundY(x) - 0.52f + 0.07f * sin(time * 3 + x); c.drawLine(x, y, x + 0.9f, y + 0.05f * sin(time * 2 + x * 2), foam); x += 1.9f }
                 }
                 Footing.FLATCARS -> {
                     strip(c, track, p, -0.02f, 1.35f, soot)
@@ -156,6 +167,24 @@ class HazardArt {
                 if (stage == Fixture.Stage.WARN) c.drawCircle(0f, -1.9f, 0.3f + 0.9f * t, haze) // the headlamp coming closer
                 if (stage == Fixture.Stage.WARN) c.drawCircle(0f, -1.9f, 0.1f + 0.35f * t, glow)
             }
+            Rig.ANCHOR -> {
+                for (side in floatArrayOf(-3.4f, 3.4f)) { c.drawLine(side, 0f, side * 0.8f, -8f, girder); c.drawLine(side * 0.9f, -4f, side * 0.4f, -8f, brace) }
+                c.drawLine(-3f, -8f, 3f, -8f, girder)
+                if (blink) c.drawRect(-f.rig.half, -0.25f, f.rig.half, 0f, danger)
+                c.drawCircle(-2.7f, -8.4f, 0.24f, soot); c.drawCircle(-2.7f, -8.4f, 0.17f, if (blink) hot else lampOff)
+            }
+            Rig.ROCKET -> {
+                val up = when (stage) { Fixture.Stage.REST -> -3.2f + 1.2f * t; Fixture.Stage.WARN -> -2f + 0.6f * t; Fixture.Stage.ACT -> -1.4f + 16f * t * t }
+                c.save(); c.clipRect(-3f, -30f, 3f, 0f)
+                c.translate(if (stage == Fixture.Stage.WARN) sin(time * 60) * 0.05f else 0f, -up)
+                if (stage == Fixture.Stage.ACT) for (k in 0 until 6) { val s = (time * 4 + k / 6f) % 1f; c.drawCircle(sin(k * 7f) * 0.3f, 0.2f + s * 2.6f, 0.55f * (1.1f - s), if (s < 0.4f) glow else hot) }
+                rocket.draw(c); c.drawPath(cone, soot); c.scale(0.86f, 0.9f); c.drawPath(cone, hot)
+                c.drawCircle(0f, -2f, 0.36f, soot); c.drawCircle(0f, -2f, 0.24f, glow)
+                c.restore()
+                if (blink) c.drawRect(-f.rig.half, -0.25f, f.rig.half, 0f, danger)
+                c.drawRect(-1.5f, -0.06f, 1.5f, 0.5f, soot)
+                for (k in 0 until 5) c.drawRect(-1.35f + k * 0.56f, 0.04f, -1.07f + k * 0.56f, 0.34f, if (k % 2 == 0) glow else steel)
+            }
             Rig.VENT -> {
                 if (stage != Fixture.Stage.REST) for (k in 0 until 7) {
                     val s = (time * 2.6f + k / 7f) % 1f
@@ -175,6 +204,15 @@ class HazardArt {
     fun front(c: Canvas, f: Fixture, track: Track, time: Float) {
         val stage = f.stage(time); val t = f.through(time)
         c.save(); c.translate(f.x, track.groundY(f.x))
+        if (f.rig == Rig.ANCHOR) {
+            // Hangs high between swings, comes down on the left as a warning, then sweeps across.
+            val long = when (stage) { Fixture.Stage.REST -> maxOf(3.4f, 7f - 9f * t); Fixture.Stage.WARN -> 3.4f + 3.6f * minOf(1f, t * 2); Fixture.Stage.ACT -> 7f }
+            val lean = when (stage) { Fixture.Stage.REST -> -62f + 124f * minOf(1f, t * 1.6f); Fixture.Stage.WARN -> 62f + sin(time * 30) * 2; Fixture.Stage.ACT -> 62f - 124f * t }
+            c.translate(0f, -8f); c.rotate(lean)
+            c.drawLine(0f, 0f, 0f, long - 1.8f, cable)
+            c.translate(0f, long)
+            c.drawPath(anchor, anchorEdge); c.drawPath(anchor, anchorSteel); c.drawCircle(0f, -1.75f, 0.3f, anchorEdge); c.drawCircle(0f, -1.75f, 0.3f, anchorSteel)
+        }
         if (f.rig == Rig.LADLE) {
             if (stage == Fixture.Stage.ACT) {
                 val head = minOf(1f, t * 5); val tail = maxOf(0f, (t - 0.8f) * 5)
@@ -216,6 +254,7 @@ class HazardArt {
                 c.drawCircle(s.x - s.vx * 0.05f, s.y - s.vy * 0.05f, 0.42f, slagDeep)
                 c.drawCircle(s.x, s.y, 0.6f, slagDeep); c.drawCircle(s.x, s.y, 0.48f, slag); c.drawCircle(s.x - 0.1f, s.y - 0.1f, 0.24f, glow)
             }
+            Shot.Load.ROCK -> { c.save(); c.translate(s.x, s.y); c.rotate(s.age * 200); boulder.draw(c); c.restore() }
             Shot.Load.BARREL -> drums.barrel(c, s.x, s.y, -s.age * 420)
             Shot.Load.KEG -> drums.keg(c, s.x, s.y, if (s.landed) 0f else s.age * 500, if (s.landed) s.age / Shot.KEG_FUSE_S else 0f, time)
         }
