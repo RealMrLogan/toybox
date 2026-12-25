@@ -149,7 +149,7 @@ class ScreensTest {
         press("The Drawer Gang"); picture("gang"); press("Back")
         press("Papers"); press("Gingham"); picture("papers"); press("Back")
         press("All pages"); press("The Endless Scroll"); play(900); picture("endless")
-        val r = game.run!!; while (!r.over) { r.aim(3f); r.step() }
+        val r = game.run!!; while (!r.over) { r.aim(3f); r.flip(); r.step() } // so much happens in one frame that some of it is never told
         frames(130); settle(); picture("endless-end"); assertEquals(r.high.toInt(), saved.getInt("best", 0))
     }
 

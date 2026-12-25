@@ -54,7 +54,9 @@ class PlayView(context: Context, private val sounds: Sounds, private val onBoss:
     var safeLeft = 0f; private set
     var safeRight = 0f; private set
     private var ready = false
+    /** Seconds till the card after a climb, once it has [ended]. */
     private var afterOver = -1f
+    private var ended = false
     private var lastNs = 0L
     private var owed = 0f
     private var awake = false
@@ -65,7 +67,7 @@ class PlayView(context: Context, private val sounds: Sounds, private val onBoss:
 
     private val seeEvent: (Event) -> Unit = { e ->
         scene?.see(e); sounds.play(e)
-        when (e.what) { What.BOSS_COMES -> onBoss(); What.WON -> afterOver = AFTER_WON_S; What.LOST -> afterOver = AFTER_LOST_S; else -> Unit }
+        if (e.what == What.BOSS_COMES) onBoss()
     }
     private val meter = if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) FrameMeter() else null
 
@@ -102,7 +104,7 @@ class PlayView(context: Context, private val sounds: Sounds, private val onBoss:
     }
 
     fun start(r: Run, paper: Paper, best: Int) {
-        run = r; held = false; afterOver = -1f; owed = 0f; letGo(); chapter = if (r.page.endless) Chapter.entries.random() else r.page.chapter; this.paper = paper; this.best = best
+        run = r; held = false; afterOver = -1f; ended = false; owed = 0f; letGo(); chapter = if (r.page.endless) Chapter.entries.random() else r.page.chapter; this.paper = paper; this.best = best
         scene?.reset(r, best)
         load(); nudge()
     }
@@ -131,6 +133,7 @@ class PlayView(context: Context, private val sounds: Sounds, private val onBoss:
             owed += dt
             while (owed >= STEP_S) { r.step(); owed -= STEP_S }
             r.eachEvent(seeEvent)
+            if (r.over && !ended) { ended = true; afterOver = if (r.won) AFTER_WON_S else AFTER_LOST_S }
             if (afterOver >= 0f) { afterOver -= dt; if (afterOver < 0f) onOver(r) }
         }
         sounds.step(dt)
