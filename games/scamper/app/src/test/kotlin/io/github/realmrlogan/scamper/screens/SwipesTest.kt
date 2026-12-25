@@ -16,8 +16,17 @@ class SwipesTest {
     @Test fun `one long swipe is one move`() {
         swipes.down(0f, 0f)
         assertEquals(Swipe.LEFT, swipes.move(-25f, 0f))
-        assertNull(swipes.move(-60f, 0f))
-        assertEquals(Swipe.LEFT, swipes.move(-90f, 0f))
+        for (x in 26..600) assertNull(swipes.move(-x.toFloat(), x * 0.3f)) // right across the screen, drifting down
+        swipes.down(0f, 0f)
+        assertEquals("a new touch is a new swipe", Swipe.LEFT, swipes.move(-25f, 0f))
+    }
+
+    @Test fun `a turn back counts from the end of a long swipe`() {
+        swipes.down(0f, 0f)
+        assertEquals(Swipe.RIGHT, swipes.move(30f, 0f))
+        assertNull(swipes.move(300f, 0f))
+        assertNull(swipes.move(290f, 0f))
+        assertEquals(Swipe.LEFT, swipes.move(275f, 0f))
     }
 
     @Test fun `the same finger can turn into another swipe`() {
