@@ -15,6 +15,8 @@ import io.github.realmrlogan.scamper.play.HEARTS
 import io.github.realmrlogan.scamper.play.MAGNET_S
 import io.github.realmrlogan.scamper.play.Phase
 import io.github.realmrlogan.scamper.play.Run
+import io.github.realmrlogan.scamper.play.Zone
+import kotlin.math.ceil
 import kotlin.math.sin
 
 private const val SWIPE_DP = 22f
@@ -25,7 +27,7 @@ private const val BANNER_S = 1.8f
 
 /** Everything flat on top of the trail: coins, hearts, the way to the flag and hints. Also where the finger swipes. */
 @SuppressLint("ViewConstructor") // only ever made in code
-class HudView(c: Context, private val game: Game, private val sounds: Sounds, private val onOver: () -> Unit) : View(c) {
+class HudView(c: Context, private val game: Game, private val sounds: Sounds, private val onZone: (Zone) -> Unit, private val onOver: () -> Unit) : View(c) {
     private val d = resources.displayMetrics.density
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -42,6 +44,7 @@ class HudView(c: Context, private val game: Game, private val sounds: Sounds, pr
 
     private var seen: Run? = null
     private var toldOver = false
+    private var zone: Zone? = null
     private var coins = -1
     private var coinText = ""
     private var metres = -1
@@ -71,7 +74,7 @@ class HudView(c: Context, private val game: Game, private val sounds: Sounds, pr
             KeyEvent.KEYCODE_DPAD_DOWN -> Swipe.DOWN
             else -> return super.onKeyDown(code, e)
         }
-        if (!synchronized(game) { game.playing && !game.paused }) return super.onKeyDown(code, e)
+        if (!synchronized(game) { game.live }) return super.onKeyDown(code, e)
         if (e.repeatCount == 0) { hold(true); steer(way) }
         return true
     }
@@ -81,7 +84,7 @@ class HudView(c: Context, private val game: Game, private val sounds: Sounds, pr
     private fun hold(on: Boolean) = synchronized(game) { game.run.holding = on }
 
     private fun steer(way: Swipe) = synchronized(game) {
-        if (!game.playing || game.paused) return@synchronized
+        if (!game.live) return@synchronized
         when (way) {
             Swipe.LEFT -> game.run.turn(-1)
             Swipe.RIGHT -> game.run.turn(1)
@@ -93,8 +96,9 @@ class HudView(c: Context, private val game: Game, private val sounds: Sounds, pr
     override fun onDraw(c: Canvas) {
         synchronized(game) {
             val run = game.run
-            if (run !== seen) { seen = run; toldOver = false }
+            if (run !== seen) { seen = run; toldOver = false; zone = null }
             if (game.playing) {
+                if (run.zone != zone) run.zone.let { zone = it; post { onZone(it) } }
                 sounds.play(run.events)
                 draw(c, run)
                 if (run.phase != Phase.RUNNING && run.sinceEnd > END_S && !toldOver) { toldOver = true; post(onOver) }
@@ -116,6 +120,7 @@ class HudView(c: Context, private val game: Game, private val sounds: Sounds, pr
         val middle = maxOf(height * 0.24f, 140 * d)
         val time = run.distance / run.speed
         when {
+            game.countdown > 0f -> write(c, ceil(game.countdown / BEAT_S).toInt().toString(), w / 2, height * 0.45f, 96f, Palette.ORANGE)
             run.phase == Phase.FINISHED -> write(c, "You made it!", w / 2, middle, 48f, Palette.ORANGE)
             run.phase == Phase.OUT -> write(c, "Oof!", w / 2, middle, 48f, Palette.ORANGE)
             !hint(c, run, w / 2) && time < BANNER_S -> write(c, run.route.trail?.title ?: "Wild Run", w / 2, middle, 44f, Palette.CREAM, minOf(1f, (BANNER_S - time) * 3))

@@ -85,6 +85,15 @@ enum class Icon(private val shape: Shape, private val filled: Boolean = false) {
         addCircle(12f, 14.2f, 1.3f, Path.Direction.CW)
         for ((x, y) in listOf(8.4f to 11.4f, 12f to 9f, 15.6f to 11.4f)) addCircle(x, y, 0.35f, Path.Direction.CW)
     }),
+    HAT({
+        moveTo(3f, 17f); quadTo(12f, 20.5f, 21f, 17f)
+        moveTo(6.5f, 17.5f); lineTo(8f, 6.5f); quadTo(12f, 4.5f, 16f, 6.5f); lineTo(17.5f, 17.5f)
+        moveTo(7.2f, 13f); quadTo(12f, 15f, 16.8f, 13f)
+    }),
+    MUSIC({
+        addCircle(6.5f, 17.5f, 2.3f, Path.Direction.CW); addCircle(16.5f, 15.5f, 2.3f, Path.Direction.CW)
+        moveTo(8.8f, 17.5f); lineTo(8.8f, 6.5f); lineTo(18.8f, 4.5f); lineTo(18.8f, 15.5f)
+    }),
     SOUND(Shapes.SOUND),
     SILENT(Shapes.SILENT),
     ;

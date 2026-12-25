@@ -6,9 +6,13 @@ interface ProgressStore {
     fun set(name: String, value: Int)
 }
 
+private const val HELP_AFTER = 2 // falls on one trail
+
 /** What the player has earned. Nothing here can be lost or bought with real money. */
 class Progress(private val store: ProgressStore) {
     var muted: Boolean by flag("muted")
+    /** Sound effects without music. */
+    var noMusic: Boolean by flag("no_music")
     var gentle: Boolean by flag("gentle")
     val coins get() = store.get("coins")
     /** The furthest Wild Run, in metres. */
@@ -32,8 +36,19 @@ class Progress(private val store: ProgressStore) {
 
     val wildOpen get() = finished(Trail(Zone.JUNGLE, TRAILS_PER_ZONE - 1))
 
+    /** How often [t] has beaten the player since the last time it was finished. */
+    private fun falls(t: Trail) = store.get("falls_${t.index}")
+    fun fell(t: Trail) = store.set("falls_${t.index}", falls(t) + 1)
+
+    /** Whether the next try at [t] starts with a bubble, so nobody stays stuck. */
+    fun helps(t: Trail) = falls(t) >= HELP_AFTER
+
     /** Keeps the stars of a finished run. Those already won stay won. */
-    fun award(t: Trail, stars: Int) = store.set("stars_${t.index}", stars(t) or stars)
+    fun award(t: Trail, stars: Int) {
+        if (stars == 0) return
+        store.set("stars_${t.index}", stars(t) or stars)
+        store.set("falls_${t.index}", 0)
+    }
 
     /** True if [metres] is a new best. */
     fun ran(metres: Int): Boolean {
@@ -63,6 +78,24 @@ class Progress(private val store: ProgressStore) {
             store.set("owns_${r.name}", 1)
         }
         store.set("runner", r.ordinal)
+        return true
+    }
+
+    // ---- Hats
+
+    fun owns(h: Hat) = if (h.stars > 0) allStars >= h.stars else store.get("owns_hat_${h.name}") != 0
+
+    /** What the animal wears, or null. */
+    val hat: Hat? get() = Hat.entries.getOrNull(store.get("hat") - 1)?.takeIf(::owns)
+
+    /** Puts [h] on, buying it first if needed, or takes the hat off. False if it can't be had yet. */
+    fun wear(h: Hat?): Boolean {
+        if (h != null && !owns(h)) {
+            if (h.price == 0 || coins < h.price) return false
+            store.set("coins", coins - h.price)
+            store.set("owns_hat_${h.name}", 1)
+        }
+        store.set("hat", if (h == null) 0 else h.ordinal + 1)
         return true
     }
 

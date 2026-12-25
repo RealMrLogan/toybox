@@ -2,6 +2,7 @@ package io.github.realmrlogan.scamper.scene
 
 import io.github.realmrlogan.gamekit.gl.Model
 import io.github.realmrlogan.gamekit.gl.Rig
+import io.github.realmrlogan.scamper.play.Hat
 import io.github.realmrlogan.scamper.play.LANE_W
 import io.github.realmrlogan.scamper.play.Route
 import io.github.realmrlogan.scamper.play.Run
@@ -28,7 +29,7 @@ class SceneTest {
         for (z in Zone.entries.map { it.name.lowercase() }) {
             for (kind in listOf("path", "under", "side", "low", "high", "tall", "wide-low", "wide-high")) Model.parse(file("$kind-$z"))
         }
-        for (name in listOf("wall", "wall-ramp", "boulder", "finish-arch", "coin", "heart", "magnet", "shield", "stampede")) Model.parse(file(name))
+        for (name in listOf("wall", "wall-ramp", "boulder", "finish-arch", "coin", "heart", "magnet", "shield", "stampede", "penguin", "bounce")) Model.parse(file(name))
     }
 
     @Test fun `obstacles look like what they do`() {
@@ -81,6 +82,19 @@ class SceneTest {
             assertEquals(listOf(rgb("skyTop"), rgb("fog"), rgb("light"), rgb("shade"), rgb("shadow")), listOf(look.sky, look.fog, look.light, look.shade, look.shadow))
             assertEquals(art.getDouble("bankY").toFloat(), look.bankY)
             for (p in look.props) models.getValue(p.model).run { assertEquals(p.model, maxOf(getDouble("width"), getDouble("depth")) / 2, p.reach.toDouble(), 0.1) }
+        }
+    }
+
+    @Test fun `every hat fits every head`() {
+        for (h in Hat.entries) assertTrue(h.title, points(h.name.lowercase()).all { it[1] in -0.1f..0.6f })
+        val seats = manifest.getJSONObject("seats")
+        assertEquals(Runner.entries.size, seats.length())
+        for (r in Runner.entries) {
+            val art = seats.getJSONObject(r.name.lowercase())
+            val seat = seatOf(r)
+            val at = art.getJSONArray("at")
+            assertEquals(r.title, listOf(at.getDouble(0), at.getDouble(1), at.getDouble(2), art.getDouble("tip"), art.getDouble("scale")).map { it.toFloat() }, listOf(seat.x, seat.y, seat.z, seat.tip, seat.scale))
+            assertTrue(r.title, Rig.parse(file(r.name.lowercase())).parts.any { it.name == "head" })
         }
     }
 

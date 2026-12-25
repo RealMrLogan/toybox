@@ -34,4 +34,12 @@ private val LOOKS = listOf(
         sky = 0x120F2E, fog = 0x2F2A66, light = 0xDFE4FF, shade = 0x9490DD, shadow = 0x0C0A22, bankY = 0.0f,
         Prop("crystal-cluster", 1.2f), Prop("glow-shrooms", 1.1f), Prop("stalagmites", 1.3f), Prop("lantern", 0.6f), Prop("geode", 1.1f), Prop("glow-fern", 1.1f),
     ),
+    Look(
+        sky = 0x4F9FE6, fog = 0xFFE0D6, light = 0xFFF3DC, shade = 0xA9BDEE, shadow = 0x3F62A8, bankY = 0.0f,
+        Prop("snowy-pine", 1.6f), Prop("cabin", 1.9f), Prop("igloo", 1.7f), Prop("ice-spikes", 1.1f), Prop("snow-boulders", 1.5f), Prop("ski-post", 0.8f),
+    ),
+    Look(
+        sky = 0x5F86F2, fog = 0xFFD3E6, light = 0xFFF4E0, shade = 0xBDB4EE, shadow = 0x6C58B8, bankY = -2.2f,
+        Prop("sky-tree", 1.7f), Prop("sky-falls", 2.1f), Prop("sky-mill", 1.5f), Prop("balloons", 1.6f), Prop("cloud-heap", 1.9f), Prop("star-lamp", 0.7f),
+    ),
 )

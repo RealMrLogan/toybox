@@ -160,13 +160,12 @@ class StageRenderer(private val readModel: (name: String) -> ByteArray) {
         val floats = instances
         floats.clear()
         var n = 0
-        val floating = !journey.stage.streets && journey.stage != Stage.WORLD
+        val floating = journey.stage.floats
         for (b in batches) {
             b.first = n
             for (pass in 0..1) {
-                val want = if (pass == 0) State.STANDING else State.FALLING
                 for (t in b.things) {
-                    if (t.state != want || n >= MAX_INSTANCES - 600) continue
+                    if (t.state == State.GONE || (t.state == State.FALLING) != (pass == 1) || n >= MAX_INSTANCES - 600) continue
                     if (!camera.sees(t.x, t.z, t.kind.radius + t.kind.height)) continue
                     put(t, floating)
                     n++

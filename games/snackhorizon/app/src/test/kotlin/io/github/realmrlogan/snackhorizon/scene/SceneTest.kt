@@ -5,6 +5,7 @@ import io.github.realmrlogan.snackhorizon.play.Journey
 import io.github.realmrlogan.snackhorizon.play.KINDS
 import io.github.realmrlogan.snackhorizon.play.Mode
 import io.github.realmrlogan.snackhorizon.play.PITCH
+import io.github.realmrlogan.snackhorizon.play.Skin
 import io.github.realmrlogan.snackhorizon.play.Stage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -30,6 +31,19 @@ class SceneTest {
             assertEquals(0f, p[1], 0.001f)
             assertTrue(abs(p[0]) <= PITCH / 2 + 0.01f && abs(p[2]) <= PITCH / 2 + 0.01f)
         }
+    }
+
+    @Test fun `a portrait shows the whole model, solid in the middle and clear at the corners`() {
+        for (k in KINDS) {
+            val size = 48
+            val p = portrait(model(k.id), size)
+            assertEquals(k.id, 0, p[0])
+            assertTrue(k.id, p.count { it ushr 24 > 200 } > size * size / 30)
+        }
+    }
+
+    @Test fun `every ring has a model`() {
+        for (s in Skin.entries) assertTrue(s.model, model(s.model).indexCount > 0)
     }
 
     @Test fun `the camera keeps the player in the middle, on any screen`() {
