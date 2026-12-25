@@ -18,6 +18,7 @@ import io.github.realmrlogan.snackhorizon.play.NEEDED
 import io.github.realmrlogan.snackhorizon.play.POP_S
 import io.github.realmrlogan.snackhorizon.play.Phase
 import io.github.realmrlogan.snackhorizon.play.Power
+import io.github.realmrlogan.snackhorizon.play.Progress
 import io.github.realmrlogan.snackhorizon.play.Round
 import io.github.realmrlogan.snackhorizon.play.Stage
 import kotlin.math.abs
@@ -29,6 +30,9 @@ import kotlin.math.sin
 private const val THUMB_DP = 56f     // full speed this far from where the thumb went down
 private const val BANNER_S = 2.2f
 private const val HURRY_S = 10
+private const val NEW_MS = 1800L
+private const val STUCK_S = 0.35f
+private const val MOST_WARNINGS = 3
 internal val PLACES = arrayOf("1st", "2nd", "3rd", "4th", "5th")
 private val EFFECTS = arrayOf(Power.BOOST, Power.MAGNET)
 
@@ -38,8 +42,8 @@ class HudView(
     c: Context,
     private val game: Game,
     private val sounds: Sounds,
+    private val progress: Progress,
     private val onStage: (Stage) -> Unit,
-    private val onStars: (Stage, Int) -> Unit,
     private val onOver: () -> Unit,
 ) : View(c) {
     private val d = resources.displayMetrics.density
@@ -57,6 +61,11 @@ class HudView(
     private var seenStage: Stage? = null
     private var toldOver = false
     private var toldStars = 0
+    private var toldTasted = 0
+    private var newKind = ""    // what was last written in the collection book, and when
+    private var newKindAt = 0L
+    private var warnings = 0    // how often this journey has said that something is too big
+    private var warnedAt = 0L
     private var banner = 0L // when the stage's name went up, in ms
     private var clockSecond = -1
     private var clockText = ""
@@ -90,14 +99,17 @@ class HudView(
     override fun onDraw(c: Canvas) {
         synchronized(game) {
             val journey = game.journey
-            if (journey !== seen) { seen = journey; seenStage = null; toldOver = false; toldStars = 0; thumbDown = false }
+            if (journey !== seen) { seen = journey; seenStage = null; toldOver = false; toldStars = 0; toldTasted = 0; newKindAt = 0L; warnings = 0; thumbDown = false }
             if (!game.demo) {
                 sounds.listen(journey)
                 val stars = journey.round.stars
                 if (stars != toldStars) {
                     toldStars = stars
-                    val stage = journey.stage
-                    if (stars != 0) post { onStars(stage, stars) }
+                    if (stars != 0) progress.award(journey.stage, stars)
+                }
+                if (journey.round.tasted != toldTasted) {
+                    toldTasted = journey.round.tasted
+                    note(journey.stage, progress.taste(journey.stage, toldTasted))
                 }
                 if (journey.stage != seenStage) {
                     seenStage = journey.stage
@@ -110,6 +122,13 @@ class HudView(
         }
         readOut?.let { write(c, it(), width - 70 * d, height - 12 * d, 14f, Palette.WHITE) }
         postInvalidateOnAnimation()
+    }
+
+    private fun note(stage: Stage, fresh: Int) {
+        if (fresh == 0) return
+        val kind = stage.kinds[31 - Integer.numberOfLeadingZeros(fresh)]
+        newKind = if (progress.full(stage)) "Page full! You won a ring" else "New: ${kind.title}  ${progress.found(stage)}/${stage.kinds.size}"
+        newKindAt = System.currentTimeMillis()
     }
 
     private fun draw(c: Canvas, journey: Journey) {
@@ -132,12 +151,18 @@ class HudView(
         effects(c, round, w / 2)
         if (round.timed) clock(c, round.left, w / 2)
 
+        val now = System.currentTimeMillis()
+        if (now - newKindAt < NEW_MS && !collapsing) found(c, w / 2, 1 - (now - newKindAt) / NEW_MS.toFloat())
+        if (round.stuck > STUCK_S && warnings < MOST_WARNINGS && now - warnedAt > 6000) { warnings++; warnedAt = now }
+
         val middle = maxOf(height * 0.3f, 150 * d)
         when {
             up < BANNER_S -> write(c, journey.stage.title, w / 2, middle, 54f, Palette.WHITE, minOf(1f, (BANNER_S - up) * 2))
             collapsing -> if (round.stars != 0) stars(c, round.stars, w / 2, middle)
             !me.inPlay -> write(c, "Back in ${ceil(me.out).toInt()}", w / 2, middle, 36f, Palette.WHITE)
             round.sincePower < 1.2f -> write(c, round.lastPower!!.title, w / 2, middle, 40f, Palette.GLOW, minOf(1f, (1.2f - round.sincePower) * 3))
+            round.sinceRain < 1.4f -> write(c, "Sweet shower!", w / 2, middle, 40f, Palette.WHITE, minOf(1f, (1.4f - round.sinceRain) * 3))
+            now - warnedAt < 1200 -> write(c, "Too big! Eat small things first", w / 2, middle, 26f, Palette.WHITE)
             me.sinceGrowth < 0.9f && me.size > 1 -> write(c, "Bigger!", w / 2, middle, 40f, Palette.GLOW, minOf(1f, (0.9f - me.sinceGrowth) * 4))
         }
         if (round.phase == Phase.READY && journey.arrival == 1f) hint(c, w / 2, height * 0.8f)
@@ -169,6 +194,19 @@ class HudView(
             fill.color = Palette.GLOW
             c.drawRoundRect(box, 6 * d, 6 * d, fill)
         }
+    }
+
+    /** Something new for the collection book, on a strip above the power-ups' bars. */
+    private fun found(c: Canvas, x: Float, left: Float) {
+        text.textSize = 20 * d
+        val half = text.measureText(newKind) / 2 + 18 * d
+        val y = height - 96 * d
+        fill.color = Palette.HUD
+        box.set(x - half, y - 20 * d, x + half, y + 20 * d)
+        c.drawRoundRect(box, 20 * d, 20 * d, fill)
+        text.color = Palette.GLOW
+        text.alpha = (minOf(1f, left * 5) * 255).toInt()
+        c.drawText(newKind, x, y - (text.ascent() + text.descent()) / 2, text)
     }
 
     /** What is still running, as shrinking bars. */

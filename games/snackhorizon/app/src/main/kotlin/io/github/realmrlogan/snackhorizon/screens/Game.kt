@@ -18,8 +18,8 @@ class Game {
     private var snap = true
     val demo get() = journey.mode == Mode.DEMO
 
-    fun start(from: Stage, mode: Mode) {
-        journey = Journey(from, mode)
+    fun start(from: Stage, mode: Mode, help: (Stage) -> Float = { 0f }) {
+        journey = Journey(from, mode, help = help)
         paused = false
         snap = true
     }
