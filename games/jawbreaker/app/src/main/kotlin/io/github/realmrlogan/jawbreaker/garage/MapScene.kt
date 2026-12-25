@@ -8,19 +8,24 @@ import io.github.realmrlogan.jawbreaker.art.Scenery
 import io.github.realmrlogan.jawbreaker.art.fade
 import io.github.realmrlogan.jawbreaker.art.label
 import io.github.realmrlogan.jawbreaker.art.line
+import io.github.realmrlogan.jawbreaker.art.polygon
 import io.github.realmrlogan.jawbreaker.art.solid
 import io.github.realmrlogan.jawbreaker.art.starShape
 import io.github.realmrlogan.jawbreaker.art.text
-import io.github.realmrlogan.jawbreaker.run.Scrapyard
+import io.github.realmrlogan.jawbreaker.run.Theme
+import io.github.realmrlogan.jawbreaker.run.Worlds
 
 private const val COLUMNS = 4
 
-/** The world map: eight plates along one pipe, which snakes back along the second row. */
-class MapScene(private val career: Career, private val w: Int, private val h: Int) {
+/** One world of the map: eight plates along one pipe, which snakes back along the second row. Arrows turn to the other worlds. */
+class MapScene(private val career: Career, private val w: Int, private val h: Int, val world: Int = career.newestOpen / Worlds.TRACKS) {
     private val u = minOf(h / 380f, w / 720f)
-    private val scenery = Scenery(w, h)
+    private val scenery = Scenery(w, h, Theme.entries[world])
     private val back = RectF(24 * u, 18 * u, 124 * u, 56 * u)
-    private val plates = List(Scrapyard.size) { i ->
+    private val before = RectF(w / 2f - 170 * u, 14 * u, w / 2f - 122 * u, 60 * u)
+    private val after = RectF(w / 2f + 122 * u, 14 * u, w / 2f + 170 * u, 60 * u)
+    private val first = world * Worlds.TRACKS
+    private val plates = List(Worlds.TRACKS) { i ->
         val row = i / COLUMNS
         val column = if (row % 2 == 0) i % COLUMNS else COLUMNS - 1 - i % COLUMNS
         val stepX = (w - 48 * u) / COLUMNS; val stepY = (h - 92 * u) / 2
@@ -37,36 +42,53 @@ class MapScene(private val career: Career, private val w: Int, private val h: In
     private val star = starShape()
     private val gold = solid(Metal.YELLOW); private val hollow = solid(fade(Metal.SOOT, 0.55f)); private val starEdge = line(Metal.SOOT, 0.16f)
     private val lockBody = solid(Metal.STEEL); private val lockBow = line(Metal.STEEL, 3.5f * u); private val keyhole = solid(Metal.SOOT)
+    private val arrow = polygon(-0.5f, -0.8f, 0.6f, 0f, -0.5f, 0.8f); private val arrowPaint = solid(Metal.STEEL_LIGHT)
 
-    fun trackAt(x: Float, y: Float) = plates.indexOfFirst { it.contains(x, y) }.takeIf { it >= 0 && career.isOpen(it) }
+    /** The open track under a finger, numbered through all worlds. */
+    fun trackAt(x: Float, y: Float) = plates.indexOfFirst { it.contains(x, y) }.takeIf { it >= 0 && career.isOpen(first + it) }?.let { first + it }
     fun backAt(x: Float, y: Float) = back.contains(x, y)
+
+    /** The world that an arrow under a finger turns to. */
+    fun worldAt(x: Float, y: Float) = when {
+        before.contains(x, y) -> world - 1
+        after.contains(x, y) -> world + 1
+        else -> null
+    }?.takeIf { it in Worlds.all.indices }
 
     fun draw(c: Canvas) {
         scenery.drawBackdrop(c, 0f, h / 11.5f)
         c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), shade)
         open.draw(c, back, u, bolts = false)
         c.label("Garage", back.centerX(), back.centerY(), 20 * u, white)
-        c.label("Scrapyard", w / 2f, 37 * u, 38 * u, title)
+        c.label(Worlds.all[world].title, w / 2f, 30 * u, 34 * u, title)
+        for (i in Worlds.all.indices) c.drawCircle(w / 2f + (i - (Worlds.all.size - 1) / 2f) * 16 * u, 58 * u, (if (i == world) 5 else 3.5f).toFloat() * u, if (i == world) gold else arrowPaint)
+        if (world > 0) turner(c, before, -1f)
+        if (world < Worlds.all.size - 1) turner(c, after, 1f)
         drawStar(c, w - 104 * u, 37 * u, 13 * u, true)
-        c.label("${career.totalStars}/${Scrapyard.size * 3}", w - 56 * u, 37 * u, 22 * u, white)
+        c.label("${career.worldStars(world)}/${Worlds.TRACKS * 3}", w - 56 * u, 37 * u, 22 * u, white)
 
         for (i in 1 until plates.size) {
             val a = plates[i - 1]; val b = plates[i]
             c.drawLine(a.centerX(), a.centerY(), b.centerX(), b.centerY(), pipeDark)
-            c.drawLine(a.centerX(), a.centerY(), b.centerX(), b.centerY(), if (career.isOpen(i)) pipe else pipeShut)
+            c.drawLine(a.centerX(), a.centerY(), b.centerX(), b.centerY(), if (career.isOpen(first + i)) pipe else pipeShut)
         }
         for (i in plates.indices) plate(c, i)
     }
 
+    private fun turner(c: Canvas, at: RectF, side: Float) {
+        open.draw(c, at, u, bolts = false)
+        c.save(); c.translate(at.centerX(), at.centerY()); c.scale(side * 13 * u, 13 * u); c.drawPath(arrow, arrowPaint); c.restore()
+    }
+
     private fun plate(c: Canvas, i: Int) {
-        val r = plates[i]
-        val isOpen = career.isOpen(i); val isCurrent = i == career.newestOpen && career.stars(i) == 0
+        val r = plates[i]; val track = first + i
+        val isOpen = career.isOpen(track); val isCurrent = track == career.newestOpen && career.stars(track) == 0
         (if (isCurrent) current else if (isOpen) open else shut).draw(c, r, u)
         val paint = if (isCurrent) ink else if (isOpen) white else grey
-        c.label("${i + 1}", r.centerX(), r.top + r.height() * 0.26f, 30 * u, paint)
-        c.label(Scrapyard.names[i], r.centerX(), r.top + r.height() * 0.54f, 17 * u, paint)
+        c.label(if (i == Worlds.TRACKS - 1) "Boss" else "${i + 1}", r.centerX(), r.top + r.height() * 0.26f, 30 * u, paint)
+        c.label(Worlds.name(track), r.centerX(), r.top + r.height() * 0.54f, 16 * u, paint)
         val y = r.top + r.height() * 0.79f
-        if (isOpen) for (k in 0 until 3) drawStar(c, r.centerX() + (k - 1) * 28 * u, y, 11 * u, k < career.stars(i))
+        if (isOpen) for (k in 0 until 3) drawStar(c, r.centerX() + (k - 1) * 28 * u, y, 11 * u, k < career.stars(track))
         else {
             c.drawCircle(r.centerX(), y - 5 * u, 6 * u, lockBow)
             c.drawRoundRect(r.centerX() - 10 * u, y - 4 * u, r.centerX() + 10 * u, y + 11 * u, 3 * u, 3 * u, lockBody)

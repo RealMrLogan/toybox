@@ -1,0 +1,69 @@
+package io.github.realmrlogan.jawbreaker.run
+
+enum class BossKind { CRUSHER, SMELTER, EXPRESS, REFINER }
+
+/**
+ * A machine that keeps ahead of the player and blocks the way. It has [HEARTS] parts to bite off, and only
+ * while it is [open]. Each boss has its own way of getting there; [act] decides that.
+ */
+abstract class Boss(startX: Float, track: Track, private val heartArmour: Float, val bolts: Int) {
+    var x = startX; protected set
+    var y = track.groundY(startX); private set
+    var speed = 0f; protected set
+    /** Metres walked, for its legs and wheels. */
+    var stride = 0f; private set
+    var hearts = HEARTS; private set
+    var hurt = 0f; private set
+    private var left = heartArmour
+
+    val beaten get() = hearts == 0
+    val health get() = if (beaten) 0f else (hearts - 1 + left / heartArmour) / HEARTS
+
+    abstract val open: Boolean
+    /** Nothing gets past here. */
+    abstract val wallX: Float
+    /** What the player is told when a part breaks, and when the last one does. */
+    abstract val broken: String
+    abstract val downed: String
+
+    /** Moves the boss on by [dt] and lets it do what it does to the player in [run]. */
+    fun step(dt: Float, run: Run) {
+        hurt = maxOf(0f, hurt - dt * 4)
+        val from = x
+        act(dt, run)
+        stride += x - from
+        y = run.track.groundY(x)
+    }
+
+    protected abstract fun act(dt: Float, run: Run)
+
+    /** Called when a part breaks and others are left. */
+    protected abstract fun shakenOff()
+
+    protected fun roll(dt: Float, want: Float) {
+        speed += (want - speed) * minOf(1f, 5 * dt)
+        x += speed * dt
+    }
+
+    /** Returns true when the bite breaks a part off. */
+    fun bitten(damage: Float): Boolean {
+        hurt = 1f
+        left -= damage
+        if (left > 0f) return false
+        hearts--
+        left = heartArmour
+        shakenOff()
+        return true
+    }
+
+    companion object {
+        const val HEARTS = 3
+
+        fun of(kind: BossKind, x: Float, track: Track): Boss = when (kind) {
+            BossKind.CRUSHER -> Crusher(x, track)
+            BossKind.SMELTER -> Smelter(x, track)
+            BossKind.EXPRESS -> Express(x, track)
+            BossKind.REFINER -> Refiner(x, track)
+        }
+    }
+}

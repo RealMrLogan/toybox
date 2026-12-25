@@ -11,7 +11,7 @@ import android.view.ViewGroup
 import io.github.realmrlogan.jawbreaker.garage.GarageActivity
 import io.github.realmrlogan.jawbreaker.garage.MapActivity
 import io.github.realmrlogan.jawbreaker.run.RunActivity
-import io.github.realmrlogan.jawbreaker.run.Scrapyard
+import io.github.realmrlogan.jawbreaker.run.Worlds
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
@@ -68,7 +68,7 @@ class ScreensTest {
     }
 
     @Test fun `every track drives pauses and closes`() {
-        for (track in 0 until Scrapyard.size) {
+        for (track in 0 until Worlds.size) {
             val run = Robolectric.buildActivity(RunActivity::class.java, RunActivity.intent(RuntimeEnvironment.getApplication(), track)).setup()
             val view = screenOf(run.get())
             val start = picture(view, "track-${track + 1}-start")

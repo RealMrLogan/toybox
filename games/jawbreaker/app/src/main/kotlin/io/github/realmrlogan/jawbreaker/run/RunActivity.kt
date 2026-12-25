@@ -28,7 +28,7 @@ class RunActivity : JawbreakerActivity() {
             this, { career.newRun(track) }, garage.levels(), sounds,
             onBolts = garage::earn,
             onOver = { career.finished(track, it) },
-            hasNext = { track + 1 < Scrapyard.size },
+            hasNext = { track + 1 < Worlds.size },
             onNext = { track++ },
             onSound = { store.muted = !store.muted; sounds.muted = store.muted },
             onGarage = ::finish,

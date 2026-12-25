@@ -16,7 +16,7 @@ class MemoryStore(override var bolts: Int = 0) : GarageStore {
     private val losses = HashMap<Int, Int>()
     override fun losses(track: Int) = losses[track] ?: 0
     override fun setLosses(track: Int, losses: Int) { this.losses[track] = losses }
-    override var hopperChosen = false
+    override var ride: String? = null
     override var muted = false
 }
 

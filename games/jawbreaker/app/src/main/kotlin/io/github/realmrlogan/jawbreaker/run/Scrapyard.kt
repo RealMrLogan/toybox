@@ -9,11 +9,11 @@ import io.github.realmrlogan.jawbreaker.run.Kind.RAM
  * The first world. Every track brings one new idea and then mixes it with what came before,
  * so its place in the list matters as much as its shape.
  */
-object Scrapyard {
-    val names = listOf("First Bite", "Heaps", "Jump Start", "Ram Raid", "Washboard", "Magnet Alley", "Big Drop", "The Crusher")
-    val size = names.size
+object Scrapyard : World {
+    override val title = "Scrapyard"
+    override val names = listOf("First Bite", "Heaps", "Jump Start", "Ram Raid", "Washboard", "Magnet Alley", "Big Drop", "The Crusher")
 
-    fun track(index: Int): Track = when (index) {
+    override fun track(index: Int): Track = when (index) {
         0 -> firstBite(); 1 -> heaps(); 2 -> jumpStart(); 3 -> ramRaid()
         4 -> washboard(); 5 -> magnetAlley(); 6 -> bigDrop(); 7 -> crusher()
         else -> error("no track $index")
@@ -122,7 +122,7 @@ object Scrapyard {
         names[7],
         listOf(Hint(6f, "Stay back when the press goes up"), Hint(30f, "When it sticks, bite the glowing pistons")),
         eatTarget = 3, toughness = 2f,
-        hasBoss = true,
+        boss = BossKind.CRUSHER,
     )
 
     private fun bumps(count: Int, length: Float, height: Float) =

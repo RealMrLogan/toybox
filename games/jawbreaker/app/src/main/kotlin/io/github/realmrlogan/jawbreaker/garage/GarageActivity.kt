@@ -10,7 +10,6 @@ import android.view.MotionEvent
 import android.view.View
 import io.github.realmrlogan.jawbreaker.JawbreakerActivity
 import io.github.realmrlogan.jawbreaker.Sounds
-import io.github.realmrlogan.jawbreaker.run.Kind
 
 /** The first screen: spend bolts, then drive. */
 class GarageActivity : JawbreakerActivity() {
@@ -70,10 +69,7 @@ private class GarageView(
         when {
             scene.driveAt(e.x, e.y) -> onDrive()
             scene.soundAt(e.x, e.y) -> { store.muted = !store.muted; sounds.muted = store.muted }
-            scene.swapAt(e.x, e.y) -> if (career.hopperOpen) {
-                career.choose(if (career.ride == Kind.HOPPER) Kind.BREAKER else Kind.HOPPER)
-                scene.changed()
-            }
+            scene.swapAt(e.x, e.y) -> if (career.canSwap) { career.swap(); scene.changed() }
             else -> scene.partAt(e.x, e.y)?.let { if (garage.buy(it)) { sounds.bought(); scene.changed() } }
         }
         return true

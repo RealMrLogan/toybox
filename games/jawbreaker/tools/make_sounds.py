@@ -82,6 +82,11 @@ SOUNDS = {
     "lose": lambda: mix(1.1, (0.6, notes([294, 247, 185], 0.2, 0.6)), (0.4, noisy(10, 0.6))),
     "buy": lambda: mix(0.45, (0.6, notes([660, 990], 0.1, 0.3)), (0.3, noisy(3, 0.06))),
     "boost": lambda: mix(0.6, (0.8, noisy(5, 0.6)), (0.3, sweep(90, 240, 0.6))),
+    "burn": lambda: mix(0.3, (0.7, noisy(2, 0.28))),
+    "splash": lambda: mix(0.6, (0.9, noisy(4, 0.5)), (0.6, sweep(200, 70, 0.4))),
+    "lob": lambda: mix(0.5, (0.8, sweep(90, 45, 0.4)), (0.6, noisy(10, 0.25))),
+    "steam": lambda: mix(0.8, (0.8, noisy(1.4, 0.8))),
+    "horn": lambda: render(0.8, lambda t: 0.4 * (tone(311, t) + tone(370, t) + 0.5 * tone(622, t)) * min(1, t * 25, (0.8 - t) * 12)),
     "engine": engine,
 }
 
