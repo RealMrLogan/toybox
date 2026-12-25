@@ -12,15 +12,15 @@ class Bot(val run: Run, seed: Int, private val good: Float = 0.9f, private val l
     /** Looks at the road and steers. */
     fun look() {
         val g = run.gate
-        if (g !== known) { known = g; if (g != null) { choice = g.middle(choose(g)); val seen = g.nest?.steps == 2 && g.last; at = run.time + if (seen) 0.2f else 0.8f + (if (seen) 0.3f else random.nextFloat() * 2f) } }
+        if (g !== known) { known = g; if (g != null) { choice = g.middle(choose(g)); val seen = g.test.steps == 2 && g.last; at = run.time + if (seen) 0.2f else 0.8f + (if (seen) 0.3f else random.nextFloat() * 2f) } }
         if (g != null) { if (run.time > at) { if (abs(run.aim - choice) > 0.01f) run.aim = choice; if (eager) run.go() } }
         else if (run.time > next) { next = run.time + lag; steer() }
     }
 
     private fun choose(g: Gate): Int {
-        val right = if (g.nest == null) g.signs.indices.maxBy { g.signs[it].of(run.n) } else {
-            val then = run.gates.firstOrNull { it !== g && it.nest === g.nest && it.went < 0 }
-            g.signs.indices.firstOrNull { i -> val m = g.signs[i].of(run.n); if (then == null) m == g.nest!!.target else then.signs.any { it.of(m) == g.nest!!.target } } ?: 0
+        val right = let {
+            val then = run.gates.firstOrNull { it !== g && it.test === g.test && it.went < 0 }
+            g.signs.indices.firstOrNull { i -> val m = g.signs[i].of(run.n); if (then == null) m == g.test.target else then.signs.any { it.of(m) == g.test.target } } ?: 0
         }
         return if (random.nextFloat() < good) right else (right + 1 + random.nextInt(g.signs.size - 1)) % g.signs.size
     }

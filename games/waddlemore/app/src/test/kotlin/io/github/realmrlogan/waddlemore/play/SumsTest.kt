@@ -28,6 +28,12 @@ class SumsTest {
         }
     }
 
+    @Test fun `every test has one sign that fits, and it isn't always the biggest`() {
+        for (rung in 0..Sums.TOP) { var big = 0; var all = 0
+            for (n in 1..Sums.HARD_MOST step 3) for (lanes in 2..3) repeat(4) { val p = Sums(Random(rung * 77 + n * 5 + lanes + it * 1009)).test(n, rung, lanes); val ends = p.first.map { s -> s.of(n) }; assertEquals("$n at $rung: ${p.first.toList()} for ${p.target}", 1, ends.count { e -> e == p.target }); all++; if (p.target == ends.max()) big++ }
+            assertTrue("the biggest is right $big times of $all", big in all * 5 / 10..all * 9 / 10) }
+    }
+
     /** The kind of sum that a step is meant to teach really turns up. */
     @Test fun `each stage practises its own`() {
         fun seen(stage: Stage) = (0 until 600).flatMap { Sums(Random(it)).gate(4 + it % 40, stage.floor + it % RUNGS).toList() }

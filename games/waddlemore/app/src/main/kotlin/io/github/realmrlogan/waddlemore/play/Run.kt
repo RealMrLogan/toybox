@@ -12,12 +12,16 @@ import kotlin.math.sqrt
 import kotlin.random.Random
 
 const val STEP_S = 1f / 60
-private const val AHEAD = 26f         // things are put on the road this far ahead
+private const val AHEAD = 30f         // things are put on the road this far ahead
 private const val SETTLE = 1.4f       // a duck looks this far ahead for the way round something
 private const val STEER = 10f         // how fast the flock can cross the road, units a second
 private const val DASH = 1.9f         // how much faster it goes once the player has chosen
 private const val RUSH_S = 6f         // and after three good choices in a row
 private const val RUSH_AT = 3
+private const val LINGER_S = 8f
+private const val BOUNCE = 11f         // how fast a wrong number is sent back, units a second
+private const val AGAIN = 6f          // where it starts again, before the gate
+private const val WAIT = 5.2f         // from a gate to what it is for
 private const val JOIN_S = 0.9f       // new ducks have all joined in after this long
 private const val FIRST_X = 6f        // where the first thing on a road is
 private const val CHARGE_S = 0.9f
@@ -49,7 +53,7 @@ class Run(val road: Road, val learner: Learner, private val tries: Int = 0, seed
     val own = FloatArray(MOST) { (it * 0.618034f) % 1f }; val age = FloatArray(MOST)
     private var joining = 0f
 
-    val gates = ArrayList<Gate>(); val nests = ArrayList<Nest>(); val bands = ArrayList<Band>(); val bars = ArrayList<Bar>(); val movers = ArrayList<Mover>(); val loose = ArrayList<Loose>()
+    val gates = ArrayList<Gate>(); val tests = ArrayList<Test>(); val bands = ArrayList<Band>(); val bars = ArrayList<Bar>(); val movers = ArrayList<Mover>(); val loose = ArrayList<Loose>()
     var boss: Boss? = null; private set
     /** The gate that is being looked at. */
     var gate: Gate? = null; private set
@@ -57,7 +61,7 @@ class Run(val road: Road, val learner: Learner, private val tries: Int = 0, seed
     /** The player has chosen, or tapped to go on. */
     var hurry = false; private set
 
-    private var piece = 0; private var front = FIRST_X; private var nestNo = 0; private var round = 0
+    private var piece = 0; private var front = FIRST_X; private var nestNo = 0; private var round = 0; private var tested = road.index
     /** How far the road goes, once it's known. */
     var homeX = Float.MAX_VALUE; private set
     /** Seconds since the flock got home. */
@@ -69,7 +73,10 @@ class Run(val road: Road, val learner: Learner, private val tries: Int = 0, seed
     var row = 0; private set
     private var clash = 0f
 
-    /** Gates with a best way through, and how often that was taken. */
+    /** Set while the flock bounces back from a wall that wanted another number. */
+    var back: Gate? = null; private set
+
+    /** Walls and bridges, and how many of them got their number the first time. */
     var asked = 0; private set
     var smart = 0; private set
     var eggs = 0; private set
@@ -79,7 +86,7 @@ class Run(val road: Road, val learner: Learner, private val tries: Int = 0, seed
     var paid = false
     val far get() = x.toInt()
     val total = road.pieces.count { it == Piece.GATE || it == Piece.NEST }
-    /** Gates and nests gone by. */
+    /** Gates and tests gone by. */
     var done = 0; private set
     val stars get() = if (!won) 0 else 1 or (if (road.nests > 0 && eggs == (1 shl road.nests) - 1) 2 else 0) or if (asked - smart <= 1) 4 else 0
 
@@ -118,8 +125,8 @@ class Run(val road: Road, val learner: Learner, private val tries: Int = 0, seed
         time += STEP_S; still += STEP_S
         if (road.calm) { x += 1.5f * STEP_S; y = 0.5f * sin(time * 0.4f); walk(); return }
         rush = max(0f, rush - STEP_S)
-        lay(); move()
-        if (homeFor < 0f) { meet(); if (n <= 0) lose() }
+        val b = back; if (b != null) bounce(b) else { lay(); move() }
+        if (homeFor < 0f && back == null) { meet(); if (n <= 0) lose() }
         join(); walk(); forget()
         if (homeFor >= 0f && !over) arrive()
     }
@@ -129,6 +136,8 @@ class Run(val road: Road, val learner: Learner, private val tries: Int = 0, seed
         if (g != null && !hurry && steered && still > 0.55f && time - g.shown > 0.7f) hurry = true
         var want = learner.stage.speed * if (tries >= 3) 0.92f else 1f
         if (rush > 0f) want *= 1.7f else if (hurry) want *= DASH
+        // Whoever hasn't chosen yet gets a little longer, right before the signs.
+        if (g != null && !steered && !hurry && g.x - x < 2.4f && time - g.shown < learner.think() + LINGER_S) want *= 0.15f
         for (i in bands.indices) if (bands[i].met && bands[i].left > 0) want = 0f
         if (boss?.open == true && x > boss!!.x - 1.9f) want = 0f
         if (homeFor >= 0f) want = 0f
@@ -172,10 +181,11 @@ class Run(val road: Road, val learner: Learner, private val tries: Int = 0, seed
 
     private fun meet() {
         gate?.let { if (x >= it.x) pass(it) }
-        for (i in nests.indices) nests[i].let { if (it.result == 0 && it.puzzle != null && x >= it.x) hatch(it) }
-        for (i in loose.indices) { val l = loose[i]; if (!l.taken && l.x < x + 0.7f && l.x > x - tail - 0.5f && near(l)) { l.taken = true; if (n < Sums.HARD_MOST) { add(1); tell(What.JOIN, l.x, l.y) } } }
+        for (i in tests.indices) tests[i].let { if (it.result == 0 && it.puzzle != null && x >= it.x - (if (it.kind == TestKind.NEST) 0f else 1.3f) && back == null) test(it) }
+        for (i in loose.indices) { val l = loose[i]; if (gate == null && !l.taken && l.x < x + 0.7f && l.x > x - tail - 0.5f && near(l)) { l.taken = true; if (n < Sums.HARD_MOST) { add(1); tell(What.JOIN, l.x, l.y) } } }
         for (i in bands.indices) fight(bands[i])
-        if (rush <= 0f) {
+        // While there is a sum to do, the number has to stay as it is.
+        if (rush <= 0f && gate == null) {
             val most = max(1, ceil(n * if (tries >= 3) 0.14f else 0.22f).toInt())
             for (b in bars) if (x > b.x0 - 0.2f && x - tail < b.x1) { var i = 0; while (i < out) { val px = x + dx[i]; val py = y + dy[i]; if (px > b.x0 && px < b.x1 && py > b.y0 + 0.05f && py < b.y1 - 0.05f && b.hits < most && n > 1) { b.hits++; remove(i, if (b.hole) What.FALL else What.HIT) } else i++ } }
             for (m in movers) if (x > m.x - 2.4f && x - tail < m.x + 2.4f) { var i = 0; while (i < out) { if (m.hits < most && n > 1 && m.hits(x + dx[i], y + dy[i], time)) { m.hits++; remove(i, What.HIT) } else i++ } }
@@ -189,12 +199,7 @@ class Run(val road: Road, val learner: Learner, private val tries: Int = 0, seed
         g.went = g.lane(y); g.passed = time; g.came = n; g.results = IntArray(g.signs.size) { g.signs[it].of(n) }
         gate = null; hurry = false
         if (g.last) done++
-        val sign = g.signs[g.went]; val best = g.went == g.best
-        if (g.nest == null) {
-            asked++; learner.note(g.signs[g.best].skill.let { if (it == Skill.MORE && g.signs[0].op == Op.MINUS) Skill.TAKE else it }, best)
-            if (best) { smart++; streak() } else row = 0
-            tell(if (best) What.BEST else What.GOOD, g.x, g.middle(g.went), g.went)
-        } else tell(What.GOOD, g.x, g.middle(g.went), g.went)
+        val sign = g.signs[g.went]; tell(What.GOOD, g.x, g.middle(g.went), g.went)
         change(sign.of(n).let { if (it < 0) n else it })
         // The other half of a puzzle is there to be seen from the start.
         gates.firstOrNull { it.went < 0 && it.shown >= 0f }?.let { gate = it; shownAt = y; steered = false; still = 0f }
@@ -209,10 +214,27 @@ class Run(val road: Road, val learner: Learner, private val tries: Int = 0, seed
         if (out == n && gone > 0) joinRate = 0f
     }
 
-    private fun hatch(q: Nest) {
-        q.time = time
-        if (n == q.target) { q.result = 1; eggs = eggs or (1 shl q.index); streak(); tell(What.EGG, q.x, 0f, q.index) } else { q.result = -1; row = 0; tell(What.NO_EGG, q.x, 0f, n) }
-        learner.note(Skill.EXACT, q.result == 1)
+    private fun test(q: Test) {
+        q.time = time; val good = n == q.target
+        // The snappers ahead were counted out for a bigger flock, perhaps. They never take more than half.
+        if (!road.endless) for (b in bands) if (b.x > x) b.left = min(b.left, n / 2)
+        if (q.kind == TestKind.NEST) {
+            if (good) { q.result = 1; eggs = eggs or (1 shl q.index); streak(); tell(What.EGG, q.x, 0f, q.index) } else { q.result = -1; row = 0; tell(What.NO_EGG, q.x, 0f, n) }
+            learner.note(Skill.EXACT, good); return
+        }
+        val g = gates.first { it.test === q }
+        if (q.misses == 0) { asked++; learner.note(g.signs[g.right(g.came)].skill, good); if (good) smart++ else row = 0 }
+        if (good) { q.result = 1; if (q.misses == 0) streak(); tell(What.OPEN, q.x, y, n); return }
+        // Everything goes back to how it was before the gate, and the way that was wrong stays shut.
+        q.misses++; q.missed = time; g.tried = g.tried or (1 shl g.went); tell(What.SHUT, q.x, y, q.target)
+        rush = 0f; back = g; if (g.last) done--
+    }
+
+    private fun bounce(g: Gate) {
+        x -= BOUNCE * min(1f, (time - g.test.missed) * 4f) * STEP_S; speed = learner.stage.speed
+        if (x < g.x && n != g.came) change(g.came)
+        if (x > g.x - AGAIN) return
+        g.went = -1; g.shown = time; gate = g; aim = g.middle(g.lane(y)); shownAt = aim; steered = false; hurry = false; still = 0f; back = null; tell(What.FLIP, g.x, 0f)
     }
 
     /** One snapper takes one duck, until one side has none left. */
@@ -238,7 +260,7 @@ class Run(val road: Road, val learner: Learner, private val tries: Int = 0, seed
         // Signs turn over once all that came before them is behind the flock, so the sums fit the ducks there are.
         if (gate == null) for (i in gates.indices) {
             val g = gates[i]; if (g.shown >= 0f) continue
-            if (g.x - x > sight(g) || bands.any { it.x < g.x && it.x > x - tail && it.left > 0 && it.met } || out < n) break
+            if (g.x - x > sight(g) || bands.any { it.x < g.x && it.x > x - tail && it.left > 0 && it.met } || out < n || (behind(g) && g.x - x > sight(g) * 0.6f)) break
             turn(g); break
         }
         if (homeX < Float.MAX_VALUE) { if (x >= homeX && homeFor < 0f && boss?.beaten != false) { homeFor = 0f; rush = 0f; tell(What.HOME) }; return }
@@ -246,18 +268,18 @@ class Run(val road: Road, val learner: Learner, private val tries: Int = 0, seed
         while (front < x + AHEAD && homeX == Float.MAX_VALUE && guard++ < 6) if (road.endless) endless() else if (piece < road.pieces.size) put(road.pieces[piece++]) else if (road.boss != null) { if (chargeX < Float.MAX_VALUE) return; arena() } else { homeX = front + 4f }
     }
 
-    private fun sight(g: Gate) = learner.think(g.nest?.steps ?: 1) * learner.stage.speed
+    /** Whether the last of the flock is still among things that can change how many there are. */
+    private fun behind(g: Gate): Boolean { val end = x - tail; return bars.any { it.x1 > end && it.x0 < g.x } || movers.any { it.x + 1.8f > end && it.x < g.x } || loose.any { !it.taken && it.x > end - 0.5f && it.x < g.x } }
+
+    private fun sight(g: Gate) = learner.think(g.test.steps) * learner.stage.speed
 
     private fun turn(g: Gate) {
-        val q = g.nest
-        if (q == null) g.signs = sums.gate(n, learner.rung, g.lanes)
-        else {
-            val p = sums.puzzle(n, learner.rung, q.steps); q.puzzle = p; g.signs = p.first
-            if (q.steps == 2) for (o in gates) if (o.nest === q && o !== g) {
-                if (p.second != null) { o.signs = p.second; o.shown = time } else o.signs = emptyArray()
-            }
-            if (p.second == null) gates.removeAll { it.nest === q && it !== g }
+        val q = g.test; val p = if (q.kind == TestKind.NEST) sums.puzzle(n, learner.rung, q.steps) else sums.test(n, learner.rung, g.lanes)
+        q.puzzle = p; g.signs = p.first
+        if (q.steps == 2) for (o in gates) if (o.test === q && o !== g) {
+            if (p.second != null) { o.signs = p.second; o.shown = time } else o.signs = emptyArray()
         }
+        if (p.second == null) gates.removeAll { it.test === q && it !== g }
         g.shown = time; gate = g; shownAt = y; steered = false; still = 0f; hurry = false; if (rush > 1.2f) rush = 1.2f
         tell(What.FLIP, g.x, 0f)
     }
@@ -265,10 +287,13 @@ class Run(val road: Road, val learner: Learner, private val tries: Int = 0, seed
     private fun put(p: Piece) {
         val hard = road.index / 47f; val look = learner.think() * learner.stage.speed + 1.5f
         when (p) {
-            Piece.GATE -> { front += look; gates += Gate(front, if (road.place.ordinal >= 1 && learner.rung % RUNGS >= 2 && laid.nextInt(4) == 0) 3 else 2); front += 3f }
+            Piece.GATE -> {
+                front += look + min(5f, tail * 0.6f); val q = Test(front + WAIT, if (tested++ % 3 == 2) TestKind.BRIDGE else TestKind.WALL, 0, 1); tests += q
+                gates += Gate(front, if (road.place.ordinal >= 1 && learner.rung % RUNGS >= 2 && laid.nextInt(4) == 0) 3 else 2, q); front = q.x + if (q.kind == TestKind.BRIDGE) BRIDGE + 1.5f else 2.4f
+            }
             Piece.NEST -> {
                 val steps = if (learner.rung >= 9 && laid.nextInt(5) < 2) 2 else 1; front += learner.think(steps) * learner.stage.speed + 1.5f
-                val q = Nest(front + if (steps == 2) 13.5f else 4.5f, nestNo++, steps); nests += q
+                val q = Test(front + if (steps == 2) 13.5f else WAIT, TestKind.NEST, nestNo++, steps); tests += q
                 gates += Gate(front, 2, q, last = steps == 1); if (steps == 2) gates += Gate(front + 9f, 2, q); front = q.x + 3f
             }
             Piece.LOOSE -> { // little groups to pick up on the way; there's time for only some of them
@@ -291,7 +316,7 @@ class Run(val road: Road, val learner: Learner, private val tries: Int = 0, seed
                 val big = max(2, (n * (0.16f + hard * 0.12f) * if (tries >= 2) 0.6f else 1f).toInt()); val a = laid.nextInt(max(1, big / 2), big + 1)
                 val b = if (road.index >= 12 && laid.nextInt(3) > 0) max(1, a + if (laid.nextBoolean()) laid.nextInt(1, 2 + a / 2) else -laid.nextInt(1, 2 + a / 2)) else 0
                 val top = laid.nextBoolean(); val cap = max(1, n / 2)
-                bands += Band(front + 0.5f, if (top) -ROAD else 0.1f, if (top) -0.1f else ROAD, min(a, cap)); if (b > 0) bands += Band(front + 0.5f, if (top) 0.1f else -ROAD, if (top) ROAD else -0.1f, min(b, cap))
+                if (n > 1) bands += Band(front + 0.5f, if (top) -ROAD else 0.1f, if (top) -0.1f else ROAD, min(a, cap)); if (b > 0 && n > 1) bands += Band(front + 0.5f, if (top) 0.1f else -ROAD, if (top) ROAD else -0.1f, min(b, cap))
                 front += 4.4f
             }
         }
@@ -299,7 +324,7 @@ class Run(val road: Road, val learner: Learner, private val tries: Int = 0, seed
 
     /** The end of a place: its boss rolls ahead, and is run into after every other gate. */
     private fun arena() {
-        val b = boss ?: Boss(road.boss!!, max(12, (max(n, sums.most(learner.rung) / 3) * if (tries >= 4) 1.2f else if (tries >= 2) 1.6f else (if (learner.stage == Stage.COUNT) 2.4f else 2.2f) + road.place.ordinal * 0.08f).toInt()), 4 + tries / 2).also { boss = it; it.x = front + 6f; tell(What.BOSS_COMES, it.x, 0f, it.whole) }
+        val b = boss ?: Boss(road.boss!!, max(12, (max(n, sums.most(learner.rung) / 3) * if (tries >= 4) 1.2f else if (tries >= 2) 1.6f else (if (learner.stage == Stage.COUNT) 2.7f else 2.2f) + road.place.ordinal * 0.08f).toInt()), 4 + tries / 2).also { boss = it; it.x = front + 6f; tell(What.BOSS_COMES, it.x, 0f, it.whole) }
         if (b.beaten) { if (homeX == Float.MAX_VALUE) homeX = max(front, x + 8f); return }
         val attack = when (b.kind) { BossKind.FOX -> Piece.SNAPPERS; BossKind.GUARD -> Piece.BALLS; BossKind.OCTO -> Piece.HOLES; BossKind.JACK -> Piece.TOPS; BossKind.BEAR -> Piece.MALLETS; BossKind.ROBOT -> if (round % 4 == 1) Piece.MALLETS else Piece.TOPS }
         when (round++ % 3) { 0 -> put(Piece.GATE); 1 -> put(attack); else -> { chargeX = front + 1.5f; front += 9f } }
@@ -315,7 +340,7 @@ class Run(val road: Road, val learner: Learner, private val tries: Int = 0, seed
         }
         b.y += (y - b.y) * STEP_S * 4
         if (x < b.x - 2.1f || out < n) { hitting = 0f; return }
-        // Every duck knocks one off after the best sign, and every other duck after any other.
+        // Every duck knocks one off when the last number was right the first time, and every other duck when it wasn't.
         if (hitting == 0f) { val hit = if (row > 0 || rush > 0f) n else (n + 1) / 2; tell(What.BOSS_BUMP, b.x, b.y, hit); b.charges++; b.left = max(0, b.left - hit); b.hurt = 0f }
         hitting += STEP_S
         if (b.left == 0) { b.beaten = true; b.open = false; boss = b; tell(What.BOSS_BEATEN, b.x, b.y); chargeX = Float.MAX_VALUE; clearAhead(); homeX = x + 9f }
@@ -326,7 +351,7 @@ class Run(val road: Road, val learner: Learner, private val tries: Int = 0, seed
     /** The boss was not beaten in time. */
     var away = false; private set
 
-    private fun clearAhead() { gates.removeAll { it.went < 0 }; gate = null; bands.removeAll { it.x > x }; bars.removeAll { it.x0 > x }; movers.removeAll { it.x > x }; loose.removeAll { it.x > x } }
+    private fun clearAhead() { gates.removeAll { it.went < 0 }; gate = null; tests.removeAll { it.x > x && it.result == 0 }; bands.removeAll { it.x > x }; bars.removeAll { it.x0 > x }; movers.removeAll { it.x > x }; loose.removeAll { it.x > x } }
 
     /** The Long Parade: everything there is, with snappers that never stop growing. */
     private fun endless() {
@@ -342,7 +367,7 @@ class Run(val road: Road, val learner: Learner, private val tries: Int = 0, seed
     private fun forget() {
         val gone = x - tail - 14f
         while (gates.isNotEmpty() && gates[0].x < gone) gates.removeAt(0)
-        while (nests.isNotEmpty() && nests[0].x < gone) nests.removeAt(0)
+        while (tests.isNotEmpty() && tests[0].x < gone) tests.removeAt(0)
         while (bands.isNotEmpty() && bands[0].x < gone) bands.removeAt(0)
         while (bars.isNotEmpty() && bars[0].x1 < gone) bars.removeAt(0)
         while (movers.isNotEmpty() && movers[0].x < gone) movers.removeAt(0)
@@ -365,6 +390,8 @@ class Run(val road: Road, val learner: Learner, private val tries: Int = 0, seed
 
     companion object {
         const val MOST = Sums.HARD_MOST
+        /** How long a bridge is. */
+        const val BRIDGE = 2.6f
         /** Between ducks, in units. */
         private const val GAP = 0.40f
         private const val GOLDEN = 2.3999632f

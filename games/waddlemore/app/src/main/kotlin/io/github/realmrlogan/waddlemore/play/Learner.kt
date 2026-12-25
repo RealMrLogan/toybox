@@ -19,7 +19,7 @@ class Learner(val stage: Stage, points: Int) {
     }
 
     /** Seconds to look at a gate before the flock gets there. */
-    fun think(steps: Int = 1): Float = (when (stage) { Stage.COUNT -> 4.6f; Stage.ADD -> 5.4f; Stage.TENS -> 6f; Stage.TIMES -> 6.4f; Stage.MASTER -> 6.8f }) + if (steps == 2) 3.2f else 0f
+    fun think(steps: Int = 1): Float = (when (stage) { Stage.COUNT -> 5.4f; Stage.ADD -> 6f; Stage.TENS -> 6.6f; Stage.TIMES -> 7f; Stage.MASTER -> 7.4f }) + if (steps == 2) 3.2f else 0f
 
     companion object { const val PER_RUNG = 8; const val FULL = PER_RUNG * RUNGS }
 }

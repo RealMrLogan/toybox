@@ -21,8 +21,9 @@ C, D, E, F, G, A, B = 523, 587, 659, 698, 784, 880, 988
 
 SOUNDS = {
     "flip": (plus(knock(520), later(knock(700), .07)), .34), "tick": (bar(C, .22), .30), "leave": (shape(glide([700, 1100, 500], .14), (0, 0), (.2, 1), (1, 0)), .16),
-    "best": (run((C, E, G), .06, .5), .44), "good": (run((E, G), .08, .4), .34), "rush": (plus(run((G, C * 2, E * 2, G * 2), .06, .7), .6 * later(quack(500), .10), .6 * later(quack(560), .26)), .55),
+    "good": (run((E, G), .08, .4), .34), "rush": (plus(run((G, C * 2, E * 2, G * 2), .06, .7), .6 * later(quack(500), .10), .6 * later(quack(560), .26)), .55),
     "hit": (plus(knock(330), .6 * later(quack(380, .12), .05)), .42), "snap": (plus(knock(1250, .06), later(knock(980, .06), .035)), .40), "fall": (shape(glide([880, 620, 300], .30), (0, .7), (1, 0)), .26),
+    "open": (plus(.8 * clatter(11, .45, 250, 1000, 31), run((G, C * 2, E * 2), .08, .6)), .50), "shut": (plus(shape(glide([150, 330, 190, 300, 210, 260], .42), (0, 1), (1, 0)), knock(210, .16), .5 * later(quack(330, .16), .16)), .46),
     "egg": (plus(run((C, E, G, C * 2, E * 2, G * 2), .075, .9), .5 * later(quack(620, .12), .52)), .55), "noegg": (run((E, D, C), .13, .5), .34), "join": (quack(540, .12), .34), "knock": (plus(clatter(9, .5), .4 * later(run((G, C * 2), .06), .05)), .52),
     "bosscomes": (plus(clatter(5, .5, 120, 260, 9), run((262, 247, 262, 196), .16, .7), shape(glide([80, 70], .9), (0, 1), (1, 0)) * .8), .58), "bossbump": (plus(clatter(7, .3, 180, 500, 12), shape(glide([170, 70], .25), (0, 1), (1, 0))), .62), "bossaway": (plus(clatter(5, .4, 200, 420, 14), shape(glide([300, 520, 420, 700], .4), (0, 0), (.2, .6), (1, 0))), .42),
     "bossbeaten": (plus(clatter(16, 1.0, 200, 900, 20), run((C, C, C, G, E * 2, C * 2, G * 2), .11, 1.0)), .62), "home": (plus(run((G, E, C), .1, .5), .6 * later(quack(), .1), .5 * later(quack(500), .28)), .46), "ten": (plus(bar(G, .5), bar(G * 1.5, .5) * .5, knock(400) * .5), .40),

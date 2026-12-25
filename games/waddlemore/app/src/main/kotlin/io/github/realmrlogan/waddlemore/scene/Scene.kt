@@ -21,7 +21,7 @@ import io.github.realmrlogan.waddlemore.play.BossKind
 import io.github.realmrlogan.waddlemore.play.Event
 import io.github.realmrlogan.waddlemore.play.Gate
 import io.github.realmrlogan.waddlemore.play.Mover
-import io.github.realmrlogan.waddlemore.play.Nest
+import io.github.realmrlogan.waddlemore.play.Test
 import io.github.realmrlogan.waddlemore.play.Op
 import io.github.realmrlogan.waddlemore.play.Piece
 import io.github.realmrlogan.waddlemore.play.Place
@@ -30,6 +30,7 @@ import io.github.realmrlogan.waddlemore.play.Run
 import io.github.realmrlogan.waddlemore.play.Stage
 import io.github.realmrlogan.waddlemore.play.TEN
 import io.github.realmrlogan.waddlemore.play.TEN_GAP
+import io.github.realmrlogan.waddlemore.play.TestKind
 import io.github.realmrlogan.waddlemore.play.What
 import kotlin.math.PI
 import kotlin.math.abs
@@ -111,19 +112,20 @@ class Scene(private val art: Art, val dp: Float) {
         when (e.what) {
             What.TICK -> bump = max(bump, 0.5f)
             What.LEAVE -> bits.fly(e.x, e.y, (e.x * 7).toInt() and 1)
-            What.BEST, What.GOOD -> {
-                val g = run.gates.firstOrNull { it.x == e.x } ?: return; val s = g.signs[e.n]; bump = 1f; val good = e.what == What.BEST || g.nest != null
-                bits.burst(e.x, e.y, if (good) 20 else 8, 5f, if (good) -1 else Bits.WOOD, along = run.speed)
+            What.GOOD -> {
+                val g = run.gates.firstOrNull { it.x == e.x } ?: return; val s = g.signs[e.n]; bump = 1f; bits.burst(e.x, e.y, 10, 5f, Bits.WOOD, along = run.speed)
                 // First what the sign comes to, and then what that makes of the flock.
-                if (s.isSum) bits.say(e.x + 2.6f, up - 0.35f, "${s.body} = ${s.value}", Palette.of(s.op), 0.95f)
-                bits.say(e.x + 2.6f, up + if (s.isSum) 0.9f else 0.2f, "${g.came} ${s.op.mark} ${s.value} = ${g.results[e.n]}", Palette.INK, 1.1f, if (s.isSum) 0.35f else 0f)
+                if (s.isSum) bits.say(e.x + 2.6f, ROAD + 0.7f, "${s.body} = ${s.value}", Palette.of(s.op), 0.95f)
+                bits.say(e.x + 2.6f, ROAD + if (s.isSum) 1.8f else 1.1f, "${g.came} ${s.op.mark} ${s.value} = ${g.results[e.n]}", Palette.INK, 1.1f, if (s.isSum) 0.35f else 0f)
             }
+            What.OPEN -> { bits.burst(e.x, 0f, 40, 8f, -1, 0.36f, along = 4f); bits.say(e.x + 1.5f, -ROAD - 0.5f, "Yes, ${e.n}!", Palette.GREEN, 1.5f); shake = 0.5f; bump = 1f }
+            What.SHUT -> { bits.burst(e.x - 0.8f, e.y, 14, 6f, Bits.WOOD, 0.3f, along = -4f); bits.say(e.x + 0.5f, -ROAD - 0.5f, "${run.n} is not ${e.n}", Palette.RED, 1.4f); shake = 0.7f; hurt = 1f }
             What.RUSH -> { bits.burst(e.x, e.y, 34, 8f, -1, 0.36f, along = 6f); bits.say(e.x + 1.5f, -ROAD - 1.1f, "Rush!", Palette.RED, 1.5f); shake = 0.3f }
             What.HIT, What.SNAP, What.FALL -> { bits.fly(e.x, e.y, (e.x * 7).toInt() and 1); if (e.what != What.FALL) bits.burst(e.x, e.y, 3, 3f, Bits.WOOD, 0.22f); hurt = 1f }
             What.JOIN -> bits.burst(e.x, e.y, 4, 3f, 2, 0.24f)
             What.KNOCK -> { bits.burst(e.x, e.y, 30, 8f, 3, 0.36f, along = 6f); bits.say(e.x + 1f, up, "Bonk!", Palette.GREEN); shake = 0.5f }
             What.EGG -> { bits.burst(e.x, e.y, 34, 7f, 2, 0.34f); bits.say(e.x + 1f, up, "Exactly ${run.n}!", 0xFFB36A10.toInt(), 1.4f); eggBump = 1f }
-            What.NO_EGG -> { val q = run.nests.firstOrNull { it.x == e.x }; bits.say(e.x + 1f, up, "It wanted ${q?.target ?: 0}", Palette.SOFT) }
+            What.NO_EGG -> { val q = run.tests.firstOrNull { it.x == e.x }; bits.say(e.x + 1f, up, "It wanted ${q?.target ?: 0}", Palette.SOFT) }
             What.BOSS_COMES -> { bits.say(run.x + 5f, -ROAD - 0.6f, "${run.boss?.kind?.title}!", Palette.RED, 1.4f); shake = 0.6f }
             What.BOSS_BUMP -> { bits.burst(e.x - 0.8f, e.y, 34, 9f, -1, 0.36f); val b = run.boss!!; bits.say(e.x - 1f, up - 1.2f, "− ${e.n}", Palette.RED, 1.5f); shake = 1f }
             What.BOSS_AWAY -> { val b = run.boss!!; if (b.charges < b.most) bits.say(e.x - 1f, up - 1f, if (b.most - b.charges == 1) "Last chance!" else "${e.n} to go!", Palette.INK, 1.2f) }
@@ -182,14 +184,29 @@ class Scene(private val art: Art, val dp: Float) {
                 c.drawRoundRect(px - unit * 0.3f, y0, px + unit * 0.3f, y1, unit * 0.12f, unit * 0.12f, flat)
             }
         }
-        for (i in run.bars.indices) { val b = run.bars[i]; if (b.hole) hole(c, b) }
+        for (i in run.bars.indices) { val b = run.bars[i]; if (b.hole) hole(c, b.x0, b.x1, b.y0, b.y1) }
+        for (i in run.tests.indices) { val q = run.tests[i]; if (q.kind == TestKind.BRIDGE) bridge(c, q, run.time) }
         if (run.homeX < Float.MAX_VALUE) { // the finishing line
             val px = sx(run.homeX); val s = unit * 0.375f; if (px < w + unit && px > -unit) for (k in 0 until 16) for (j in 0..1) { flat.color = if ((k + j) and 1 == 0) Palette.INK else Palette.CREAM; val y0 = sy(-ROAD + k * 0.375f); c.drawRect(px + (j - 1) * s, y0, px + j * s, sy(-ROAD + (k + 1) * 0.375f), flat) }
         }
     }
 
-    private fun hole(c: Canvas, b: Bar) {
-        val x0 = sx(b.x0); val x1 = sx(b.x1); if (x1 < 0 || x0 > w) return; val y0 = sy(b.y0); val y1 = sy(b.y1); val r = unit * 0.1f
+    /** A gap across the whole road. With the right number its planks slide in one after another. */
+    private fun bridge(c: Canvas, q: Test, now: Float) {
+        val x0 = q.x; val x1 = q.x + Run.BRIDGE; if (sx(x1) < 0 || sx(x0) > w) return
+        hole(c, x0, x1, -ROAD, ROAD); val planks = 5; val wide = Run.BRIDGE / planks; val open = if (q.result == 1) (now - q.time) * 9f else 0f
+        for (k in 0 until planks) {
+            val a = min(1f, max(0f, open - k * 0.7f)); val from = if (a > 0f) (1 - a) * (1 - a) * (ROAD * 2 + 0.6f) else ROAD * 2 + 0.35f; if (a <= 0f && q.result == 1) continue
+            // Until then they lie in a pile beside the road.
+            val px0 = sx(x0 + wide * k) + unit * 0.02f; val px1 = sx(x0 + wide * (k + 1)) - unit * 0.02f; val y0: Float; val y1: Float
+            if (a > 0f) { y0 = sy(-ROAD - from); y1 = sy(ROAD - from) } else { y0 = sy(-ROAD - 0.95f); y1 = sy(-ROAD - 0.25f) }
+            flat.color = if (k and 1 == 0) 0xFFE3B777.toInt() else 0xFFD5A562.toInt(); c.drawRoundRect(px0, y0, px1, y1, unit * 0.05f, unit * 0.05f, flat); flat.color = 0xFF9C6A38.toInt(); c.drawRect(px0, y1 - unit * 0.06f, px1, y1, flat)
+            flat.color = 0xFF7A5230.toInt(); c.drawCircle((px0 + px1) / 2, y0 + unit * 0.16f, unit * 0.045f, flat); if (a > 0f) c.drawCircle((px0 + px1) / 2, y1 - unit * 0.2f, unit * 0.045f, flat)
+        }
+    }
+
+    private fun hole(c: Canvas, left: Float, right: Float, far: Float, near: Float) {
+        val x0 = sx(left); val x1 = sx(right); if (x1 < 0 || x0 > w) return; val y0 = sy(far); val y1 = sy(near); val r = unit * 0.1f
         flat.color = 0xFF2B1A24.toInt(); c.drawRoundRect(x0, y0, x1, y1, r, r, flat)
         flat.color = 0xFF6B4530.toInt(); c.drawRect(x0 + r, y0 + r * 0.5f, x1 - r, y0 + unit * 0.24f, flat); flat.color = 0xFF8A5C3E.toInt(); c.drawRect(x0 + r, y0 + r * 0.5f, x1 - r, y0 + unit * 0.09f, flat)
         line.color = Palette.YELLOW; line.strokeWidth = unit * 0.07f; at.set(x0, y0, x1, y1); c.drawRoundRect(at, r, r, line)
@@ -204,7 +221,7 @@ class Scene(private val art: Art, val dp: Float) {
         for (i in run.movers.indices) { val m = run.movers[i]; if (seen(m.x)) add(m.atY(run.time), MOVER or i) }
         for (i in run.bands.indices) { val b = run.bands[i]; if (seen(b.x)) for (k in 0 until min(b.left, 40)) add(snapY(b, k), SNAP or (i shl 6) or k) }
         for (i in run.loose.indices) { val l = run.loose[i]; if (!l.taken && seen(l.x)) add(l.y, LOOSE or i) }
-        for (i in run.nests.indices) if (seen(run.nests[i].x)) add(0.4f, NEST or i)
+        for (i in run.tests.indices) if (seen(run.tests[i].x)) { if (run.tests[i].kind == TestKind.NEST) add(0.4f, NEST or i) else if (run.tests[i].kind == TestKind.WALL && !(run.tests[i].result == 1 && run.time - run.tests[i].time > 0.9f)) for (k in 0 until BRICKS) add(brickY(k) + 0.35f, WALL or (i shl 4) or k) }
         run.boss?.let { add(it.y + 0.3f, BOSS) }
         if (run.homeX < Float.MAX_VALUE) add(-ROAD + 1.2f, HOUSE)
         val z = run.unitScale()
@@ -217,7 +234,8 @@ class Scene(private val art: Art, val dp: Float) {
                 MOVER -> mover(c, run.movers[n], run.time)
                 SNAP -> { val b = run.bands[n shr 6]; val k = n and 63; toy(c, art.snappers[if (sin(time * 9 + k * 2.1f) > 0) 0 else 1], snapX(b, k), key[i], 0.24f, 0.86f, z = if (b.met) 0.12f * abs(sin(time * 20 + k)) else 0f) }
                 LOOSE -> { val l = run.loose[n]; shade(c, l.x, l.y, 0.9f); toy(c, s.ducks[n % 3], l.x, l.y, 0.24f, 0.86f, z = 0.18f * abs(sin(time * 6 + n))) }
-                NEST -> nest(c, run.nests[n])
+                NEST -> nest(c, run.tests[n])
+                WALL -> brick(c, run.tests[n shr 4], n and 15, key[i], run.time)
                 BOSS -> boss(c, s, run)
                 HOUSE -> { val hx = run.homeX + Run.HOME_IN + max(3f, ceil(run.n / TEN.toFloat())) * TEN_GAP + 2.2f; toy(c, art.house, hx, -0.4f, 0.7f, 1.05f) }
             }
@@ -250,22 +268,51 @@ class Scene(private val art: Art, val dp: Float) {
         }
     }
 
-    private fun nest(c: Canvas, q: Nest) {
+    private fun brickY(k: Int) = -ROAD + 0.42f + k * (ROAD * 2 - 0.84f) / (BRICKS - 1)
+    /** A wall stands until the right number comes, and then flies apart. A wrong one only makes it shake. */
+    private fun brick(c: Canvas, q: Test, k: Int, y: Float, now: Float) {
+        val b = art.bricks[if (k == 0 || k == BRICKS - 1) 1 else 0]
+        if (q.result == 1) { val t = now - q.time; val a = t / 0.9f; val way = 3f + (k * 5 % 4) * 1.6f; pale.alpha = (255 * min(1f, (1 - a) * 2.5f)).toInt().coerceIn(0, 255); toy(c, b, q.x + 0.45f + t * way * 1.6f, y + (y - 0.3f) * a * 0.5f, 0.30f, 1f - a * 0.25f, z = t * (7f + k % 3) - 9f * t * t, lean = t * (if (k and 1 == 0) 260f else -190f), p = pale); return }
+        val hit = now - q.missed; val jolt = if (hit < 0.45f) sin(hit * 55f + k) * 5f * (1 - hit / 0.45f) else 0f
+        shade(c, q.x + 0.45f, y, 1.1f); toy(c, b, q.x + 0.45f, y, 0.30f, lean = jolt)
+    }
+
+    private fun nest(c: Canvas, q: Test) {
         shade(c, q.x, 0.4f, 1.6f); if (q.result == 0) { val r = unit * (1.1f + 0.1f * sin(time * 4)); at.set(sx(q.x) - r, sy(0f) - r * 1.2f, sx(q.x) + r, sy(0f) + r * 0.8f); c.drawBitmap(art.glow, null, at, pic) }
         toy(c, art.nests[if (q.result == 1) 1 else 0], q.x, 0.4f, 0.50f, 1.15f, z = if (q.result == 1) 0.3f * abs(sin(time * 8)) else 0f)
-        if (q.target > 0 && q.result == 0) { if (targetFor != q.target) { targetFor = q.target; targetText = "${q.target}" }; number(c, targetText, sx(q.x), sy(0f) - unit * 1.5f, unit * 0.85f, 0xFFB36A10.toInt()) }
     }
+
+    /**
+     * The number that is wanted hangs over what wants it, after the signs. With the flock's own number and a sign it reads like a sum.
+     * It waits at the edge of the screen until there is room.
+     */
+    private fun goal(c: Canvas, run: Run, q: Test) {
+        val k = ROAD * SQUASH * 0.93f / SIGN_H; val high = SIGN_H * k * unit; val since = if (q.result != 0) run.time - q.time else 0f; if (since > 0.8f) return
+        if (targetFor != q.target) { targetFor = q.target; targetText = "= ${q.target}" }
+        var size = unit * 1.15f; type.textSize = size; var half = type.measureText(targetText) / 2 + size * 0.3f; val most = goalWide() * unit / 2; if (half > most) { size *= most / half; half = most }
+        val px = min(sx(q.x + if (q.kind == TestKind.BRIDGE) Run.BRIDGE / 2 else 0.45f), w - safeRight - half - unit * 0.15f); if (px + half < 0) return
+        val hit = run.time - q.missed; val swing = if (hit < 0.8f) sin(hit * 26f) * 9f * (1 - hit / 0.8f) else sin(time * 1.6f) * 1.2f
+        val y = sy(-0.2f) - high * 0.1f - since * since * unit * 6f; val tall = size * 0.72f
+        line.color = Palette.CREAM; line.strokeWidth = unit * 0.05f; for (s in -1..1 step 2) c.drawLine(px + s * half * 0.7f, 0f, px + s * half * 0.7f, y - tall, line)
+        c.save(); c.rotate(swing, px, y - tall)
+        flat.color = 0xFFB36A10.toInt(); at.set(px - half, y - tall + unit * 0.09f, px + half, y + tall + unit * 0.09f); c.drawRoundRect(at, size * 0.28f, size * 0.28f, flat)
+        flat.color = if (q.kind == TestKind.NEST) 0xFFFFD85A.toInt() else 0xFFFFEDBE.toInt(); at.offset(0f, -unit * 0.09f); c.drawRoundRect(at, size * 0.28f, size * 0.28f, flat); line.color = Palette.YELLOW; line.strokeWidth = unit * 0.09f; c.drawRoundRect(at, size * 0.28f, size * 0.28f, line)
+        type.textSize = size; type.color = Palette.INK; c.drawText(targetText, px, y + size * 0.36f, type); c.restore()
+    }
+    private fun goalWide() = if (w / unit < NARROW + 1) 2f else 2.9f
     private var targetFor = -1; private var targetText = ""
 
     private fun boss(c: Canvas, s: PlaceArt, run: Run) {
         val b = run.boss!!; val mood = if (b.beaten || b.hurt < 0.7f && b.charges > 0) 1 else if (b.open) 2 else 0
         shade(c, b.x, b.y + 0.3f, 3.1f)
         if (b.beaten) { val k = min(1f, b.hurt / 1.2f); toy(c, s.bosses[1], b.x + k * 3, b.y + 0.3f, 0.66f, 1f - k * 0.3f, z = sin(k * PI.toFloat()) * 2.4f, lean = k * 200); return }
-        val jolt = if (b.hurt < 0.4f && b.charges > 0) sin(b.hurt * 60) * 6 * (1 - b.hurt / 0.4f) else 0f; val hop = if (mood == 0) abs(sin(time * 7)) * 0.08f else 0f
+        val jolt = if (b.hurt < 0.4f && b.charges > 0) sin(b.hurt * 60) * 6 * (1 - b.hurt / 0.4f) else 0f; val hop = if (mood == 0) max(abs(sin(time * 7)) * 0.08f, over(run, b.x)) else 0f
         toy(c, s.bosses[mood], b.x, b.y + 0.3f, 0.66f, z = hop, lean = jolt)
         val (px, py) = PLATES[b.kind.ordinal]; if (countFor != b.left) { countFor = b.left; countText = "${b.left}" }
         type.textSize = unit * if (countText.length > 2) 0.38f else 0.50f; type.color = Palette.INK; c.drawText(countText, sx(b.x) + px * unit, sy(b.y + 0.3f) - (py + hop) * unit + type.textSize * 0.36f, type)
     }
+    /** A boss on the move jumps over walls and bridges. */
+    private fun over(run: Run, x: Float): Float { for (i in run.tests.indices) { val q = run.tests[i]; val half = if (q.kind == TestKind.BRIDGE) 2.4f else 1.9f; val d = abs(x - q.x - half * 0.4f); if (q.kind != TestKind.NEST && d < half) return 2.3f * (1 - d * d / (half * half)) }; return 0f }
     private var countFor = -1; private var countText = ""
 
     // ---- The signs
@@ -273,10 +320,11 @@ class Scene(private val art: Art, val dp: Float) {
     private val shownText = arrayOfNulls<String>(2); private var bubbleFor = -1
 
     private fun signs(c: Canvas, run: Run) {
+        val room = (goalWide() + 0.25f) * unit; for (i in run.tests.indices) { val q = run.tests[i]; if (q.target > 0 && (q.result == 0 || q.result == 1)) goal(c, run, q) }
         var ahead = 0; for (i in run.gates.indices) if (run.gates[i].went < 0 && run.gates[i].shown >= 0f) ahead++
         for (i in run.gates.indices) {
             val g = run.gates[i]; val k = g.wide * SQUASH * 0.93f / SIGN_H; val bw = SIGN_W * k * unit; var px = sx(g.x)
-            if (g.went < 0 && g.shown >= 0f) { px = min(px, w - safeRight - bw * (ahead - 0.44f)); ahead-- } // a sign that is being looked at never waits out of sight
+            if (g.went < 0 && g.shown >= 0f) { px = min(px, w - safeRight - room - bw * (ahead - 0.44f)); ahead-- } // a sign that is being looked at never waits out of sight
             if (px - bw > w || px + bw < 0) continue
             val gone = if (g.went >= 0) run.time - g.passed else 0f; if (gone > 1.5f) continue
             for (l in g.lanes - 1 downTo 0) sign(c, run, g, l, px, k, bw, gone)
@@ -286,7 +334,7 @@ class Scene(private val art: Art, val dp: Float) {
     private fun sign(c: Canvas, run: Run, g: Gate, l: Int, x: Float, k: Float, bw: Float, gone: Float) {
         val bh = SIGN_H * k * unit; val since = if (g.shown < 0f) -1f else run.time - g.shown; val chosen = g.went == l
         val up = if (g.went < 0) 0f else min(1f, gone * 2.4f).let { it * it } * unit * if (chosen) 1.0f else 0.4f
-        val y = sy(g.middle(l)) - up - bh * 0.04f; val a = if (gone > 1.0f) (255 * (1 - (gone - 1.0f) * 2)).toInt().coerceIn(0, 255) else if (g.went >= 0 && !chosen) 150 else 255; pale.alpha = a
+        val y = sy(g.middle(l)) - up - bh * 0.04f; val a = if (gone > 1.0f) (255 * (1 - (gone - 1.0f) * 2)).toInt().coerceIn(0, 255) else if (g.went >= 0 && !chosen) 150 else if (g.tried shr l and 1 == 1) 130 else 255; pale.alpha = a
         val aim = g === run.gate && g.lane(run.aim) == l; val big = if (chosen) 1f + 0.12f * min(1f, gone * 5) else if (aim) 1.03f else 1f
         line.color = Palette.CREAM.fade(a); line.strokeWidth = unit * 0.05f; val over = if (l == 0) 0f else sy(g.middle(l - 1)) + bh * 0.4f; for (s in -1..1 step 2) c.drawLine(x + s * bw * 0.348f, over, x + s * bw * 0.348f, y - bh * 0.42f, line)
         val turn = if (since < 0f) 1f else if (since < 0.14f) 1 - since / 0.14f else min(1f, (since - 0.14f) / 0.16f); val front = since >= 0.14f && l < g.signs.size
@@ -298,9 +346,9 @@ class Scene(private val art: Art, val dp: Float) {
     }
 
     private fun face(c: Canvas, run: Run, g: Gate, l: Int, x: Float, y: Float, bw: Float, bh: Float, a: Int) {
-        val s = g.signs[l]; val body = if (g.went >= 0) g.text(l) else s.body
-        type.textSize = bh * 0.62f; type.color = Palette.WHITE; type.alpha = a; val mark = if (g.went >= 0) "=" else s.op.mark; c.drawText(mark, x - bw * 0.345f, y + bh * 0.21f, type)
-        type.color = Palette.INK; type.alpha = a; val dots = run.learner.stage == Stage.COUNT && g.went < 0 && s.value <= 10 && !s.isSum
+        val s = g.signs[l]; val shut = g.went < 0 && g.tried shr l and 1 == 1; val body = if (g.went >= 0 || shut) g.text(l) else s.body
+        type.textSize = bh * 0.62f; type.color = Palette.WHITE; type.alpha = a; val mark = if (g.went >= 0 || shut) "=" else s.op.mark; c.drawText(mark, x - bw * 0.345f, y + bh * 0.21f, type)
+        type.color = Palette.INK; type.alpha = a; val dots = run.learner.stage == Stage.COUNT && g.went < 0 && !shut && s.value <= 10 && !s.isSum
         var size = bh * if (dots) 0.46f else 0.56f; type.textSize = size; val wide = type.measureText(body); val room = bw * 0.55f; if (wide > room) { size *= room / wide; type.textSize = size }
         val mx = x + bw * 0.113f; c.drawText(body, mx, y + size * 0.36f - if (dots) bh * 0.12f else 0f, type)
         if (dots) { flat.color = Palette.of(s.op).fade(a); val r = bh * 0.042f; val rows = if (s.value > 5) 2 else 1; for (i in 0 until s.value) { val row = i / 5; val inRow = min(5, s.value - row * 5); c.drawCircle(mx + (i % 5 - (inRow - 1) / 2f) * r * 2.7f, y + bh * (if (rows == 2) 0.19f else 0.225f) + row * r * 2.5f, r, flat) } }
@@ -341,12 +389,6 @@ class Scene(private val art: Art, val dp: Float) {
                 if (egg) { nest++; at.set(x - r * 1.05f, y - r * 1.5f, x + r * 1.05f, y + r * 1.2f); c.drawOval(at, flat); c.drawOval(at, line) } else { c.drawCircle(x, y, r, flat); c.drawCircle(x, y, r, line) }; k++ }
             if (b != null) for (i in 0 until b.most) { starPath(path, x0 + i * r * 3f + r * 0.4f, y + r * 3.4f, r * 1.35f); flat.color = if (i < b.charges) 0x44000000 else Palette.RED; c.drawPath(path, flat); c.drawPath(path, line) }
         }
-        // The number a nest wants, as long as it can still be made.
-        for (i in run.nests.indices) { val q = run.nests[i]; if (q.target > 0 && q.result == 0) {
-            val z = 56 * dp * text; val x = w / 2f; if (targetFor != q.target) { targetFor = q.target; targetText = "${q.target}" }; type.textSize = z * 0.8f; val half = (z * 1.25f + type.measureText(targetText)) / 2; val top = 6 * dp
-            flat.color = 0xFFB36A10.toInt(); at.set(x - half - z * 0.2f, top + 3 * dp, x + half + z * 0.2f, top + z * 1.1f + 3 * dp); c.drawRoundRect(at, z * 0.3f, z * 0.3f, flat); flat.color = 0xFFFFE59A.toInt(); at.offset(0f, -3 * dp); c.drawRoundRect(at, z * 0.3f, z * 0.3f, flat)
-            at.set(x - half, top - z * 0.02f, x - half + z * 1.15f, top + z * 1.13f); c.drawBitmap(art.nests[0], null, at, pic); type.color = Palette.INK; type.textAlign = Paint.Align.LEFT; c.drawText(targetText, x - half + z * 1.2f, top + z * 0.84f, type); type.textAlign = Paint.Align.CENTER; break
-        } }
     }
     private var farFor = -1; private var farText = ""
 
@@ -380,7 +422,7 @@ class Scene(private val art: Art, val dp: Float) {
     }
 
     private companion object {
-        const val CUBE = 0x1000; const val MOVER = 0x2000; const val SNAP = 0x3000; const val LOOSE = 0x4000; const val NEST = 0x5000; const val BOSS = 0x6000; const val HOUSE = 0x7000
+        const val CUBE = 0x1000; const val MOVER = 0x2000; const val SNAP = 0x3000; const val LOOSE = 0x4000; const val NEST = 0x5000; const val BOSS = 0x6000; const val HOUSE = 0x7000; const val WALL = 0x8000; const val BRICKS = 8
         val SKIES = arrayOf(0xFF7CC7EE.toInt() to 0xFFD8F0FA.toInt(), 0xFF8FC2EA.toInt() to 0xFFF5E3CF.toInt(), 0xFF63BDE6.toInt() to 0xFFCFEFF5.toInt(), 0xFFFFC27A.toInt() to 0xFFFFE9C2.toInt(), 0xFF93B4E3.toInt() to 0xFFE4EEFA.toInt(), 0xFF221F4D.toInt() to 0xFF5A4F9E.toInt())
         /** Where the plate for the number is on each boss, in units from its feet. */
         val PLATES = Array(BossKind.entries.size) { val (z, y) = listOf(0.96f to -0.47f, 1.12f to -0.59f, 1.08f to -0.89f, 0.60f to -0.75f, 1.04f to -0.63f, 1.10f to -0.55f)[it]; y * 0.342f to z * 0.866f + y * 0.94f * 0.5f }
@@ -390,6 +432,6 @@ class Scene(private val art: Art, val dp: Float) {
             addRoundRect(-0.14f, -0.02f, 0.14f, 0.8f, 0.14f, 0.14f, Path.Direction.CW)
             for (p in listOf(floatArrayOf(-0.14f, 0.5f, 0.56f, 1.06f, 0.2f), floatArrayOf(-0.36f, 0.56f, 0f, 0.8f, 0.12f))) op(Path().apply { addRoundRect(p[0], p[1], p[2], p[3], p[4], p[4], Path.Direction.CW) }, Path.Op.UNION)
         }
-        val HINTS = arrayOf("Tap the sign that makes the most ducks", "Slide up and down to steer", "A golden nest wants exactly that many", "Go round the blocks", "Three good signs in a row make a rush", "Snappers take one duck each. Which side has fewer?", "Tap a sign to hurry to it", "The best sign makes the biggest bump", "Watch out for the rolling ball")
+        val HINTS = arrayOf("Which sign makes just the number after the =?", "Slide up and down to steer", "A golden nest asks only once", "Go round the blocks", "Three right in a row make a rush", "Snappers take one duck each. Which side has fewer?", "Tap a sign to hurry to it", "Right the first time makes the biggest bump", "Watch out for the rolling ball")
     }
 }

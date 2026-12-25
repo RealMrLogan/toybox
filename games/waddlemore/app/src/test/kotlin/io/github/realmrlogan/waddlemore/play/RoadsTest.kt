@@ -8,10 +8,10 @@ class RoadsTest {
     @Test fun `every road can be walked at every stage, and every star won`() {
         val wrong = Stage.entries.flatMap { stage ->
             Road.ALL.parallelStream().map { r ->
-                val runs = (1..6).map { Bot(Run(r, Learner(stage, (it * 9) % Learner.FULL), 0, it * 7), it, if (it % 2 == 0) 1f else 0.85f).play() }
-                println("%-6s %-8s won %d of 6, stars %s, %.0f s, home %s, lost %s%s".format(stage, r.title, runs.count { it.won }, (0..2).map { b -> runs.count { it.stars shr b and 1 == 1 } }, runs.map { it.time }.average(), runs.map { it.n }, runs.map { it.lost }, if (r.boss != null) ", boss ${runs.map { it.boss?.let { b -> "${b.whole}/${b.charges}" } }}" else ""))
+                val runs = (1..12).map { Bot(Run(r, Learner(stage, (it * 9) % Learner.FULL), 0, it * 7), it, if (it % 2 == 0) 1f else 0.85f).play() }
+                println("%-6s %-8s won %d of 12, stars %s, %.0f s, home %s, lost %s%s".format(stage, r.title, runs.count { it.won }, (0..2).map { b -> runs.count { it.stars shr b and 1 == 1 } }, runs.map { it.time }.average(), runs.map { it.n }, runs.map { it.lost }, if (r.boss != null) ", boss ${runs.map { it.boss?.let { b -> "${b.whole}/${b.charges}" } }}" else ""))
                 buildList {
-                    if (runs.count { it.won } < 4) add("$stage ${r.title} is won only ${runs.count { it.won }} times of 6: ${runs.map { it.time.toInt() }}")
+                    if (runs.count { it.won } < 8) add("$stage ${r.title} is won only ${runs.count { it.won }} times of 12: ${runs.map { it.time.toInt() }}")
                     val eggs = runs.fold(0) { a, it -> a or it.eggs }; if (eggs != (1 shl r.nests) - 1 || runs.none { it.stars and 4 != 0 }) add("$stage ${r.title}: a star is out of reach, eggs $eggs")
                     if (runs.any { it.time > 200f }) add("$stage ${r.title} takes too long")
                 }

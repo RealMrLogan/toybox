@@ -162,6 +162,11 @@ def cube(colour, face_, mark):
     else: cutout(c, [(.2 * math.sin(i * math.pi / 5) * (1 if i % 2 == 0 else .48), .2 * math.cos(i * math.pi / 5) * (1 if i % 2 == 0 else .48)) for i in range(10)], 0, -.41, .39, .04, .008)
     ring(c, 0, 0, .79, .15, .04)
 
+def brick(colour, cap):
+    """One block of a castle wall, with a tooth on top."""
+    m = paint(colour, 2); block(m, 0, 0, .36, .80, .80, .70, soft=.05); block(m, 0, 0, 1.06, .80, .80, .68, soft=.05); block(paint(cap, 2), 0, 0, 1.46, .90, .86, .14, soft=.04); block(paint(colour, 2), 0, 0, 1.70, .52, .52, .36, soft=.05)
+    for z in (.36, 1.06): block(bare("#8a5a34"), 0, -.40, z, .34, .03, .22, soft=.01)
+
 def croquet(turn):
     m = paint(RED); o = [ball(m, 0, 0, 0, .60)]; w = paint(WHITE); o += [ring(w, x, 0, 0, r, .05, turn=(0, 90, 0)) for x, r in ((0, .575), (.30, .49), (-.30, .49))]; o += [ball(paint(YELLOW), s * .57, 0, 0, .06, .16, .16) for s in (-1, 1)]; o += [ball(w, 0, math.cos(a) * .58, math.sin(a) * .58, .09) for a in (0, 1.57, 3.14, 4.71)]
     e = W.pose(tip=turn); e.location = (0, 0, .6)
@@ -205,6 +210,7 @@ def post(): cone(paint(WHITE, along="Z"), 0, 0, 0, .10, .08, .62); ball(paint(RE
 def things(out):
     small(out, "snapper-0", 1.3, .24, lambda: snapper(True), turn=16); small(out, "snapper-1", 1.3, .24, lambda: snapper(False), turn=16)
     for i, (c, f, m) in enumerate(((BLUE, 0, RED), (YELLOW, 1, BLUE), (RED, 2, "#f2a51e"), (GREEN, 0, PURPLE))): small(out, f"cube-{i}", 1.1, .30, lambda: cube(c, f, m), high=1.5)
+    for i, (c, k) in enumerate((("#f3ddb4", RED), ("#e6c48e", BLUE))): small(out, f"brick-{i}", 1.3, .30, lambda: brick(c, k), high=2.5)
     for i in range(6): small(out, f"ball-{i}", 1.4, .16, lambda: croquet(i * 15), samples=24)
     for i in range(3): small(out, f"top-{i}", 1.4, .30, lambda: top(i * 20), high=1.6)
     for i in range(5): small(out, f"mallet-{i}", 3.8, .80, lambda: mallet(i / 4), high=3.4, samples=20)

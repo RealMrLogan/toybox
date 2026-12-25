@@ -13,8 +13,8 @@ enum class Skill(val title: String) {
 
 /** How hard the sums are to begin with. The player picks one, and it can be changed at any time. Saved by its place in the list. */
 enum class Stage(val title: String, val about: String, val example: String, val start: Int, val speed: Float) {
-    COUNT("Count", "Count and compare up to 10", "3 or 5?", 3, 2.6f),
-    ADD("Add", "Add and take away up to 20", "4 + 3", 4, 2.8f),
+    COUNT("Count", "First sums, with dots to count", "1 + 2", 1, 2.6f),
+    ADD("Add", "Adding and taking away", "4 + 3", 4, 2.8f),
     TENS("Tens", "Bigger numbers, and doubles", "20 + 7", 8, 3.0f),
     TIMES("Times", "Times tables, and sharing out", "5 × 4", 4, 3.0f),
     MASTER("Master", "Every table, all mixed up", "7 × 8", 6, 3.1f);
@@ -47,7 +47,7 @@ class Sums(private val random: Random) {
 
     // ---- The kinds of sign
 
-    private fun plus(v: Int) = Sign(Op.PLUS, v, if (v > 12) Skill.TENS else Skill.MORE)
+    private fun plus(v: Int) = Sign(Op.PLUS, v, if (v > 12) Skill.TENS else Skill.ADD)
     private fun minus(v: Int) = Sign(Op.MINUS, v, Skill.TAKE)
     private fun times(k: Int) = Sign(Op.TIMES, k, if (k == 2) Skill.DOUBLE else Skill.TIMES)
     private fun share(k: Int) = Sign(Op.DIVIDE, k, Skill.DIVIDE)
@@ -97,7 +97,7 @@ class Sums(private val random: Random) {
     /** Something close to [v], but not [v]. */
     private fun near(v: Int, by: Int): Int { val d = r(1, by); return if (random.nextBoolean() || v - d < 1) v + d else v - d }
 
-    /** The signs for a gate of [lanes], when [n] ducks come to it. The best one can be on any side. */
+    /** The signs for a gate of [lanes], when [n] ducks come to it. No two make the same. */
     fun gate(n: Int, rung: Int, lanes: Int = 2): Array<Sign> {
         val floor = rung / RUNGS * RUNGS; val most = most(rung)
         if (n > most * 0.62f && rung >= 4) shrink(n, rung)?.let { return it }
@@ -108,6 +108,12 @@ class Sums(private val random: Random) {
             if (fits(out, n, most)) { out.shuffle(random); return out.toTypedArray() }
         }
         val v = r(1, 4); return if (n + v + 2 <= HARD_MOST) shuffled(plus(v), plus(v + 2)) else shuffled(minus(v), minus(v + 2)) // always fits
+    }
+
+    /** A gate and the number to bring through it, which only one of its signs makes. That isn't always the biggest. */
+    fun test(n: Int, rung: Int, lanes: Int = 2): Puzzle {
+        val signs = gate(n, rung, lanes); val ends = signs.map { it.of(n) }
+        return Puzzle(if (random.nextInt(10) < 5) ends.max() else ends.random(random), signs, null)
     }
 
     private fun shuffled(a: Sign, b: Sign) = if (random.nextBoolean()) arrayOf(a, b) else arrayOf(b, a)
