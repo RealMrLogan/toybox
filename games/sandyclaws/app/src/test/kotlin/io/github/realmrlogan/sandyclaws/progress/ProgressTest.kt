@@ -79,7 +79,7 @@ class ProgressTest {
     }
 
     @Test fun everyRewardCanBeEarnedInTwoBeaches() {
-        assertTrue(Reward.entries.last().starfishNeeded <= 2 * LEVELS_PER_BEACH * Feat.entries.size)
+        assertEquals(Reward.entries.last().starfishNeeded, 5 * LEVELS_PER_BEACH * Feat.entries.size)
     }
 
     @Test fun rewardsAreWornOncePerSlotAndOnlyWhenEarned() {

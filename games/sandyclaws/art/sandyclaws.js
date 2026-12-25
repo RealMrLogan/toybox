@@ -94,6 +94,13 @@ function rockPools(k) {
 /* ---- maps: a bird's-eye beach with 12 blank stones on a path, in playing order ---- */
 const stones = phase => Array.from({ length: 12 }, (_, i) => [Math.round(140 + i * 120), Math.round(520 + Math.sin(i * .95 + phase) * 165)]);
 const MAPS = { map_1: stones(.6), map_2: stones(3.4) };
+/* the path and its stones, over a finished map scene */
+function stonePath(c, at, look) {
+  const path = curve([[-20, at[0][1] + 30], ...at]); c.line(path, look.edge, { w: 34, pressure: .5 }); c.line(path, look.path, { w: 22, pressure: .9 });
+  const st = new Crayon(1600, 1000, c.k, 'waxy', 4);
+  for (const [x, y] of at) { const p = curve(Array.from({ length: 9 }, (_, i) => { const a = i / 9 * Math.PI * 2, q = 54 + Math.sin(i * 3.1 + x) * 3; return [x + Math.cos(a) * q, y + Math.sin(a) * q * .84]; }), true); st.fill(p.map(([a, b]) => [a, b + 9]), '#8f8798', { w: 7 }); st.fill(p, look.stone, { w: 8, lineW: 5, lineColor: '#5b4660' }); }
+  c.x.drawImage(st.c, 0, 0); return c;
+}
 function beachMap(k, name) {
   const two = name === 'map_2', s = new Scene(k, two ? 33 : 31), c = s.c, at = MAPS[name];
   s.wash(rect(-10, -10, 1620, 260), two ? '#2fa3a8' : C.sea, { angle: .03, pressure: .68 }).waves(18, 30, 160, two ? 52 : 51);
@@ -104,8 +111,5 @@ function beachMap(k, name) {
   const castle = (x, y) => { for (const [d, dx, dy, z] of [[block(104, 88, 'dry', 0, 'turret'), -62, 0, .6], [block(104, 88, 'dry', 0, 'turret'), 62, 0, .6], [block(120, 120), 0, 0, .62], [block(96, 104, 'dry', 0, 'cone'), 0, -74, .55], [S.flag, 0, -128, .45]]) s.put(d, x + dx, y + dy, z); };
   if (two) { s.rock(120, 250, 150, 74).lighthouse(140, 200, .62).rock(700, 236, 100, 50).pool(250, 610, 100, 38).pool(740, 450, 92, 36).pool(1120, 580, 104, 40).pool(960, 810, 84, 30).pool(400, 812, 70, 24).rock(180, 800, 120, 66).rock(850, 338, 88, 48).rock(1270, 800, 110, 60).rock(560, 352, 70, 40).put(S.bucket, 600, 846, .75).put(S.star, 1330, 330, .55, .3); castle(1470, 540); }
   else { s.put(S.palm, 110, 402, .52).put(S.umbrella, 320, 480, .62, -.1).put(S.umbrella, 480, 850, .55, .1).put(S.bucket, 800, 800, .8).put(S.spade, 876, 812, .7, .2).put(S.ball, 1100, 400, .8, .3).put(S.palm, 1250, 860, .5, -.03).put(S.star, 1240, 320, .55, .3); for (const [x, y, a, col] of [[970, 350, -.12, '#8fc9ee'], [730, 620, .1, '#ffb3a8']]) { c.fill(turned(rect(x - 65, y - 31, 130, 62), x, y, a), col, { w: 8 }); for (const dx of [-38, 0, 38]) c.line(turned([[x + dx, y - 27], [x + dx, y + 29]], x, y, a), '#ffffff', { w: 7 }); } castle(1470, 600); }
-  const path = curve([[-20, at[0][1] + 30], ...at]); c.line(path, two ? '#a77f50' : '#c9924a', { w: 34, pressure: .5 }); c.line(path, '#fff1cc', { w: 22, pressure: .9 });
-  const st = new Crayon(1600, 1000, k, 'waxy', 4);
-  for (const [x, y] of at) { const p = curve(Array.from({ length: 9 }, (_, i) => { const a = i / 9 * Math.PI * 2, q = 54 + Math.sin(i * 3.1 + x) * 3; return [x + Math.cos(a) * q, y + Math.sin(a) * q * .84]; }), true); st.fill(p.map(([a, b]) => [a, b + 9]), '#8f8798', { w: 7 }); st.fill(p, two ? '#dfe3ea' : '#fff3d8', { w: 8, lineW: 5, lineColor: '#5b4660' }); }
-  c.x.drawImage(st.c, 0, 0); return c;
+  return stonePath(c, at, two ? { edge: '#a77f50', path: '#fff1cc', stone: '#dfe3ea' } : { edge: '#c9924a', path: '#fff1cc', stone: '#fff3d8' });
 }

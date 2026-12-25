@@ -2,14 +2,16 @@
 
 Beach slingshot Android game for kids: fling shells at sand castles until every crab scuttles back to the sea. Built for low-end Android 11+ tablets (including Fire tablets), for the [Toybox](../../README.md) store.
 
-Two beaches of 12 levels each, four things to throw, driftwood and glass among the sand, golden starfish to find, and slingshots and crab hats to earn. No ads, purchases or network access. The [design document](https://claude.ai/artifact/Pf1ev7H4DgeGKkWvRjeiz9) (private) has the reasons and the plan for more beaches.
+Five beaches of 12 levels each, six things to throw, castles of sand, driftwood, glass and pebble, golden starfish to find, and slingshots, crab hats and shell trails to earn. No ads, purchases or network access. The [design document](https://claude.ai/artifact/Pf1ev7H4DgeGKkWvRjeiz9) (private) has the reasons.
 
 - Package: `io.github.realmrlogan.sandyclaws`. The name can still change, but only until the first release.
 - Kotlin with plain platform Views, no AndroidX. minSdk 30. [dyn4j](https://github.com/dyn4j/dyn4j) does the physics.
 
 ## Playing
 
-Drag back from anywhere on the screen and let go. Tap while a shell flies to use its power: the scallop splits in three, the water balloon bursts and softens sand, and the drill whelk dashes through driftwood. The cockle has none.
+Drag back from anywhere on the screen and let go. Tap while a shell flies to use its power: the scallop splits in three, the water balloon bursts and softens sand, the drill whelk dashes through driftwood, the coconut drops straight down and cracks pebble, and the conch toots a gust that shoves everything near it. The cockle has none.
+
+Later beaches add wind that bends the throw (a flag shows which way), hermit crabs that only leave when they fall, beach balls, swinging signs, and a tide that comes in after every throw and softens the sand it reaches.
 
 A level gives up to three starfish: one for sending every crab off, one for having a shell to spare, one for knocking the golden starfish. Every 10 starfish earn a present. Winning 9 levels opens the next beach. After three failed tries the aiming dots show the whole flight, and after five the level can be skipped.
 

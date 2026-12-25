@@ -1,0 +1,169 @@
+# Tide's Edge: the sea comes in after every throw and soaks the bottom of the castle.
+# One thing per line, bottom to top. See Level.kt for the format.
+
+level # 1: watch the tide soften the sand
+throws cockle cockle cockle
+tide 0.4
+sand block 9.4
+sand block 9.4
+sand block 9.4
+crab 9.4
+wood block 12.4
+star 12.4
+
+level # 2: let the sea take one side
+throws cockle cockle cockle
+tide 0.4
+sand block 9
+sand block 9
+sand block 9
+crab 9
+wood block 11.6
+crab 11.6
+wood block 13.6
+crab 13.6
+star 10.3
+
+level # 3: the sea only takes the bottom row
+throws cockle balloon cockle
+tide 0.4
+wood pillar 8.8
+wood pillar 10.7
+sand slab 9.75
+sand block 9.75
+sand block 9.75
+crab 9.75
+sand block 13
+wood block 13
+bucket 13
+star 14.8
+
+level # 4: hermits and high water
+throws cockle whelk cockle
+tide 0.4
+sand block 8.6
+sand block 8.6
+hermit 8.6
+wood pillar 11
+wood pillar 12.9
+crab 11.95
+wood slab 11.95
+hermit 11.95
+star 14.8
+
+level # 5: pebble on sand
+throws coconut cockle cockle
+tide 0.35
+sand pillar 9
+sand pillar 10.9
+crab 9.95
+stone slab 9.95
+hermit 9.95
+stone pillar 12.6
+crab 13.8
+star 12.6
+
+level # 6: a breather: balls at the water's edge
+throws conch cockle cockle conch
+tide 0.35
+sand block 7.4
+ball 7.4
+crab 9
+wood pillar 11
+wood pillar 11
+crab 11
+wood block 14.2
+crab 14.2
+star 15.4
+
+level # 7: wind and water
+throws cockle scallop cockle
+wind 2.5
+tide 0.4
+sand block 9
+sand block 9
+stone block 9
+crab 9
+star 10.6
+wood pillar 12
+crab 13
+wood block 14.6
+crab 14.6
+
+level # 8: behind the sign
+throws cockle coconut cockle
+tide 0.4
+sign 7.4 @1.2
+sand block 9.6
+sand block 9.6
+hermit 9.6
+wood pillar 12
+wood pillar 12
+crab 13.2
+star 12
+
+level # 9: three towers, three ways
+throws balloon whelk cockle
+tide 0.35
+sand block 8.2
+sand block 8.2
+bucket 8.2
+wood pillar 10.4
+wood pillar 10.4
+crab 11.4
+glass block 13.2
+stone block 13.2
+hermit 13.2
+star 10.4
+
+level # 10: against the wind
+throws whelk cockle coconut cockle
+wind -2.5
+tide 0.35
+wood pillar 8.6
+wood pillar 10.5
+bucket 9.55
+wood slab 9.55
+hermit 9.55
+sand block 13
+sand block 13
+stone block 13
+crab 13
+star 11.4
+
+level # 11: the drowned hall
+throws scallop coconut whelk cockle
+tide 0.3
+sand pillar 8
+sand pillar 9.9
+crab 8.95
+stone slab 8.95
+hermit 8.95
+wood pillar 11.4
+wood pillar 13.3
+bucket 12.35
+wood slab 12.35
+sand block 12.35
+star 12.35
+stone block 15
+crab 15
+
+level # 12: the last castle
+throws balloon coconut conch whelk
+wind 1.5
+tide 0.3
+sand block 7.2
+sand block 7.2
+crab 7.2
+sand block 9.3
+stone block 11.5
+bucket 10.4
+stone slab 10.4
+sand block 9.85
+sand block 10.95
+wood slab 10.4
+king 10.4
+wood pillar 13
+wood pillar 13
+crab 14.3
+star 13

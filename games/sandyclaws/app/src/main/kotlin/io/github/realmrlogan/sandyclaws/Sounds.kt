@@ -6,6 +6,7 @@ import io.github.realmrlogan.gamekit.gameSounds
 enum class Sound(val file: Int) {
     FLING(R.raw.fling), POWER(R.raw.power), THUD(R.raw.thud), SAND(R.raw.sand), WOOD(R.raw.wood), GLASS(R.raw.glass),
     SPLASH(R.raw.splash), POP(R.raw.pop), STAR(R.raw.star), WIN(R.raw.win), AGAIN(R.raw.again),
+    STONE(R.raw.stone), BOING(R.raw.boing), TOOT(R.raw.toot), TIDE(R.raw.tide),
 }
 
 /** Short effects. Never needed to play: everything they say is also on screen. */

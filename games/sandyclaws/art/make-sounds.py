@@ -67,6 +67,10 @@ SOUNDS = {
     "star": mix((0, bell(1047)), (0.09, bell(1319)), (0.18, bell(1568))),
     "win": mix((0, bell(523)), (0.12, bell(659)), (0.24, bell(784)), (0.36, bell(1047, 0.9))),
     "again": mix((0, 0.8 * bell(440)), (0.16, 0.8 * bell(392))),
+    "stone": mix((0, fade(tone(240, 110, 0.18), 0.05)), (0, 0.8 * fade(noise(0.12, 300, 1600), 0.025)), (0.07, 0.5 * grains(12, 0.25, 500, 2200, 0.03))),
+    "boing": fade(tone(180, 420, 0.32) * (1 + 0.5 * np.sin(2 * np.pi * 26 * t(0.32))), 0.12),
+    "toot": mix((0, sum(fade(tone(f, f * 1.04, 0.55), 0.3, 0.05) / n for n, f in enumerate((196, 392, 588, 784), 1))), (0.05, 0.5 * fade(noise(0.6, 300, 1800), 0.18, 0.1))),
+    "tide": mix((0, fade(noise(1.3, 200, 1500), 0.45, 0.45)), (0.35, 0.5 * fade(noise(0.9, 1500, 5000), 0.25, 0.2))),
 }
 
 for name, x in SOUNDS.items():

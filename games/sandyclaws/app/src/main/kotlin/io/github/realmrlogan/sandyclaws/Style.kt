@@ -29,6 +29,10 @@ object Palette {
     const val ELASTIC_2 = 0xFF4FAE5B.toInt()
     const val ELASTIC_3 = 0xFFFF6F61.toInt()
     const val ELASTIC_4 = 0xFF8F6FD1.toInt()
+    const val ELASTIC_5 = 0xFFE8402F.toInt()
+    const val ELASTIC_6 = 0xFF5FD0E8.toInt()
+    const val ELASTIC_7 = 0xFF6CC04F.toInt()
+    const val TIDE = 0xFF4AA9C9.toInt()      // the flat colour under tide.png
     const val LOCKED = 0x99FFFDF6.toInt()
 }
 

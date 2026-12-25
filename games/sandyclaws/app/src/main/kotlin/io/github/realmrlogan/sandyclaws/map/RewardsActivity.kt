@@ -36,7 +36,7 @@ class RewardsActivity : Activity() {
         val starfish = resources.picture(R.drawable.starfish)
         val crab = resources.picture(R.drawable.crab)
         val tiles = Reward.entries.map { r ->
-            RewardView(this, resources.picture(r.pictureId()), crab.takeIf { r.slot == Reward.Slot.HAT }, starfish, r.starfishNeeded)
+            RewardView(this, resources.picture(r.pictureId()), crab.takeIf { r.slot == Reward.Slot.HAT }, starfish, r.starfishNeeded, says(r.slot))
         }
         fun refresh() = tiles.forEachIndexed { i, tile ->
             val r = Reward.entries[i]
@@ -45,7 +45,7 @@ class RewardsActivity : Activity() {
         tiles.forEachIndexed { i, tile -> tile.setOnClickListener { if (progress.toggle(Reward.entries[i])) refresh() } }
         refresh()
 
-        // Two rows: slingshots, then hats, each in the order they are earned.
+        // A row for each kind, each in the order they are earned.
         val rows = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             for (slot in Reward.Slot.entries) addView(LinearLayout(context).apply {
@@ -69,8 +69,14 @@ class RewardsActivity : Activity() {
     }
 }
 
+private fun says(slot: Reward.Slot) = when (slot) {
+    Reward.Slot.SLINGSHOT -> "Slingshot"
+    Reward.Slot.HAT -> "Crab hat"
+    Reward.Slot.TRAIL -> "Shell trail"
+}
+
 /** One present on a card. Not earned yet: a shadow, and the starfish it needs. Worn: a yellow card. */
-class RewardView(c: Context, private val pic: Bitmap, private val under: Bitmap?, private val starfish: Bitmap, private val needs: Int) : View(c) {
+class RewardView(c: Context, private val pic: Bitmap, private val under: Bitmap?, private val starfish: Bitmap, private val needs: Int, private val says: String) : View(c) {
     private val pics = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Palette.INK; strokeWidth = c.dp(4).toFloat() }
@@ -81,8 +87,7 @@ class RewardView(c: Context, private val pic: Bitmap, private val under: Bitmap?
     fun show(owned: Boolean, worn: Boolean) {
         this.owned = owned
         fill.color = if (worn) Palette.SUN else Palette.PAPER
-        val what = if (under != null) "Crab hat" else "Slingshot"
-        contentDescription = if (owned) what else "$what, needs $needs starfish"
+        contentDescription = if (owned) says else "$says, needs $needs starfish"
         isSelected = worn
         isEnabled = owned
         invalidate()
@@ -93,7 +98,7 @@ class RewardView(c: Context, private val pic: Bitmap, private val under: Bitmap?
         val round = height * 0.1f
         c.drawRoundRect(in2, in2, width - in2, height - in2, round, round, fill)
         c.drawRoundRect(in2, in2, width - in2, height - in2, round, round, edge)
-        val room = minOf(width * 0.8f / pic.width, height * 0.8f / pic.height)
+        val room = minOf(width * 0.8f / pic.width, height * 0.8f / pic.height, 2.5f) // a trail's mark is tiny, and blurs if blown up
         pics.alpha = if (owned) 255 else 60
         if (under != null) sprite(c, under, width / 2f, height * 0.45f, room)
         sprite(c, pic, width / 2f, height * 0.45f + if (under != null) 0f else height * 0.04f, room)

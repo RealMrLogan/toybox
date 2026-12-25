@@ -1,0 +1,148 @@
+# Windy Dunes: the coconut, pebble, the hermit crab, and wind.
+# One thing per line, bottom to top. See Level.kt for the format.
+
+level # 1: right behind a wall: tap to drop the coconut
+throws coconut coconut coconut
+wood pillar 9
+wood pillar 9
+crab 10.2
+star 12.6
+
+level # 2: drop it through a roof
+throws coconut coconut cockle cockle
+sand pillar 8.6
+sand pillar 10.5
+crab 9.55
+sand slab 9.55
+sand block 12.6
+crab 12.6
+star 14.4
+
+level # 3: pebble: cockles only scratch it, a dropped coconut cracks it
+throws cockle coconut coconut
+stone pillar 9.4
+stone pillar 11.3
+crab 10.35
+stone slab 10.35
+star 10.35
+sand block 13.6
+crab 13.6
+
+level # 4: heavy roof on soft legs
+throws cockle coconut cockle
+sand pillar 9
+sand pillar 10.9
+crab 9.95
+stone slab 9.95
+stone block 9.95
+crab 9.95
+sand block 13
+star 13
+wood block 14.8
+crab 14.8
+
+level # 5: a breather: pebble on glass
+throws cockle cockle coconut cockle
+glass pillar 8.6
+glass pillar 10.5
+crab 9.55
+stone slab 9.55
+star 9.55
+glass block 13
+stone block 13
+crab 13
+
+level # 6: a hermit crab only leaves when it falls
+throws cockle cockle cockle
+sand block 9.4
+sand block 9.4
+hermit 9.4
+glass block 12
+hermit 12
+star 10.7
+
+level # 7: a wind behind you: throws go further
+throws cockle cockle cockle
+wind 2.5
+sand block 9
+crab 9
+sand block 12
+sand block 12
+crab 12
+sand pillar 14.4
+star 14.4
+
+level # 8: a wind against you
+throws cockle cockle scallop
+wind -2.5
+sand block 8.4
+crab 8.4
+wood pillar 11.4
+wood pillar 13.3
+crab 12.35
+wood slab 12.35
+sand turret 12.35
+star 12.35
+sand block 14.8
+crab 14.8
+
+level # 9: over the wall, with the wind
+throws coconut cockle coconut cockle
+wind 2
+stone pillar 8.2
+stone pillar 8.2
+crab 9.4
+sand pillar 11.6
+sand pillar 13.5
+crab 12.55
+sand slab 12.55
+hermit 12.55
+star 8.2
+
+level # 10: hermits on stilts
+throws cockle whelk coconut cockle
+wind -2
+wood pillar 8.8
+wood pillar 10.7
+crab 9.75
+wood slab 9.75
+hermit 9.75
+glass block 13
+glass block 13
+hermit 13
+star 14.8
+
+level # 11: a pebble fort
+throws balloon coconut scallop cockle cockle
+wind 2
+sand block 8.2
+sand block 8.2
+crab 8.2
+stone pillar 10.2
+stone pillar 12.1
+bucket 11.15
+stone slab 11.15
+sand block 11.15
+star 11.15
+glass block 14.2
+hermit 14.2
+
+level # 12: the king of the dunes
+throws coconut cockle whelk coconut cockle
+wind -1.5
+sand block 8
+sand turret 8
+crab 8
+sand pillar 9.9
+sand pillar 11.8
+crab 10.85
+stone slab 10.85
+sand block 10.3
+sand block 11.4
+sand slab 10.85
+king 10.85
+wood pillar 13.4
+wood pillar 13.4
+glass block 14.4
+hermit 14.4
+star 13.4

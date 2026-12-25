@@ -49,7 +49,7 @@ class PlayActivity : Activity() {
         progress = Progress(PrefsProfileStore(this), Beach.entries.size)
         sounds = Sounds(this, progress.muted)
         at = levelFrom(b) ?: levelFrom(intent.extras) ?: LevelId(0, 0)
-        val sprites = Sprites(resources, progress.worn(Reward.Slot.SLINGSHOT), progress.worn(Reward.Slot.HAT))
+        val sprites = Sprites(resources, progress.worn(Reward.Slot.SLINGSHOT), progress.worn(Reward.Slot.HAT), progress.worn(Reward.Slot.TRAIL))
         view = PlayView(this, sprites, resources.picture(Beach.entries[at.beach].scene), sounds::play, ::onPhase)
 
         val bar = LinearLayout(this).apply {

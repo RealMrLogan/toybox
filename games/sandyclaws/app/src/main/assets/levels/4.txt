@@ -1,0 +1,145 @@
+# The Boardwalk: the conch, beach balls and swinging signs.
+# One thing per line, bottom to top. See Level.kt for the format.
+
+level # 1: a tall thin tower: toot the conch beside it
+throws conch conch conch
+wood pillar 10
+wood pillar 10
+wood pillar 10
+crab 10
+wood block 12.4
+star 12.4
+
+level # 2: too many crabs for one shell
+throws conch cockle conch
+wood block 9
+crab 9
+wood block 10.6
+crab 10.6
+wood block 12.2
+crab 12.2
+star 14.2
+
+level # 3: beach balls bounce
+throws cockle cockle cockle
+sand block 8.4
+ball 8.4
+sand block 11
+crab 11
+sand block 13.2
+sand block 13.2
+crab 13.2
+star 15
+
+level # 4: a toot sends balls flying
+throws conch cockle conch cockle
+wood block 8.8
+ball 8.8
+crab 10.2
+wood block 11.6
+ball 11.6
+crab 13
+star 14.6
+
+level # 5: a ball in the doorway
+throws cockle conch coconut
+wood pillar 9
+wood pillar 11.2
+ball 10.1
+wood slab 10.1
+crab 10.1
+sand block 13.2
+sand block 13.2
+crab 13.2
+star 14.8
+
+level # 6: a breather: balls on stilts
+throws cockle scallop conch cockle
+sand pillar 8.4
+sand pillar 10.3
+crab 9.35
+wood slab 9.35
+ball 9.35
+sand block 12.4
+crab 12.4
+sand block 14.2
+star 14.2
+
+level # 7: a sign swings in the way
+throws cockle cockle cockle cockle
+sign 7.6 @1.2
+sand block 10.4
+crab 10.4
+sand block 12.8
+crab 12.8
+sand pillar 14.6
+star 14.6
+
+level # 8: between two signs
+throws scallop cockle cockle
+sign 7.4 @1.4
+sand block 9.2
+sand block 9.2
+crab 9.2
+sign 11 @0.8
+sand block 13
+crab 13
+star 11
+
+level # 9: a sign, a hermit and a ball
+throws conch cockle whelk cockle
+sign 7.4 @1.2
+wood pillar 9.6
+wood pillar 11.5
+crab 10.55
+wood slab 10.55
+hermit 10.55
+sand block 13.6
+ball 13.6
+star 7.4
+
+level # 10: tall towers in the wind
+throws conch cockle conch
+wind 2
+wood pillar 7.8
+wood pillar 7.8
+crab 9
+wood pillar 11
+wood pillar 11
+wood pillar 11
+hermit 11
+stone block 14
+crab 14
+star 15.4
+
+level # 11: the ball stall
+throws scallop conch cockle coconut cockle
+sign 7.2 @1.6
+wood pillar 9
+wood pillar 11.2
+bucket 10.1
+wood slab 10.1
+ball 9.5
+ball 10.7
+sand block 13.4
+sand block 13.4
+crab 13.4
+star 7.2
+
+level # 12: the king of the boardwalk
+throws balloon conch whelk coconut cockle
+sign 7 @1.2
+sand block 8.8
+sand block 8.8
+crab 8.8
+wood pillar 10.6
+wood pillar 12.5
+crab 11.55
+wood slab 11.55
+sand block 11
+sand block 12.1
+sand slab 11.55
+king 11.55
+ball 14
+glass block 15.2
+star 15.2
