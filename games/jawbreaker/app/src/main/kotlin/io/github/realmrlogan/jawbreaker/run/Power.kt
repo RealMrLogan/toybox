@@ -20,9 +20,9 @@ class Canister(val power: Power, val x: Float, val y: Float)
  * The same track always has the same ones, and a different track starts with a different one.
  */
 internal fun canistersOf(track: Track): List<Canister> {
-    val every = if (track.boss != null) 62f else 96f
+    val every = if (track.boss != null || track.aim.goal.roams) 62f else 96f
     val turn = track.name.sumOf { it.code }
-    val order = if (track.boss != null) FIGHTING else DRIVING
+    val order = if (track.boss != null || track.aim.goal.roams) FIGHTING else DRIVING
     val out = ArrayList<Canister>()
     var x = 78f
     while (x < minOf(track.finishX - 30f, LAST)) {

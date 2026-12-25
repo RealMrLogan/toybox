@@ -37,9 +37,18 @@ interface GarageStore {
     /** Which golden gears were found on a track, one bit for each. */
     fun gears(track: Int): Int
     fun setGears(track: Int, found: Int)
-    /** The names of the chosen [io.github.realmrlogan.jawbreaker.run.Gadget] and [Coat]; null for the first of each. */
+    /** The name of the chosen [io.github.realmrlogan.jawbreaker.run.Gadget] ; null for the first. */
     var gadget: String?
-    var coat: String?
+    /** The name of what is worn in a [Slot], what was bought for it, and how many there the player has seen. */
+    fun worn(slot: Slot): String?
+    fun setWorn(slot: Slot, name: String)
+    fun bought(slot: Slot, name: String): Boolean
+    fun setBought(slot: Slot, name: String)
+    fun seen(slot: Slot): Int
+    fun setSeen(slot: Slot, count: Int)
+    /** Whether a part has ever been fitted to its last level. */
+    fun full(part: Part): Boolean
+    fun setFull(part: Part)
     /** The longest endless run, in metres. */
     var farthest: Int
     /** The name of the chosen [Ride]; null before the player has chosen one. */
@@ -70,8 +79,12 @@ class Garage(private val store: GarageStore) {
         if (price > bolts) return false
         store.bolts -= price
         store.setLevel(part, level(part) + 1)
+        if (level(part) == part.levels) store.setFull(part)
         return true
     }
+
+    /** Whether [part] is at its last level, or was once. Saves from before this was kept only have the level. */
+    fun wasFull(part: Part) = store.full(part) || level(part) == part.levels
 
     fun earn(amount: Int) { store.bolts += amount }
 

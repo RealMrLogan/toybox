@@ -8,7 +8,7 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import io.github.realmrlogan.jawbreaker.Sounds
-import io.github.realmrlogan.jawbreaker.garage.Coat
+import io.github.realmrlogan.jawbreaker.garage.Look
 import io.github.realmrlogan.jawbreaker.garage.Outcome
 import io.github.realmrlogan.jawbreaker.garage.Part
 
@@ -27,7 +27,7 @@ class RunView(
     /** Records a finished run and says what it earned. */
     private val onOver: (Run) -> Outcome,
     private val hasNext: () -> Boolean,
-    private val coat: Coat,
+    private val look: Look,
     private val kept: () -> Int,
     private val farthest: () -> Int?,
     private val onNext: () -> Unit,
@@ -47,7 +47,7 @@ class RunView(
     }
 
     private fun newScene(outcome: Outcome? = null) {
-        scene = RunScene(run, levels, width, height, resources.displayMetrics.density, hasNext(), coat, kept(), farthest(), { !sounds.muted }, sounds::play)
+        scene = RunScene(run, levels, width, height, resources.displayMetrics.density, hasNext(), look, kept(), farthest(), { !sounds.muted }, sounds::play)
         scene?.outcome = outcome
     }
 

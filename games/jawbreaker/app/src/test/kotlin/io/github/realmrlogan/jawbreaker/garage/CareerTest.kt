@@ -20,7 +20,7 @@ fun playCareer(seed: Int, limit: Int, driver: Run.() -> Unit): List<Played> {
     val garage = Garage(store)
     val career = Career(store, garage)
     val log = ArrayList<Played>()
-    while (career.stars(Worlds.size - 1) == 0 && log.size < limit) {
+    while (career.stars(Worlds.front - 1) == 0 && log.size < limit) {
         val track = career.newestOpen
         val run = career.newRun(track)
         run.drive(seed * 1000 + log.size, driver)
@@ -73,10 +73,9 @@ class CareerTest {
         assertEquals(Ride.HOPPER, career.ride)
     }
 
-    @Test fun `each machine opens at its stars and swapping goes round the open ones`() {
-        assertFalse(career.canSwap)
+    @Test fun `each machine opens at its stars and only an open one can be chosen`() {
         for (i in 0 until 9) store.setStars(i, 3)
-        assertEquals(listOf(Ride.HOPPER, Ride.DIGGER, Ride.BREAKER), List(3) { career.swap(); career.ride })
+        assertEquals(listOf(Ride.BREAKER, Ride.HOPPER, Ride.DIGGER, Ride.DIGGER), Ride.entries.take(4).map { career.choose(it); career.ride })
         assertEquals(Ride.SHUNTER, career.nextRide)
     }
 
@@ -84,9 +83,9 @@ class CareerTest {
         assertEquals(listOf(Gadget.MINES), career.gadgets)
         for (i in 0 until 2) store.setGears(i, 7)
         assertEquals(6, career.totalGears)
-        career.swapGadget(); career.swapCoat()
+        career.choose(Gadget.SPRINGS); career.choose(Gadget.SAW); career.wardrobe.wear(Coat.RED); career.wardrobe.wear(Coat.GOLD)
         assertEquals(Gadget.SPRINGS, career.gadget)
-        assertEquals(Coat.RED, career.coat)
+        assertEquals(Coat.RED, career.wardrobe.look.coat)
         assertEquals(Gadget.SPRINGS, career.newRun(0).gadget)
     }
 
@@ -124,7 +123,7 @@ class CareerTest {
     @Test fun `a good driver finishes the game without grinding`() {
         for (seed in 0 until 4) {
             val log = playCareer(seed, 200, goodDriver)
-            assertTrue("seed $seed took ${log.size} runs", log.last().outcome.stars > 0 && log.last().track == Worlds.size - 1)
+            assertTrue("seed $seed took ${log.size} runs", log.last().outcome.stars > 0 && log.last().track == Worlds.front - 1)
             assertTrue("seed $seed took ${log.size} runs", log.size in 95..175) // fewer, and it is too easy again
         }
     }
@@ -134,5 +133,19 @@ class CareerTest {
             val log = playCareer(seed, 380, gasOnly)
             assertTrue("seed $seed stuck on track ${log.last().track}", log.last().outcome.stars > 0)
         }
+    }
+
+    @Test fun `the back half of a world opens with its boss and leads nowhere else`() {
+        val back = Worlds.front
+        assertFalse(career.isOpen(back))
+        store.setStars(Worlds.TRACKS - 1, 1)
+        assertTrue(career.isOpen(back))
+        assertFalse(career.isOpen(back + 1))
+        assertFalse(career.isOpen(back + Worlds.TRACKS)) // behind the second boss
+        store.setStars(back + Worlds.TRACKS - 1, 1)
+        assertFalse(career.isOpen(back + Worlds.TRACKS))
+        assertEquals(null, career.next(back + Worlds.TRACKS - 1))
+        assertEquals(Worlds.TRACKS, career.next(Worlds.TRACKS - 1))
+        assertEquals(Worlds.TRACKS, career.newestOpen)
     }
 }

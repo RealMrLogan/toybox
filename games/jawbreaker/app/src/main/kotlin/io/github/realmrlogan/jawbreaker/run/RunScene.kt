@@ -21,7 +21,7 @@ import io.github.realmrlogan.jawbreaker.art.polygon
 import io.github.realmrlogan.jawbreaker.art.solid
 import io.github.realmrlogan.jawbreaker.art.starShape
 import io.github.realmrlogan.jawbreaker.art.text
-import io.github.realmrlogan.jawbreaker.garage.Coat
+import io.github.realmrlogan.jawbreaker.garage.Look
 import io.github.realmrlogan.jawbreaker.garage.Outcome
 import io.github.realmrlogan.jawbreaker.garage.Part
 import kotlin.math.abs
@@ -55,7 +55,7 @@ class RunScene(
     private val h: Int,
     density: Float,
     private val hasNext: Boolean = false,
-    coat: Coat = Coat.YELLOW,
+    look: Look = Look(),
     /** Golden gears found on this track before, one bit for each. */
     private val kept: Int = 0,
     /** The longest endless run so far; null on a track with an end. */
@@ -69,8 +69,18 @@ class RunScene(
     private var viewH = VIEW_H + tallBoss
     private val scenery = Scenery(w, h, run.track.theme, h / VIEW_H)
     private val art = (run.track.waves.flatMap { it.kinds.toList() } + run.player.kind).distinct()
-        .associateWith { MachineArt(it, if (it.isPlayers) run.player.spec else specOf(it), if (it.isPlayers) levels else emptyMap(), coat, h / VIEW_H) }
-    private val paintwork = coat.light
+        .associateWith { MachineArt(it, if (it.isPlayers) run.player.spec else specOf(it), if (it.isPlayers) levels else emptyMap(), look, h / VIEW_H) }
+    private val goal = run.track.aim.goal
+    private val prizeArt = if (!goal.hasPrize) null else if (goal == Goal.CHASE) MachineArt(Kind.HAULER, specOf(Kind.HAULER), scale = h / VIEW_H, gilded = true)
+        else BackHalf.giant(run.track.theme).let { MachineArt(it, specOf(it), scale = 1.75f * h / VIEW_H) }
+    private val ask = when {
+        goal != Goal.FINISH -> goal.ask.replace("%", "${run.track.aim.need}")
+        run.track.overdrive -> "Overdrive! Tougher hunters, and more"
+        else -> "Eat ${run.track.eatTarget} for a star"
+    }
+    /** What the second star takes. */
+    private val starLine = if (run.track.overdrive) ask else "Second star: " + goal.star.replaceFirstChar(Char::lowercase).replace("%", "${run.countTarget}")
+    private val paintwork = look.coat.light
     private val bossArt = run.boss?.let(BossArt::of)
     private val hazards = HazardArt(h / VIEW_H)
     private val trackArt = TrackArt(h / VIEW_H)
@@ -164,7 +174,7 @@ class RunScene(
     private val star = solid(Metal.YELLOW); private val noStar = solid(Metal.GUN)
     private val starPath = starShape()
     private var callout = ""; private var calloutLeft = 0f
-    private var shownEaten = -1; private var eatenText = ""
+    private var shownCount = -1; private var countText = ""
     private var shownBolts = -1; private var boltText = ""
     private val r = RectF()
 
@@ -258,7 +268,7 @@ class RunScene(
             Effect.POWER -> { repeat(3) { add(Bit.PULSE, e.x, e.y, run.player.vx, 0f, 0.3f + it * 0.1f, 0) }; say(Power.entries[e.amount].title) }
             Effect.LOOP -> { sparks(e.x, e.y, 10); repeat(8) { add(Bit.BOLT, e.x, e.y, rnd(7f), -4 + rnd(4f), 0.8f, 0) }; say("Loop! +${e.amount}") }
             Effect.CREAK -> repeat(3) { smoke(e.x + rnd(1.5f), e.y + 0.3f, rnd(2f), 0.6f) }
-            Effect.SHIELD, Effect.CHASER, Effect.MINE, Effect.RAISE, Effect.LOB, Effect.HORN, Effect.FINISH -> {}
+            Effect.SHIELD, Effect.CHASER, Effect.MINE, Effect.RAISE, Effect.LOB, Effect.HORN, Effect.FINISH, Effect.MISSED -> {}
         }
     }
 
@@ -318,13 +328,14 @@ class RunScene(
         for (d in run.drums) if (d.x > left - 1 && d.x < right + 1) hazards.drum(c, d, time)
         if (run.boss?.beaten == false) bossArt?.draw(c, run.track, time)
         for (e in run.enemies) if (e.pulling) pull(c, e)
-        for (e in run.enemies) if (e.x > left - 4 && e.x < right + 4) art.getValue(e.kind).draw(c, e, time, true, false)
+        for (e in run.enemies) if (e.x > left - 5 && e.x < right + 5) (if (e === run.prize) prizeArt!! else art.getValue(e.kind)).draw(c, e, time, true, false)
         if (run.player.alive) art.getValue(run.player.kind).draw(c, run.player, time, run.controls.gas, run.boosting)
         if (run.shield > 0f) {
             bubble.alpha = if (run.shield > 0.8f) 200 else (100 + 80 * sin(time * 12)).toInt()
             c.drawCircle(run.player.x + 0.1f, run.player.y - 0.2f, 2.7f, bubble)
         }
         if (run.track.shredder > 0f && run.shredX > left - 1) trackArt.shredder(c, run.shredX, run.track.groundY(run.shredX), time)
+        if (run.slagY < top + viewH + 2) slag(c, left, right, top + viewH + 1)
         for (s in run.shots) hazards.shot(c, s, run.track, time)
         for (f in run.track.fixtures) if (f.x > left - 4 && f.x < right + 4) hazards.front(c, f, run.track, run.time)
         particles(c, REST)
@@ -333,10 +344,11 @@ class RunScene(
         weather.draw(c, left * metre, if (run.over) 0f else run.gust, time)
 
         chaserWarning(c, left)
+        prizeAhead(c, right)
         gauges(c)
         if (!run.over) pedals(c)
         if (calloutLeft > 0f) c.label(callout, w / 2f, 108 * u - 14 * u * (1.1f - calloutLeft), 30 * u, gold)
-        if (run.phase == Phase.READY) prompt(c, run.track.name, if (farthest == null) if (run.track.overdrive) "Overdrive! Tougher hunters, and more" else "Eat ${run.track.eatTarget} for a star" else if (farthest == 0) "How far can you get?" else "Your best: $farthest m")
+        if (run.phase == Phase.READY) prompt(c, run.track.name, if (farthest == null) ask else if (farthest == 0) "How far can you get?" else "Your best: $farthest m")
         else if (run.phase == Phase.WAITING) prompt(c, null, "Hold Gas to go on")
         else if (hintLeft > 0f && !run.over) prompt(c, null, hint)
         if (run.phase == Phase.PAUSED) paused(c)
@@ -386,6 +398,31 @@ class RunScene(
     }
     private val arrow = polygon(0f, 0f, 24f, -22f, 24f, 22f)
 
+    /** Points at the machine to catch while it is out of sight, with how far off it is. */
+    private fun prizeAhead(c: Canvas, right: Float) {
+        val prize = run.prize ?: return
+        if (run.over || prize.x < right) return
+        val y = h * 0.42f; val x = w - 14 * u
+        c.save(); c.translate(x, y); c.scale(-u, u); c.drawPath(arrow, star); c.restore()
+        val metres = (prize.x - run.player.x).toInt()
+        if (metres != shownAhead) { shownAhead = metres; aheadText = "$metres m" }
+        c.label(aheadText, x - 48 * u, y, 18 * u, gold)
+    }
+    private var shownAhead = -1; private var aheadText = ""
+
+    /** The molten metal that climbs after the player, from its surface down to [bottom]. */
+    private fun slag(c: Canvas, left: Float, right: Float, bottom: Float) {
+        val y = run.slagY
+        c.drawRect(left - 1, y + 0.3f, right + 1, maxOf(y + 0.3f, bottom), slagPaint)
+        var x = kotlin.math.floor(left / 1.5f) * 1.5f
+        while (x < right + 1.5f) {
+            r.set(x - 0.8f, y - 0.35f - 0.18f * sin(time * 2.4f + x * 1.7f), x + 0.8f, y + 1f); c.drawArc(r, 180f, 180f, true, slagPaint)
+            c.drawCircle(x + 0.6f, y + 0.75f + 0.3f * sin(time * 1.7f + x), 0.24f, molten)
+            x += 1.5f
+        }
+    }
+    private val molten = solid(Metal.GLOW); private val slagPaint = solid(fade(Metal.HOT, 0.88f))
+
     /** A dial for each canister that is still working. */
     private fun powers(c: Canvas) {
         var x = 42 * u; val y = 94 * u
@@ -429,10 +466,21 @@ class RunScene(
         c.drawRoundRect(bx, by - 3 * u, bx + bar * run.progress, by + 3 * u, 3 * u, 3 * u, meter)
         c.drawCircle(bx + bar * run.progress, by, 8 * u, well); c.drawCircle(bx + bar * run.progress, by, 5.5f * u, star)
 
-        if (shownEaten != run.eaten) { shownEaten = run.eaten; eatenText = "Eaten ${run.eaten}/${run.track.eatTarget}" }
-        c.drawRoundRect(bx + bar / 2 - 46 * u, by + 11 * u, bx + bar / 2 + 46 * u, by + 29 * u, 5 * u, 5 * u, well)
-        c.label(eatenText, bx + bar / 2, by + 20 * u, 14 * u, if (run.eaten >= run.track.eatTarget) gold else white)
+        var y2 = by + 11 * u
+        if (run.countTarget > 0) {
+            if (shownCount != run.count) { shownCount = run.count; countText = "${goal.counts} ${run.count}/${run.countTarget}" }
+            c.drawRoundRect(bx + bar / 2 - 54 * u, y2, bx + bar / 2 + 54 * u, y2 + 18 * u, 5 * u, 5 * u, well)
+            c.label(countText, bx + bar / 2, y2 + 9 * u, 14 * u, if (run.count >= run.countTarget) gold else white)
+            y2 += 21 * u
+        }
+        if (run.track.aim.clock == 0f) return
+        val seconds = kotlin.math.ceil(run.clockLeft).toInt()
+        if (shownSeconds != seconds) { shownSeconds = seconds; clockText = "${seconds / 60}:${"%02d".format(seconds % 60)}" }
+        c.drawRoundRect(bx + bar / 2 - 40 * u, y2, bx + bar / 2 + 40 * u, y2 + 28 * u, 5 * u, 5 * u, well)
+        c.label(clockText, bx + bar / 2, y2 + 14 * u, 24 * u, if (seconds <= 10 && goal != Goal.SURVIVE) red else gold)
     }
+    private val red = text(Metal.HOT)
+    private var shownSeconds = -1; private var clockText = ""
     private var shownMetres = -1; private var metresText = ""
 
     private fun gauge(c: Canvas, x: Float, y: Float, width: Float, name: String, value: Float, color: Int) {
@@ -482,7 +530,9 @@ class RunScene(
     private fun prompt(c: Canvas, heading: String?, line: String) {
         white.textSize = 15 * u
         val half = maxOf(104 * u, white.measureText(line) / 2 + 24 * u)
-        val top = h - (if (heading != null) 86 else 170) * u
+        // Between the pedals if it fits there, and otherwise above them.
+        val between = heading != null && half < w / 2f - 228 * u
+        val top = h - (if (between) 86 else if (heading != null) 196 else 170) * u
         r.set(w / 2f - half, top, w / 2f + half, top + (if (heading != null) 62 else 36) * u)
         dark.draw(c, r, u, bolts = heading != null)
         if (heading != null) c.label(heading, r.centerX(), r.top + 22 * u, 25 * u, gold)
@@ -496,7 +546,7 @@ class RunScene(
         val top = resultPlate.top
         c.label("Paused", w / 2f, top + 44 * u, 42 * u, gold)
         c.label(run.track.name, w / 2f, top + 88 * u, 21 * u, white)
-        c.label(if (farthest != null) "${run.distance} m" else "Eaten: ${run.eaten}, target ${run.track.eatTarget}", w / 2f, top + 122 * u, 18 * u, white)
+        c.label(if (farthest != null) "${run.distance} m" else starLine, w / 2f, top + 122 * u, 18 * u, white)
         for (b in PAUSED) plateButton(c, b, b.title, main = b == Button.RESUME)
     }
 
@@ -520,6 +570,7 @@ class RunScene(
         val mid = w / 2f; val top = resultPlate.top
         c.label(when {
             farthest != null -> "Great run!"
+            run.phase == Phase.LOST && run.player.alive -> if (goal == Goal.COLLECT) "Not enough bolts!" else "Out of time!"
             run.phase == Phase.LOST -> if (run.progress > 0.6f || run.boss?.hearts == 1) "Nearly there!" else "Good try!"
             run.track.overdrive -> "Overdrive beaten!"
             run.boss != null -> "Boss beaten!"
@@ -533,7 +584,7 @@ class RunScene(
             c.restore()
         }
         if (run.track.overdrive) Glyphs.CROWN.draw(c, mid, top + 96 * u, 64 * u, if (run.phase == Phase.WON) Metal.HOT else Metal.GUN)
-        c.label(if (farthest != null) "Eaten: ${run.eaten}" else "Eaten: ${run.eaten}, target ${run.track.eatTarget}", mid, top + 141 * u, 19 * u, white)
+        c.label(if (farthest != null) "Eaten: ${run.eaten}" else starLine, mid, top + 141 * u, if (farthest != null) 19 * u else 15 * u, white)
         val bonus = outcome?.bonus ?: 0
         c.label("+${run.bolts}" + if (bonus > 0) "  and ${bonus} bonus" else "", mid + 12 * u, top + 170 * u, 22 * u, gold)
         bolt.draw(c, mid + 12 * u - gold.measureText("+${run.bolts}" + if (bonus > 0) "  and ${bonus} bonus" else "") / 2 - 18 * u, top + 170 * u, 11 * u)

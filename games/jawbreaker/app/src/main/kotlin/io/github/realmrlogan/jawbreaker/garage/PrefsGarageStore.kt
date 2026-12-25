@@ -24,9 +24,18 @@ class PrefsGarageStore(context: Context) : GarageStore {
     override var gadget: String?
         get() = prefs.getString("gadget", null)
         set(value) = prefs.edit().putString("gadget", value).apply()
-    override var coat: String?
-        get() = prefs.getString("coat", null)
-        set(value) = prefs.edit().putString("coat", value).apply()
+
+    // Paint came first, under a key of its own.
+    private fun wornKey(slot: Slot) = if (slot == Slot.PAINT) "coat" else "worn_${slot.name}"
+    override fun worn(slot: Slot) = prefs.getString(wornKey(slot), null)
+    override fun setWorn(slot: Slot, name: String) = prefs.edit().putString(wornKey(slot), name).apply()
+    override fun bought(slot: Slot, name: String) = prefs.getBoolean("bought_${slot.name}_$name", false)
+    override fun setBought(slot: Slot, name: String) = prefs.edit().putBoolean("bought_${slot.name}_$name", true).apply()
+    override fun seen(slot: Slot) = prefs.getInt("seen_${slot.name}", 1)
+    override fun setSeen(slot: Slot, count: Int) = prefs.edit().putInt("seen_${slot.name}", count).apply()
+    override fun full(part: Part) = prefs.getBoolean("full_${part.name}", false)
+    override fun setFull(part: Part) = prefs.edit().putBoolean("full_${part.name}", true).apply()
+
     override var farthest: Int
         get() = prefs.getInt("farthest", 0)
         set(value) = prefs.edit().putInt("farthest", value).apply()

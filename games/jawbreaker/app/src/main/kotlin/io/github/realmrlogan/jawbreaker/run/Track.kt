@@ -51,6 +51,7 @@ class Track(
     val loops: List<Loop> = emptyList(),
     /** Places on low roads that are worth the detour. */
     val secrets: List<Float> = emptyList(),
+    val aim: Aim = Aim(),
 ) {
     val gravity = if (theme == Theme.MOON) 0.62f else 1f
 
@@ -64,7 +65,7 @@ class Track(
     /** The same road for a second go. It keeps its bolts and gears where they were. */
     internal fun overdriven(waves: List<Wave>, eatTarget: Int, toughness: Float) = Track(
         heights, finishX, waves, name, emptyList(), eatTarget, toughness, boss, theme, patches, fixtures, drums, decks, springs, gates,
-        shredder, meteors, endless, wind, dark, overdrive = true, loops, secrets,
+        shredder, meteors, endless, wind, dark, overdrive = true, loops, secrets, aim,
     )
 
     /** Canisters to drive through. */
@@ -83,7 +84,7 @@ class Track(
         var x = 24f
         while (x < finishX - 20f) {
             for (i in 0 until 5) { xs += x + i * 1.6f; ys += groundY(xs.last()) - 1.5f }
-            x += 26f
+            x += if (aim.goal == Goal.COLLECT) 12f else 26f
         }
         for (d in decks) { // and a longer one along each upper road, which is why it's worth the jump
             x = d.from + 3f
@@ -103,9 +104,11 @@ class Track(
     val gearY = FloatArray(gearX.size)
 
     init {
+        // On a road that goes on until the goal is met, a run is over long before its end.
+        val gearsTo = minOf(finishX, if (aim.goal.roams) 330f else MAX_GEAR_X)
         for (i in gearX.indices) {
-            val from = 30f + (finishX.coerceAtMost(MAX_GEAR_X) - 60f) * i / GEARS
-            val to = 30f + (finishX.coerceAtMost(MAX_GEAR_X) - 60f) * (i + 1) / GEARS
+            val from = 30f + (gearsTo - 60f) * i / GEARS
+            val to = 30f + (gearsTo - 60f) * (i + 1) / GEARS
             val low = secrets.firstOrNull { it in from..to }
             if (i == 1 && low != null) { gearX[i] = low + 5f; gearY[i] = groundY(low + 5f) - 1.7f; continue }
             val deck = decks.filter { !it.weak && it.middle in from..to }.minByOrNull { it.at(it.middle) }
@@ -114,7 +117,7 @@ class Track(
             var x = from
             while (x < to) { if (groundY(x) < groundY(top) - 0.05f) top = x; x += 1f }
             gearX[i] = if (top == from) (from + to) / 2 else top
-            gearY[i] = groundY(gearX[i]) - 2.7f
+            gearY[i] = (decks.filter { gearX[i] in it.from..it.to }.map { it.at(gearX[i]) } + groundY(gearX[i])).min() - 2.7f
         }
     }
 
@@ -132,11 +135,19 @@ class Track(
         return null
     }
 
+    // The upper roads by the stretch of ground they reach over, as machines ask for them all the time and an endless road has hundreds.
+    private val byCell = Array(((finishX - START * 2) / CELL).toInt() + 1) { i ->
+        val from = START + i * CELL
+        decks.filter { it.to >= from && it.from <= from + CELL }.toTypedArray()
+    }
+
+    /** The upper roads that may lie over [x]. */
+    fun decksNear(x: Float) = byCell[((x - START) / CELL).toInt().coerceIn(byCell.indices)]
+
     /** The highest upper road over [x] that is below [y], or null when only the ground is. */
     fun deckUnder(x: Float, y: Float): Deck? {
         var best: Deck? = null
-        for (i in decks.indices) {
-            val d = decks[i]
+        for (d in decksNear(x)) {
             if (d.covers(x) && d.at(x) > y && (best == null || d.at(x) < best.at(x))) best = d
         }
         return best
@@ -154,6 +165,7 @@ class Track(
     companion object {
         const val START = -80f
         const val GEARS = 3
+        private const val CELL = 32f
         private const val LOOP_BOLTS = 12
         private const val MAX_GEAR_X = 460f // bosses' tracks go on for much longer than the fight
         private const val LOFTY = 3.3f      // ramps at least this high lead to an upper road
@@ -168,7 +180,7 @@ class Track(
             patches: List<Patch> = emptyList(), fixtures: List<Fixture> = emptyList(), drums: List<Float> = emptyList(),
             decks: List<Deck> = emptyList(), springs: List<Spring> = emptyList(), gates: List<Float> = emptyList(),
             shredder: Float = 0f, meteors: Boolean = false, endless: Boolean = false, wind: Boolean = false, dark: Boolean = false,
-            loops: List<Loop> = emptyList(), secrets: List<Float> = emptyList(),
+            loops: List<Loop> = emptyList(), secrets: List<Float> = emptyList(), aim: Aim = Aim(),
         ): Track {
             val out = ArrayList<Float>()
             repeat((-START / STEP).toInt()) { out += 0f }
@@ -189,7 +201,7 @@ class Track(
             val ground = out.toFloatArray()
             val lofts = if (boss != null) emptyList() else lips.mapNotNull { fit(it, ground, length) }
             return Track(ground, length, waves, name, hints, eatTarget, toughness, boss, theme, patches, fixtures, drums,
-                (decks + lofts).sortedBy { it.from }, springs, gates, shredder, meteors, endless, wind, dark, loops = loops, secrets = secrets)
+                (decks + lofts).sortedBy { it.from }, springs, gates, shredder, meteors, endless, wind, dark, loops = loops, secrets = secrets, aim = aim)
         }
 
         /** Shortens [deck] to where a machine still fits under it. Too short a road isn't worth having. */
