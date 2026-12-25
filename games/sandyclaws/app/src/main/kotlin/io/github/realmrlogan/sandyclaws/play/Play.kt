@@ -66,6 +66,8 @@ private const val BUMP_REST_S = 0.35f    // one crash can't use up both of a buc
 private const val SETTLE_MAX_S = 6f      // the next shell loads by now, even if something still wobbles
 private const val SETTLE_MIN_S = 0.6f
 private const val WIN_LINGER_S = 1.5f    // after the last crab: time to see the crash, and for the starfish to fall
+private const val SIGN_SWING = 1.4       // radians each way: up to the arm it hangs from, not over it
+private const val SIGN_DAMPING = 1.6
 private const val STILL_SPEED = 0.08
 private const val CALM_S = 0.1f          // something about to fall stands still for a moment too
 const val HELP_AFTER = 3                 // failed tries before the aiming dots show the whole flight
@@ -174,7 +176,7 @@ class Play(val level: Level, private val failedTries: Int = 0, private val event
             val t = Thing(s.kind, body(s.kind, s.x, s.y + s.kind.h / 2))
             add(t)
             // A sign swings from the arm of its post as if on a stiff rope. The post is only drawn.
-            if (s.isSign) world.addJoint(RevoluteJoint(sand, t.body, Vector2(s.x, SIGN_POST_H)))
+            if (s.isSign) world.addJoint(RevoluteJoint(sand, t.body, Vector2(s.x, SIGN_POST_H)).apply { setLimitsEnabled(-SIGN_SWING, SIGN_SWING) })
         }
         for (t in live) t.body.isAtRest = true
         world.addContactListener(Knocks())
@@ -436,7 +438,9 @@ class Play(val level: Level, private val failedTries: Int = 0, private val event
             is Critter, Star -> addFixture(Geometry.createRectangle(kind.w, kind.h), SOFT_DENSITY, 0.6, 0.1)
         }
         setMass(MassType.NORMAL)
-        if (kind is Ball || (kind as? Block)?.shape == Shape.SIGN) angularDamping = 1.0 // or they'd roll and swing on for ever
+        // Or they'd roll and swing on for ever. A sign has to hang still again before the next throw.
+        if (kind is Ball) angularDamping = 1.0
+        if ((kind as? Block)?.shape == Shape.SIGN) { angularDamping = SIGN_DAMPING; linearDamping = SIGN_DAMPING }
         translate(x, y)
     }
 

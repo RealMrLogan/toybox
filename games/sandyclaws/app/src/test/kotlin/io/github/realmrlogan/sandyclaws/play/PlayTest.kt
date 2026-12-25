@@ -242,5 +242,7 @@ class PlayTest {
         p.fly(Throw(2.0), 0.6)
         assertTrue(abs(sign.angle(1.0)) > 0.02)
         assertEquals(reach, hypot(sign.x(1.0) - 7, sign.y(1.0) - SIGN_POST_H), 0.05)
+        while (p.phase == Phase.FLYING) { p.step(1 / 60f); assertTrue(abs(sign.angle(1.0)) < 1.6) }
+        assertEquals("hangs straight again for the next throw", 0.0, sign.angle(1.0), 0.1)
     }
 }

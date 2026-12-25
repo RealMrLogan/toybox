@@ -104,8 +104,8 @@ class RewardView(c: Context, private val pic: Bitmap, private val under: Bitmap?
         sprite(c, pic, width / 2f, height * 0.45f + if (under != null) 0f else height * 0.04f, room)
         pics.alpha = 255
         if (owned) return
-        text.textSize = height * 0.2f
-        val star = height * 0.26f
+        text.textSize = minOf(height * 0.2f, width * 0.27f) // seven narrow cards share a row
+        val star = text.textSize * 1.3f
         val left = (width - star - text.measureText("$needs")) / 2
         sprite(c, starfish, left + star / 2, height * 0.83f, star / starfish.width)
         c.drawText("$needs", left + star, height * 0.9f, text)

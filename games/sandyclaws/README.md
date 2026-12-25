@@ -4,7 +4,7 @@ Beach slingshot Android game for kids: fling shells at sand castles until every 
 
 Five beaches of 12 levels each, six things to throw, castles of sand, driftwood, glass and pebble, golden starfish to find, and slingshots, crab hats and shell trails to earn. No ads, purchases or network access. The [design document](https://claude.ai/artifact/Pf1ev7H4DgeGKkWvRjeiz9) (private) has the reasons.
 
-- Package: `io.github.realmrlogan.sandyclaws`. The name can still change, but only until the first release.
+- Package: `io.github.realmrlogan.sandyclaws`. It is released, so the name can never change.
 - Kotlin with plain platform Views, no AndroidX. minSdk 30. [dyn4j](https://github.com/dyn4j/dyn4j) does the physics.
 
 ## Playing
@@ -30,7 +30,7 @@ Every CI run that touches the game also keeps its debug APK in the `debug-apks` 
 
 ## Releasing
 
-Not in the store yet. When it's ready, follow [Releasing a game](../../docs/adding-a-game.md#releasing).
+It's in the store. Merging a change to this folder releases it to players; see [Releasing](../../docs/adding-a-game.md#releasing).
 
 ## Layout
 
