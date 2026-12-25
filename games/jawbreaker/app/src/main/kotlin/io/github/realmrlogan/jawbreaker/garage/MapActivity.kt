@@ -15,17 +15,17 @@ class MapActivity : JawbreakerActivity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         val store = PrefsGarageStore(this)
-        setContentView(MapView(this, Career(store, Garage(store)), onBack = ::finish) {
-            if (!isFinishing) { startActivity(RunActivity.intent(this, it)); finish() }
+        setContentView(MapView(this, Career(store, Garage(store)), onBack = ::finish) { track, overdrive ->
+            if (!isFinishing) { startActivity(RunActivity.intent(this, track, overdrive)); finish() }
         })
     }
 }
 
 @SuppressLint("ViewConstructor")
-private class MapView(context: Context, private val career: Career, private val onBack: () -> Unit, private val onTrack: (Int) -> Unit) : View(context) {
+private class MapView(context: Context, private val career: Career, private val onBack: () -> Unit, private val onTrack: (Int, Boolean) -> Unit) : View(context) {
     private var scene: MapScene? = null
 
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) { if (w > 0 && h > 0) scene = MapScene(career, w, h, scene?.world ?: (career.newestOpen / Worlds.TRACKS)) }
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) { if (w > 0 && h > 0) scene = MapScene(career, w, h, scene?.world ?: (career.newestOpen / Worlds.TRACKS), scene?.overdrive == true) }
     private fun say(scene: MapScene, note: String) { scene.note = note; invalidate() }
     override fun onDraw(canvas: Canvas) { scene?.draw(canvas) }
 
@@ -36,10 +36,14 @@ private class MapView(context: Context, private val career: Career, private val 
         val world = scene.worldAt(e.x, e.y)
         when {
             scene.backAt(e.x, e.y) -> onBack()
-            world != null -> { this.scene = MapScene(career, width, height, world); invalidate() }
-            scene.endlessAt(e.x, e.y) -> if (career.endlessOpen) onTrack(ENDLESS) else say(scene, "Beat The Crusher to open the endless run")
-            scene.lockedAt(e.x, e.y) -> say(scene, "Finish the track before it first")
-            else -> { say(scene, ""); scene.trackAt(e.x, e.y)?.let(onTrack) }
+            world != null -> { this.scene = MapScene(career, width, height, world, scene.overdrive); invalidate() }
+            scene.overdriveAt(e.x, e.y) -> if (career.overdriveOpen) {
+                this.scene = MapScene(career, width, height, scene.world, !scene.overdrive).apply { if (overdrive) note = "Tougher hunters, and a crown for each track" }
+                invalidate()
+            } else say(scene, "Beat The Refiner to open Overdrive")
+            scene.endlessAt(e.x, e.y) -> if (career.endlessOpen) onTrack(ENDLESS, false) else say(scene, "Beat The Crusher to open the endless run")
+            scene.lockedAt(e.x, e.y) -> say(scene, if (scene.overdrive) "Finish it the normal way first" else "Finish the track before it first")
+            else -> { say(scene, ""); scene.trackAt(e.x, e.y)?.let { onTrack(it, scene.overdrive) } }
         }
         return true
     }

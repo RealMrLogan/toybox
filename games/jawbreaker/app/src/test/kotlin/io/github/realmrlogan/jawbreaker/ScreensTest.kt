@@ -10,6 +10,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import io.github.realmrlogan.jawbreaker.garage.Career
+import io.github.realmrlogan.jawbreaker.garage.Coat
 import io.github.realmrlogan.jawbreaker.garage.ENDLESS
 import io.github.realmrlogan.jawbreaker.garage.Garage
 import io.github.realmrlogan.jawbreaker.garage.GarageActivity
@@ -93,7 +94,7 @@ class ScreensTest {
         }.commit()
         val store = PrefsGarageStore(app); val garage = Garage(store); val career = Career(store, garage)
         assertEquals(321, garage.bolts)
-        assertEquals(listOf(10, 7, 4, 1, 0, 0, 0, 0), Part.entries.map(garage::level))
+        assertEquals(listOf(10, 7, 4, 1, 0, 0, 0, 0, 0, 0), Part.entries.map(garage::level))
         assertEquals((0 until 32).sumOf { 1 + it % 3 }, career.totalStars)
         assertEquals(Ride.SHUNTER, career.ride)
         assertTrue(store.muted)
@@ -102,6 +103,27 @@ class ScreensTest {
         assertEquals(Gadget.MINES, career.gadget)
         val late = Robolectric.buildActivity(GarageActivity::class.java).setup().get()
         picture(screenOf(late), "garage-late")
+    }
+
+    /** What 1.13 added to the save. */
+    @Test fun `an update keeps the progress that 1_13 saved`() {
+        val app = RuntimeEnvironment.getApplication()
+        app.getSharedPreferences("garage", Context.MODE_PRIVATE).edit().apply {
+            putInt("bolts", 5000); putInt("level_WELDER", 3); putInt("level_GADGET", 5)
+            for (i in 0 until 48) { putInt("stars_$i", 3); putInt("gears_$i", 7) }
+            putInt("farthest", 1234); putString("ride", "GOLIATH"); putString("coat", "GOLD"); putString("gadget", "SHIELD")
+        }.commit()
+        val store = PrefsGarageStore(app); val garage = Garage(store); val career = Career(store, garage)
+        assertEquals(listOf(144, 144, 1234, 48), listOf(career.totalStars, career.totalGears, career.farthest, career.newestOpen))
+        assertEquals(listOf(Ride.GOLIATH, Coat.GOLD, Gadget.SHIELD), listOf(career.ride, career.coat, career.gadget))
+        assertEquals(3 to 5, garage.level(Part.WELDER) to garage.level(Part.GADGET))
+        assertTrue(career.overdriveOpen)
+        assertEquals(0, career.totalCrowns)
+        val map = Robolectric.buildActivity(MapActivity::class.java).setup().get(); val view = screenOf(map)
+        view.touch(MotionEvent.ACTION_UP, view.width * 0.2f, 70f) // overdrive, then the first plate of the newest world, which isn't finished
+        picture(view, "map-overdrive")
+        view.touch(MotionEvent.ACTION_UP, view.width * 0.14f, view.height * 0.35f)
+        assertEquals(null, shadowOf(map).nextStartedActivity)
     }
 
     @Test fun `back pauses a run before it leaves`() {

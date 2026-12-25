@@ -8,11 +8,11 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 enum class Kind(val isPlayers: Boolean = false) {
-    BREAKER(true), HOPPER(true), DIGGER(true), SHUNTER(true), COMET(true), GOLIATH(true),
-    NIPPER, RAM, HAULER, MAGNET, TORCH, BUFFER, SAPPER, LEAPER, DRONE;
+    BREAKER(true), HOPPER(true), DIGGER(true), SHUNTER(true), COMET(true), GOLIATH(true), MAMMOTH(true), VOLT(true),
+    NIPPER, RAM, HAULER, MAGNET, TORCH, BUFFER, SAPPER, LEAPER, DRONE, PLOUGH, ZAPPER;
 
     /** Trundles along in front of the player instead of hunting from behind. */
-    val leads get() = this == HAULER || this == SAPPER
+    val leads get() = this == HAULER || this == SAPPER || this == PLOUGH
 }
 
 /** What a machine is made of. Metres and seconds; every machine has mass 1. */
@@ -39,6 +39,9 @@ data class Spec(
     val boostRefill: Float = 1f, // how fast an empty tank fills by itself
     val scoop: Float = 2.6f,    // how near a bolt has to be
     val repair: Float = 8f,     // armour that a meal gives back
+    val mealBoost: Float = 0.2f, // share of a tank that a meal refills
+    val spikes: Float = 0f,     // armour that a hunter loses by biting it
+    val padding: Float = 0f,    // share of the harm that crashes and hazards don't do
 )
 
 fun specOf(kind: Kind) = when (kind) {
@@ -53,6 +56,10 @@ fun specOf(kind: Kind) = when (kind) {
         wheelBase = 2.1f, wheelR = 0.46f, jawX = 2.1f, tailX = -1.8f, roofY = -1f, airSpin = 20f, boostRefill = 3.5f)
     Kind.GOLIATH -> Spec(topSpeed = 12.5f, pull = 12f, armour = 165f, bite = 34f, biteEvery = 0.6f, boost = 12f, boostSeconds = 1.8f,
         wheelBase = 2.7f, wheelR = 0.66f, jawX = 2.7f, tailX = -2.2f, roofY = -1.5f, airSpin = 12f)
+    Kind.MAMMOTH -> Spec(topSpeed = 13f, pull = 16f, armour = 150f, bite = 24f, biteEvery = 0.5f, boost = 14f, boostSeconds = 2.2f,
+        wheelBase = 2.6f, wheelR = 0.62f, jawX = 2.6f, tailX = -2f, roofY = -1.5f, airSpin = 14f, grip = 4f, spikes = 18f)
+    Kind.VOLT -> Spec(topSpeed = 15.5f, pull = 14f, armour = 105f, bite = 21f, biteEvery = 0.4f, boost = 19f, boostSeconds = 1.8f,
+        wheelBase = 2.2f, wheelR = 0.5f, jawX = 2.1f, tailX = -1.8f, roofY = -1.1f, airSpin = 21f, mealBoost = 0.6f, boostRefill = 2f)
     Kind.NIPPER -> Spec(topSpeed = 15f, pull = 13f, armour = 34f, bite = 10f, biteEvery = 1f,
         wheelBase = 1.5f, wheelR = 0.42f, jawX = 1.6f, tailX = -1.2f, roofY = -0.8f, bolts = 6)
     Kind.RAM -> Spec(topSpeed = 14f, pull = 10f, armour = 80f, bite = 18f, biteEvery = 1.2f,
@@ -71,6 +78,10 @@ fun specOf(kind: Kind) = when (kind) {
         wheelBase = 1.7f, wheelR = 0.55f, jawX = 1.8f, tailX = -1.4f, roofY = -1f, bolts = 20)
     Kind.DRONE -> Spec(topSpeed = 18f, pull = 14f, armour = 45f, bite = 11f, biteEvery = 1.3f,
         wheelBase = 1.4f, wheelR = 0.3f, jawX = 1.5f, tailX = -1.2f, roofY = -0.8f, bolts = 24)
+    Kind.PLOUGH -> Spec(topSpeed = 8.5f, pull = 9f, armour = 70f, bite = 14f, biteEvery = 1.2f,
+        wheelBase = 2.8f, wheelR = 0.58f, jawX = 2.4f, tailX = -2.2f, roofY = -1.5f, bolts = 32, grip = 3f)
+    Kind.ZAPPER -> Spec(topSpeed = 14.5f, pull = 12f, armour = 60f, bite = 9f, biteEvery = 1.3f,
+        wheelBase = 1.9f, wheelR = 0.5f, jawX = 1.9f, tailX = -1.6f, roofY = -1.4f, bolts = 28)
 }
 
 private const val GRAVITY = 16f
@@ -79,6 +90,8 @@ private const val DAMPING = 7f
 private const val MAX_SQUASH = 0.35f
 private const val GRIP = 1.6f
 private const val OIL_GRIP = 0.2f
+private const val ICE_GRIP = 0.12f
+private const val CHILLED = 0.55f       // share of its engine that a chilled machine has left
 private const val BRAKE = 18f
 private const val INERTIA = 1.3f
 private const val HULL_SPRING = 160f
@@ -118,6 +131,10 @@ class Machine(val kind: Kind, val spec: Spec, var x: Float, track: Track) {
     var spared = 0f
     /** Seconds until a sapper drops its next charge. */
     var loadWait = 1.5f
+    /** The last saw that cut it, as each cuts only once. */
+    var sawn: Shot? = null
+    /** Seconds until it has thawed: an icicle hit it. */
+    var chill = 0f
     var wheelTurn = 0f; private set
     val squash = FloatArray(2) // rear, front
     var airborne = false; private set
@@ -167,6 +184,7 @@ class Machine(val kind: Kind, val spec: Spec, var x: Float, track: Track) {
         val c = cos(angle); val s = sin(angle)
         var touching = 0
         findDeck(track)
+        val engine = if (chill > 0f) CHILLED else 1f
 
         for (i in 0..1) {
             val lx = if (i == 0) -spec.wheelBase / 2 else spec.wheelBase / 2
@@ -186,12 +204,12 @@ class Machine(val kind: Kind, val spec: Spec, var x: Float, track: Track) {
             val patch = if (deck == null) track.patchAt(x + ox) else null
             val along = wvx * tx + wvy * ty - (patch?.speed ?: 0f)
             val drive = when {
-                throttle > 0f -> spec.pull * throttle * maxOf(0f, 1 - along / spec.topSpeed)
+                throttle > 0f -> spec.pull * engine * throttle * maxOf(0f, 1 - along / (spec.topSpeed * engine))
                 throttle < 0f && along > 0.5f -> BRAKE * throttle
                 throttle < 0f -> spec.pull * 0.6f * throttle * maxOf(0f, 1 + along / 5f)
                 else -> -0.4f * along
             } / 2
-            val hold = GRIP * spec.grip * push * if (patch?.footing == Footing.OIL) OIL_GRIP else 1f
+            val hold = GRIP * spec.grip * push * when (patch?.footing) { Footing.OIL -> OIL_GRIP; Footing.ICE -> ICE_GRIP; else -> 1f }
             val grip = drive.coerceIn(-hold, hold)
             val fx = nx * push + tx * grip; val fy = ny * push + ty * grip
             ax += fx; ay += fy
@@ -248,6 +266,7 @@ class Machine(val kind: Kind, val spec: Spec, var x: Float, track: Track) {
         if (angle > PI) angle -= 2 * PI.toFloat() else if (angle < -PI) angle += 2 * PI.toFloat()
 
         steady = maxOf(0f, steady - dt)
+        chill = maxOf(0f, chill - dt)
         biteWait = maxOf(0f, biteWait - dt)
         spared = maxOf(0f, spared - dt)
         snap = maxOf(0f, snap - dt * 5)
@@ -257,6 +276,7 @@ class Machine(val kind: Kind, val spec: Spec, var x: Float, track: Track) {
     /** For a machine that flies: only the timers run. */
     fun hover(dt: Float) {
         wheelTurn += 30 * dt
+        chill = maxOf(0f, chill - dt)
         biteWait = maxOf(0f, biteWait - dt); spared = maxOf(0f, spared - dt)
         snap = maxOf(0f, snap - dt * 5); hurt = maxOf(0f, hurt - dt * 4)
     }

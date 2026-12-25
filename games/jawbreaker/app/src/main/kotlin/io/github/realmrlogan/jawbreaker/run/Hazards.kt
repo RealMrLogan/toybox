@@ -1,7 +1,7 @@
 package io.github.realmrlogan.jawbreaker.run
 
-/** Ground that isn't plain steel: molten metal, a train of moving flatcars, oil, or water that slows. */
-enum class Footing { SLAG, FLATCARS, OIL, WATER }
+/** Ground that isn't plain steel: molten metal, a train of moving flatcars, oil, water that slows, ice, or a live rail that fills the boost. */
+enum class Footing { SLAG, FLATCARS, OIL, WATER, ICE, RAIL }
 
 /** A stretch of special ground. [speed] is how fast flatcars carry what stands on them. */
 class Patch(val footing: Footing, val from: Float, val to: Float, val speed: Float = 0f)
@@ -17,7 +17,11 @@ enum class Rig(val restS: Float, val warnS: Float, val actS: Float, val half: Fl
     /** An anchor swings through on its chain. */
     ANCHOR(1.2f, 0.9f, 0.6f, 1.6f),
     /** A rocket takes off from a silo under the track. */
-    ROCKET(2f, 1.3f, 1f, 1.5f);
+    ROCKET(2f, 1.3f, 1f, 1.5f),
+    /** An icicle shakes loose, and slows what it hits. */
+    ICICLE(1.7f, 0.9f, 0.4f, 1.1f),
+    /** An arc jumps between two coils. */
+    COIL(1.7f, 1f, 1.1f, 1.4f);
 
     val cycleS get() = restS + warnS + actS
 }
@@ -47,7 +51,7 @@ class Fixture(val rig: Rig, val x: Float, val offset: Float) {
 /** A fuel drum on the track, or a charge dropped by a sapper. It blows up when [fuse] runs out; null until something lights it. */
 class Drum(val x: Float, val y: Float, var fuse: Float? = null, val charge: Boolean = false)
 
-/** Something a boss has thrown. */
+/** Something in the air or rolling along the road. */
 class Shot(val load: Load, var x: Float, var y: Float, var vx: Float, var vy: Float) {
     enum class Load {
         /** Splashes where it lands and burns there for a while. */
@@ -58,6 +62,18 @@ class Shot(val load: Load, var x: Float, var y: Float, var vx: Float, var vy: Fl
         ROCK,
         /** Lies with a lit fuse until something bats it back at the boss. */
         KEG,
+        /** Rolls back down the road until a boosting jaw smashes it. */
+        SNOWBALL,
+        /** Ball lightning, which rolls like a snowball and takes boost as well. */
+        SPARK,
+        /** Lightning, which strikes its mark after [BOLT_S]. */
+        BOLT,
+        /** The player's own saw. */
+        SAW;
+
+        val rolls get() = this == SNOWBALL || this == SPARK
+        /** Falls like a thrown thing. The others move in their own ways. */
+        val flies get() = !rolls && this != BOLT && this != SAW
     }
 
     /** Where it will land, for the warning on the ground. */
@@ -69,6 +85,11 @@ class Shot(val load: Load, var x: Float, var y: Float, var vx: Float, var vy: Fl
     companion object {
         const val GRAVITY = 16f
         const val KEG_FUSE_S = 2.6f
+        const val BOLT_S = 1f
+        const val BOLT_FADES_S = 0.2f
+
+        /** A snowball grows as it rolls. */
+        fun snowRadius(age: Float) = minOf(1.35f, 0.7f + 0.3f * age)
 
         /** Throws [load] so that it lands at [toX] after [seconds]. */
         fun lob(load: Load, x: Float, y: Float, toX: Float, seconds: Float, track: Track) =

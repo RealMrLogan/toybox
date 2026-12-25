@@ -106,10 +106,10 @@ class CareerTest {
         assertTrue(career.endlessOpen)
         val run = career.newRun(ENDLESS, seed = 2)
         run.drive(1, goodDriver)
-        assertEquals(1, career.finished(ENDLESS, run).news.size)
+        assertEquals("Your longest run ever!", career.finished(ENDLESS, run).news.first())
         assertEquals(run.distance, career.farthest)
         assertEquals(Worlds.TRACKS, career.totalStars)
-        assertTrue(career.finished(ENDLESS, career.newRun(ENDLESS)).news.isEmpty())
+        assertTrue("Your longest run ever!" !in career.finished(ENDLESS, career.newRun(ENDLESS)).news)
     }
 
     @Test fun `beating a boss opens the next world once`() {
@@ -123,15 +123,15 @@ class CareerTest {
 
     @Test fun `a good driver finishes the game without grinding`() {
         for (seed in 0 until 4) {
-            val log = playCareer(seed, 150, goodDriver)
+            val log = playCareer(seed, 180, goodDriver)
             assertTrue("seed $seed took ${log.size} runs", log.last().outcome.stars > 0 && log.last().track == Worlds.size - 1)
-            assertTrue("seed $seed took ${log.size} runs", log.size in 60..110) // fewer, and it is too easy again
+            assertTrue("seed $seed took ${log.size} runs", log.size in 80..150) // fewer, and it is too easy again
         }
     }
 
     @Test fun `a driver who only holds the gas can still finish in the end`() {
         for (seed in 0 until 4) {
-            val log = playCareer(seed, 300, gasOnly)
+            val log = playCareer(seed, 380, gasOnly)
             assertTrue("seed $seed stuck on track ${log.last().track}", log.last().outcome.stars > 0)
         }
     }

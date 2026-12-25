@@ -2,6 +2,7 @@ package io.github.realmrlogan.jawbreaker.run
 
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.sin
 
 /** A group of enemies that appears when the player reaches [x]. */
 class Wave(val x: Float, vararg val kinds: Kind, /** Overrides the track's own when it isn't 0. */ val toughness: Float = 0f)
@@ -40,8 +41,27 @@ class Track(
     val meteors: Boolean = false,
     /** Has no golden gears, as nobody would find the same ones twice. */
     val endless: Boolean = false,
+    /** Gusts blow along the road, one way and then the other. */
+    val wind: Boolean = false,
+    /** The only light is the player's own. */
+    val dark: Boolean = false,
+    /** See [Overdrive]. */
+    val overdrive: Boolean = false,
 ) {
     val gravity = if (theme == Theme.MOON) 0.62f else 1f
+
+    /** How hard the wind blows at [time] seconds, from -1 (in the face) to 1. */
+    fun gust(time: Float): Float {
+        if (!wind) return 0f
+        val t = time % GUST_EVERY_S - (GUST_EVERY_S - GUST_S)
+        return if (t < 0f) 0f else sin(PI.toFloat() * t / GUST_S) * if ((time / GUST_EVERY_S).toInt() % 2 == 0) 1 else -1
+    }
+
+    /** The same road for a second go. It keeps its bolts and gears where they were. */
+    internal fun overdriven(waves: List<Wave>, eatTarget: Int, toughness: Float) = Track(
+        heights, finishX, waves, name, emptyList(), eatTarget, toughness, boss, theme, patches, fixtures, drums, decks, springs, gates,
+        shredder, meteors, endless, wind, dark, overdrive = true,
+    )
 
     /** Loose bolts lying on the track: x, y pairs. */
     val boltX: FloatArray
@@ -119,6 +139,8 @@ class Track(
         private const val MAX_GEAR_X = 460f // bosses' tracks go on for much longer than the fight
         private const val LOFTY = 3.3f      // ramps at least this high lead to an upper road
         private const val STEP = 0.25f
+        private const val GUST_EVERY_S = 5f
+        private const val GUST_S = 2.6f
 
         /** Builds ground from [pieces]: each eases to a new height (metres above the start) over its length. */
         fun of(
@@ -126,7 +148,7 @@ class Track(
             eatTarget: Int = 0, toughness: Float = 1f, boss: BossKind? = null, theme: Theme = Theme.SCRAPYARD,
             patches: List<Patch> = emptyList(), fixtures: List<Fixture> = emptyList(), drums: List<Float> = emptyList(),
             decks: List<Deck> = emptyList(), springs: List<Float> = emptyList(), gates: List<Float> = emptyList(),
-            shredder: Float = 0f, meteors: Boolean = false, endless: Boolean = false,
+            shredder: Float = 0f, meteors: Boolean = false, endless: Boolean = false, wind: Boolean = false, dark: Boolean = false,
         ): Track {
             val out = ArrayList<Float>()
             repeat((-START / STEP).toInt()) { out += 0f }
@@ -147,7 +169,7 @@ class Track(
             val ground = out.toFloatArray()
             val lofts = if (boss != null) emptyList() else lips.mapNotNull { fit(it, ground, length) }
             return Track(ground, length, waves, name, hints, eatTarget, toughness, boss, theme, patches, fixtures, drums,
-                (decks + lofts).sortedBy { it.from }, springs, gates, shredder, meteors, endless)
+                (decks + lofts).sortedBy { it.from }, springs, gates, shredder, meteors, endless, wind, dark)
         }
 
         /** Shortens [deck] to where a machine still fits under it. Too short a road isn't worth having. */

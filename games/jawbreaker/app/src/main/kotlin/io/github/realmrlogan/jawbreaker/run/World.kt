@@ -4,7 +4,7 @@ import io.github.realmrlogan.jawbreaker.run.flat as level
 import io.github.realmrlogan.jawbreaker.run.hill as rise
 import io.github.realmrlogan.jawbreaker.run.ramp as kick
 
-enum class Theme { SCRAPYARD, FOUNDRY, DEPOT, REFINERY, SHIPYARD, MOON }
+enum class Theme { SCRAPYARD, FOUNDRY, DEPOT, REFINERY, SHIPYARD, MOON, ICE, POWER }
 
 /** Eight tracks in one place. The last one is a boss. */
 interface World {
@@ -16,7 +16,7 @@ interface World {
 /** Every world in order. Tracks are numbered straight through all of them. */
 object Worlds {
     const val TRACKS = 8
-    val all: List<World> = listOf(Scrapyard, Foundry, Depot, Refinery, Shipyard, Moonworks)
+    val all: List<World> = listOf(Scrapyard, Foundry, Depot, Refinery, Shipyard, Moonworks, DeepFreeze, Powerhouse)
     val size = all.size * TRACKS
 
     fun track(index: Int) = all[index / TRACKS].track(index % TRACKS)
@@ -40,6 +40,9 @@ internal class Layout {
     /** See [Track.shredder] and [Track.meteors]. */
     var shredder = 0f
     var meteors = false
+    /** See [Track.wind] and [Track.dark]. */
+    var wind = false
+    var dark = false
     val length get() = x
     private var x = 0f
     private var h = 0f
@@ -59,6 +62,8 @@ internal class Layout {
 
     fun slag(length: Float) = patch(Footing.SLAG, length)
     fun oil(length: Float) = patch(Footing.OIL, length)
+    fun ice(length: Float) = patch(Footing.ICE, length)
+    fun rail(length: Float) = patch(Footing.RAIL, length)
     fun water(length: Float) = patch(Footing.WATER, length)
     fun flatcars(length: Float, speed: Float) = patch(Footing.FLATCARS, length, speed)
     private fun patch(footing: Footing, length: Float, speed: Float = 0f) { patches += Patch(footing, x, x + length, speed); flat(length) }
@@ -68,6 +73,8 @@ internal class Layout {
     fun vent() = fixture(Rig.VENT)
     fun anchor() = fixture(Rig.ANCHOR)
     fun rocket() = fixture(Rig.ROCKET)
+    fun icicle() = fixture(Rig.ICICLE)
+    fun coil() = fixture(Rig.COIL)
     private fun fixture(rig: Rig) { fixtures += Fixture(rig, x, x * 0.37f % rig.cycleS) }
 
     fun drum() { drums += x }
@@ -79,5 +86,5 @@ internal class Layout {
     fun hint(text: String) { hints += Hint(x, text) }
 
     fun track(name: String, theme: Theme, eat: Int, toughness: Float, boss: BossKind? = null, endless: Boolean = false) =
-        Track.of(pieces, waves, name, hints, eat, if (endless) toughness else toughness * HARDER, boss, theme, patches, fixtures, drums, decks, springs, gates, shredder, meteors, endless)
+        Track.of(pieces, waves, name, hints, eat, if (endless) toughness else toughness * HARDER, boss, theme, patches, fixtures, drums, decks, springs, gates, shredder, meteors, endless, wind, dark)
 }

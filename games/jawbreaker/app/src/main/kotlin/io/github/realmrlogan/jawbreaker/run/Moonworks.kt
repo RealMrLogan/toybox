@@ -10,7 +10,7 @@ import io.github.realmrlogan.jawbreaker.run.Kind.RAM
 import io.github.realmrlogan.jawbreaker.run.Kind.SAPPER
 import io.github.realmrlogan.jawbreaker.run.Kind.TORCH
 
-/** The last world: a mine on the moon, where everything falls slowly and jumps go on for ever. */
+/** The sixth world: a mine on the moon, where everything falls slowly and jumps go on for ever. */
 object Moonworks : World {
     override val title = "Moonworks"
     override val names = listOf("Small Step", "Countdown", "Drone Zone", "Meteor Shower", "Moon Hop", "Dark Side", "Last Orbit", "The Overlord")

@@ -6,6 +6,7 @@ import io.github.realmrlogan.jawbreaker.run.specOf
 
 private val BIG = intArrayOf(30, 60, 110, 180, 280, 400, 540, 700, 880, 1100)
 private val SMALL = intArrayOf(80, 160, 300, 500, 800)
+private val LATE = intArrayOf(400, 800, 1400, 2200, 3200)
 
 /** What can be upgraded. Levels are saved under these names, so none may be renamed. */
 enum class Part(val title: String, val hint: String, /** What each level costs. */ internal val prices: IntArray) {
@@ -16,7 +17,9 @@ enum class Part(val title: String, val hint: String, /** What each level costs. 
     TYRES("Tyres", "Grip and flip", SMALL),
     SCOOP("Scoop", "Pull bolts in", SMALL),
     WELDER("Welder", "Meals fix you", SMALL),
-    GADGET("Gadget", "Ready sooner", SMALL);
+    GADGET("Gadget", "Ready sooner", SMALL),
+    SPIKES("Spikes", "Biters get hurt", LATE),
+    PADDING("Padding", "Softer crashes", LATE);
 
     val levels get() = prices.size
 }
@@ -42,6 +45,13 @@ interface GarageStore {
     /** The name of the chosen [Ride]; null before the player has chosen one. */
     var ride: String?
     var muted: Boolean
+    /** Whether a track was finished in overdrive. */
+    fun crown(track: Int): Boolean
+    fun setCrown(track: Int)
+    /** The number of the job in a place on the board, and how much of it is done. */
+    fun job(place: Int): Int
+    fun jobDone(place: Int): Int
+    fun setJob(place: Int, job: Int, done: Int)
 }
 
 /** The upgrade rules: what a level costs and what it does. */
@@ -78,6 +88,8 @@ class Garage(private val store: GarageStore) {
             airSpin = base.airSpin * (1 + 0.05f * level(Part.TYRES)),
             scoop = base.scoop + 0.8f * level(Part.SCOOP),
             repair = base.repair + 5f * level(Part.WELDER),
+            spikes = base.spikes + 6f * level(Part.SPIKES),
+            padding = 0.09f * level(Part.PADDING),
         )
     }
 

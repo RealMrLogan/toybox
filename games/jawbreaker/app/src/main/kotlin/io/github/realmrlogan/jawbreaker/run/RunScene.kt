@@ -12,6 +12,7 @@ import io.github.realmrlogan.jawbreaker.art.MachineArt
 import io.github.realmrlogan.jawbreaker.art.Panel
 import io.github.realmrlogan.jawbreaker.art.Scenery
 import io.github.realmrlogan.jawbreaker.art.TrackArt
+import io.github.realmrlogan.jawbreaker.art.WeatherArt
 import io.github.realmrlogan.jawbreaker.art.fade
 import io.github.realmrlogan.jawbreaker.art.label
 import io.github.realmrlogan.jawbreaker.art.line
@@ -41,6 +42,7 @@ private const val HINT_S = 4f
 private const val RESULT_DELAY_S = 0.9f // so a thumb still on the gas doesn't skip the result
 
 private val FLAME = Glyphs.of(Part.BOOST)
+private const val FROST = 0xFFE4F6FC.toInt()
 private const val SMOKE = 1 shl 1 // which kinds of particle to draw, by their place in the list
 private const val REST = SMOKE.inv()
 
@@ -62,7 +64,7 @@ class RunScene(
 ) {
     /** Size unit of the controls: grows with the screen, but no more than thumbs need. */
     private val u = minOf(h / 380f, 1.5f * density)
-    private val tallBoss = if (run.boss is Claw || run.boss is Overlord) 3f else 0f
+    private val tallBoss = when (run.boss) { is Claw, is Overlord -> 3f; is Dynamo -> 3.4f; is Avalanche -> 1.5f; else -> 0f }
     private var viewH = VIEW_H + tallBoss
     private val scenery = Scenery(w, h, run.track.theme)
     private val art = (run.track.waves.flatMap { it.kinds.toList() } + run.player.kind).distinct()
@@ -72,6 +74,7 @@ class RunScene(
     private val hazards = HazardArt()
     private val trackArt = TrackArt()
     private val gear = GearIcon()
+    private val weather = WeatherArt(run.track, w.toFloat(), h.toFloat())
 
     /** Set when the run is over and its rewards are known. */
     var outcome: Outcome? = null
@@ -184,6 +187,7 @@ class RunScene(
         val aimY = p.y + below * 0.35f
         camY += (aimY - camY) * minOf(1f, (if (aimY > camY) 9 else 5) * dt)
         shake = maxOf(0f, shake - dt * 2.5f)
+        weather.advance(dt, run.gust)
         calloutLeft = maxOf(0f, calloutLeft - dt)
         hintLeft = maxOf(0f, hintLeft - dt)
         run.track.hints.getOrNull(nextHint)?.takeIf { p.x >= it.x }?.let { hint = it.text; hintLeft = HINT_S; nextHint++ }
@@ -242,6 +246,13 @@ class RunScene(
             Effect.SPRING -> { sparks(e.x, e.y, 5); repeat(3) { smoke(e.x + rnd(0.8f), e.y, rnd(2f), 0.5f) } }
             Effect.GATE -> { wreck(e.x, e.y, Kind.RAM); repeat(8) { add(Bit.BOLT, e.x, e.y, rnd(7f), -4 + rnd(4f), 0.8f, 0) }; say("Smash! +${e.amount}"); shake = 0.7f }
             Effect.SHRED -> { sparks(e.x, e.y, 16); shake = 0.8f; say("Faster!") }
+            Effect.PLATED -> { sparks(e.x, e.y, 6); say("Clang! Boost to bite it") }
+            Effect.CHILL -> { repeat(6) { add(Bit.SCRAP, e.x + rnd(1f), e.y - 0.3f, rnd(5f), -3 + rnd(2f), 0.6f, FROST) }; if (run.boss != null) say("Frozen! Bite it!") }
+            Effect.ZAP -> { sparks(e.x, e.y, 9); shake = maxOf(shake, 0.3f); if (run.boss?.open == true) say("Shield down! Bite it!") }
+            Effect.SAW -> sparks(e.x, e.y, 6)
+            Effect.FIX -> { say("Good as new!"); repeat(3) { add(Bit.PULSE, e.x, e.y, run.player.vx, 0f, 0.3f + it * 0.1f, 0) } }
+            Effect.SNOW -> { repeat(12) { add(Bit.SCRAP, e.x + rnd(0.8f), e.y + rnd(0.8f), run.player.vx * 0.5f + rnd(6f), -4 + rnd(4f), 0.9f, FROST) }; if (run.boosting) say("Smash!"); shake = maxOf(shake, 0.5f) }
+            Effect.THORNS -> sparks(e.x, e.y, 6)
             Effect.SHIELD, Effect.CHASER, Effect.MINE, Effect.RAISE, Effect.LOB, Effect.HORN, Effect.FINISH -> {}
         }
     }
@@ -265,7 +276,7 @@ class RunScene(
         val metre = h / viewH
         val left = camX - w / metre * if (run.boss != null) 0.24f else 0.36f
         val jolt = shake * shake * 0.35f
-        val top = camY - viewH * if (tallBoss > 0f) 0.62f else if (run.boss != null) 0.5f else 0.44f + sin(time * 83) * jolt
+        val top = camY - viewH * if (tallBoss > 2f) 0.62f else if (tallBoss > 0f) 0.56f else if (run.boss != null) 0.5f else 0.44f + sin(time * 83) * jolt
         val right = left + w / metre
         scenery.drawBackdrop(c, left, h / VIEW_H)
 
@@ -304,12 +315,14 @@ class RunScene(
         for (f in run.track.fixtures) if (f.x > left - 4 && f.x < right + 4) hazards.front(c, f, run.track, run.time)
         particles(c, REST)
         c.restore()
+        weather.dark(c, (run.player.x - left) * metre, (run.player.y - top) * metre)
+        weather.draw(c, left * metre, if (run.over) 0f else run.gust, time)
 
         chaserWarning(c, left)
         gauges(c)
         if (!run.over) pedals(c)
         if (calloutLeft > 0f) c.label(callout, w / 2f, 108 * u - 14 * u * (1.1f - calloutLeft), 30 * u, gold)
-        if (run.phase == Phase.READY) prompt(c, run.track.name, if (farthest == null) "Eat ${run.track.eatTarget} for a star" else if (farthest == 0) "How far can you get?" else "Your best: $farthest m")
+        if (run.phase == Phase.READY) prompt(c, run.track.name, if (farthest == null) if (run.track.overdrive) "Overdrive! Tougher hunters, and more" else "Eat ${run.track.eatTarget} for a star" else if (farthest == 0) "How far can you get?" else "Your best: $farthest m")
         else if (run.phase == Phase.WAITING) prompt(c, null, "Hold Gas to go on")
         else if (hintLeft > 0f && !run.over) prompt(c, null, hint)
         if (run.phase == Phase.PAUSED) paused(c)
@@ -477,6 +490,7 @@ class RunScene(
         c.label(when {
             farthest != null -> "Great run!"
             run.phase == Phase.LOST -> if (run.progress > 0.6f || run.boss?.hearts == 1) "Nearly there!" else "Good try!"
+            run.track.overdrive -> "Overdrive beaten!"
             run.boss != null -> "Boss beaten!"
             else -> "Made it!"
         }, mid, top + 40 * u, 40 * u, gold)
@@ -484,15 +498,16 @@ class RunScene(
         if (farthest != null) c.label("${run.distance} m", mid, top + 98 * u, 52 * u, white)
         else for (i in 0 until 3) {
             c.save(); c.translate(mid + (i - 1) * 62 * u, top + 98 * u); c.scale(25 * u, 25 * u)
-            c.drawPath(starPath, if (i < run.stars) star else noStar)
+            if (!run.track.overdrive) c.drawPath(starPath, if (i < run.stars) star else noStar)
             c.restore()
         }
+        if (run.track.overdrive) Glyphs.CROWN.draw(c, mid, top + 96 * u, 64 * u, if (run.phase == Phase.WON) Metal.HOT else Metal.GUN)
         c.label(if (farthest != null) "Eaten: ${run.eaten}" else "Eaten: ${run.eaten}, target ${run.track.eatTarget}", mid, top + 141 * u, 19 * u, white)
         val bonus = outcome?.bonus ?: 0
         c.label("+${run.bolts}" + if (bonus > 0) "  and ${bonus} bonus" else "", mid + 12 * u, top + 170 * u, 22 * u, gold)
         bolt.draw(c, mid + 12 * u - gold.measureText("+${run.bolts}" + if (bonus > 0) "  and ${bonus} bonus" else "") / 2 - 18 * u, top + 170 * u, 11 * u)
-        val news = listOfNotNull(outcome?.unlockedWorld?.let { "$it is open!" }, outcome?.unlockedRide?.let { "The ${it.title} is in the garage!" }).plus(outcome?.news ?: emptyList()).take(2)
-        news.forEachIndexed { i, line -> c.label(line, mid, top + (if (news.size == 1) 201 else 192 + i * 16) * u, (if (news.size == 1) 17 else 14) * u, gold) }
+        val news = listOfNotNull(outcome?.unlockedWorld?.let { "$it is open!" }, outcome?.unlockedRide?.let { "The ${it.title} is in the garage!" }).plus(outcome?.news ?: emptyList()).take(3)
+        news.forEachIndexed { i, line -> c.label(line, mid, top + (when (news.size) { 1 -> 201; 2 -> 192 + i * 16; else -> 187 + i * 13 }) * u, (when (news.size) { 1 -> 17; 2 -> 14; else -> 12 }) * u, gold) }
         val row = live
         spread(row)
         for (b in row) plateButton(c, b, b.title, main = b == row.last())
