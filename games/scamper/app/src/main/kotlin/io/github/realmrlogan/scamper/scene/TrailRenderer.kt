@@ -8,6 +8,7 @@ import io.github.realmrlogan.gamekit.gl.Rig
 import io.github.realmrlogan.gamekit.gl.color
 import io.github.realmrlogan.gamekit.gl.defining
 import io.github.realmrlogan.scamper.play.Floor
+import io.github.realmrlogan.scamper.play.Hat
 import io.github.realmrlogan.scamper.play.Kind
 import io.github.realmrlogan.scamper.play.LANES
 import io.github.realmrlogan.scamper.play.LANE_W
@@ -67,7 +68,10 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
         var first = 0
     }
 
-    private class Animal(val runner: Runner, rig: Rig, val meshes: List<Mesh?>) { val pose = Pose(rig) }
+    private class Animal(val runner: Runner, rig: Rig, val meshes: List<Mesh?>) {
+        val pose = Pose(rig)
+        val head = rig.parts.indexOfFirst { it.name == "head" }
+    }
 
     /** Call for every new context: after a lost one, nothing from before is left. */
     fun create() {
@@ -85,7 +89,7 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
 
     fun resize(w: Int, h: Int) = glViewport(0, 0, w, h)
 
-    fun draw(run: Run, camera: Camera, shot: Shot, best: Int, dt: Float) {
+    fun draw(run: Run, camera: Camera, shot: Shot, best: Int, dt: Float, hat: Hat? = null) {
         clock = (clock + dt) % 1000f
         gather(run, best, shot == Shot.CHASE)
         send()
@@ -97,7 +101,7 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
         drawShadows(look, camera)
         world(things, look, camera)
         for (b in batches.values) if (b.layer == Layer.THING || b.layer == Layer.FLOATING) drawMany(b)
-        drawRunner(run, shot, look, camera, dt)
+        drawRunner(run, shot, look, camera, dt, hat)
     }
 
     // ---- What is where
@@ -126,8 +130,14 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
         for (p in run.course.pickups) {
             if (p.at < here - BEHIND) continue
             if (p.at > here + AHEAD) break
-            if (p.taken || !run.offered(p)) continue
-            put(modelOf(p.power), Layer.FLOATING, laneX(p.lane), p.y + 0.12f * sin(clock * 4f), -(p.at - here), clock * 2f, scale = 1.25f)
+            if (p.taken) continue
+            put(modelOf(run.powerOf(p)), Layer.FLOATING, laneX(p.lane), p.y + 0.12f * sin(clock * 4f), -(p.at - here), clock * 2f, scale = 1.25f)
+        }
+        for (p in run.course.pads) {
+            if (p.at < here - BEHIND) continue
+            if (p.at > here + AHEAD) break
+            val squash = if (p.used) 1f + 0.25f * sin(minOf(1f, (here - p.at) / 4f) * 3f * HALF_TURN) else 1f + 0.04f * sin(clock * 6f)
+            put("bounce", Layer.THING, laneX(p.lane), 0f, -(p.at - here), scale = squash)
         }
         val flag = run.route.length
         if (flag < here + AHEAD && flag > here - 14f) put("finish-arch", Layer.THING, 0f, 0f, -(flag - here), 0f)
@@ -187,8 +197,9 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
             Kind.HIGH -> if (o.wide) "wide-high-$zone" else "high-$zone"
             Kind.TALL -> "tall-$zone"
             Kind.BOULDER -> "boulder"
+            Kind.PENGUIN -> "penguin"
         }
-        var x = laneX(o.lane)
+        var x = o.x(here)
         var y = 0f
         var d = o.place(here)
         var roll = 0f
@@ -200,6 +211,9 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
             d = o.at + t * 16f; y += 5f * t * (1.6f - t); x += (if (x < 0f) -5f else 5f) * t
             roll -= 9f * t; scale = 1f - t * t
         }
+        // Once passed, a tall thing would stand between the camera and the runner.
+        if (o.kind == Kind.TALL || o.kind == Kind.PENGUIN || o.kind == Kind.BOULDER) scale *= (1f - (here - d - 1f) / 1.5f).coerceIn(0f, 1f)
+        if (scale == 0f) return
         put(name, Layer.THING, x, y, -(d - here), 0f, scale, roll)
     }
 
@@ -272,7 +286,7 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
         glDisable(GL_BLEND)
     }
 
-    private fun drawRunner(run: Run, shot: Shot, look: Look, camera: Camera, dt: Float) {
+    private fun drawRunner(run: Run, shot: Shot, look: Look, camera: Camera, dt: Float, hat: Hat?) {
         val a = animal?.takeIf { it.runner == run.runner } ?: load(run.runner).also { animal = it }
         val chase = shot == Shot.CHASE
         val (clip, loop) = when {
@@ -295,6 +309,14 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
         for ((i, m) in a.meshes.withIndex()) {
             if (m == null) continue
             Pose.multiply(whole, a.pose.matrices[i], part)
+            glUniformMatrix4fv(body.at("uModel"), 1, false, part, 0)
+            glBindVertexArray(m.vao)
+            glDrawElements(GL_TRIANGLES, m.indexCount, GL_UNSIGNED_SHORT, 0)
+        }
+        if (hat != null) {
+            val m = loose("hat-${hat.name.lowercase()}", hat.name.lowercase())
+            Pose.multiply(whole, a.pose.matrices[a.head], part)
+            Pose.multiply(part, seatOf(run.runner).matrix, part)
             glUniformMatrix4fv(body.at("uModel"), 1, false, part, 0)
             glBindVertexArray(m.vao)
             glDrawElements(GL_TRIANGLES, m.indexCount, GL_UNSIGNED_SHORT, 0)
@@ -332,7 +354,7 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
     }
 
     private fun bubble(run: Run, look: Look, camera: Camera) {
-        val m = batches.getOrPut("shield") { Batch(Mesh.upload(Model.parse(readModel("shield")), COLUMNS), Layer.FLOATING) }.mesh
+        val m = loose("shield", "shield")
         world(body, look, camera)
         stand(run.x, run.y + if (run.slide > 0f) 0.45f else 0.7f, clock, 2.3f + 0.08f * sin(clock * 5f))
         glUniformMatrix4fv(body.at("uModel"), 1, false, whole, 0)
@@ -340,6 +362,9 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
         glUniform1f(body.at("uAlpha"), 0.35f)
         seeThrough { glBindVertexArray(m.vao); glDrawElements(GL_TRIANGLES, m.indexCount, GL_UNSIGNED_SHORT, 0) }
     }
+
+    /** The mesh of [model], for drawing on its own. */
+    private fun loose(name: String, model: String) = batches.getOrPut(name) { Batch(Mesh.upload(Model.parse(readModel(model)), COLUMNS), Layer.FLOATING) }.mesh
 
     private inline fun seeThrough(draw: () -> Unit) {
         glEnable(GL_BLEND)

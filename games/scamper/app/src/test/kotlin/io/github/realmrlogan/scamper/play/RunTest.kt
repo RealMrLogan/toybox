@@ -134,13 +134,47 @@ class RunTest {
         assertTrue("${air(true)} against ${air(false)}", air(true) > air(false) + 0.2f)
     }
 
-    @Test fun `later zones are harder on someone who slips up`() {
-        fun finished(zone: Zone, slips: Float) = (0 until 200).count { i ->
-            play(Run(Route(Trail(zone, i % 4)), Runner.FOX), Autopilot(slips, Random(i))).phase == Phase.FINISHED
-        } / 2
-        val shares = Zone.entries.map { finished(it, 0.1f) }
-        println("Trails finished with 1 calm move in 10 wrong, in %: $shares")
-        assertTrue("$shares", shares.first() >= 85)
-        assertTrue("$shares", shares.last() in 40..75)
+    @Test fun `trails get harder bit by bit, and never too hard for someone who slips up a lot`() {
+        val shares = Trail.ALL.map { t ->
+            (0 until 100).count { play(Run(Route(t), Runner.FOX), Autopilot(0.2f, Random(it))).phase == Phase.FINISHED }
+        }
+        println("Each trail finished with 2 calm moves in 10 wrong, in %: $shares")
+        val zones = shares.chunked(TRAILS_PER_ZONE)
+        assertTrue("$shares", shares.first() >= 90)
+        assertTrue("$shares", shares.min() >= 20)
+        for (z in zones) assertTrue("a zone eases in: $shares", z.first() >= 65 && z.first() > z.last())
+        for ((a, b) in zones.zipWithNext()) assertTrue("$shares", b.sum() < a.sum() + 25)
+    }
+
+    @Test fun `a bounce pad throws you over what no jump clears`() {
+        val run = Run(Route(Trail(Zone.ISLES, 0)), Runner.FOX)
+        val row = upTo('s', run, 1f)
+        val pad = run.course.pads.first { it.at == row.at - BOUNCE_BEFORE && it.lane == row.guide }
+        while (run.distance < pad.at + 1f) run.step(FRAME)
+        assertTrue(Event.BOUNCE in run.events)
+        run.duck() // no diving into it
+        while (run.distance < row.at) run.step(FRAME)
+        assertEquals(BOUNCE_H, run.y, 0.2f)
+        play(run, forS = 1f)
+        assertEquals(0, run.hits)
+    }
+
+    @Test fun `a penguin is where it looks`() {
+        val run = Run(Route(Trail(Zone.PEAKS, 0)), Runner.FOX)
+        val penguin = run.course.obstacles.first { it.kind == Kind.PENGUIN }
+        assertEquals(laneX(penguin.from), penguin.x(0f), 0.01f)
+        assertEquals(laneX(penguin.lane), penguin.x(penguin.at), 0.01f)
+    }
+
+    @Test fun `help starts a run in a bubble`() {
+        assertTrue(Run(Route(Trail.ALL[0]), Runner.FOX, helped = true).shield)
+    }
+
+    @Test fun `a heart is a magnet for whoever has them all`() {
+        val run = Run(Route(Trail.ALL[0]), Runner.FOX)
+        val heart = Pickup(Power.HEART, 1, 0f, 0f)
+        assertEquals(Power.MAGNET, run.powerOf(heart))
+        while (run.hearts == HEARTS) run.step(FRAME)
+        assertEquals(Power.HEART, run.powerOf(heart))
     }
 }

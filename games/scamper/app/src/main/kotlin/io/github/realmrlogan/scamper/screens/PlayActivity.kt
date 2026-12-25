@@ -15,6 +15,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import io.github.realmrlogan.gamekit.BackListener
+import io.github.realmrlogan.gamekit.Music
 import io.github.realmrlogan.gamekit.dp
 import io.github.realmrlogan.gamekit.goFullscreen
 import io.github.realmrlogan.gamekit.showIf
@@ -25,6 +26,7 @@ import io.github.realmrlogan.scamper.Palette
 import io.github.realmrlogan.scamper.leaf
 import io.github.realmrlogan.scamper.leafButton
 import io.github.realmrlogan.scamper.look
+import io.github.realmrlogan.scamper.play.Hat
 import io.github.realmrlogan.scamper.play.Phase
 import io.github.realmrlogan.scamper.play.Progress
 import io.github.realmrlogan.scamper.play.Run
@@ -41,12 +43,14 @@ class PlayActivity : Activity() {
     private val backListener = BackListener(this, ::back)
     private val progress by lazy { Progress(PrefsStore(this)) }
     private lateinit var sounds: Sounds
+    private val music by lazy { Music(this) }
     private lateinit var trailView: TrailView
 
     // One of these shows at a time, or none during a run.
     private lateinit var title: View
     private lateinit var trails: View
     private lateinit var picker: View
+    private lateinit var wardrobe: View
     private lateinit var pauseCard: View
     private lateinit var endCard: View
 
@@ -58,6 +62,8 @@ class PlayActivity : Activity() {
     private lateinit var animalName: TextView
     private lateinit var animalPerk: TextView
     private lateinit var choose: Button
+    private lateinit var hats: List<Button>
+    private lateinit var wear: Button
     private lateinit var endTitle: TextView
     private lateinit var endStars: TextView
     private lateinit var endText: TextView
@@ -75,23 +81,25 @@ class PlayActivity : Activity() {
     /** The trail to play, or null for a Wild Run. */
     private var trail: Trail? = null
     private var trying = Runner.FOX
+    private var tryingHat: Hat? = null
     private var paid: Run? = null // the run already paid out
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         Fonts.load(assets)
         trail = progress.furthest
-        sounds = Sounds(assets).apply { muted = progress.muted }
+        sounds = Sounds(assets)
         trailView = TrailView(this, game)
-        val hud = HudView(this, game, sounds, ::onOver)
+        val hud = HudView(this, game, sounds, { if (synchronized(game) { game.playing }) music.play(it.name.lowercase()) }, ::onOver)
         if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) hud.readOut = { "${trailView.fps} fps, ${trailView.slowestMs} ms" }
         title = buildTitle()
         trails = buildTrails()
         picker = buildPicker()
+        wardrobe = buildWardrobe()
         pauseCard = buildPause()
         endCard = buildEnd()
         pause = leafButton(this, "", ButtonStyle.SECONDARY, Icon.PAUSE, says = "Pause") { hold() }
-        sound = leafButton(this, "", ButtonStyle.SECONDARY, Icon.SOUND) { progress.muted = !progress.muted; showSwitches() }
+        sound = leafButton(this, "", ButtonStyle.SECONDARY, Icon.SOUND) { nextSound() }
         gentle = leafButton(this, "Gentle", ButtonStyle.PLAIN, Icon.SNAIL, textSp = 18f) { progress.gentle = !progress.gentle; showSwitches() }
         bank = label("", 26f).apply {
             background = leaf(Palette.CREAM, 20)
@@ -107,7 +115,9 @@ class PlayActivity : Activity() {
             addView(trailView)
             addView(hud)
             addView(title, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-            addView(picker, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { setMargins(dp(8), dp(64), dp(8), dp(10)) })
+            for (card in listOf(picker, wardrobe)) {
+                addView(card, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { setMargins(dp(8), dp(64), dp(8), dp(10)) })
+            }
             for (card in listOf(trails, pauseCard, endCard)) {
                 addView(card, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER).apply { setMargins(dp(10), dp(8), dp(10), dp(8)) })
             }
@@ -156,7 +166,14 @@ class PlayActivity : Activity() {
         }
         val back = leafButton(this, "Back", ButtonStyle.PLAIN) { home() }
         val low = if (narrow) listOf(row(listOf(wild)), row(listOf(back))) else listOf(row(listOf(wild, back)))
-        return card(*rows.toTypedArray(), *low.toTypedArray())
+        // A phone on its side has room for two zones across, but not for seven down.
+        val lines = if (short && resources.configuration.screenWidthDp >= 680) rows.chunked(2).map { pair ->
+            row(emptyList()).apply {
+                gravity = Gravity.START
+                pair.forEachIndexed { i, r -> addView(r, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { if (i > 0) marginStart = dp(18) }) }
+            }
+        } else rows
+        return card(*lines.toTypedArray(), *low.toTypedArray())
     }
 
     /** The animal stands above the card, so this one stays low. */
@@ -166,7 +183,24 @@ class PlayActivity : Activity() {
         animalPerk = label("", 18f)
         choose = leafButton(this, "", ButtonStyle.PRIMARY) { if (progress.pick(trying)) home() }
         val lines = if (resources.configuration.screenWidthDp >= 700) listOf(animals) else animals.chunked(3)
-        return card(*lines.map(::row).toTypedArray(), animalName, animalPerk, row(listOf(choose, leafButton(this, "Back", ButtonStyle.PLAIN) { home() })))
+        return card(*lines.map(::row).toTypedArray(), animalName, animalPerk, row(listOf(
+            choose,
+            leafButton(this, "", ButtonStyle.SECONDARY, Icon.HAT, says = "Hats") { openWardrobe() },
+            leafButton(this, "Back", ButtonStyle.PLAIN) { home() },
+        )))
+    }
+
+    /** Hats, laid out like the animals so that the one being tried shows above. */
+    private fun buildWardrobe(): View {
+        hats = (listOf<Hat?>(null) + Hat.entries).map { h ->
+            leafButton(this, h?.title ?: "None", ButtonStyle.SECONDARY, textSp = if (roomy) 20f else 15f) { tryingHat = h; showWardrobe() }
+        }
+        wear = leafButton(this, "", ButtonStyle.PRIMARY) { if (progress.wear(tryingHat)) home() }
+        return card(*hats.chunked(if (narrow) 3 else 5).map(::row).toTypedArray(), row(listOf(
+            wear,
+            leafButton(this, "", ButtonStyle.SECONDARY, Icon.PAW, says = "Pick a runner") { openPicker() },
+            leafButton(this, "Back", ButtonStyle.PLAIN) { home() },
+        )))
     }
 
     private fun buildPause() = card(
@@ -241,7 +275,7 @@ class PlayActivity : Activity() {
     }
 
     private fun showPicker() {
-        synchronized(game) { game.pose(progress.furthest, trying, Shot.PICKER) }
+        synchronized(game) { game.pose(progress.furthest, trying, Shot.PICKER); game.hat = progress.hat }
         Runner.entries.forEachIndexed { i, r ->
             animals[i].look(if (r == trying) ButtonStyle.PRIMARY else if (progress.owns(r)) ButtonStyle.SECONDARY else ButtonStyle.LOCKED, if (progress.owns(r) || narrow) null else Icon.LOCK, 18)
             animals[i].contentDescription = if (progress.owns(r)) r.title else "${r.title}, locked"
@@ -261,20 +295,51 @@ class PlayActivity : Activity() {
         choose.look(if (ready) ButtonStyle.PRIMARY else ButtonStyle.LOCKED, null)
     }
 
+    private fun showWardrobe() {
+        synchronized(game) { game.pose(progress.furthest, progress.runner, Shot.PICKER); game.hat = tryingHat }
+        (listOf<Hat?>(null) + Hat.entries).forEachIndexed { i, h ->
+            val owned = h == null || progress.owns(h)
+            hats[i].look(if (h == tryingHat) ButtonStyle.PRIMARY else if (owned) ButtonStyle.SECONDARY else ButtonStyle.LOCKED, if (owned || narrow) null else Icon.LOCK, 18)
+            hats[i].contentDescription = "${h?.title ?: "No hat"}${if (owned) "" else ", locked"}"
+        }
+        val h = tryingHat
+        val ready = h == null || progress.owns(h) || h.price in 1..progress.coins
+        wear.text = when {
+            h == null -> "No hat"
+            progress.owns(h) -> "Wear it"
+            h.stars > 0 -> "${h.stars - progress.allStars} more ★"
+            ready -> "Get for ${h.price}"
+            else -> "${h.price - progress.coins} more coins"
+        }
+        wear.isEnabled = ready
+        wear.look(if (ready) ButtonStyle.PRIMARY else ButtonStyle.LOCKED, null)
+    }
+
+    /** From everything, to effects only, to nothing, and round again. */
+    private fun nextSound() {
+        when {
+            progress.muted -> { progress.muted = false; progress.noMusic = false }
+            progress.noMusic -> progress.muted = true
+            else -> progress.noMusic = true
+        }
+        showSwitches()
+    }
+
     private fun showSwitches() {
         sounds.muted = progress.muted
-        sound.look(ButtonStyle.SECONDARY, if (progress.muted) Icon.SILENT else Icon.SOUND)
-        sound.contentDescription = if (progress.muted) "Turn sound on" else "Turn sound off"
+        music.muted = progress.muted || progress.noMusic
+        sound.look(ButtonStyle.SECONDARY, if (progress.muted) Icon.SILENT else if (progress.noMusic) Icon.SOUND else Icon.MUSIC)
+        sound.contentDescription = if (progress.muted) "Turn sound and music on" else if (progress.noMusic) "Turn sound off" else "Turn music off"
         gentle.text = if (progress.gentle) "Gentle: on" else "Gentle: off"
         gentle.contentDescription = "Gentle: slower, and hearts never run out. ${if (progress.gentle) "On" else "Off"}"
         gentle.look(if (progress.gentle) ButtonStyle.PRIMARY else ButtonStyle.PLAIN, if (narrow) null else Icon.SNAIL)
     }
 
     private fun show(card: View?) {
-        for (v in listOf(title, trails, picker, pauseCard, endCard)) v.showIf(v === card)
+        for (v in listOf(title, trails, picker, wardrobe, pauseCard, endCard)) v.showIf(v === card)
         pause.showIf(card == null)
         (sound.parent as View).showIf(card === title)
-        bank.showIf(card === title || card === picker)
+        bank.showIf(card === title || card === picker || card === wardrobe)
         bank.text = progress.coins.toString()
         bank.contentDescription = "${progress.coins} coins"
         backListener.listen(card !== title)
@@ -284,7 +349,8 @@ class PlayActivity : Activity() {
 
     private fun home() {
         payOut()
-        synchronized(game) { game.pose(progress.furthest, progress.runner, Shot.PORTRAIT) }
+        synchronized(game) { game.pose(progress.furthest, progress.runner, Shot.PORTRAIT); game.hat = progress.hat }
+        music.play("home")
         play.text = progress.furthest.title
         play.contentDescription = "Play ${progress.furthest.title}"
         show(title)
@@ -294,12 +360,15 @@ class PlayActivity : Activity() {
 
     private fun openPicker() { trying = progress.runner; showPicker(); show(picker) }
 
+    private fun openWardrobe() { tryingHat = progress.hat; showWardrobe(); show(wardrobe) }
+
     private fun start(t: Trail?) {
         payOut()
         trail = t
         synchronized(game) {
             game.best = progress.best
-            game.start(t, progress.runner, progress.gentle, t?.index ?: Random.nextInt(1 shl 20))
+            game.hat = progress.hat
+            game.start(t, progress.runner, progress.gentle, t?.seed ?: Random.nextInt(1 shl 20), helped = t != null && progress.helps(t))
         }
         show(null)
     }
@@ -314,7 +383,7 @@ class PlayActivity : Activity() {
     }
 
     private fun carryOn() {
-        synchronized(game) { game.paused = false }
+        synchronized(game) { game.carryOn() }
         show(null)
     }
 
@@ -326,7 +395,7 @@ class PlayActivity : Activity() {
         paid = run
         progress.earn(run.coins)
         val t = run.route.trail ?: return progress.ran(run.distance.toInt())
-        progress.award(t, run.stars)
+        if (run.phase == Phase.OUT) progress.fell(t) else progress.award(t, run.stars)
         return false
     }
 
@@ -347,6 +416,7 @@ class PlayActivity : Activity() {
                 if (run.coins < run.coinsForStar) append("\n★ for ${run.coinsForStar} coins")
                 if (run.hits > 0) append("\n★ for not getting hit")
             }
+            if (!won && t != null && progress.helps(t)) append("\nHave a bubble to help you.")
             if (!hadFrog && progress.owns(Runner.FROG)) append("\nThe Frog wants to run with you!")
         }
         val onward = won && t?.next?.let(progress::open) == true
@@ -360,17 +430,20 @@ class PlayActivity : Activity() {
         super.onResume()
         trailView.onResume()
         sounds.resume()
+        music.resume()
     }
 
     override fun onPause() {
         hold()
         sounds.pause()
+        music.pause()
         trailView.onPause()
         super.onPause()
     }
 
     override fun onDestroy() {
         sounds.release()
+        music.release()
         super.onDestroy()
     }
 

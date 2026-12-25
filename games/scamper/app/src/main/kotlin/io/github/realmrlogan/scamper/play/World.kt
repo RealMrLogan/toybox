@@ -18,7 +18,9 @@ enum class Zone(val title: String, val slow: Float, val fast: Float, val minGap:
     RIVER("River", 10f, 11f, 1.3f, 6),
     RUINS("Ruins", 11f, 12f, 1.15f, 14),
     CANYON("Canyon", 12f, 13f, 1.1f, 23),
-    CAVES("Glow Caves", 13f, 14f, 1f, 33),
+    CAVES("Glow Caves", 13f, 14f, 1.05f, 32),
+    PEAKS("Peaks", 14f, 14.5f, 1f, 40),
+    ISLES("Isles", 14.5f, 15f, 1f, 48),
 }
 
 const val TRAILS_PER_ZONE = 4
@@ -27,10 +29,21 @@ const val TRAILS_PER_ZONE = 4
 data class Trail(val zone: Zone, val step: Int) {
     val index get() = zone.ordinal * TRAILS_PER_ZONE + step
     val title get() = "${zone.title} ${step + 1}"
+    /** Which layout it has. Each was picked from hundreds for being varied, and just as hard as its place in the game asks. */
+    val seed get() = SEEDS[index]
     val next get() = ALL.getOrNull(index + 1)
 
     companion object {
         val ALL = Zone.entries.flatMap { z -> (0 until TRAILS_PER_ZONE).map { Trail(z, it) } }
+        private val SEEDS = intArrayOf(
+            4, 212, 60, 227,
+            290, 35, 80, 80,
+            20, 133, 199, 15,
+            253, 67, 52, 40,
+            126, 108, 69, 224,
+            142, 28, 68, 274,
+            124, 104, 175, 90,
+        )
     }
 }
 
@@ -54,6 +67,18 @@ enum class Runner(
     ARMADILLO("Armadillo", "Starts in a bubble", price = 900, shielded = true),
     TOUCAN("Toucan", "Hold after a jump to glide", price = 2000, glides = true),
     JAGUAR("Jaguar", "Stampedes twice as long", stars = 45, stampedeS = 10f),
+}
+
+/** Hats are only for looks, and fit every animal. */
+enum class Hat(val title: String, val price: Int = 0, val stars: Int = 0) {
+    PARTY("Party", price = 100),
+    STRAW("Straw", price = 200),
+    BOBBLE("Bobble", price = 300),
+    COWBOY("Cowboy", price = 400),
+    PIRATE("Pirate", price = 550),
+    WIZARD("Wizard", price = 700),
+    VIKING("Viking", price = 900),
+    CROWN("Crown", stars = 60),
 }
 
 enum class Power { MAGNET, SHIELD, STAMPEDE, HEART }

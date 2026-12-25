@@ -206,6 +206,16 @@ export const RUNNERS = [
   ['armadillo', 'Armadillo', armadillo], ['toucan', 'Toucan', toucan], ['jaguar', 'Jaguar', jaguar],
 ].map(([id, name, build]) => ({ id, name, build }));
 
+// Where a hat's brim sits: metres from the head's pivot, degrees it tips back (towards -z), and its size.
+export const HAT_SEATS = {
+  fox: { at: [0, 0.53, -0.11], tip: 20, scale: 1 },
+  frog: { at: [0, 0.43, -0.13], tip: 24, scale: 1 },
+  monkey: { at: [0, 0.53, 0], tip: 4, scale: 1.15 },
+  armadillo: { at: [0, 0.57, -0.11], tip: 18, scale: 1 },
+  toucan: { at: [0, 0.55, -0.03], tip: 6, scale: 1.32 },
+  jaguar: { at: [0, 0.53, -0.1], tip: 18, scale: 1 },
+};
+
 // ---- animation ----
 // Each clip returns, for a time from 0 to 1, rotations in degrees and shifts in metres per node.
 // x turns forward and back, y turns left and right, z leans. Positive x on a limb swings it backwards.
