@@ -4,7 +4,7 @@ package io.github.realmrlogan.jawbreaker.run
  * The Foundry's boss: a blast furnace on tracks. It lobs molten metal at where the player is heading, so a change
  * of speed dodges it. After a few throws it has to open its door to cool down. That is the moment to bite.
  */
-class Smelter(startX: Float, track: Track) : Boss(startX, track, heartArmour = 380f, bolts = 200) {
+class Smelter(startX: Float, track: Track) : Boss(startX, track, heartArmour = 520f, bolts = 200) {
     private var throwsLeft = THROWS
     private var clock = 2.5f
     override var open = false; private set
@@ -14,6 +14,7 @@ class Smelter(startX: Float, track: Track) : Boss(startX, track, heartArmour = 3
     var recoil = 0f; private set
 
     override val wallX get() = x - BODY_HALF
+    override val second = Shot.Load.BARREL
     override val broken = "Furnace cracked!"
     override val downed = "Smelted the Smelter!"
 

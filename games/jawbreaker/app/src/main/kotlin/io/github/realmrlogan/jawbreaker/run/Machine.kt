@@ -42,6 +42,7 @@ data class Spec(
     val mealBoost: Float = 0.2f, // share of a tank that a meal refills
     val spikes: Float = 0f,     // armour that a hunter loses by biting it
     val padding: Float = 0f,    // share of the harm that crashes and hazards don't do
+    val roof: Float = 1f,       // share of the usual harm that landing on its roof does
 )
 
 fun specOf(kind: Kind) = when (kind) {
@@ -102,6 +103,9 @@ private const val AIR_EASE_S = 0.15f    // tipping builds up over this long, so 
 private const val LEVEL_PULL = 14f     // how firmly a machine levels itself in the air with no pedal down
 private const val LEVEL_DAMP = 6f
 const val AXLE_Y = 0.55f
+private const val LOOP_SPEED = 9.5f
+private const val LOOP_PACE = 12.5f
+private const val RIDE_SQUASH = 0.14f    // how far the springs are pressed in while going round
 
 /** One machine: a rigid body on two sprung wheels. Pure simulation, no allocations while stepping. */
 class Machine(val kind: Kind, val spec: Spec, var x: Float, track: Track) {
@@ -139,6 +143,9 @@ class Machine(val kind: Kind, val spec: Spec, var x: Float, track: Track) {
     val squash = FloatArray(2) // rear, front
     var airborne = false; private set
     var flips = 0; private set
+    /** How often it has come down on its roof. */
+    var crashes = 0; private set
+    private var crashed = false
     private var turned = 0f
     private var airTime = 0f
     private var onRoof = 0f
@@ -151,19 +158,34 @@ class Machine(val kind: Kind, val spec: Spec, var x: Float, track: Track) {
     fun worldX(lx: Float, ly: Float) = x + lx * cos(angle) - ly * sin(angle)
     fun worldY(lx: Float, ly: Float) = y + lx * sin(angle) + ly * cos(angle)
 
-    /** The height of whatever this machine drives on at [x]. Past the end of its deck that is the ground again. */
-    fun groundY(track: Track, x: Float): Float {
-        val d = deck
-        return if (d != null && x >= d.from && x <= d.to) minOf(d.y, track.groundY(x)) else track.groundY(x)
-    }
-    fun slope(track: Track, x: Float): Float {
-        val d = deck
-        return if (d != null && x >= d.from && x <= d.to && d.y <= track.groundY(x)) 0f else track.slope(x)
+    // What probe() found.
+    private var floor = 0f
+    private var floorSlope = 0f
+
+    /**
+     * Finds what holds up a point of this machine at [px] whose lowest part is at [bottom]. The road that its middle is on counts
+     * even when it is pressed deep into it; any other one only when it is plainly underneath, so nobody catches on a road overhead.
+     */
+    private fun probe(track: Track, px: Float, bottom: Float) {
+        floor = track.groundY(px); floorSlope = Float.NaN
+        for (i in track.decks.indices) {
+            val d = track.decks[i]
+            if (!d.covers(px)) continue
+            val at = d.at(px)
+            if (at < floor && (d === deck || bottom - 0.35f < at && at > y + 0.3f)) { floor = at; floorSlope = d.slope }
+        }
+        if (floorSlope.isNaN()) floorSlope = track.slope(px)
     }
 
+    /** The slope of the road that this machine is on or above, [ahead] metres further on. */
+    private fun slopeAhead(track: Track, ahead: Float): Float { probe(track, x + ahead, y + spec.wheelR + AXLE_Y); return floorSlope }
+
+    /** The upper road under its wheels. It stays on one until it runs off the end or comes down on a higher one. */
     private fun findDeck(track: Track) {
-        val d = track.deckAt(x)
-        if (d == null) deck = null else if (deck !== d) deck = if (y + spec.wheelR + AXLE_Y - 0.35f < d.y) d else null
+        val under = track.deckUnder(x, y + spec.wheelR + AXLE_Y - 0.35f)
+        val on = deck
+        deck = if (on != null && on.covers(x) && (under == null || under.at(x) > on.at(x))) on else under
+        if (deck != null && deck!!.at(x) > track.groundY(x)) deck = null // the ground has risen over it
     }
 
     /** Is my jaw inside [other]? */
@@ -178,6 +200,7 @@ class Machine(val kind: Kind, val spec: Spec, var x: Float, track: Track) {
 
     /** [throttle] runs from -1 (brake, then reverse) to 1. In the air it tips the nose instead. */
     fun step(dt: Float, throttle: Float, boosting: Boolean, track: Track) {
+        loop?.let { ride(dt, throttle, boosting, track, it); return }
         var ax = 0f
         var ay = GRAVITY * track.gravity
         var torque = 0f
@@ -190,11 +213,12 @@ class Machine(val kind: Kind, val spec: Spec, var x: Float, track: Track) {
             val lx = if (i == 0) -spec.wheelBase / 2 else spec.wheelBase / 2
             val ox = lx * c - AXLE_Y * s
             val oy = lx * s + AXLE_Y * c
-            val slope = slope(track, x + ox)
+            probe(track, x + ox, y + oy + spec.wheelR)
+            val slope = floorSlope
             val norm = sqrt(1 + slope * slope)
             val nx = slope / norm; val ny = -1 / norm // out of the ground
             val tx = 1 / norm; val ty = slope / norm  // along it, to the right
-            val depth = spec.wheelR - (groundY(track, x + ox) - (y + oy)) / norm
+            val depth = spec.wheelR - (floor - (y + oy)) / norm
             squash[i] = depth.coerceIn(0f, MAX_SQUASH)
             if (depth <= 0f) continue
             touching++
@@ -224,7 +248,8 @@ class Machine(val kind: Kind, val spec: Spec, var x: Float, track: Track) {
             val lx = when (i) { 0 -> spec.tailX * 0.7f; 1 -> spec.jawX * 0.5f; 2 -> spec.tailX; else -> spec.jawX * 0.9f }
             val ly = if (i < 2) spec.roofY else 0f
             val ox = lx * c - ly * s; val oy = lx * s + ly * c
-            val depth = y + oy - groundY(track, x + ox)
+            probe(track, x + ox, y + oy)
+            val depth = y + oy - floor
             if (depth <= 0f) continue
             scraping = true
             val hvx = vx - spin * oy; val hvy = vy + spin * ox
@@ -244,7 +269,7 @@ class Machine(val kind: Kind, val spec: Spec, var x: Float, track: Track) {
             airTime += dt
             if (steady == 0f) {
                 if (throttle != 0f) torque -= throttle * spec.airSpin * INERTIA * minOf(1f, airTime / AIR_EASE_S)
-                else torque -= ((angle - atan(slope(track, x + vx * 0.3f))) * LEVEL_PULL + spin * LEVEL_DAMP) * INERTIA
+                else torque -= ((angle - atan(slopeAhead(track, vx * 0.3f))) * LEVEL_PULL + spin * LEVEL_DAMP) * INERTIA
             }
             turned += spin * dt
             wheelTurn += throttle * 20f * dt
@@ -256,6 +281,8 @@ class Machine(val kind: Kind, val spec: Spec, var x: Float, track: Track) {
 
         val jammed = scraping && touching < 2 && speed < 1.5f
         onRoof = if (scraping && upsideDown || jammed) onRoof + dt else 0f
+        if (scraping && c < -0.2f && !crashed) { crashed = true; crashes++ }
+        if (touching == 2 && !upsideDown) crashed = false
         if (onRoof > SELF_RIGHT_AFTER) selfRight(track)
 
         vx += ax * dt; vy += ay * dt
@@ -266,6 +293,12 @@ class Machine(val kind: Kind, val spec: Spec, var x: Float, track: Track) {
         if (angle > PI) angle -= 2 * PI.toFloat() else if (angle < -PI) angle += 2 * PI.toFloat()
 
         steady = maxOf(0f, steady - dt)
+        if (kind.isPlayers) enterLoop(track, dt)
+        tick(dt)
+    }
+
+    /** Runs the timers that every machine has. */
+    private fun tick(dt: Float) {
         chill = maxOf(0f, chill - dt)
         biteWait = maxOf(0f, biteWait - dt)
         spared = maxOf(0f, spared - dt)
@@ -276,14 +309,48 @@ class Machine(val kind: Kind, val spec: Spec, var x: Float, track: Track) {
     /** For a machine that flies: only the timers run. */
     fun hover(dt: Float) {
         wheelTurn += 30 * dt
-        chill = maxOf(0f, chill - dt)
-        biteWait = maxOf(0f, biteWait - dt); spared = maxOf(0f, spared - dt)
-        snap = maxOf(0f, snap - dt * 5); hurt = maxOf(0f, hurt - dt * 4)
+        tick(dt)
+    }
+
+    /** The ring it is driving around, how far round it is in radians, and how fast it goes. */
+    var loop: Loop? = null; private set
+    private var round = 0f
+    private var pace = 0f
+    /** Rings driven all the way around. */
+    var loops = 0; private set
+
+    /** Only a machine that comes along the ground at speed goes round. Any other just drives through the bottom. */
+    private fun enterLoop(track: Track, dt: Float) {
+        if (airborne || deck != null || vx < LOOP_SPEED) return
+        for (i in track.loops.indices) {
+            val l = track.loops[i]
+            if (x < l.x || x - vx * dt >= l.x) continue
+            loop = l; round = 0f; pace = vx
+        }
+    }
+
+    /** Around the inside of [l]. Gas keeps it moving; a machine that slows down too much near the top falls off. */
+    private fun ride(dt: Float, throttle: Float, boosting: Boolean, track: Track, l: Loop) {
+        val reach = l.r - spec.wheelR - AXLE_Y + RIDE_SQUASH
+        if (throttle > 0f || boosting) pace += (maxOf(LOOP_PACE, pace * if (boosting) 1.1f else 1f) - pace) * minOf(1f, 3 * dt)
+        else pace -= (GRAVITY * track.gravity * sin(round) + if (throttle < 0f) BRAKE * 0.5f else 0f) * dt
+        round += pace / reach * dt
+        x = l.x + reach * sin(round)
+        y = track.groundY(l.x) - l.r + reach * cos(round)
+        angle = if (round > PI) 2 * PI.toFloat() - round else -round
+        vx = pace * cos(round); vy = -pace * sin(round)
+        spin = 0f; airborne = false; squash.fill(RIDE_SQUASH)
+        wheelTurn += pace / spec.wheelR * dt
+        val done = round >= 2 * PI
+        if (done) { loops++; angle = 0f; vx = pace; vy = 0f; x = l.x + 0.1f; y = track.groundY(x) - spec.wheelR - AXLE_Y + RIDE_SQUASH }
+        if (done || pace < 3f) { loop = null; turned = 0f }
+        tick(dt)
     }
 
     private fun selfRight(track: Track) {
         angle = 0f; spin = 0f; onRoof = 0f; turned = 0f; steady = 0.8f
-        y = groundY(track, x) - spec.wheelR - AXLE_Y - 0.8f
+        probe(track, x, y)
+        y = floor - spec.wheelR - AXLE_Y - 0.8f
         vy = -2f
     }
 }

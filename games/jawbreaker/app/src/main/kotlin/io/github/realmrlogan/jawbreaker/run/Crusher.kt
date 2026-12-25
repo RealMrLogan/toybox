@@ -4,7 +4,7 @@ package io.github.realmrlogan.jawbreaker.run
  * The Scrapyard's boss: a walking car press that marches ahead of the player with its press hanging out behind it.
  * It lifts the press as a warning, slams it, and then has to drag it free. That is the moment to bite.
  */
-class Crusher(startX: Float, track: Track) : Boss(startX, track, heartArmour = 300f, bolts = 120) {
+class Crusher(startX: Float, track: Track) : Boss(startX, track, heartArmour = 400f, bolts = 120) {
     enum class State { MARCH, RAISE, STUCK }
 
     var state = State.MARCH; private set
@@ -16,6 +16,7 @@ class Crusher(startX: Float, track: Track) : Boss(startX, track, heartArmour = 3
     var pressY = 0f; private set
     override val open get() = state == State.STUCK
     override val wallX get() = if (open) pressX - PRESS_HALF else x - BODY_HALF
+    override val second = Shot.Load.BARREL
     override val broken = "Piston broken!"
     override val downed = "Crushed the Crusher!"
 

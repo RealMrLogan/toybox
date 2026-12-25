@@ -254,6 +254,10 @@ class RunScene(
             Effect.FIX -> { say("Good as new!"); repeat(3) { add(Bit.PULSE, e.x, e.y, run.player.vx, 0f, 0.3f + it * 0.1f, 0) } }
             Effect.SNOW -> { repeat(12) { add(Bit.SCRAP, e.x + rnd(0.8f), e.y + rnd(0.8f), run.player.vx * 0.5f + rnd(6f), -4 + rnd(4f), 0.9f, FROST) }; if (run.boosting) say("Smash!"); shake = maxOf(shake, 0.5f) }
             Effect.THORNS -> sparks(e.x, e.y, 6)
+            Effect.CRASH -> { sparks(e.x, e.y + 1f, 16); repeat(6) { smoke(e.x + rnd(1.4f), e.y + 0.8f, rnd(4f), 0.8f) }; say("Crash! Land on your wheels"); shake = 1f }
+            Effect.POWER -> { repeat(3) { add(Bit.PULSE, e.x, e.y, run.player.vx, 0f, 0.3f + it * 0.1f, 0) }; say(Power.entries[e.amount].title) }
+            Effect.LOOP -> { sparks(e.x, e.y, 10); repeat(8) { add(Bit.BOLT, e.x, e.y, rnd(7f), -4 + rnd(4f), 0.8f, 0) }; say("Loop! +${e.amount}") }
+            Effect.CREAK -> repeat(3) { smoke(e.x + rnd(1.5f), e.y + 0.3f, rnd(2f), 0.6f) }
             Effect.SHIELD, Effect.CHASER, Effect.MINE, Effect.RAISE, Effect.LOB, Effect.HORN, Effect.FINISH -> {}
         }
     }
@@ -382,7 +386,25 @@ class RunScene(
     }
     private val arrow = polygon(0f, 0f, 24f, -22f, 24f, 22f)
 
+    /** A dial for each canister that is still working. */
+    private fun powers(c: Canvas) {
+        var x = 42 * u; val y = 94 * u
+        for (p in Power.entries) {
+            val left = run.powers[p.ordinal]
+            if (left <= 0f) continue
+            val color = Glyphs.colorOf(p)
+            c.drawCircle(x, y, 20 * u, well)
+            r.set(x - 16 * u, y - 16 * u, x + 16 * u, y + 16 * u)
+            dial.color = color
+            c.drawArc(r, -90f, 360 * left / p.seconds, false, dial)
+            Glyphs.of(p).draw(c, x, y, 20 * u, color)
+            x += 46 * u
+        }
+    }
+    private val dial = line(Metal.GREEN, 4 * u)
+
     private fun gauges(c: Canvas) {
+        powers(c)
         val x = 24 * u; val y = 18 * u
         gauge(c, x, y, 136 * u, "Armour", run.player.armour / run.player.spec.armour, if (run.player.armour < run.player.spec.armour * 0.35f) Metal.HOT else Metal.GREEN)
         gauge(c, x, y + 32 * u, 136 * u, "Boost", run.boost, Metal.YELLOW)

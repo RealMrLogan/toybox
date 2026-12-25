@@ -1,14 +1,20 @@
 package io.github.realmrlogan.jawbreaker.art
 
 import android.graphics.Canvas
+import io.github.realmrlogan.jawbreaker.run.Canister
 import io.github.realmrlogan.jawbreaker.run.Deck
 import io.github.realmrlogan.jawbreaker.run.Gate
+import io.github.realmrlogan.jawbreaker.run.Loop
+import io.github.realmrlogan.jawbreaker.run.Power
 import io.github.realmrlogan.jawbreaker.run.Run
+import kotlin.math.atan
 import kotlin.math.floor
 import kotlin.math.sin
 
-/** Upper roads, springs, walls of scrap and the shredder. World metres. */
-class TrackArt(/** See [Sprite]. */ scale: Float = 0f) {
+private const val PLANKS = 8
+
+/** Upper roads, loops, springs, canisters, walls of scrap and the shredder. World metres. */
+class TrackArt(/** See [Sprite]. */ private val scale: Float = 0f) {
     private val soot = solid(Metal.SOOT); private val steel = solid(Metal.STEEL); private val iron = solid(Metal.IRON); private val gun = solid(Metal.GUN); private val rust = solid(Metal.RUST)
     private val hot = solid(Metal.HOT); private val yellow = solid(Metal.YELLOW)
     private val shine = line(fade(Metal.STEEL_LIGHT, 0.7f), 0.05f)
@@ -40,27 +46,88 @@ class TrackArt(/** See [Sprite]. */ scale: Float = 0f) {
     private val launchPad = Sprite(-1.3f, -0.25f, 1.3f, 0.2f, scale) { pad.draw(it) }
 
     fun behind(c: Canvas, run: Run, left: Float, right: Float, time: Float) {
-        for (d in run.track.decks) if (d.to > left && d.from < right) deck(c, run, d, left, right)
-        for (x in run.track.springs) if (x > left - 2 && x < right + 2) spring(c, x, run.track.groundY(x), time)
+        for (l in run.track.loops) if (l.x + l.r > left - 1 && l.x - l.r < right + 1) loop(c, l, run.track.groundY(l.x))
+        for (d in run.track.decks) if (d.to > left && d.from < right) if (d.weak) planks(c, d, time) else deck(c, run, d, left, right)
+        for (s in run.track.springs) if (s.x > left - 2 && s.x < right + 2) spring(c, s.x, s.y(run.track), time)
         for (g in run.gates) if (g.x > left - 3 && g.x < right + 3) gate(c, g, run.track.groundY(g.x))
+        for (i in run.canisterTaken.indices) {
+            val k = run.track.canisters[i]
+            if (!run.canisterTaken[i] && k.x > left - 1 && k.x < right + 1) canister(c, k, time)
+        }
     }
 
     private fun deck(c: Canvas, run: Run, d: Deck, left: Float, right: Float) {
         var x = d.from + 1.2f
         while (x < d.to) { // trestles, down to the ground
             if (x > left - 6 && x < right + 6) {
-                val foot = run.track.groundY(x)
-                c.drawLine(x, d.y + 0.3f, x, foot, post)
-                c.drawLine(x, d.y + 1.3f, x + 0.9f, d.y + 0.35f, brace); c.drawLine(x, d.y + 1.3f, x - 0.9f, d.y + 0.35f, brace)
+                val foot = run.track.groundY(x); val top = d.at(x)
+                c.drawLine(x, top + 0.3f, x, foot, post)
+                if (foot > top + 1.5f) { c.drawLine(x, top + 1.3f, x + 0.9f, top + 0.35f, brace); c.drawLine(x, top + 1.3f, x - 0.9f, top + 0.35f, brace) }
             }
             x += 7f
         }
-        c.drawRect(d.from - 0.1f, d.y - 0.03f, d.to + 0.1f, d.y + 0.5f, soot)
-        c.drawRect(d.from, d.y + 0.04f, d.to, d.y + 0.38f, gun)
-        c.drawLine(d.from, d.y + 0.05f, d.to, d.y + 0.05f, shine)
-        x = maxOf(d.from, floor((left - d.from) / 1.2f) * 1.2f + d.from)
-        while (x < minOf(d.to - 0.5f, right)) { c.drawRect(x + 0.2f, d.y + 0.14f, x + 0.7f, d.y + 0.29f, iron); x += 1.2f }
-        c.drawRect(d.from - 0.1f, d.y, d.from + 0.35f, d.y + 0.42f, yellow); c.drawRect(d.to - 0.35f, d.y, d.to + 0.1f, d.y + 0.42f, yellow)
+        // Everything else lies along the road, so a sloping one is only turned.
+        val long = d.to - d.from
+        c.save(); c.translate(d.from, d.y); c.rotate(atan(d.slope) * 57.2958f)
+        c.drawRect(-0.1f, -0.03f, long + 0.1f, 0.5f, soot)
+        c.drawRect(0f, 0.04f, long, 0.38f, gun)
+        c.drawLine(0f, 0.05f, long, 0.05f, shine)
+        x = maxOf(0f, floor((left - d.from) / 1.2f) * 1.2f)
+        while (x < minOf(long - 0.5f, right - d.from)) { c.drawRect(x + 0.2f, 0.14f, x + 0.7f, 0.29f, iron); x += 1.2f }
+        c.drawRect(-0.1f, 0f, 0.35f, 0.42f, yellow); c.drawRect(long - 0.35f, 0f, long + 0.1f, 0.42f, yellow)
+        c.restore()
+    }
+
+    /** Boards on two cables. They shake once somebody is on them, and then fall. */
+    private fun planks(c: Canvas, d: Deck, time: Float) {
+        val fallen = maxOf(0f, d.strain - Deck.HOLDS_S)
+        if (fallen > 1.6f) return
+        val long = d.to - d.from
+        c.save(); c.translate(d.from, d.y + 9f * fallen * fallen + if (d.strain > 0f && fallen == 0f) 0.05f * sin(time * 70) else 0f)
+        if (fallen > 0f) c.rotate(fallen * 16f)
+        c.drawLine(0f, 0.32f, long, 0.32f, brace)
+        for (i in 0 until PLANKS) {
+            val x = long * i / PLANKS
+            c.drawRect(x + 0.02f, -0.02f, x + long / PLANKS - 0.06f, 0.3f, soot)
+            c.drawRect(x + 0.07f, 0.03f, x + long / PLANKS - 0.11f, 0.2f, if (i % 3 == 1) woodDark else wood)
+        }
+        c.drawRect(-0.06f, -0.3f, 0.1f, 0.4f, rust); c.drawRect(long - 0.1f, -0.3f, long + 0.06f, 0.4f, rust)
+        c.restore()
+    }
+    private val wood = solid(0xFFB07B4B.toInt()); private val woodDark = solid(0xFF8A5A34.toInt())
+
+    private fun loop(c: Canvas, l: Loop, y: Float) {
+        for (side in floatArrayOf(-1f, 1f)) { c.drawLine(l.x + side * l.r * 0.75f, y - l.r * 1.5f, l.x + side * (l.r + 1.2f), y, post); c.drawLine(l.x + side * l.r, y - l.r * 0.9f, l.x + side * (l.r + 1.2f), y, brace) }
+        c.save(); c.translate(l.x, y - l.r)
+        rings.getOrPut(l.r) { Sprite.round(l.r + 0.6f, scale) { ring(it, l.r) } }.draw(c)
+        c.restore()
+    }
+    private val rings = HashMap<Float, Sprite>()
+
+    private fun ring(c: Canvas, r: Float) {
+        ringDark.strokeWidth = 0.62f; ringFace.strokeWidth = 0.4f
+        c.drawCircle(0f, 0f, r + 0.22f, ringDark); c.drawCircle(0f, 0f, r + 0.22f, ringFace)
+        c.drawCircle(0f, 0f, r + 0.04f, shine)
+        for (k in 0 until 24) { c.save(); c.rotate(k * 15f); if (k % 2 == 0) c.drawRect(r + 0.1f, -0.3f, r + 0.34f, 0.3f, iron) else c.drawRect(r + 0.06f, -0.34f, r + 0.38f, 0.34f, yellow); c.restore() }
+    }
+    private val ringDark = line(Metal.SOOT, 0.62f); private val ringFace = line(Metal.GUN_LIGHT, 0.4f)
+
+    private fun canister(c: Canvas, k: Canister, time: Float) {
+        c.save(); c.translate(k.x, k.y + 0.14f * sin(time * 3 + k.x)); c.rotate(6f * sin(time * 2 + k.x))
+        canisters[k.power.ordinal].draw(c)
+        c.restore()
+    }
+
+    /** A gas bottle with a sign on it, in a colour of its own. */
+    private val canisters = Power.entries.map { power ->
+        val color = Glyphs.colorOf(power); val body = Plate(floatArrayOf(-0.78f, -0.72f, 0.78f, -0.72f, 0.78f, 0.74f, -0.78f, 0.74f), color, mix(color, Metal.SOOT, 0.45f), 0.12f, 1f)
+        Sprite.round(1.35f, scale) { c ->
+            c.drawCircle(0f, 0f, 1.3f, solid(fade(color, 0.22f)))
+            c.drawRoundRect(-0.36f, -1.08f, 0.36f, -0.6f, 0.12f, 0.12f, soot); c.drawRoundRect(-0.26f, -0.99f, 0.26f, -0.66f, 0.08f, 0.08f, steel)
+            body.draw(c)
+            c.drawCircle(0f, 0.02f, 0.6f, soot)
+            Glyphs.of(power).draw(c, 0f, 0.02f, 0.86f, color)
+        }
     }
 
     private fun spring(c: Canvas, x: Float, y: Float, time: Float) {

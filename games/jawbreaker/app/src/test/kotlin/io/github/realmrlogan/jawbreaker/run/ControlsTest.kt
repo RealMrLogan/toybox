@@ -8,7 +8,7 @@ import kotlin.math.abs
 /** How the pedals and gadgets feel, on a long flat road unless a test says otherwise. */
 class ControlsTest {
     private fun road(waves: List<Wave> = emptyList(), decks: List<Deck> = emptyList(), springs: List<Float> = emptyList(), gates: List<Float> = emptyList(), shredder: Float = 0f) =
-        Track.of(listOf(flat(900f)), waves, decks = decks, springs = springs, gates = gates, shredder = shredder)
+        Track.of(listOf(flat(900f)), waves, decks = decks, springs = springs.map { Spring(it) }, gates = gates, shredder = shredder)
     private fun run(track: Track = road(), gadget: Gadget = Gadget.MINES) = Run(track, specOf(Kind.BREAKER), gadget = gadget).also { it.start() }
     private fun Run.drive(seconds: Float) = repeat((seconds / DT).toInt()) { step(DT) }
 

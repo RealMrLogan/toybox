@@ -80,12 +80,17 @@ private const val SAW_SPEED = 13f        // faster than the player by this much
 private const val SAW_DAMAGE = 42f
 private const val SAW_S = 1.5f
 private const val FIX_SHARE = 0.3f
+private const val CRASH_SHARE = 0.14f    // of all its armour, each time the player's machine comes down on its roof
+private const val POWER_BITE = 2f
+private const val MAGNET_SCOOP = 9f
+private const val CANISTER_FIXES = 0.3f
+private const val LOOP_BOLTS = 10
 private const val LEFT_BEHIND = 26f      // an enemy further back than this catches up off screen
 
 enum class Phase { READY, PLAYING, PAUSED, WAITING, WON, LOST }
 
 /** Something the screen should show; the rules don't depend on them. */
-enum class Effect { BITE, HURT, EATEN, BOOM, BOLT, FLIP, WRECKED, CHASER, MINE, CLANG, RAISE, SLAM, PART, BOSS_DOWN, FINISH, GEAR, SHOCK, SHIELD, SPRING, GATE, SHRED, BURN, SPLASH, LOB, STEAM, HORN, CLANG_BACK, PLATED, CHILL, ZAP, SAW, FIX, SNOW, THORNS }
+enum class Effect { BITE, HURT, EATEN, BOOM, BOLT, FLIP, WRECKED, CHASER, MINE, CLANG, RAISE, SLAM, PART, BOSS_DOWN, FINISH, GEAR, SHOCK, SHIELD, SPRING, GATE, SHRED, BURN, SPLASH, LOB, STEAM, HORN, CLANG_BACK, PLATED, CHILL, ZAP, SAW, FIX, SNOW, THORNS, CRASH, POWER, LOOP, CREAK }
 class Event(val effect: Effect, val x: Float, val y: Float, val amount: Int = 0, val kind: Kind = Kind.BREAKER)
 
 class Mine(val x: Float, var y: Float) { var age = 0f; var vy = 0f }
@@ -149,6 +154,14 @@ class Run(
     private var mercy = 0f
     private var nextWave = 0
     private var flipsSeen = 0
+    private var crashesSeen = 0
+    private var loopsSeen = 0
+    /** Seconds left of each [Power], by its place in the list. */
+    val powers = FloatArray(Power.entries.size)
+    val canisterTaken = BooleanArray(track.canisters.size)
+    private fun has(power: Power) = powers[power.ordinal] > 0f
+    /** What the player's jaw does right now, next to its plain bite. */
+    private val strength get() = (if (boosting) player.spec.boostBite else 1f) * if (has(Power.BITE)) POWER_BITE else 1f
 
     val jawTip get() = player.worldX(player.spec.jawX, 0f)
 
@@ -224,6 +237,8 @@ class Run(
         while (boss == null && nextWave < track.waves.size && player.x >= track.waves[nextWave].x) spawn(track.waves[nextWave++])
 
         shield = maxOf(0f, shield - dt)
+        for (i in powers.indices) powers[i] = maxOf(0f, powers[i] - dt)
+        if (has(Power.TURBO)) boost = 1f
         boosting = controls.boost && boost > 0f
         boost = if (boosting) maxOf(0f, boost - dt / player.spec.boostSeconds) else minOf(1f, boost + BOOST_TRICKLE * player.spec.boostRefill * dt)
         gust = track.gust(time)
@@ -235,6 +250,17 @@ class Run(
             boost = minOf(1f, boost + player.spec.flipBoost)
             events += Event(Effect.FLIP, player.x, player.y)
         }
+        if (player.loops > loopsSeen) {
+            loopsSeen = player.loops
+            boost = minOf(1f, boost + player.spec.flipBoost)
+            earn(LOOP_BOLTS)
+            events += Event(Effect.LOOP, player.x, player.y, LOOP_BOLTS)
+        }
+        if (player.crashes > crashesSeen) {
+            crashesSeen = player.crashes
+            crash()
+        }
+        for (d in track.decks) if (d.weak) strain(d, dt)
 
         var near = false
         for (e in enemies) {
@@ -246,7 +272,7 @@ class Run(
                     events += Event(Effect.PLATED, jawTip, player.y)
                     continue
                 }
-                bite(player, e, if (boosting) player.spec.boostBite else 1f)
+                bite(player, e, strength)
                 if (!e.alive) eat(e)
             } else if (e.aim > AIM_S && e.biteWait == 0f && mercy == 0f) {
                 bite(e, player, enemyBite)
@@ -283,8 +309,7 @@ class Run(
         player.biteWait = player.spec.biteEvery
         player.snap = 1f
         if (!boss.open) { events += Event(Effect.CLANG, jawTip, player.y); return }
-        val damage = player.spec.bite * if (boosting) player.spec.boostBite else 1f
-        land(boss, damage)
+        land(boss, player.spec.bite * strength)
     }
 
     private fun land(boss: Boss, damage: Float) {
@@ -292,10 +317,26 @@ class Run(
         if (boss.bitten(damage)) {
             events += Event(Effect.PART, jawTip + 1, boss.y - 2)
             boost = minOf(1f, boost + EAT_BOOST)
-            if (boss.beaten) { bolts += boss.bolts; shots.clear(); events += Event(Effect.BOSS_DOWN, boss.x, boss.y, boss.bolts) }
+            if (boss.beaten) { earn(boss.bolts); shots.clear(); events += Event(Effect.BOSS_DOWN, boss.x, boss.y, boss.bolts) }
             else track.waves.getOrNull(nextWave++)?.let(::spawn) // it calls for help each time it loses a part
         }
     }
+
+    /** Landing on the roof costs a share of the armour. Padding softens it. */
+    private fun crash() {
+        val shielded = shield > 0f
+        harm(player.spec.armour * CRASH_SHARE * player.spec.roof * (1 - player.spec.padding))
+        if (!shielded) events += Event(Effect.CRASH, player.x, player.y)
+    }
+
+    /** A weak road gives way a moment after the first machine drives onto it. */
+    private fun strain(d: Deck, dt: Float) {
+        if (d.strain == 0f && player.deck !== d || d.strain > 3f) return
+        if (d.strain == 0f) events += Event(Effect.CREAK, player.x, d.at(player.x))
+        d.strain += dt
+    }
+
+    private fun earn(amount: Int) { bolts += if (has(Power.BOLTS)) amount * 2 else amount }
 
     /** Hurts the player by [damage], eased for one who keeps losing. */
     fun harm(damage: Float) {
@@ -340,11 +381,11 @@ class Run(
             }
         }
         for (i in track.fixtures.indices) stepFixture(i, track.fixtures[i])
-        for (x in track.springs) for (i in 0..enemies.size) {
+        for (s in track.springs) for (i in 0..enemies.size) {
             val m = if (i == enemies.size) player else enemies[i]
-            if (abs(m.x - x) > 1.3f || m.airborne || m.deck != null || m.kind == Kind.DRONE) continue
+            if (abs(m.x - s.x) > 1.3f || m.airborne || m.deck !== s.deck || m.kind == Kind.DRONE) continue
             m.vy = -SPRING_KICK
-            if (m === player) events += Event(Effect.SPRING, x, track.groundY(x))
+            if (m === player) events += Event(Effect.SPRING, s.x, s.y(track))
         }
         for (i in gates.indices.reversed()) stepGate(gates[i])
         if (track.meteors) {
@@ -377,7 +418,7 @@ class Run(
         if (g.armour > 0f) return
         gates.remove(g)
         smashed++
-        bolts += GATE_BOLTS
+        earn(GATE_BOLTS)
         events += Event(Effect.GATE, g.x, track.groundY(g.x) - 1.2f, GATE_BOLTS)
     }
 
@@ -567,8 +608,8 @@ class Run(
         val lead = e.x - player.x
         if (!e.kind.leads && lead < -LEFT_BEHIND) {
             e.x = player.x - LEFT_BEHIND + 2f
-            e.y = track.groundY(e.x) - e.spec.wheelR - AXLE_Y
-            e.vx = player.vx; e.vy = 0f; e.angle = atan(track.slope(e.x)); e.spin = 0f
+            e.y = track.floorY(e.x, player.y - 1f) - e.spec.wheelR - AXLE_Y
+            e.vx = player.vx; e.vy = 0f; e.angle = 0f; e.spin = 0f
         }
         val want = when {
             e.kind.leads -> e.spec.topSpeed
@@ -672,7 +713,7 @@ class Run(
 
     private fun scrap(e: Machine) {
         eaten++
-        bolts += e.spec.bolts
+        earn(e.spec.bolts)
         events += Event(Effect.EATEN, e.x, e.y, e.spec.bolts, e.kind)
     }
 
@@ -703,12 +744,29 @@ class Run(
             gears[i] = true
             events += Event(Effect.GEAR, track.gearX[i], track.gearY[i], i)
         }
-        val reach = player.spec.scoop
+        for (i in canisterTaken.indices) {
+            val c = track.canisters[i]
+            if (canisterTaken[i] || abs(c.x - player.x) > 2.2f || abs(c.y - player.y) > 1.9f) continue
+            canisterTaken[i] = true
+            use(c)
+        }
+        val reach = if (has(Power.MAGNET)) maxOf(MAGNET_SCOOP, player.spec.scoop) else player.spec.scoop
         for (i in boltTaken.indices) {
             if (boltTaken[i] || abs(track.boltX[i] - player.x) > reach || abs(track.boltY[i] - player.y) > reach - 0.7f) continue
             boltTaken[i] = true
-            bolts++
+            earn(1)
             events += Event(Effect.BOLT, track.boltX[i], track.boltY[i], 1)
         }
+    }
+
+    private fun use(c: Canister) {
+        powers[c.power.ordinal] = c.power.seconds
+        when (c.power) {
+            Power.FIX -> player.armour = minOf(player.spec.armour, player.armour + player.spec.armour * CANISTER_FIXES)
+            Power.SHIELD -> shield = maxOf(shield, c.power.seconds)
+            Power.TURBO -> boost = 1f
+            else -> {}
+        }
+        events += Event(Effect.POWER, c.x, c.y, c.power.ordinal)
     }
 }
