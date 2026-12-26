@@ -48,7 +48,7 @@ want.9.yellow.apple	I would like|nine|yellow|apples,|please.
 want.10.yellow.apple	I would like|ten|yellow|apples,|please.
 is.yellow.apple	It is|a|yellow|apple.
 q.price.apple	How much is the apple?
-q.have.apple	Do you have apples?
+q.have.apple	Do you have any apples?
 yes.have.apple	Yes,|I have|apples.
 no.have.apple	No,|I don't have|any|apples.
 q.like.apple	Do you like apples?
@@ -108,7 +108,7 @@ want.9.red.pear	I would like|nine|red|pears,|please.
 want.10.red.pear	I would like|ten|red|pears,|please.
 is.red.pear	It is|a|red|pear.
 q.price.pear	How much is the pear?
-q.have.pear	Do you have pears?
+q.have.pear	Do you have any pears?
 yes.have.pear	Yes,|I have|pears.
 no.have.pear	No,|I don't have|any|pears.
 q.like.pear	Do you like pears?
@@ -156,7 +156,7 @@ want.9.green.banana	I would like|nine|green|bananas,|please.
 want.10.green.banana	I would like|ten|green|bananas,|please.
 is.green.banana	It is|a|green|banana.
 q.price.banana	How much is the banana?
-q.have.banana	Do you have bananas?
+q.have.banana	Do you have any bananas?
 yes.have.banana	Yes,|I have|bananas.
 no.have.banana	No,|I don't have|any|bananas.
 q.like.banana	Do you like bananas?
@@ -177,7 +177,7 @@ want.9.-.lemon	I would like|nine|lemons,|please.
 want.10.-.lemon	I would like|ten|lemons,|please.
 is.-.lemon	It is|a|lemon.
 q.price.lemon	How much is the lemon?
-q.have.lemon	Do you have lemons?
+q.have.lemon	Do you have any lemons?
 yes.have.lemon	Yes,|I have|lemons.
 no.have.lemon	No,|I don't have|any|lemons.
 q.like.lemon	Do you like lemons?
@@ -198,7 +198,7 @@ want.9.-.orange	I would like|nine|oranges,|please.
 want.10.-.orange	I would like|ten|oranges,|please.
 is.-.orange	It is|an|orange.
 q.price.orange	How much is the orange?
-q.have.orange	Do you have oranges?
+q.have.orange	Do you have any oranges?
 yes.have.orange	Yes,|I have|oranges.
 no.have.orange	No,|I don't have|any|oranges.
 q.like.orange	Do you like oranges?
@@ -219,7 +219,7 @@ want.9.-.strawberry	I would like|nine|strawberries,|please.
 want.10.-.strawberry	I would like|ten|strawberries,|please.
 is.-.strawberry	It is|a|strawberry.
 q.price.strawberry	How much is the strawberry?
-q.have.strawberry	Do you have strawberries?
+q.have.strawberry	Do you have any strawberries?
 yes.have.strawberry	Yes,|I have|strawberries.
 no.have.strawberry	No,|I don't have|any|strawberries.
 q.like.strawberry	Do you like strawberries?
@@ -240,7 +240,7 @@ want.9.-.cherry	I would like|nine|cherries,|please.
 want.10.-.cherry	I would like|ten|cherries,|please.
 is.-.cherry	It is|a|cherry.
 q.price.cherry	How much is the cherry?
-q.have.cherry	Do you have cherries?
+q.have.cherry	Do you have any cherries?
 yes.have.cherry	Yes,|I have|cherries.
 no.have.cherry	No,|I don't have|any|cherries.
 q.like.cherry	Do you like cherries?
@@ -261,7 +261,7 @@ want.9.-.plum	I would like|nine|plums,|please.
 want.10.-.plum	I would like|ten|plums,|please.
 is.-.plum	It is|a|plum.
 q.price.plum	How much is the plum?
-q.have.plum	Do you have plums?
+q.have.plum	Do you have any plums?
 yes.have.plum	Yes,|I have|plums.
 no.have.plum	No,|I don't have|any|plums.
 q.like.plum	Do you like plums?
@@ -282,7 +282,7 @@ want.9.-.pineapple	I would like|nine|pineapples,|please.
 want.10.-.pineapple	I would like|ten|pineapples,|please.
 is.-.pineapple	It is|a|pineapple.
 q.price.pineapple	How much is the pineapple?
-q.have.pineapple	Do you have pineapples?
+q.have.pineapple	Do you have any pineapples?
 yes.have.pineapple	Yes,|I have|pineapples.
 no.have.pineapple	No,|I don't have|any|pineapples.
 q.like.pineapple	Do you like pineapples?
@@ -303,7 +303,7 @@ want.9.-.watermelon	I would like|nine|watermelons,|please.
 want.10.-.watermelon	I would like|ten|watermelons,|please.
 is.-.watermelon	It is|a|watermelon.
 q.price.watermelon	How much is the watermelon?
-q.have.watermelon	Do you have watermelons?
+q.have.watermelon	Do you have any watermelons?
 yes.have.watermelon	Yes,|I have|watermelons.
 no.have.watermelon	No,|I don't have|any|watermelons.
 q.like.watermelon	Do you like watermelons?
@@ -336,7 +336,7 @@ want.9.white.egg	I would like|nine|white|eggs,|please.
 want.10.white.egg	I would like|ten|white|eggs,|please.
 is.white.egg	It is|a|white|egg.
 q.price.egg	How much is the egg?
-q.have.egg	Do you have eggs?
+q.have.egg	Do you have any eggs?
 yes.have.egg	Yes,|I have|eggs.
 no.have.egg	No,|I don't have|any|eggs.
 q.like.egg	Do you like eggs?
@@ -357,7 +357,7 @@ want.9.-.cake	I would like|nine|cakes,|please.
 want.10.-.cake	I would like|ten|cakes,|please.
 is.-.cake	It is|a|cake.
 q.price.cake	How much is the cake?
-q.have.cake	Do you have cakes?
+q.have.cake	Do you have any cakes?
 yes.have.cake	Yes,|I have|cakes.
 no.have.cake	No,|I don't have|any|cakes.
 q.like.cake	Do you like cakes?
@@ -378,7 +378,7 @@ want.9.-.cookie	I would like|nine|cookies,|please.
 want.10.-.cookie	I would like|ten|cookies,|please.
 is.-.cookie	It is|a|cookie.
 q.price.cookie	How much is the cookie?
-q.have.cookie	Do you have cookies?
+q.have.cookie	Do you have any cookies?
 yes.have.cookie	Yes,|I have|cookies.
 no.have.cookie	No,|I don't have|any|cookies.
 q.like.cookie	Do you like cookies?
@@ -434,7 +434,7 @@ want.9.yellow.tomato	I would like|nine|yellow|tomatoes,|please.
 want.10.yellow.tomato	I would like|ten|yellow|tomatoes,|please.
 is.yellow.tomato	It is|a|yellow|tomato.
 q.price.tomato	How much is the tomato?
-q.have.tomato	Do you have tomatoes?
+q.have.tomato	Do you have any tomatoes?
 yes.have.tomato	Yes,|I have|tomatoes.
 no.have.tomato	No,|I don't have|any|tomatoes.
 q.like.tomato	Do you like tomatoes?
@@ -459,7 +459,7 @@ want.9.-.carrot	I would like|nine|carrots,|please.
 want.10.-.carrot	I would like|ten|carrots,|please.
 is.-.carrot	It is|a|carrot.
 q.price.carrot	How much is the carrot?
-q.have.carrot	Do you have carrots?
+q.have.carrot	Do you have any carrots?
 yes.have.carrot	Yes,|I have|carrots.
 no.have.carrot	No,|I don't have|any|carrots.
 q.like.carrot	Do you like carrots?
@@ -480,7 +480,7 @@ want.9.-.onion	I would like|nine|onions,|please.
 want.10.-.onion	I would like|ten|onions,|please.
 is.-.onion	It is|an|onion.
 q.price.onion	How much is the onion?
-q.have.onion	Do you have onions?
+q.have.onion	Do you have any onions?
 yes.have.onion	Yes,|I have|onions.
 no.have.onion	No,|I don't have|any|onions.
 q.like.onion	Do you like onions?
@@ -501,7 +501,7 @@ want.9.-.pumpkin	I would like|nine|pumpkins,|please.
 want.10.-.pumpkin	I would like|ten|pumpkins,|please.
 is.-.pumpkin	It is|a|pumpkin.
 q.price.pumpkin	How much is the pumpkin?
-q.have.pumpkin	Do you have pumpkins?
+q.have.pumpkin	Do you have any pumpkins?
 yes.have.pumpkin	Yes,|I have|pumpkins.
 no.have.pumpkin	No,|I don't have|any|pumpkins.
 q.like.pumpkin	Do you like pumpkins?
@@ -522,7 +522,7 @@ want.9.-.pizza	I would like|nine|pizzas,|please.
 want.10.-.pizza	I would like|ten|pizzas,|please.
 is.-.pizza	It is|a|pizza.
 q.price.pizza	How much is the pizza?
-q.have.pizza	Do you have pizzas?
+q.have.pizza	Do you have any pizzas?
 yes.have.pizza	Yes,|I have|pizzas.
 no.have.pizza	No,|I don't have|any|pizzas.
 q.like.pizza	Do you like pizzas?
@@ -543,7 +543,7 @@ want.9.-.sausage	I would like|nine|sausages,|please.
 want.10.-.sausage	I would like|ten|sausages,|please.
 is.-.sausage	It is|a|sausage.
 q.price.sausage	How much is the sausage?
-q.have.sausage	Do you have sausages?
+q.have.sausage	Do you have any sausages?
 yes.have.sausage	Yes,|I have|sausages.
 no.have.sausage	No,|I don't have|any|sausages.
 q.like.sausage	Do you like sausages?
@@ -610,7 +610,7 @@ want.9.blue.key	I would like|nine|blue|keys,|please.
 want.10.blue.key	I would like|ten|blue|keys,|please.
 is.blue.key	It is|a|blue|key.
 q.price.key	How much is the key?
-q.have.key	Do you have keys?
+q.have.key	Do you have any keys?
 yes.have.key	Yes,|I have|keys.
 no.have.key	No,|I don't have|any|keys.
 q.colour.key	What color is the key?
@@ -633,7 +633,7 @@ want.9.-.map	I would like|nine|maps,|please.
 want.10.-.map	I would like|ten|maps,|please.
 is.-.map	It is|a|map.
 q.price.map	How much is the map?
-q.have.map	Do you have maps?
+q.have.map	Do you have any maps?
 yes.have.map	Yes,|I have|maps.
 no.have.map	No,|I don't have|any|maps.
 n.bag	a bag
@@ -720,7 +720,7 @@ want.9.white.bag	I would like|nine|white|bags,|please.
 want.10.white.bag	I would like|ten|white|bags,|please.
 is.white.bag	It is|a|white|bag.
 q.price.bag	How much is the bag?
-q.have.bag	Do you have bags?
+q.have.bag	Do you have any bags?
 yes.have.bag	Yes,|I have|bags.
 no.have.bag	No,|I don't have|any|bags.
 q.colour.bag	What color is the bag?
@@ -814,7 +814,7 @@ want.9.white.umbrella	I would like|nine|white|umbrellas,|please.
 want.10.white.umbrella	I would like|ten|white|umbrellas,|please.
 is.white.umbrella	It is|a|white|umbrella.
 q.price.umbrella	How much is the umbrella?
-q.have.umbrella	Do you have umbrellas?
+q.have.umbrella	Do you have any umbrellas?
 yes.have.umbrella	Yes,|I have|umbrellas.
 no.have.umbrella	No,|I don't have|any|umbrellas.
 q.colour.umbrella	What color is the umbrella?
@@ -908,7 +908,7 @@ want.9.white.flag	I would like|nine|white|flags,|please.
 want.10.white.flag	I would like|ten|white|flags,|please.
 is.white.flag	It is|a|white|flag.
 q.price.flag	How much is the flag?
-q.have.flag	Do you have flags?
+q.have.flag	Do you have any flags?
 yes.have.flag	Yes,|I have|flags.
 no.have.flag	No,|I don't have|any|flags.
 q.colour.flag	What color is the flag?
@@ -1002,7 +1002,7 @@ want.9.white.boat	I would like|nine|white|boats,|please.
 want.10.white.boat	I would like|ten|white|boats,|please.
 is.white.boat	It is|a|white|boat.
 q.price.boat	How much is the boat?
-q.have.boat	Do you have boats?
+q.have.boat	Do you have any boats?
 yes.have.boat	Yes,|I have|boats.
 no.have.boat	No,|I don't have|any|boats.
 q.colour.boat	What color is the boat?
@@ -1027,7 +1027,7 @@ want.9.-.bell	I would like|nine|bells,|please.
 want.10.-.bell	I would like|ten|bells,|please.
 is.-.bell	It is|a|bell.
 q.price.bell	How much is the bell?
-q.have.bell	Do you have bells?
+q.have.bell	Do you have any bells?
 yes.have.bell	Yes,|I have|bells.
 no.have.bell	No,|I don't have|any|bells.
 n.ball	a ball
@@ -1114,7 +1114,7 @@ want.9.white.ball	I would like|nine|white|balls,|please.
 want.10.white.ball	I would like|ten|white|balls,|please.
 is.white.ball	It is|a|white|ball.
 q.price.ball	How much is the ball?
-q.have.ball	Do you have balls?
+q.have.ball	Do you have any balls?
 yes.have.ball	Yes,|I have|balls.
 no.have.ball	No,|I don't have|any|balls.
 q.colour.ball	What color is the ball?
@@ -1231,7 +1231,7 @@ want.9.small.cat	I would like|nine|small|cats,|please.
 want.10.small.cat	I would like|ten|small|cats,|please.
 is.small.cat	It is|a|small|cat.
 q.price.cat	How much is the cat?
-q.have.cat	Do you have cats?
+q.have.cat	Do you have any cats?
 yes.have.cat	Yes,|I have|cats.
 no.have.cat	No,|I don't have|any|cats.
 q.like.cat	Do you like cats?
@@ -1351,7 +1351,7 @@ want.9.small.dog	I would like|nine|small|dogs,|please.
 want.10.small.dog	I would like|ten|small|dogs,|please.
 is.small.dog	It is|a|small|dog.
 q.price.dog	How much is the dog?
-q.have.dog	Do you have dogs?
+q.have.dog	Do you have any dogs?
 yes.have.dog	Yes,|I have|dogs.
 no.have.dog	No,|I don't have|any|dogs.
 q.like.dog	Do you like dogs?
@@ -1471,7 +1471,7 @@ want.9.small.bird	I would like|nine|small|birds,|please.
 want.10.small.bird	I would like|ten|small|birds,|please.
 is.small.bird	It is|a|small|bird.
 q.price.bird	How much is the bird?
-q.have.bird	Do you have birds?
+q.have.bird	Do you have any birds?
 yes.have.bird	Yes,|I have|birds.
 no.have.bird	No,|I don't have|any|birds.
 q.like.bird	Do you like birds?
@@ -1591,7 +1591,7 @@ want.9.small.fish	I would like|nine|small|fish,|please.
 want.10.small.fish	I would like|ten|small|fish,|please.
 is.small.fish	It is|a|small|fish.
 q.price.fish	How much is the fish?
-q.have.fish	Do you have fish?
+q.have.fish	Do you have any fish?
 yes.have.fish	Yes,|I have|fish.
 no.have.fish	No,|I don't have|any|fish.
 q.like.fish	Do you like fish?
@@ -1711,7 +1711,7 @@ want.9.small.horse	I would like|nine|small|horses,|please.
 want.10.small.horse	I would like|ten|small|horses,|please.
 is.small.horse	It is|a|small|horse.
 q.price.horse	How much is the horse?
-q.have.horse	Do you have horses?
+q.have.horse	Do you have any horses?
 yes.have.horse	Yes,|I have|horses.
 no.have.horse	No,|I don't have|any|horses.
 q.like.horse	Do you like horses?
@@ -1831,7 +1831,7 @@ want.9.small.rabbit	I would like|nine|small|rabbits,|please.
 want.10.small.rabbit	I would like|ten|small|rabbits,|please.
 is.small.rabbit	It is|a|small|rabbit.
 q.price.rabbit	How much is the rabbit?
-q.have.rabbit	Do you have rabbits?
+q.have.rabbit	Do you have any rabbits?
 yes.have.rabbit	Yes,|I have|rabbits.
 no.have.rabbit	No,|I don't have|any|rabbits.
 q.like.rabbit	Do you like rabbits?
@@ -1951,7 +1951,7 @@ want.9.small.mouse	I would like|nine|small|mice,|please.
 want.10.small.mouse	I would like|ten|small|mice,|please.
 is.small.mouse	It is|a|small|mouse.
 q.price.mouse	How much is the mouse?
-q.have.mouse	Do you have mice?
+q.have.mouse	Do you have any mice?
 yes.have.mouse	Yes,|I have|mice.
 no.have.mouse	No,|I don't have|any|mice.
 q.like.mouse	Do you like mice?
@@ -2071,7 +2071,7 @@ want.9.small.cow	I would like|nine|small|cows,|please.
 want.10.small.cow	I would like|ten|small|cows,|please.
 is.small.cow	It is|a|small|cow.
 q.price.cow	How much is the cow?
-q.have.cow	Do you have cows?
+q.have.cow	Do you have any cows?
 yes.have.cow	Yes,|I have|cows.
 no.have.cow	No,|I don't have|any|cows.
 q.like.cow	Do you like cows?
@@ -2191,7 +2191,7 @@ want.9.small.duck	I would like|nine|small|ducks,|please.
 want.10.small.duck	I would like|ten|small|ducks,|please.
 is.small.duck	It is|a|small|duck.
 q.price.duck	How much is the duck?
-q.have.duck	Do you have ducks?
+q.have.duck	Do you have any ducks?
 yes.have.duck	Yes,|I have|ducks.
 no.have.duck	No,|I don't have|any|ducks.
 q.like.duck	Do you like ducks?
@@ -2311,7 +2311,7 @@ want.9.small.bear	I would like|nine|small|bears,|please.
 want.10.small.bear	I would like|ten|small|bears,|please.
 is.small.bear	It is|a|small|bear.
 q.price.bear	How much is the bear?
-q.have.bear	Do you have bears?
+q.have.bear	Do you have any bears?
 yes.have.bear	Yes,|I have|bears.
 no.have.bear	No,|I don't have|any|bears.
 q.like.bear	Do you like bears?
@@ -2431,7 +2431,7 @@ want.9.small.hat	I would like|nine|small|hats,|please.
 want.10.small.hat	I would like|ten|small|hats,|please.
 is.small.hat	It is|a|small|hat.
 q.price.hat	How much is the hat?
-q.have.hat	Do you have hats?
+q.have.hat	Do you have any hats?
 yes.have.hat	Yes,|I have|hats.
 no.have.hat	No,|I don't have|any|hats.
 q.colour.hat	What color is the hat?
@@ -2525,7 +2525,7 @@ want.9.white.scarf	I would like|nine|white|scarves,|please.
 want.10.white.scarf	I would like|ten|white|scarves,|please.
 is.white.scarf	It is|a|white|scarf.
 q.price.scarf	How much is the scarf?
-q.have.scarf	Do you have scarves?
+q.have.scarf	Do you have any scarves?
 yes.have.scarf	Yes,|I have|scarves.
 no.have.scarf	No,|I don't have|any|scarves.
 q.colour.scarf	What color is the scarf?
@@ -2642,7 +2642,7 @@ want.9.small.coat	I would like|nine|small|coats,|please.
 want.10.small.coat	I would like|ten|small|coats,|please.
 is.small.coat	It is|a|small|coat.
 q.price.coat	How much is the coat?
-q.have.coat	Do you have coats?
+q.have.coat	Do you have any coats?
 yes.have.coat	Yes,|I have|coats.
 no.have.coat	No,|I don't have|any|coats.
 q.colour.coat	What color is the coat?
@@ -2759,7 +2759,7 @@ want.9.small.shoe	I would like|nine|small|shoes,|please.
 want.10.small.shoe	I would like|ten|small|shoes,|please.
 is.small.shoe	It is|a|small|shoe.
 q.price.shoe	How much is the shoe?
-q.have.shoe	Do you have shoes?
+q.have.shoe	Do you have any shoes?
 yes.have.shoe	Yes,|I have|shoes.
 no.have.shoe	No,|I don't have|any|shoes.
 q.colour.shoe	What color is the shoe?
@@ -2876,7 +2876,7 @@ want.9.small.boot	I would like|nine|small|boots,|please.
 want.10.small.boot	I would like|ten|small|boots,|please.
 is.small.boot	It is|a|small|boot.
 q.price.boot	How much is the boot?
-q.have.boot	Do you have boots?
+q.have.boot	Do you have any boots?
 yes.have.boot	Yes,|I have|boots.
 no.have.boot	No,|I don't have|any|boots.
 q.colour.boot	What color is the boot?
@@ -2970,7 +2970,7 @@ want.9.white.glove	I would like|nine|white|gloves,|please.
 want.10.white.glove	I would like|ten|white|gloves,|please.
 is.white.glove	It is|a|white|glove.
 q.price.glove	How much is the glove?
-q.have.glove	Do you have gloves?
+q.have.glove	Do you have any gloves?
 yes.have.glove	Yes,|I have|gloves.
 no.have.glove	No,|I don't have|any|gloves.
 q.colour.glove	What color is the glove?
@@ -3087,7 +3087,7 @@ want.9.small.sock	I would like|nine|small|socks,|please.
 want.10.small.sock	I would like|ten|small|socks,|please.
 is.small.sock	It is|a|small|sock.
 q.price.sock	How much is the sock?
-q.have.sock	Do you have socks?
+q.have.sock	Do you have any socks?
 yes.have.sock	Yes,|I have|socks.
 no.have.sock	No,|I don't have|any|socks.
 q.colour.sock	What color is the sock?
@@ -3181,7 +3181,7 @@ want.9.white.dress	I would like|nine|white|dresses,|please.
 want.10.white.dress	I would like|ten|white|dresses,|please.
 is.white.dress	It is|a|white|dress.
 q.price.dress	How much is the dress?
-q.have.dress	Do you have dresses?
+q.have.dress	Do you have any dresses?
 yes.have.dress	Yes,|I have|dresses.
 no.have.dress	No,|I don't have|any|dresses.
 q.colour.dress	What color is the dress?
@@ -3298,7 +3298,7 @@ want.9.small.shirt	I would like|nine|small|shirts,|please.
 want.10.small.shirt	I would like|ten|small|shirts,|please.
 is.small.shirt	It is|a|small|shirt.
 q.price.shirt	How much is the shirt?
-q.have.shirt	Do you have shirts?
+q.have.shirt	Do you have any shirts?
 yes.have.shirt	Yes,|I have|shirts.
 no.have.shirt	No,|I don't have|any|shirts.
 q.colour.shirt	What color is the shirt?
@@ -3415,7 +3415,7 @@ want.9.small.lamp	I would like|nine|small|lamps,|please.
 want.10.small.lamp	I would like|ten|small|lamps,|please.
 is.small.lamp	It is|a|small|lamp.
 q.price.lamp	How much is the lamp?
-q.have.lamp	Do you have lamps?
+q.have.lamp	Do you have any lamps?
 yes.have.lamp	Yes,|I have|lamps.
 no.have.lamp	No,|I don't have|any|lamps.
 q.colour.lamp	What color is the lamp?
@@ -3532,7 +3532,7 @@ want.9.small.candle	I would like|nine|small|candles,|please.
 want.10.small.candle	I would like|ten|small|candles,|please.
 is.small.candle	It is|a|small|candle.
 q.price.candle	How much is the candle?
-q.have.candle	Do you have candles?
+q.have.candle	Do you have any candles?
 yes.have.candle	Yes,|I have|candles.
 no.have.candle	No,|I don't have|any|candles.
 q.colour.candle	What color is the candle?
@@ -3649,7 +3649,7 @@ want.9.small.book	I would like|nine|small|books,|please.
 want.10.small.book	I would like|ten|small|books,|please.
 is.small.book	It is|a|small|book.
 q.price.book	How much is the book?
-q.have.book	Do you have books?
+q.have.book	Do you have any books?
 yes.have.book	Yes,|I have|books.
 no.have.book	No,|I don't have|any|books.
 q.colour.book	What color is the book?
@@ -3766,7 +3766,7 @@ want.9.small.box	I would like|nine|small|boxes,|please.
 want.10.small.box	I would like|ten|small|boxes,|please.
 is.small.box	It is|a|small|box.
 q.price.box	How much is the box?
-q.have.box	Do you have boxes?
+q.have.box	Do you have any boxes?
 yes.have.box	Yes,|I have|boxes.
 no.have.box	No,|I don't have|any|boxes.
 q.colour.box	What color is the box?
@@ -3883,7 +3883,7 @@ want.9.small.cup	I would like|nine|small|cups,|please.
 want.10.small.cup	I would like|ten|small|cups,|please.
 is.small.cup	It is|a|small|cup.
 q.price.cup	How much is the cup?
-q.have.cup	Do you have cups?
+q.have.cup	Do you have any cups?
 yes.have.cup	Yes,|I have|cups.
 no.have.cup	No,|I don't have|any|cups.
 q.colour.cup	What color is the cup?
@@ -4000,7 +4000,7 @@ want.9.small.clock	I would like|nine|small|clocks,|please.
 want.10.small.clock	I would like|ten|small|clocks,|please.
 is.small.clock	It is|a|small|clock.
 q.price.clock	How much is the clock?
-q.have.clock	Do you have clocks?
+q.have.clock	Do you have any clocks?
 yes.have.clock	Yes,|I have|clocks.
 no.have.clock	No,|I don't have|any|clocks.
 q.colour.clock	What color is the clock?
@@ -4117,7 +4117,7 @@ want.9.small.chair	I would like|nine|small|chairs,|please.
 want.10.small.chair	I would like|ten|small|chairs,|please.
 is.small.chair	It is|a|small|chair.
 q.price.chair	How much is the chair?
-q.have.chair	Do you have chairs?
+q.have.chair	Do you have any chairs?
 yes.have.chair	Yes,|I have|chairs.
 no.have.chair	No,|I don't have|any|chairs.
 q.colour.chair	What color is the chair?
@@ -4234,7 +4234,7 @@ want.9.small.table	I would like|nine|small|tables,|please.
 want.10.small.table	I would like|ten|small|tables,|please.
 is.small.table	It is|a|small|table.
 q.price.table	How much is the table?
-q.have.table	Do you have tables?
+q.have.table	Do you have any tables?
 yes.have.table	Yes,|I have|tables.
 no.have.table	No,|I don't have|any|tables.
 q.colour.table	What color is the table?
@@ -4351,7 +4351,7 @@ want.9.small.guitar	I would like|nine|small|guitars,|please.
 want.10.small.guitar	I would like|ten|small|guitars,|please.
 is.small.guitar	It is|a|small|guitar.
 q.price.guitar	How much is the guitar?
-q.have.guitar	Do you have guitars?
+q.have.guitar	Do you have any guitars?
 yes.have.guitar	Yes,|I have|guitars.
 no.have.guitar	No,|I don't have|any|guitars.
 q.colour.guitar	What color is the guitar?
@@ -4468,7 +4468,7 @@ want.9.small.flower	I would like|nine|small|flowers,|please.
 want.10.small.flower	I would like|ten|small|flowers,|please.
 is.small.flower	It is|a|small|flower.
 q.price.flower	How much is the flower?
-q.have.flower	Do you have flowers?
+q.have.flower	Do you have any flowers?
 yes.have.flower	Yes,|I have|flowers.
 no.have.flower	No,|I don't have|any|flowers.
 q.colour.flower	What color is the flower?

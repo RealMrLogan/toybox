@@ -96,7 +96,7 @@ def please(lang, tiles): return tiles[:-1] + [tiles[-1] + ",", PLEASE[lang] + ".
 
 def have(lang, n):
     p = n.pl
-    if lang == "en": return f"Do you have {p}?", ["Yes,", "I have", p + "."], ["No,", "I don't have", "any", p + "."]
+    if lang == "en": return f"Do you have any {p}?", ["Yes,", "I have", p + "."], ["No,", "I don't have", "any", p + "."]
     if lang == "es": return f"¿Tienes {p}?", ["Sí,", "tengo", p + "."], ["No,", "no tengo", p + "."]
     if lang == "fr": return f"Tu as des {p} ?", ["Oui,", "j'ai", "des", p + "."], ["Non,", "je n'ai pas", f"d'{p}."] if vowel(p) else ["Non,", "je n'ai pas", "de", p + "."]
     if lang == "de": return f"Hast du {p}?", ["Ja,", "ich habe", p + "."], ["Nein,", "ich habe", "keine", p + "."]

@@ -206,8 +206,8 @@ class StallView(context: Context, private val art: Art, private val voice: Voice
                     val n = if (v is Serve) v.shelf.size else (v as Put).things.size; val right = if (v is Serve) l + wide * 0.69f else l + wide * 0.27f; val y0 = h * 0.585f; val tall = h * 0.985f - y0
                     val rows = if (v is Put || n > 4) 2 else 1; val k = (n + rows - 1) / rows; val cw = (right - l) / k; val ch = tall / rows
                     for (i in 0 until n) { val inRow = if (i / k == rows - 1) n - (rows - 1) * k else k; val x = l + (right - l - inRow * cw) / 2 + (i % k) * cw; val y = y0 + (i / k) * ch; wares += RectF(x + gap / 2, y + gap / 2, x + cw - gap / 2, y + ch - gap / 2) }
-                    trayBox.set(l + wide * 0.705f, h * 0.585f, e, h * 0.825f); give.set(l + wide * 0.705f, h * 0.845f, e, h * 0.97f)
-                    if (v is Put) { val x0 = right + gap * 2; roomS = min(tall * 0.98f, (e - x0) / 3.2f); val used = roomS * 3.2f; val x = x0 + (e - x0 - used) / 2; roomX[0] = x; roomX[1] = x + roomS * 0.98f; roomX[2] = x + roomS * 2.3f; roomY = h * 0.985f - roomS }
+                    trayBox.set(l + wide * 0.705f, h * 0.585f, e, h * 0.81f); give.set(l + wide * 0.705f, h * 0.828f, e, h * 0.97f)
+                    if (v is Put) { val x0 = right + gap * 2; roomS = min(tall * 0.96f, (e - x0) / 3.3f); val used = roomS * 3.22f; val x = x0 + (e - x0 - used) / 2; roomX[0] = x; roomX[1] = x + roomS * 0.98f; roomX[2] = x + roomS * 2.3f; roomY = h * 0.975f - roomS }
                 }
                 is Say -> { val bw = min(wide * 0.2f, h * 0.34f); give.set(e - bw, strip.top, e, strip.bottom - 3 * dp); strip.right = e - bw - gap * 1.5f }
                 is Guide -> {
@@ -339,7 +339,7 @@ class StallView(context: Context, private val art: Art, private val voice: Voice
                 if (d?.id == Id.THING) { if (picked != d.n) { picked = d.n; sounds.play(Sound.PICK); name((visit as Put).things[d.n].good) }; dragX = e.x; dragY = e.y }
             }
             MotionEvent.ACTION_MOVE -> if (down?.id == Id.THING && picked >= 0 && phase == Phase.ASK) { if (!dragged && kotlin.math.hypot(e.x - dragX, e.y - dragY) > 12 * dp) dragged = true; if (dragged) { dragX = e.x; dragY = e.y } }
-            MotionEvent.ACTION_UP -> { val d = down; down = null; if (phase == Phase.ASK && d != null) { if (dragged) { dragged = false; find(e.x, e.y - 0f)?.takeIf { it.id == Id.SPOT }?.let(::use) } else if (find(e.x, e.y) === d) use(d) } }
+            MotionEvent.ACTION_UP -> { val d = down; val on = find(e.x, e.y); down = null; if (phase == Phase.ASK && d != null) { if (dragged) { dragged = false; if (on?.id == Id.SPOT) use(on) } else if (on === d) use(d) } }
             MotionEvent.ACTION_CANCEL -> { down = null; dragged = false }
         }
         return true
@@ -393,13 +393,13 @@ class StallView(context: Context, private val art: Art, private val voice: Voice
         val from = System.nanoTime(); val w = width.toFloat(); val h = height.toFloat(); c.drawColor(0xFF22305E.toInt())
         back?.let { b -> val k = max(w / b.width, h * 0.86f / b.height); r.set(w / 2 - b.width * k / 2, 0f, w / 2 + b.width * k / 2, b.height * k); c.drawBitmap(b, null, r, painter.photo) }
         val s = shift
-        if (s == null) lumi?.let { folk(c, it, w * 0.5f, h * 0.72f, h * 0.44f, 0f) }
+        if (s == null) lumi?.let { folk(c, it, w * 0.225f, h * 0.72f, h * 0.5f, 0f) }
         else props?.let { q ->
             val slide = when (phase) { Phase.COME -> { val k = 1 - (t / 0.5f).coerceIn(0f, 1f); -k * k } Phase.GO -> (t / 0.4f).coerceIn(0f, 1f).let { it * it }; else -> 0f }
             folk(c, q.faces[face.ordinal], folkX + slide * (if (guide) w * 0.3f else w * 0.45f), folkY, folkH, if (voice.busy && phase == Phase.ASK || phase == Phase.GLAD) 1f else 0f)
         }
         counter?.let { b -> val y = if (s == null) h * 0.72f else if (guide) folkY else shelfY; r.set(0f, y, w, y + b.height * if (guide) 1.3f else 1f); c.drawBitmap(b, null, r, painter.photo) }
-        pet?.let { val q = h * 0.13f; if (s == null) painter.image(c, it, w * 0.33f, h * 0.72f - q * 0.62f, q * 1.35f) else if (!guide) painter.image(c, it, folkX - folkH * 0.5f, shelfY - q * 0.47f, q) }
+        pet?.let { val q = h * 0.13f; if (s == null) painter.image(c, it, w * 0.225f + h * 0.33f, h * 0.72f - q * 0.62f, q * 1.35f) else if (!guide) painter.image(c, it, folkX - folkH * 0.5f, shelfY - q * 0.47f, q) }
         posts(c, w, h); awning?.let { c.drawBitmap(it, 0f, 0f, null) }; lights(c, w, h)
         if (s != null) { if (props != null && phase != Phase.OVER) { if (phase != Phase.COME && phase != Phase.GO) talk(c, h); when (visit) { is Serve -> shelf(c, h); is Put -> room(c); is Say -> { sentence(c, h); drawBank(c) } is Guide -> { sentence(c, h); drawBank(c); streets(c, h) } } }; hud(c, h) }
         meter?.run { work(System.nanoTime() - from); draw(c, height) }
@@ -415,7 +415,8 @@ class StallView(context: Context, private val art: Art, private val voice: Voice
     /** The string of lanterns: one for each customer, lit once they are served. On the Long Night, one for each slip that's left. */
     private fun lights(c: Canvas, w: Float, h: Float) {
         val s = shift; val sh = h * 0.075f; val y0 = h * 0.143f
-        if (s == null) { for (i in 0 until 9) { val k = (i + 0.5f) / 9; stall.lantern(c, look.lantern, w * k + sin(time * 1.4f + i) * h * 0.003f, y0 + sin(k * PI.toFloat()) * h * 0.02f, h * 0.12f, Palette.LIGHTS[i % 7], 0.85f + 0.15f * sin(time * 2 + i * 2)) }; return }
+        if (s == null) { for (i in 0 until 3) { val k = (i + 0.5f) / 9; // the name of the game hangs beside them
+                stall.lantern(c, look.lantern, w * k + sin(time * 1.4f + i) * h * 0.003f, y0 + sin(k * PI.toFloat()) * h * 0.02f, h * 0.12f, Palette.LIGHTS[i % 7], 0.85f + 0.15f * sin(time * 2 + i * 2)) }; return }
         val long = s.shop.night == null; val n = if (long) 3 else tally.size; val x0 = max(safeLeft, w * 0.015f) + h * 0.03f; val step = min(h * 0.07f, w * 0.5f / n); val y = h * 0.012f
         for (i in 0 until n) { val v = if (long) (if (i < s.shop.hearts) 2 else 0) else tally[i]; stall.lantern(c, look.lantern, x0 + i * step, y, sh * 1.35f, if (v == 1) 0xFFB9A27A.toInt() else if (long) 0xFFE0452F.toInt() else Palette.LIGHTS[i % 7], if (v == 2) 0.9f + 0.1f * sin(time * 2 + i) else if (v == 1) 0.5f else 0f) }
         if (!guide && phase != Phase.OVER) { val light = s.shop.light; stall.lantern(c, look.lantern, x0 + h * 0.03f, y0, h * 0.17f, if (light < 0.15f) 0xFF9C5A3A.toInt() else Palette.GOLD, light, burns = true) }
@@ -481,8 +482,9 @@ class StallView(context: Context, private val art: Art, private val voice: Voice
 
     private fun room(c: Canvas) {
         val v = visit as Put; val q = props!!; val lost = nudge
+        r.set(roomX[0] - roomS * 0.08f, wares[0].top, roomX[2] + roomS * 1.02f, height * 0.985f + 1); painter.box(c, r, height * 0.018f, 0xFFF3E3BD.toInt()); r.top = roomY + roomS * 0.9f; painter.box(c, r, height * 0.018f, 0xFFDCC48F.toInt())
         for (i in 0..2) painter.furniture(c, q.room, i, roomX[i], roomY, roomS)
-        for (h in hits) if (h.id == Id.SPOT) { val at = h.at; if (picked >= 0 && putAt == null) painter.ring(c, at, if (lost && SPOTS[h.n] == v.spot) Palette.GOLD else 0xCCFFFAF0.toInt()) }
+        for (h in hits) if (h.id == Id.SPOT) { val at = h.at; if (picked >= 0 && putAt == null) painter.ring(c, at, if (lost && SPOTS[h.n] == v.spot) Palette.RED else 0xB31D2440.toInt()) }
         putAt?.let { spot -> val i = SPOTS.indexOf(spot); val k = ROOM_OF[i]; painter.spotAt(spot, roomX[k], roomY, roomS, r); val x = r.centerX(); val y = r.centerY(); val size = r.width(); painter.image(c, q.shelf[putThing], x, y - (1 - min(1f, t * 6)) * size * 0.4f, size); if (spot == "in_box") painter.boxFront(c, q.room, roomX[0], roomY, roomS) }
         val round = height * 0.018f
         for (i in wares.indices) {

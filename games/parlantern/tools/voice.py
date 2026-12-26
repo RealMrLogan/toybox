@@ -80,7 +80,11 @@ def hear(voices, lang):
 
 def pack():
     OUT.mkdir(parents=True, exist_ok=True)
-    def small(p): return subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ar", str(RATE), "-ac", "1", "-c:a", "libopus", "-b:a", "20k", "-application", "voip", "-frame_duration", "60", "-map_metadata", "-1", "-fflags", "+bitexact", "-f", "ogg", "-"], capture_output=True, check=True).stdout
+    def small(p):
+        o = p.with_suffix(".opus")
+        if not o.exists() or o.stat().st_mtime < p.stat().st_mtime: o.write_bytes(encode(p))
+        return o.read_bytes()
+    def encode(p): return subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ar", str(RATE), "-ac", "1", "-c:a", "libopus", "-b:a", "20k", "-application", "voip", "-frame_duration", "60", "-map_metadata", "-1", "-fflags", "+bitexact", "-f", "ogg", "-"], capture_output=True, check=True).stdout
     for lang in VOICES:
         ls = lines(lang); at = 0; index = []
         with ThreadPoolExecutor(4) as pool, open(OUT / f"{lang}.ogg", "wb") as f:
