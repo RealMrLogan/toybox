@@ -44,14 +44,33 @@ These limits are estimates, worked out from what the chip can do on paper. **The
 Each number is the game's worst scene. A Canvas game's few 3D columns are empty.
 
 <!-- scoreboard -->
+| Game | Screens painted | Things drawn | Shapes | 3D draws | Triangles | Garbage |
+|---|--:|--:|--:|--:|--:|--:|
+| Dabblewing | 3.2 | 76 | 9 | – | – | 7 B |
+| Dangledusk | 2.9 | 83 | 8 | – | – | 343 B |
+| Flapjack | 2.0 | 231 | 24 | – | – | 0 B |
+| Hopstitch | 1.0 | 43 | 4 | 41 | 98k | 7 B |
+| Jawbreaker | 3.7 | 230 | 10 | – | – | 79 B |
+| Leapleaf | 2.1 | 65 | 10 | – | – | 15 B |
+| Moonmelt | 3.5 | 98 | 6 | – | – | 11 B |
+| Pinchpot | 3.1 | 167 | 10 | – | – | 44 B |
+| Sandy Claws | 2.2 | 47 | 1 | – | – | 74 KB |
+| Scamper | 1.0 | 28 | 17 | 36 | 56k | 303 B |
+| Snack Horizon | 1.1 | 28 | 7 | 42 | 53k | 192 B |
+| Swishtail | 3.3 | 86 | 3 | – | – | 54 B |
+| Tanglewick | 2.6 | 20 | 0 | – | – | 79 B |
+| Waddlemore | 2.7 | 137 | 15 | – | – | 103 B |
+| Wigglewatt | 2.1 | 67 | 16 | 6 | 2k | 110 B |
 <!-- /scoreboard -->
+
+When the targets were set, 12 of the 15 games were over a limit. The furthest were Jawbreaker (5.6 screens, 457 things drawn, 10 KB of garbage), Moonmelt (5.4 screens), Pinchpot (5.0 screens) and Snack Horizon (22 KB of garbage). They look the same as before.
 
 **One exception:** Sandy Claws may make 96 KB of garbage a picture. Nearly all of it comes from its physics library, dyn4j, in hundreds of places, and only while a castle is falling. Look at this game first on a real tablet. If it stutters, the way out is another physics library or our own.
 
 ### Measuring
 
 ```
-./gradlew testDebugUnitTest --tests '*BenchTest*' --continue   # all games, a few minutes; or :jawbreaker:testDebugUnitTest
+./gradlew testDebugUnitTest --tests '*BenchTest*' --continue --no-build-cache   # all games, a few minutes; or :jawbreaker:testDebugUnitTest
 python3 -I tools/performance.py                                # puts the results into the table above
 ```
 

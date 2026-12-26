@@ -18,6 +18,7 @@ import java.util.concurrent.TimeUnit
 /** Opens a game's real screen and finds its way about, a frame at a time. */
 class Player<T : Activity>(screen: Class<T>, prefs: String = "progress", intent: Intent? = null, save: SharedPreferences.Editor.() -> Unit = {}) {
     init {
+        Luck.same()
         val app = RuntimeEnvironment.getApplication()
         app.applicationInfo.run { flags = flags and ApplicationInfo.FLAG_DEBUGGABLE.inv() } // no frame rate on top
         ShadowChoreographer.setPaused(true) // frames come as this moves the clock
