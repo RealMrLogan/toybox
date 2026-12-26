@@ -43,7 +43,7 @@ object Meter {
     fun install(app: Application) = app.registerActivityLifecycleCallbacks(object : Callbacks {
         override fun onActivityResumed(activity: Activity) {
             play = Play(activity, activity.display?.refreshRate?.takeIf { it >= 30f } ?: 60f)
-            activity.window.addOnFrameMetricsAvailableListener(listener, watch)
+            if (activity.window.peekDecorView() != null) activity.window.addOnFrameMetricsAvailableListener(listener, watch)
         }
 
         override fun onActivityPaused(activity: Activity) {
