@@ -1,5 +1,7 @@
 package io.github.realmrlogan.bench
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import org.robolectric.RuntimeEnvironment
 import java.io.File
 import java.util.Locale
@@ -19,13 +21,15 @@ object Targets {
 }
 
 private const val SECOND = 60
+private const val MOST = 8 // places named for each number
 private const val LOOK = 20 // one frame in so many is looked at closely, to say which lines draw the most
 
 /**
  * Plays scenes of one game and writes what they cost to build/bench.json, which tools/performance.py makes the scoreboard from.
  * Each number is the average over the busiest second, because a game that is smooth on average can still stutter.
  */
-class Bench(private val game: String = RuntimeEnvironment.getApplication().packageName.removeSuffix(".debug")) {
+class Bench(/** More than the target only with a reason, which docs/performance.md gives. */ private val garbage: Double = Targets.GARBAGE) {
+    private val game = RuntimeEnvironment.getApplication().packageName.removeSuffix(".debug")
     private class Scene(val name: String, val numbers: Map<String, Double>, val garbage: List<String>)
     private val scenes = ArrayList<Scene>()
 
@@ -33,7 +37,7 @@ class Bench(private val game: String = RuntimeEnvironment.getApplication().packa
      * Before each frame [play] does what a player would, and says whether the scene still goes on. Then [frame] moves the game on and
      * draws it. This takes [seconds] twice, once for what is drawn and how long it takes and once for the garbage, after a warm-up.
      */
-    fun scene(name: String, seconds: Int = 10, play: () -> Boolean = { true }, frame: (Easel) -> Unit) {
+    fun scene(name: String, seconds: Int = 10, play: () -> Boolean = { true }, frame: (Canvas) -> Unit) {
         val metrics = RuntimeEnvironment.getApplication().resources.displayMetrics
         val easel = Easel(metrics.widthPixels, metrics.heightPixels); val screen = metrics.widthPixels.toDouble() * metrics.heightPixels
         val n = seconds * SECOND
@@ -53,14 +57,22 @@ class Bench(private val game: String = RuntimeEnvironment.getApplication().packa
             while (on && frames < n) { on = play(); if (frames++ % LOOK == 0) { easel.load.blame = blame; looks++ }; frame(easel); easel.load.blame = null }
         }
         check(frames >= SECOND) { "$name was over after ${rows.size} and $frames frames" }
+        if (Chip.draws == 0) seamless(name, metrics.widthPixels, metrics.heightPixels, frame)
         val names = listOf("screens", "paths", "slow", "calls", "ms", "draws", "triangles")
         val numbers = LinkedHashMap<String, Double>()
         for ((i, k) in names.withIndex()) numbers[k] = busiest(rows, i)
         numbers["garbage"] = found.bytes.toDouble() / frames
-        scenes += Scene(name, numbers, found.places.take(8).map { (where, bytes) -> "$where ${bytes / frames} B" })
+        scenes += Scene(name, numbers, found.places.take(MOST).map { (where, bytes) -> "$where ${bytes / frames} B" })
         println("bench $name: " + numbers.entries.joinToString { (k, v) -> "$k ${String.format(Locale.ROOT, "%.2f", v)}" })
         for (g in scenes.last().garbage) println("bench    $g")
-        for ((i, what) in listOf("screens", "calls").withIndex()) println("bench    most $what: " + blame.entries.sortedByDescending { it.value[i] }.take(8).joinToString { "${it.key} ${String.format(Locale.ROOT, "%.2f", it.value[i] / looks)}" })
+        for ((i, what) in listOf("screens", "calls").withIndex()) println("bench    most $what: " + blame.entries.sortedByDescending { it.value[i] }.take(MOST).joinToString { "${it.key} ${String.format(Locale.ROOT, "%.2f", it.value[i] / looks)}" })
+    }
+
+    /** Nothing may be left unpainted, as there may be nothing behind the game: see gamekit's paintsEverything. */
+    private fun seamless(name: String, w: Int, h: Int, frame: (Canvas) -> Unit) {
+        val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); frame(Canvas(b))
+        val row = IntArray(w)
+        for (y in 0 until h) { b.getPixels(row, 0, w, 0, y, w, 1); val x = row.indexOfFirst { it ushr 24 != 255 }; check(x < 0) { "$name leaves $x, $y unpainted" } }
     }
 
     private fun busiest(rows: List<DoubleArray>, i: Int): Double {
@@ -69,7 +81,7 @@ class Bench(private val game: String = RuntimeEnvironment.getApplication().packa
         return most
     }
 
-    private val limits = listOf("garbage" to Targets.GARBAGE, "screens" to Targets.SCREENS, "calls" to Targets.CALLS, "paths" to Targets.PATHS, "slow" to Targets.SLOW, "draws" to Targets.DRAWS, "triangles" to Targets.TRIANGLES)
+    private val limits = listOf("garbage" to garbage, "screens" to Targets.SCREENS, "calls" to Targets.CALLS, "paths" to Targets.PATHS, "slow" to Targets.SLOW, "draws" to Targets.DRAWS, "triangles" to Targets.TRIANGLES)
 
     /** Writes the numbers down, then fails if the game does more than the tablet can take. Time isn't checked: it depends on the computer. */
     fun finish() {

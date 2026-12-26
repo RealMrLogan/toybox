@@ -11,6 +11,8 @@ import java.nio.file.Files
  * counts: the stand-in for Android makes garbage of its own.
  */
 internal object Garbage {
+    private val LIBRARIES = listOf("org.dyn4j.")
+
     class Found(val bytes: Long, /** The worst places, most first: where, and its share of the bytes. */ val places: List<Pair<String, Long>>)
 
     fun during(game: String, block: () -> Unit): Found {
@@ -36,14 +38,15 @@ internal object Garbage {
     private fun blame(e: RecordedEvent, game: String): String? {
         val frames = e.stackTrace?.frames ?: return null
         if (e.thread?.javaName?.let { "main" in it.lowercase() || "worker" in it.lowercase() || "SDK" in it } != true) return null
-        var android = false
+        var android = false; var library = ""
         for (f in frames) {
             val type = f.method.type.name
             if (type.startsWith("android.")) { android = true; continue }
             // Below Android's own code these only pass the call on. Above it, they are what is making the garbage.
             if (type.startsWith("org.robolectric") || type.startsWith("java.lang.invoke") || type.startsWith("jdk.internal")) { if (android) continue else return null }
             if (type.startsWith("io.github.realmrlogan.bench")) return null
-            if (type.startsWith(game) || type.startsWith("io.github.realmrlogan.gamekit")) return if (isTest(type)) null else "${type.substringAfterLast('.')}.${f.method.name}:${f.lineNumber} (${e.getClass("objectClass").name.substringAfterLast('.')})"
+            if (library.isEmpty() && LIBRARIES.any(type::startsWith)) library = " in ${type.substringAfterLast('.')}.${f.method.name}:${f.lineNumber}"
+            if (type.startsWith(game) || type.startsWith("io.github.realmrlogan.gamekit")) return if (isTest(type)) null else "${type.substringAfterLast('.')}.${f.method.name}:${f.lineNumber}$library (${e.getClass("objectClass").name.substringAfterLast('.')})"
         }
         return null
     }

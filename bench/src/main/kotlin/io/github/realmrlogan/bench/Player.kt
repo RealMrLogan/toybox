@@ -3,6 +3,7 @@ package io.github.realmrlogan.bench
 import android.app.Activity
 import android.content.Intent
 import android.content.SharedPreferences
+import android.graphics.Canvas
 import android.content.pm.ApplicationInfo
 import android.view.View
 import android.view.ViewGroup
@@ -26,6 +27,9 @@ class Player<T : Activity>(screen: Class<T>, prefs: String = "progress", intent:
     }
     val activity: T = Robolectric.buildActivity(screen, intent).setup().get()
     val root: ViewGroup = activity.findViewById(android.R.id.content)
+
+    /** Everything in the window, with what Android puts behind the game. */
+    fun paint(c: Canvas) = activity.window.decorView.draw(c)
 
     fun all(v: View = root): List<View> = listOf(v) + if (v is ViewGroup) (0 until v.childCount).flatMap { all(v.getChildAt(it)) } else emptyList()
     inline fun <reified V : View> view(): V = all().filterIsInstance<V>().first()
