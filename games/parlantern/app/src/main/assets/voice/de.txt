@@ -1,0 +1,1700 @@
+Acht Bücher, bitte.	0	3374
+Acht Enten, bitte.	3374	3381
+Acht Glocken, bitte.	6755	3252
+Acht Pizzas, bitte.	10007	3799
+Acht Socken, bitte.	13806	3312
+Acht Tische, bitte.	17118	3257
+Bieg links ab.	20375	2054
+Bieg rechts ab.	22429	2293
+Da ist das Museum! Danke!	24722	4305
+Da ist das Schloss! Danke!	29027	3791
+Da ist der Bahnhof! Danke!	32818	4363
+Da ist der Park! Danke!	37181	3948
+Da ist der Turm! Danke!	41129	3761
+Da ist die Bibliothek! Danke!	44890	4182
+Da ist die Bäckerei! Danke!	49072	4060
+Da ist die Schule! Danke!	53132	3810
+Danke!	56942	1304
+Das Boot ist blau.	58246	2683
+Das Boot ist gelb.	60929	2823
+Das Boot ist grün.	63752	3038
+Das Boot ist rot.	66790	2912
+Das Boot ist schwarz.	69702	2956
+Das Boot ist weiß.	72658	2898
+Das Buch ist blau.	75556	2857
+Das Buch ist gelb.	78413	2691
+Das Buch ist grün.	81104	2996
+Das Buch ist rot.	84100	2590
+Das Buch ist schwarz.	86690	2988
+Das Buch ist weiß.	89678	2986
+Das Hemd ist blau.	92664	2878
+Das Hemd ist gelb.	95542	2639
+Das Hemd ist grün.	98181	2865
+Das Hemd ist rot.	101046	2679
+Das Hemd ist schwarz.	103725	3024
+Das Hemd ist weiß.	106749	3010
+Das Kaninchen ist blau.	109759	3060
+Das Kaninchen ist gelb.	112819	3286
+Das Kaninchen ist grün.	116105	3557
+Das Kaninchen ist rot.	119662	3387
+Das Kaninchen ist schwarz.	123049	3660
+Das Kaninchen ist weiß.	126709	3676
+Das Kleid ist blau.	130385	3004
+Das Kleid ist gelb.	133389	3057
+Das Kleid ist grün.	136446	3084
+Das Kleid ist rot.	139530	2847
+Das Kleid ist schwarz.	142377	3340
+Das Kleid ist weiß.	145717	3036
+Das Pferd ist blau.	148753	2846
+Das Pferd ist gelb.	151599	2828
+Das Pferd ist grün.	154427	3036
+Das Pferd ist rot.	157463	2840
+Das Pferd ist schwarz.	160303	3010
+Das Pferd ist weiß.	163313	3006
+Das ist ein Apfel.	166319	2725
+Das ist ein Ball.	169044	2565
+Das ist ein Boot.	171609	2555
+Das ist ein Buch.	174164	2535
+Das ist ein Bär.	176699	2548
+Das ist ein Ei.	179247	2619
+Das ist ein Fisch.	181866	2395
+Das ist ein Handschuh.	184261	2711
+Das ist ein Hemd.	186972	2421
+Das ist ein Hund.	189393	2430
+Das ist ein Hut.	191823	2502
+Das ist ein Kaninchen.	194325	3049
+Das ist ein Keks.	197374	2676
+Das ist ein Kleid.	200050	2568
+Das ist ein Kuchen.	202618	2730
+Das ist ein Kürbis.	205348	2930
+Das ist ein Mantel.	208278	2919
+Das ist ein Pferd.	211197	2378
+Das ist ein Regenschirm.	213575	3083
+Das ist ein Schal.	216658	2591
+Das ist ein Schlüssel.	219249	2661
+Das ist ein Schuh.	221910	2443
+Das ist ein Stiefel.	224353	2731
+Das ist ein Stuhl.	227084	2611
+Das ist ein Tisch.	229695	2541
+Das ist ein Vogel.	232236	2701
+Das ist eine Ananas.	234937	3046
+Das ist eine Banane.	237983	3019
+Das ist eine Birne.	241002	2670
+Das ist eine Blume.	243672	2735
+Das ist eine Ente.	246407	2872
+Das ist eine Erdbeere.	249279	3606
+Das ist eine Flagge.	252885	2666
+Das ist eine Gitarre.	255551	3290
+Das ist eine Glocke.	258841	2497
+Das ist eine Karotte.	261338	2674
+Das ist eine Karte.	264012	2392
+Das ist eine Katze.	266404	2380
+Das ist eine Kerze.	268784	2837
+Das ist eine Kirsche.	271621	2715
+Das ist eine Kiste.	274336	2635
+Das ist eine Kuh.	276971	2523
+Das ist eine Lampe.	279494	2657
+Das ist eine Maus.	282151	2580
+Das ist eine Orange.	284731	2701
+Das ist eine Pflaume.	287432	2883
+Das ist eine Pizza.	290315	2717
+Das ist eine Socke.	293032	2365
+Das ist eine Tasche.	295397	2508
+Das ist eine Tasse.	297905	2627
+Das ist eine Tomate.	300532	2840
+Das ist eine Uhr.	303372	2458
+Das ist eine Wassermelone.	305830	3847
+Das ist eine Wurst.	309677	2614
+Das ist eine Zitrone.	312291	3383
+Das ist eine Zwiebel.	315674	2758
+Das kostet acht Münzen.	318432	3339
+Das kostet drei Münzen.	321771	3384
+Das kostet fünf Münzen.	325155	3357
+Das kostet neun Münzen.	328512	3385
+Das kostet sechs Münzen.	331897	3365
+Das kostet sieben Münzen.	335262	3714
+Das kostet vier Münzen.	338976	3340
+Das kostet zehn Münzen.	342316	3392
+Das kostet zwei Münzen.	345708	3523
+Der Apfel ist gelb.	349231	2965
+Der Apfel ist grün.	352196	2919
+Der Apfel ist rot.	355115	3035
+Der Ball ist blau.	358150	2871
+Der Ball ist gelb.	361021	2838
+Der Ball ist grün.	363859	2811
+Der Ball ist rot.	366670	2707
+Der Ball ist schwarz.	369377	3171
+Der Ball ist weiß.	372548	2894
+Der Bär ist blau.	375442	2765
+Der Bär ist gelb.	378207	2634
+Der Bär ist grün.	380841	2979
+Der Bär ist rot.	383820	2417
+Der Bär ist schwarz.	386237	2884
+Der Bär ist weiß.	389121	2872
+Der Fisch ist blau.	391993	2517
+Der Fisch ist gelb.	394510	2641
+Der Fisch ist grün.	397151	2709
+Der Fisch ist rot.	399860	2443
+Der Fisch ist schwarz.	402303	2966
+Der Fisch ist weiß.	405269	2734
+Der Handschuh ist blau.	408003	3195
+Der Handschuh ist gelb.	411198	2912
+Der Handschuh ist grün.	414110	3094
+Der Handschuh ist rot.	417204	2750
+Der Handschuh ist schwarz.	419954	3217
+Der Handschuh ist weiß.	423171	3345
+Der Hund ist auf dem Stuhl.	426516	3384
+Der Hund ist auf dem Tisch.	429900	3403
+Der Hund ist blau.	433303	2704
+Der Hund ist gelb.	436007	2709
+Der Hund ist grün.	438716	2758
+Der Hund ist in der Kiste.	441474	3598
+Der Hund ist neben dem Tisch.	445072	3669
+Der Hund ist rot.	448741	2571
+Der Hund ist schwarz.	451312	3019
+Der Hund ist unter dem Stuhl.	454331	3698
+Der Hund ist unter dem Tisch.	458029	3509
+Der Hund ist weiß.	461538	2896
+Der Hund kommt auf den Stuhl.	464434	3540
+Der Hund kommt auf den Tisch.	467974	3396
+Der Hund kommt in die Kiste.	471370	3393
+Der Hund kommt neben den Tisch.	474763	3917
+Der Hund kommt unter den Stuhl.	478680	3794
+Der Hund kommt unter den Tisch.	482474	3587
+Der Hut ist blau.	486061	2679
+Der Hut ist gelb.	488740	2646
+Der Hut ist grün.	491386	2554
+Der Hut ist rot.	493940	2840
+Der Hut ist schwarz.	496780	2847
+Der Hut ist weiß.	499627	2914
+Der Mantel ist blau.	502541	3220
+Der Mantel ist gelb.	505761	3150
+Der Mantel ist grün.	508911	3293
+Der Mantel ist rot.	512204	2892
+Der Mantel ist schwarz.	515096	3204
+Der Mantel ist weiß.	518300	3365
+Der Regenschirm ist blau.	521665	3333
+Der Regenschirm ist gelb.	524998	3357
+Der Regenschirm ist grün.	528355	3409
+Der Regenschirm ist rot.	531764	3098
+Der Regenschirm ist schwarz.	534862	3599
+Der Regenschirm ist weiß.	538461	3550
+Der Schal ist blau.	542011	2996
+Der Schal ist gelb.	545007	2968
+Der Schal ist grün.	547975	2926
+Der Schal ist rot.	550901	2862
+Der Schal ist schwarz.	553763	3189
+Der Schal ist weiß.	556952	3016
+Der Schlüssel ist blau.	559968	3300
+Der Schlüssel ist gelb.	563268	3000
+Der Schlüssel ist grün.	566268	3066
+Der Schlüssel ist rot.	569334	2763
+Der Schuh ist blau.	572097	2727
+Der Schuh ist gelb.	574824	2229
+Der Schuh ist grün.	577053	2585
+Der Schuh ist rot.	579638	2672
+Der Schuh ist schwarz.	582310	2665
+Der Schuh ist weiß.	584975	2746
+Der Stiefel ist blau.	587721	3602
+Der Stiefel ist gelb.	591323	3135
+Der Stiefel ist grün.	594458	3366
+Der Stiefel ist rot.	597824	3308
+Der Stiefel ist schwarz.	601132	3328
+Der Stiefel ist weiß.	604460	3501
+Der Stuhl ist blau.	607961	3305
+Der Stuhl ist gelb.	611266	2879
+Der Stuhl ist grün.	614145	3350
+Der Stuhl ist rot.	617495	3055
+Der Stuhl ist schwarz.	620550	3446
+Der Stuhl ist weiß.	623996	3198
+Der Tisch ist blau.	627194	2543
+Der Tisch ist gelb.	629737	2636
+Der Tisch ist grün.	632373	2705
+Der Tisch ist rot.	635078	2568
+Der Tisch ist schwarz.	637646	2664
+Der Tisch ist weiß.	640310	2815
+Der Vogel ist blau.	643125	2861
+Der Vogel ist gelb.	645986	3156
+Der Vogel ist grün.	649142	3192
+Der Vogel ist rot.	652334	3002
+Der Vogel ist schwarz.	655336	3281
+Der Vogel ist weiß.	658617	3171
+Der gelbe Hund kommt neben den Tisch.	661788	4964
+Der grüne Hund kommt auf den Tisch.	666752	4163
+Der grüne Hund kommt unter den Tisch.	670915	4520
+Der rote Hund kommt auf den Stuhl.	675435	4370
+Der schwarze Hund kommt in die Kiste.	679805	4925
+Der schwarze Hund kommt unter den Stuhl.	684730	4960
+Die Birne ist gelb.	689690	2858
+Die Birne ist grün.	692548	3082
+Die Birne ist rot.	695630	2899
+Die Blume ist auf dem Stuhl.	698529	3557
+Die Blume ist auf dem Tisch.	702086	3714
+Die Blume ist blau.	705800	3020
+Die Blume ist gelb.	708820	2677
+Die Blume ist grün.	711497	3234
+Die Blume ist in der Kiste.	714731	3889
+Die Blume ist neben dem Tisch.	718620	3877
+Die Blume ist rot.	722497	2715
+Die Blume ist schwarz.	725212	2978
+Die Blume ist unter dem Stuhl.	728190	3736
+Die Blume ist unter dem Tisch.	731926	3936
+Die Blume ist weiß.	735862	3002
+Die Blume kommt auf den Stuhl.	738864	3848
+Die Blume kommt auf den Tisch.	742712	3517
+Die Blume kommt in die Kiste.	746229	3709
+Die Blume kommt neben den Tisch.	749938	4145
+Die Blume kommt unter den Stuhl.	754083	3884
+Die Blume kommt unter den Tisch.	757967	3666
+Die Ente ist blau.	761633	2833
+Die Ente ist gelb.	764466	2928
+Die Ente ist grün.	767394	2933
+Die Ente ist rot.	770327	2724
+Die Ente ist schwarz.	773051	3020
+Die Ente ist weiß.	776071	2899
+Die Flagge ist blau.	778970	2653
+Die Flagge ist gelb.	781623	2529
+Die Flagge ist grün.	784152	3071
+Die Flagge ist rot.	787223	2768
+Die Flagge ist schwarz.	789991	3085
+Die Flagge ist weiß.	793076	3248
+Die Gitarre ist blau.	796324	3046
+Die Gitarre ist gelb.	799370	3165
+Die Gitarre ist grün.	802535	3443
+Die Gitarre ist rot.	805978	3039
+Die Gitarre ist schwarz.	809017	3627
+Die Gitarre ist weiß.	812644	3394
+Die Katze ist auf dem Stuhl.	816038	3541
+Die Katze ist auf dem Tisch.	819579	3499
+Die Katze ist blau.	823078	2904
+Die Katze ist gelb.	825982	2890
+Die Katze ist grün.	828872	2976
+Die Katze ist in der Kiste.	831848	3805
+Die Katze ist neben dem Tisch.	835653	3822
+Die Katze ist rot.	839475	2718
+Die Katze ist schwarz.	842193	3233
+Die Katze ist unter dem Stuhl.	845426	3853
+Die Katze ist unter dem Tisch.	849279	3882
+Die Katze ist weiß.	853161	3076
+Die Katze kommt auf den Stuhl.	856237	3878
+Die Katze kommt auf den Tisch.	860115	3857
+Die Katze kommt in die Kiste.	863972	3954
+Die Katze kommt neben den Tisch.	867926	4055
+Die Katze kommt unter den Stuhl.	871981	4050
+Die Katze kommt unter den Tisch.	876031	3976
+Die Kerze ist auf dem Stuhl.	880007	3946
+Die Kerze ist auf dem Tisch.	883953	3791
+Die Kerze ist blau.	887744	2891
+Die Kerze ist gelb.	890635	3006
+Die Kerze ist grün.	893641	3190
+Die Kerze ist in der Kiste.	896831	3931
+Die Kerze ist neben dem Tisch.	900762	4220
+Die Kerze ist rot.	904982	2730
+Die Kerze ist schwarz.	907712	3036
+Die Kerze ist unter dem Stuhl.	910748	4173
+Die Kerze ist unter dem Tisch.	914921	3982
+Die Kerze ist weiß.	918903	3518
+Die Kerze kommt auf den Stuhl.	922421	4000
+Die Kerze kommt auf den Tisch.	926421	3700
+Die Kerze kommt in die Kiste.	930121	3804
+Die Kerze kommt neben den Tisch.	933925	4312
+Die Kerze kommt unter den Stuhl.	938237	4339
+Die Kerze kommt unter den Tisch.	942576	4001
+Die Kiste ist blau.	946577	2830
+Die Kiste ist gelb.	949407	3026
+Die Kiste ist grün.	952433	2909
+Die Kiste ist rot.	955342	2703
+Die Kiste ist schwarz.	958045	3155
+Die Kiste ist weiß.	961200	3088
+Die Kuh ist blau.	964288	2542
+Die Kuh ist gelb.	966830	2368
+Die Kuh ist grün.	969198	2593
+Die Kuh ist rot.	971791	2430
+Die Kuh ist schwarz.	974221	2836
+Die Kuh ist weiß.	977057	2748
+Die Lampe ist auf dem Stuhl.	979805	3582
+Die Lampe ist auf dem Tisch.	983387	3717
+Die Lampe ist blau.	987104	2844
+Die Lampe ist gelb.	989948	2701
+Die Lampe ist grün.	992649	3077
+Die Lampe ist in der Kiste.	995726	3666
+Die Lampe ist neben dem Tisch.	999392	4060
+Die Lampe ist rot.	1003452	2910
+Die Lampe ist schwarz.	1006362	3236
+Die Lampe ist unter dem Stuhl.	1009598	3893
+Die Lampe ist unter dem Tisch.	1013491	3997
+Die Lampe ist weiß.	1017488	3384
+Die Lampe kommt auf den Stuhl.	1020872	3728
+Die Lampe kommt auf den Tisch.	1024600	3736
+Die Lampe kommt in die Kiste.	1028336	3979
+Die Lampe kommt neben den Tisch.	1032315	4360
+Die Lampe kommt unter den Stuhl.	1036675	4177
+Die Lampe kommt unter den Tisch.	1040852	4000
+Die Maus ist blau.	1044852	2942
+Die Maus ist gelb.	1047794	2728
+Die Maus ist grün.	1050522	2929
+Die Maus ist rot.	1053451	2612
+Die Maus ist schwarz.	1056063	3031
+Die Maus ist weiß.	1059094	2935
+Die Socke ist blau.	1062029	2828
+Die Socke ist gelb.	1064857	2664
+Die Socke ist grün.	1067521	2707
+Die Socke ist rot.	1070228	2699
+Die Socke ist schwarz.	1072927	2985
+Die Socke ist weiß.	1075912	3076
+Die Tasche ist auf dem Stuhl.	1078988	3550
+Die Tasche ist auf dem Tisch.	1082538	3396
+Die Tasche ist blau.	1085934	2873
+Die Tasche ist gelb.	1088807	2979
+Die Tasche ist grün.	1091786	2956
+Die Tasche ist in der Kiste.	1094742	3472
+Die Tasche ist neben dem Tisch.	1098214	3836
+Die Tasche ist rot.	1102050	2751
+Die Tasche ist schwarz.	1104801	2982
+Die Tasche ist unter dem Stuhl.	1107783	3820
+Die Tasche ist unter dem Tisch.	1111603	3711
+Die Tasche ist weiß.	1115314	3165
+Die Tasche kommt auf den Stuhl.	1118479	3662
+Die Tasche kommt auf den Tisch.	1122141	3539
+Die Tasche kommt in die Kiste.	1125680	3779
+Die Tasche kommt neben den Tisch.	1129459	4183
+Die Tasche kommt unter den Stuhl.	1133642	4164
+Die Tasche kommt unter den Tisch.	1137806	3709
+Die Tasse ist auf dem Stuhl.	1141515	3573
+Die Tasse ist auf dem Tisch.	1145088	3654
+Die Tasse ist blau.	1148742	2724
+Die Tasse ist gelb.	1151466	2843
+Die Tasse ist grün.	1154309	2736
+Die Tasse ist in der Kiste.	1157045	3584
+Die Tasse ist neben dem Tisch.	1160629	4048
+Die Tasse ist rot.	1164677	2590
+Die Tasse ist schwarz.	1167267	3128
+Die Tasse ist unter dem Stuhl.	1170395	3962
+Die Tasse ist unter dem Tisch.	1174357	3664
+Die Tasse ist weiß.	1178021	2854
+Die Tasse kommt auf den Stuhl.	1180875	3888
+Die Tasse kommt auf den Tisch.	1184763	3681
+Die Tasse kommt in die Kiste.	1188444	3791
+Die Tasse kommt neben den Tisch.	1192235	4174
+Die Tasse kommt unter den Stuhl.	1196409	3848
+Die Tasse kommt unter den Tisch.	1200257	3683
+Die Tomate ist gelb.	1203940	3041
+Die Tomate ist grün.	1206981	3368
+Die Tomate ist rot.	1210349	3230
+Die Uhr ist auf dem Stuhl.	1213579	3248
+Die Uhr ist auf dem Tisch.	1216827	3211
+Die Uhr ist blau.	1220038	2514
+Die Uhr ist gelb.	1222552	2545
+Die Uhr ist grün.	1225097	2610
+Die Uhr ist in der Kiste.	1227707	3332
+Die Uhr ist neben dem Tisch.	1231039	3821
+Die Uhr ist rot.	1234860	2409
+Die Uhr ist schwarz.	1237269	2420
+Die Uhr ist unter dem Stuhl.	1239689	3712
+Die Uhr ist unter dem Tisch.	1243401	3537
+Die Uhr ist weiß.	1246938	3086
+Die Uhr kommt auf den Stuhl.	1250024	3405
+Die Uhr kommt auf den Tisch.	1253429	3236
+Die Uhr kommt in die Kiste.	1256665	3367
+Die Uhr kommt neben den Tisch.	1260032	3739
+Die Uhr kommt unter den Stuhl.	1263771	3702
+Die Uhr kommt unter den Tisch.	1267473	3821
+Die blaue Blume kommt unter den Stuhl.	1271294	4708
+Die blaue Katze kommt auf den Tisch.	1276002	4624
+Die blaue Katze kommt unter den Tisch.	1280626	4694
+Die blaue Kerze kommt in die Kiste.	1285320	5036
+Die blaue Kerze kommt unter den Stuhl.	1290356	5007
+Die blaue Tasse kommt neben den Tisch.	1295363	4976
+Die blaue Tasse kommt unter den Stuhl.	1300339	4839
+Die blaue Uhr kommt auf den Tisch.	1305178	4051
+Die gelbe Blume kommt auf den Stuhl.	1309229	4785
+Die gelbe Katze kommt neben den Tisch.	1314014	5088
+Die gelbe Kerze kommt auf den Tisch.	1319102	4810
+Die gelbe Tasse kommt in die Kiste.	1323912	4869
+Die gelbe Uhr kommt auf den Stuhl.	1328781	4468
+Die grüne Katze kommt in die Kiste.	1333249	4830
+Die grüne Kerze kommt neben den Tisch.	1338079	5351
+Die grüne Lampe kommt auf den Tisch.	1343430	4505
+Die grüne Tasche kommt auf den Tisch.	1347935	4288
+Die grüne Tasche kommt in die Kiste.	1352223	4713
+Die rote Blume kommt neben den Tisch.	1356936	4920
+Die rote Blume kommt unter den Tisch.	1361856	4706
+Die rote Katze kommt unter den Stuhl.	1366562	4989
+Die rote Lampe kommt auf den Stuhl.	1371551	4550
+Die rote Tasche kommt unter den Stuhl.	1376101	4981
+Die rote Tasse kommt auf den Tisch.	1381082	4565
+Die rote Tasse kommt unter den Tisch.	1385647	4701
+Die rote Uhr kommt in die Kiste.	1390348	4468
+Die rote Uhr kommt neben den Tisch.	1394816	4643
+Die rote Uhr kommt unter den Tisch.	1399459	4440
+Die schwarze Blume kommt in die Kiste.	1403899	4884
+Die schwarze Katze kommt auf den Stuhl.	1408783	4943
+Die schwarze Kerze kommt unter den Tisch.	1413726	5200
+Die schwarze Lampe kommt neben den Tisch.	1418926	5526
+Die schwarze Lampe kommt unter den Tisch.	1424452	5115
+Die schwarze Tasche kommt auf den Stuhl.	1429567	4949
+Die schwarze Tasche kommt neben den Tisch.	1434516	5227
+Die weiße Blume kommt auf den Tisch.	1439743	4666
+Die weiße Kerze kommt auf den Stuhl.	1444409	4840
+Die weiße Lampe kommt in die Kiste.	1449249	4847
+Die weiße Lampe kommt unter den Stuhl.	1454096	4987
+Die weiße Tasche kommt unter den Tisch.	1459083	4804
+Die weiße Tasse kommt auf den Stuhl.	1463887	4641
+Die weiße Uhr kommt unter den Stuhl.	1468528	4535
+Drei Ananas, bitte.	1473063	3839
+Drei Bananen, bitte.	1476902	3796
+Drei Birnen, bitte.	1480698	3174
+Drei Blumen, bitte.	1483872	3024
+Drei Boote und zwei Bälle, bitte.	1486896	5527
+Drei Boote, bitte.	1492423	3284
+Drei Bälle und einen Hund, bitte.	1495707	5060
+Drei Bälle, bitte.	1500767	3409
+Drei Bären und einen Schal, bitte.	1504176	5057
+Drei Bären, bitte.	1509233	3112
+Drei Eier, bitte.	1512345	3536
+Drei Enten und einen Hut, bitte.	1515881	4853
+Drei Gitarren, bitte.	1520734	3541
+Drei Hemden, bitte.	1524275	3485
+Drei Kaninchen, bitte.	1527760	3471
+Drei Karotten und zwei Kürbisse, bitte.	1531231	5918
+Drei Karotten, bitte.	1537149	3482
+Drei Karten, bitte.	1540631	3523
+Drei Katzen und zwei Vögel, bitte.	1544154	5164
+Drei Kekse, bitte.	1549318	3314
+Drei Kerzen, bitte.	1552632	3438
+Drei Kisten und zwei Uhren, bitte.	1556070	5647
+Drei Kisten, bitte.	1561717	3239
+Drei Kleider, bitte.	1564956	3293
+Drei Kuchen und eine Tomate, bitte.	1568249	5594
+Drei Kürbisse und eine Wurst, bitte.	1573843	5775
+Drei Kürbisse, bitte.	1579618	3308
+Drei Lampen, bitte.	1582926	3401
+Drei Mäntel und einen Stiefel, bitte.	1586327	5335
+Drei Mäntel, bitte.	1591662	3322
+Drei Mäuse und zwei Enten, bitte.	1594984	5480
+Drei Pferde, bitte.	1600464	3014
+Drei Schlüssel und eine Tasche, bitte.	1603478	5246
+Drei Stiefel, bitte.	1608724	3318
+Drei Stühle, bitte.	1612042	3294
+Drei Taschen und eine Flagge, bitte.	1615336	5123
+Drei Tassen, bitte.	1620459	3188
+Drei Tische und drei Blumen, bitte.	1623647	4847
+Drei Tomaten, bitte.	1628494	3856
+Drei Uhren, bitte.	1632350	3195
+Drei Wassermelonen, bitte.	1635545	4122
+Drei Würste, bitte.	1639667	2870
+Drei Zitronen und eine Erdbeere, bitte.	1642537	6108
+Drei Zitronen, bitte.	1648645	3916
+Drei Zwiebeln, bitte.	1652561	3671
+Drei blaue Handschuhe, bitte.	1656232	3817
+Drei blaue Hemden, bitte.	1660049	3842
+Drei blaue Hunde, bitte.	1663891	3582
+Drei blaue Mäntel, bitte.	1667473	3925
+Drei blaue Mäuse, bitte.	1671398	4150
+Drei blaue Stiefel, bitte.	1675548	4190
+Drei gelbe Bananen, bitte.	1679738	4591
+Drei gelbe Blumen, bitte.	1684329	4110
+Drei gelbe Enten, bitte.	1688439	4271
+Drei gelbe Gitarren, bitte.	1692710	4219
+Drei gelbe Katzen, bitte.	1696929	4210
+Drei gelbe Kisten, bitte.	1701139	4324
+Drei gelbe Lampen, bitte.	1705463	4459
+Drei gelbe Pferde, bitte.	1709922	4107
+Drei gelbe Schlüssel, bitte.	1714029	4211
+Drei gelbe Tische, bitte.	1718240	3735
+Drei gelbe Tomaten, bitte.	1721975	4222
+Drei große Fische, bitte.	1726197	4010
+Drei große Hüte, bitte.	1730207	4093
+Drei große Kaninchen, bitte.	1734300	4383
+Drei große Katzen, bitte.	1738683	3930
+Drei große Tische, bitte.	1742613	3866
+Drei grüne Bären, bitte.	1746479	4026
+Drei grüne Bücher, bitte.	1750505	4024
+Drei kleine Bären, bitte.	1754529	3859
+Drei kleine Hemden, bitte.	1758388	3834
+Drei kleine Socken, bitte.	1762222	3902
+Drei kleine Stiefel, bitte.	1766124	3941
+Drei rote Boote, bitte.	1770065	3906
+Drei rote Katzen, bitte.	1773971	3932
+Drei rote Pferde, bitte.	1777903	3749
+Drei rote Tische, bitte.	1781652	3846
+Drei rote Uhren, bitte.	1785498	3829
+Drei schwarze Enten, bitte.	1789327	4289
+Drei schwarze Flaggen, bitte.	1793616	4116
+Drei schwarze Hüte, bitte.	1797732	3799
+Drei schwarze Katzen, bitte.	1801531	4383
+Drei schwarze Kisten, bitte.	1805914	4051
+Drei schwarze Lampen, bitte.	1809965	4317
+Drei schwarze Schuhe, bitte.	1814282	3744
+Drei schwarze Tische, bitte.	1818026	3975
+Drei schwarze Uhren, bitte.	1822001	4153
+Drei weiße Bücher, bitte.	1826154	4112
+Drei weiße Kerzen, bitte.	1830266	4485
+Drei weiße Mäntel, bitte.	1834751	3930
+Drei weiße Regenschirme, bitte.	1838681	4281
+Drei weiße Stiefel, bitte.	1842962	4239
+Drei weiße Tassen, bitte.	1847201	3798
+Ein Boot, bitte.	1850999	2631
+Ein Ei und zwei Kekse, bitte.	1853630	4469
+Ein Ei, bitte.	1858099	3263
+Ein Hemd und eine Kerze, bitte.	1861362	4338
+Ein Hemd, bitte.	1865700	2555
+Ein Kaninchen und eine Kuh, bitte.	1868255	4323
+Ein Kaninchen, bitte.	1872578	3016
+Ein Kleid und zwei Lampen, bitte.	1875594	4699
+Ein Kleid, bitte.	1880293	2715
+Ein Pferd und drei Mäuse, bitte.	1883008	5083
+Ein Pferd, bitte.	1888091	2521
+Ein blaues Buch, bitte.	1890612	3636
+Ein gelbes Boot, bitte.	1894248	3675
+Ein gelbes Kaninchen, bitte.	1897923	4579
+Ein großes Pferd, bitte.	1902502	3887
+Ein kleines Buch, bitte.	1906389	3086
+Ein rotes Kaninchen, bitte.	1909475	4301
+Ein schwarzes Boot, bitte.	1913776	4021
+Ein weißes Hemd, bitte.	1917797	3556
+Eine Ananas und zwei Eier, bitte.	1921353	5259
+Eine Ananas, bitte.	1926612	3322
+Eine Banane und eine Orange, bitte.	1929934	5482
+Eine Banane, bitte.	1935416	3567
+Eine Birne, bitte.	1938983	3233
+Eine Blume, bitte.	1942216	3055
+Eine Gitarre, bitte.	1945271	3297
+Eine Karotte, bitte.	1948568	3130
+Eine Karte und zwei Regenschirme, bitte.	1951698	6185
+Eine Karte, bitte.	1957883	3219
+Eine Kerze, bitte.	1961102	3002
+Eine Kirsche und eine Ananas, bitte.	1964104	5426
+Eine Kiste, bitte.	1969530	2834
+Eine Kuh und drei Bären, bitte.	1972364	4556
+Eine Lampe und zwei Bücher, bitte.	1976920	4908
+Eine Lampe, bitte.	1981828	3049
+Eine Orange und drei Kirschen, bitte.	1984877	5420
+Eine Pflaume und drei Wassermelonen, bitte.	1990297	6858
+Eine Tasse und drei Stühle, bitte.	1997155	5016
+Eine Tasse, bitte.	2002171	3069
+Eine Tomate, bitte.	2005240	3494
+Eine Uhr, bitte.	2008734	2641
+Eine Wassermelone, bitte.	2011375	3875
+Eine Wurst und zwei Karten, bitte.	2015250	5205
+Eine Wurst, bitte.	2020455	2991
+Eine Zitrone, bitte.	2023446	3726
+Eine Zwiebel, bitte.	2027172	3315
+Eine blaue Kerze, bitte.	2030487	3501
+Eine blaue Socke, bitte.	2033988	3586
+Eine blaue Tasche, bitte.	2037574	3539
+Eine blaue Tasse, bitte.	2041113	3742
+Eine gelbe Uhr, bitte.	2044855	3793
+Eine große Blume, bitte.	2048648	3629
+Eine große Ente, bitte.	2052277	3647
+Eine große Kiste, bitte.	2055924	3671
+Eine große Uhr, bitte.	2059595	3443
+Eine grüne Birne, bitte.	2063038	3760
+Eine grüne Kerze, bitte.	2066798	3680
+Eine grüne Maus, bitte.	2070478	3488
+Eine grüne Tasche, bitte.	2073966	3735
+Eine rote Birne, bitte.	2077701	3759
+Eine rote Blume, bitte.	2081460	3374
+Eine rote Flagge, bitte.	2084834	3474
+Eine rote Gitarre, bitte.	2088308	4024
+Eine rote Tomate, bitte.	2092332	4134
+Eine schwarze Blume, bitte.	2096466	3888
+Eine weiße Kuh, bitte.	2100354	3405
+Eine weiße Socke, bitte.	2103759	3750
+Eine weiße Tasche, bitte.	2107509	3978
+Einen Apfel und drei Bananen, bitte.	2111487	5574
+Einen Ball, bitte.	2117061	2701
+Einen Bären, bitte.	2119762	3018
+Einen Fisch und drei Kaninchen, bitte.	2122780	5055
+Einen Handschuh und zwei Kleider, bitte.	2127835	4999
+Einen Hut und zwei Mäntel, bitte.	2132834	4462
+Einen Keks, bitte.	2137296	2689
+Einen Kürbis, bitte.	2139985	2952
+Einen Mantel, bitte.	2142937	3173
+Einen Stiefel und zwei Socken, bitte.	2146110	4981
+Einen Stiefel, bitte.	2151091	3570
+Einen Stuhl, bitte.	2154661	3037
+Einen blauen Bären, bitte.	2157698	3894
+Einen blauen Regenschirm, bitte.	2161592	4355
+Einen blauen Stuhl, bitte.	2165947	3668
+Einen großen Schuh, bitte.	2169615	3357
+Einen grünen Hund, bitte.	2172972	3742
+Einen grünen Stuhl, bitte.	2176714	3704
+Einen grünen Vogel, bitte.	2180418	4069
+Einen kleinen Hund, bitte.	2184487	3468
+Einen kleinen Mantel, bitte.	2187955	3854
+Einen kleinen Stuhl, bitte.	2191809	3368
+Einen roten Apfel, bitte.	2195177	4169
+Einen roten Ball, bitte.	2199346	3805
+Einen roten Fisch, bitte.	2203151	3354
+Einen roten Hut, bitte.	2206505	3502
+Einen schwarzen Ball, bitte.	2210007	3838
+Einen weißen Bären, bitte.	2213845	4327
+Einen weißen Schal, bitte.	2218172	3656
+Einen weißen Stuhl, bitte.	2221828	3677
+Es ist kalt.	2225505	2067
+Es ist sonnig.	2227572	2245
+Es ist windig.	2229817	2095
+Es regnet.	2231912	2032
+Es schneit.	2233944	1673
+Fünf Erdbeeren, bitte.	2235617	3654
+Fünf Pflaumen, bitte.	2239271	3396
+Geh bis zum Brunnen.	2242667	2726
+Geh geradeaus.	2245393	2410
+Geh über die Brücke.	2247803	2262
+Gern geschehen!	2250065	2122
+Gute Nacht! Bis morgen!	2252187	3542
+Hallo! Was möchtest du?	2255729	3367
+Hallo! Wie geht es dir?	2259096	3551
+Hast du Ananas?	2262647	2398
+Hast du Bananen?	2265045	2409
+Hast du Birnen?	2267454	1974
+Hast du Blumen?	2269428	2004
+Hast du Boote?	2271432	1929
+Hast du Bälle?	2273361	1835
+Hast du Bären?	2275196	1967
+Hast du Bücher?	2277163	1971
+Hast du Eier?	2279134	1897
+Hast du Enten?	2281031	2011
+Hast du Erdbeeren?	2283042	2400
+Hast du Fische?	2285442	1929
+Hast du Flaggen?	2287371	1926
+Hast du Gitarren?	2289297	2421
+Hast du Glocken?	2291718	1941
+Hast du Handschuhe?	2293659	2395
+Hast du Hemden?	2296054	2093
+Hast du Hunde?	2298147	1850
+Hast du Hüte?	2299997	1962
+Hast du Kaninchen?	2301959	2384
+Hast du Karotten?	2304343	2105
+Hast du Karten?	2306448	1879
+Hast du Katzen?	2308327	2112
+Hast du Kekse?	2310439	1977
+Hast du Kerzen?	2312416	2096
+Hast du Kirschen?	2314512	2123
+Hast du Kisten?	2316635	2033
+Hast du Kleider?	2318668	2250
+Hast du Kuchen?	2320918	1987
+Hast du Kühe?	2322905	1951
+Hast du Kürbisse?	2324856	2222
+Hast du Lampen?	2327078	2246
+Hast du Mäntel?	2329324	1990
+Hast du Mäuse?	2331314	2283
+Hast du Orangen?	2333597	2426
+Hast du Pferde?	2336023	1939
+Hast du Pflaumen?	2337962	2411
+Hast du Pizzas?	2340373	2405
+Hast du Regenschirme?	2342778	2648
+Hast du Schals?	2345426	2108
+Hast du Schlüssel?	2347534	2096
+Hast du Schuhe?	2349630	1923
+Hast du Socken?	2351553	1781
+Hast du Stiefel?	2353334	2379
+Hast du Stühle?	2355713	2134
+Hast du Taschen?	2357847	2059
+Hast du Tassen?	2359906	2061
+Hast du Tische?	2361967	1909
+Hast du Tomaten?	2363876	2203
+Hast du Uhren?	2366079	2144
+Hast du Vögel?	2368223	1980
+Hast du Wassermelonen?	2370203	2954
+Hast du Würste?	2373157	2083
+Hast du Zitronen?	2375240	2466
+Hast du Zwiebeln?	2377706	2469
+Hast du Äpfel?	2380175	2222
+Ich heiße Lumi.	2382397	2277
+Ich möchte acht Kekse, bitte.	2384674	3718
+Ich möchte drei Bücher, bitte.	2388392	4006
+Ich möchte drei Enten, bitte.	2392398	4079
+Ich möchte drei Erdbeeren, bitte.	2396477	4913
+Ich möchte drei Fische, bitte.	2401390	3822
+Ich möchte drei Flaggen, bitte.	2405212	4096
+Ich möchte drei Glocken, bitte.	2409308	4272
+Ich möchte drei Handschuhe, bitte.	2413580	4130
+Ich möchte drei Hunde, bitte.	2417710	3803
+Ich möchte drei Hüte, bitte.	2421513	3926
+Ich möchte drei Katzen, bitte.	2425439	3804
+Ich möchte drei Kirschen, bitte.	2429243	4266
+Ich möchte drei Kuchen, bitte.	2433509	3939
+Ich möchte drei Kühe, bitte.	2437448	3871
+Ich möchte drei Mäuse, bitte.	2441319	3954
+Ich möchte drei Orangen, bitte.	2445273	4381
+Ich möchte drei Pflaumen, bitte.	2449654	4196
+Ich möchte drei Pizzas, bitte.	2453850	4389
+Ich möchte drei Regenschirme, bitte.	2458239	4579
+Ich möchte drei Schals, bitte.	2462818	4019
+Ich möchte drei Schlüssel, bitte.	2466837	4202
+Ich möchte drei Schuhe, bitte.	2471039	3675
+Ich möchte drei Socken, bitte.	2474714	4320
+Ich möchte drei Taschen, bitte.	2479034	4098
+Ich möchte drei Tische, bitte.	2483132	3933
+Ich möchte drei Vögel, bitte.	2487065	3795
+Ich möchte drei blaue Bälle, bitte.	2490860	4694
+Ich möchte drei blaue Enten, bitte.	2495554	5090
+Ich möchte drei blaue Flaggen, bitte.	2500644	4774
+Ich möchte drei blaue Gitarren, bitte.	2505418	4804
+Ich möchte drei blaue Lampen, bitte.	2510222	4801
+Ich möchte drei blaue Tische, bitte.	2515023	4538
+Ich möchte drei gelbe Bücher, bitte.	2519561	4635
+Ich möchte drei gelbe Hemden, bitte.	2524196	5145
+Ich möchte drei gelbe Kühe, bitte.	2529341	4879
+Ich möchte drei gelbe Mäntel, bitte.	2534220	4708
+Ich möchte drei gelbe Mäuse, bitte.	2538928	5124
+Ich möchte drei gelbe Taschen, bitte.	2544052	5006
+Ich möchte drei gelbe Vögel, bitte.	2549058	5087
+Ich möchte drei große Kerzen, bitte.	2554145	5396
+Ich möchte drei große Kühe, bitte.	2559541	4699
+Ich möchte drei große Stühle, bitte.	2564240	4914
+Ich möchte drei große Vögel, bitte.	2569154	5004
+Ich möchte drei grüne Fische, bitte.	2574158	4709
+Ich möchte drei grüne Gitarren, bitte.	2578867	5129
+Ich möchte drei grüne Kaninchen, bitte.	2583996	5180
+Ich möchte drei grüne Kleider, bitte.	2589176	4725
+Ich möchte drei grüne Äpfel, bitte.	2593901	4686
+Ich möchte drei kleine Enten, bitte.	2598587	4679
+Ich möchte drei kleine Lampen, bitte.	2603266	4881
+Ich möchte drei kleine Uhren, bitte.	2608147	4785
+Ich möchte drei rote Bücher, bitte.	2612932	4538
+Ich möchte drei rote Hemden, bitte.	2617470	4933
+Ich möchte drei rote Kerzen, bitte.	2622403	4998
+Ich möchte drei rote Kühe, bitte.	2627401	4589
+Ich möchte drei rote Regenschirme, bitte.	2631990	5583
+Ich möchte drei schwarze Handschuhe, bitte.	2637573	5293
+Ich möchte drei schwarze Hemden, bitte.	2642866	5221
+Ich möchte drei schwarze Hunde, bitte.	2648087	4990
+Ich möchte drei schwarze Regenschirme, bitte.	2653077	5625
+Ich möchte drei schwarze Schals, bitte.	2658702	5078
+Ich möchte drei schwarze Socken, bitte.	2663780	5058
+Ich möchte drei schwarze Stiefel, bitte.	2668838	5120
+Ich möchte drei schwarze Tassen, bitte.	2673958	4834
+Ich möchte drei schwarze Vögel, bitte.	2678792	4891
+Ich möchte drei weiße Flaggen, bitte.	2683683	4681
+Ich möchte drei weiße Kaninchen, bitte.	2688364	5157
+Ich möchte drei weiße Kisten, bitte.	2693521	4737
+Ich möchte drei weiße Lampen, bitte.	2698258	5213
+Ich möchte drei weiße Tische, bitte.	2703471	4536
+Ich möchte drei Äpfel, bitte.	2708007	4025
+Ich möchte ein Buch, bitte.	2712032	3317
+Ich möchte ein blaues Boot, bitte.	2715349	4146
+Ich möchte ein blaues Kaninchen, bitte.	2719495	4555
+Ich möchte ein großes Buch, bitte.	2724050	4226
+Ich möchte ein großes Hemd, bitte.	2728276	4248
+Ich möchte ein grünes Pferd, bitte.	2732524	4343
+Ich möchte ein kleines Kaninchen, bitte.	2736867	4706
+Ich möchte ein weißes Kleid, bitte.	2741573	4355
+Ich möchte eine Ente, bitte.	2745928	3634
+Ich möchte eine Erdbeere, bitte.	2749562	4328
+Ich möchte eine Flagge, bitte.	2753890	3862
+Ich möchte eine Glocke, bitte.	2757752	3634
+Ich möchte eine Katze, bitte.	2761386	3488
+Ich möchte eine Kirsche, bitte.	2764874	3675
+Ich möchte eine Kuh, bitte.	2768549	3342
+Ich möchte eine Maus, bitte.	2771891	3705
+Ich möchte eine Orange, bitte.	2775596	4116
+Ich möchte eine Pflaume, bitte.	2779712	3930
+Ich möchte eine Pizza, bitte.	2783642	3802
+Ich möchte eine Socke, bitte.	2787444	3343
+Ich möchte eine Tasche, bitte.	2790787	3698
+Ich möchte eine blaue Blume, bitte.	2794485	4554
+Ich möchte eine blaue Kiste, bitte.	2799039	4236
+Ich möchte eine blaue Uhr, bitte.	2803275	4203
+Ich möchte eine große Socke, bitte.	2807478	4310
+Ich möchte eine große Tasse, bitte.	2811788	4359
+Ich möchte eine grüne Tomate, bitte.	2816147	4658
+Ich möchte eine grüne Uhr, bitte.	2820805	4167
+Ich möchte eine kleine Gitarre, bitte.	2824972	4610
+Ich möchte eine kleine Katze, bitte.	2829582	3934
+Ich möchte eine kleine Kiste, bitte.	2833516	4118
+Ich möchte eine rote Maus, bitte.	2837634	4246
+Ich möchte eine rote Tasche, bitte.	2841880	4354
+Ich möchte eine rote Tasse, bitte.	2846234	4310
+Ich möchte eine schwarze Kuh, bitte.	2850544	4490
+Ich möchte eine schwarze Maus, bitte.	2855034	4584
+Ich möchte eine schwarze Tasche, bitte.	2859618	4378
+Ich möchte eine weiße Blume, bitte.	2863996	4275
+Ich möchte eine weiße Ente, bitte.	2868271	4451
+Ich möchte eine weiße Gitarre, bitte.	2872722	4711
+Ich möchte eine weiße Uhr, bitte.	2877433	4428
+Ich möchte einen Apfel, bitte.	2881861	4064
+Ich möchte einen Fisch, bitte.	2885925	3315
+Ich möchte einen Handschuh, bitte.	2889240	3906
+Ich möchte einen Hund, bitte.	2893146	3202
+Ich möchte einen Hut, bitte.	2896348	3345
+Ich möchte einen Kuchen, bitte.	2899693	3612
+Ich möchte einen Regenschirm, bitte.	2903305	4458
+Ich möchte einen Schal, bitte.	2907763	3806
+Ich möchte einen Schlüssel, bitte.	2911569	3569
+Ich möchte einen Schuh, bitte.	2915138	3457
+Ich möchte einen Tisch, bitte.	2918595	3718
+Ich möchte einen Vogel, bitte.	2922313	4029
+Ich möchte einen blauen Fisch, bitte.	2926342	4095
+Ich möchte einen blauen Schuh, bitte.	2930437	3988
+Ich möchte einen gelben Bären, bitte.	2934425	4659
+Ich möchte einen gelben Handschuh, bitte.	2939084	4580
+Ich möchte einen gelben Hund, bitte.	2943664	4366
+Ich möchte einen gelben Schal, bitte.	2948030	4568
+Ich möchte einen gelben Stuhl, bitte.	2952598	4464
+Ich möchte einen großen Hund, bitte.	2957062	4462
+Ich möchte einen großen Mantel, bitte.	2961524	4557
+Ich möchte einen großen Stiefel, bitte.	2966081	4920
+Ich möchte einen grünen Hut, bitte.	2971001	4204
+Ich möchte einen grünen Schlüssel, bitte.	2975205	4593
+Ich möchte einen grünen Schuh, bitte.	2979798	4126
+Ich möchte einen kleinen Hut, bitte.	2983924	3917
+Ich möchte einen roten Bären, bitte.	2987841	4696
+Ich möchte einen roten Schal, bitte.	2992537	4419
+Ich möchte einen roten Stuhl, bitte.	2996956	4289
+Ich möchte einen roten Vogel, bitte.	3001245	4736
+Ich möchte einen schwarzen Mantel, bitte.	3005981	4789
+Ich möchte einen schwarzen Stuhl, bitte.	3010770	4550
+Ich möchte einen weißen Ball, bitte.	3015320	4312
+Ich möchte einen weißen Fisch, bitte.	3019632	4110
+Ich möchte einen weißen Schuh, bitte.	3023742	4235
+Ich möchte fünf Birnen, bitte.	3027977	4114
+Ich möchte fünf Hemden, bitte.	3032091	4451
+Ich möchte fünf Stiefel, bitte.	3036542	4362
+Ich möchte fünf Wassermelonen, bitte.	3040904	5014
+Ich möchte fünf Zitronen, bitte.	3045918	4861
+Ich möchte neun Blumen, bitte.	3050779	4083
+Ich möchte neun Boote, bitte.	3054862	4057
+Ich möchte neun Kaninchen, bitte.	3058919	3997
+Ich möchte neun Kerzen, bitte.	3062916	3949
+Ich möchte neun Mäntel, bitte.	3066865	4116
+Ich möchte neun Tomaten, bitte.	3070981	4338
+Ich möchte neun Uhren, bitte.	3075319	3638
+Ich möchte neun Würste, bitte.	3078957	3787
+Ich möchte sechs Eier, bitte.	3082744	3924
+Ich möchte sechs Gitarren, bitte.	3086668	4126
+Ich möchte sechs Karten, bitte.	3090794	4061
+Ich möchte sechs Pferde, bitte.	3094855	3770
+Ich möchte sechs Stühle, bitte.	3098625	4208
+Ich möchte sechs Tassen, bitte.	3102833	3946
+Ich möchte sechs Zwiebeln, bitte.	3106779	4978
+Ich möchte sieben Kleider, bitte.	3111757	4163
+Ich möchte sieben Kürbisse, bitte.	3115920	4031
+Ich möchte vier Ananas, bitte.	3119951	4182
+Ich möchte vier Bananen, bitte.	3124133	4389
+Ich möchte vier Bälle, bitte.	3128522	3933
+Ich möchte zehn Bären, bitte.	3132455	3925
+Ich möchte zehn Karotten, bitte.	3136380	4063
+Ich möchte zehn Kisten, bitte.	3140443	3905
+Ich möchte zehn Lampen, bitte.	3144348	4200
+Ich möchte zwei Ananas, bitte.	3148548	4892
+Ich möchte zwei Bananen, bitte.	3153440	4375
+Ich möchte zwei Birnen, bitte.	3157815	4237
+Ich möchte zwei Blumen, bitte.	3162052	4216
+Ich möchte zwei Boote, bitte.	3166268	3966
+Ich möchte zwei Bälle, bitte.	3170234	4086
+Ich möchte zwei Bären, bitte.	3174320	3873
+Ich möchte zwei Eier, bitte.	3178193	4265
+Ich möchte zwei Gitarren, bitte.	3182458	4473
+Ich möchte zwei Hemden, bitte.	3186931	4153
+Ich möchte zwei Kaninchen, bitte.	3191084	4384
+Ich möchte zwei Karotten, bitte.	3195468	4447
+Ich möchte zwei Karten, bitte.	3199915	4355
+Ich möchte zwei Kekse, bitte.	3204270	3665
+Ich möchte zwei Kerzen, bitte.	3207935	4347
+Ich möchte zwei Kisten, bitte.	3212282	3875
+Ich möchte zwei Kleider, bitte.	3216157	4225
+Ich möchte zwei Kürbisse, bitte.	3220382	4095
+Ich möchte zwei Lampen, bitte.	3224477	4279
+Ich möchte zwei Mäntel, bitte.	3228756	3950
+Ich möchte zwei Pferde, bitte.	3232706	3849
+Ich möchte zwei Stiefel, bitte.	3236555	4585
+Ich möchte zwei Stühle, bitte.	3241140	4402
+Ich möchte zwei Tassen, bitte.	3245542	3988
+Ich möchte zwei Tomaten, bitte.	3249530	4408
+Ich möchte zwei Uhren, bitte.	3253938	4165
+Ich möchte zwei Wassermelonen, bitte.	3258103	5300
+Ich möchte zwei Würste, bitte.	3263403	3632
+Ich möchte zwei Zitronen, bitte.	3267035	4645
+Ich möchte zwei Zwiebeln, bitte.	3271680	4565
+Ich möchte zwei blaue Hüte, bitte.	3276245	4685
+Ich möchte zwei blaue Katzen, bitte.	3280930	4654
+Ich möchte zwei blaue Kleider, bitte.	3285584	4839
+Ich möchte zwei blaue Pferde, bitte.	3290423	4685
+Ich möchte zwei blaue Schlüssel, bitte.	3295108	5038
+Ich möchte zwei gelbe Birnen, bitte.	3300146	5098
+Ich möchte zwei gelbe Kerzen, bitte.	3305244	5157
+Ich möchte zwei gelbe Regenschirme, bitte.	3310401	5820
+Ich möchte zwei gelbe Socken, bitte.	3316221	5078
+Ich möchte zwei gelbe Stiefel, bitte.	3321299	5194
+Ich möchte zwei gelbe Tassen, bitte.	3326493	5206
+Ich möchte zwei große Bären, bitte.	3331699	4831
+Ich möchte zwei große Mäuse, bitte.	3336530	5046
+Ich möchte zwei grüne Bananen, bitte.	3341576	5503
+Ich möchte zwei grüne Blumen, bitte.	3347079	5055
+Ich möchte zwei grüne Boote, bitte.	3352134	4973
+Ich möchte zwei grüne Bälle, bitte.	3357107	4822
+Ich möchte zwei grüne Enten, bitte.	3361929	5140
+Ich möchte zwei grüne Flaggen, bitte.	3367069	4929
+Ich möchte zwei grüne Katzen, bitte.	3371998	4841
+Ich möchte zwei grüne Kisten, bitte.	3376839	5117
+Ich möchte zwei grüne Lampen, bitte.	3381956	4933
+Ich möchte zwei grüne Tische, bitte.	3386889	4819
+Ich möchte zwei kleine Blumen, bitte.	3391708	4766
+Ich möchte zwei kleine Fische, bitte.	3396474	4653
+Ich möchte zwei kleine Pferde, bitte.	3401127	4525
+Ich möchte zwei kleine Schuhe, bitte.	3405652	4578
+Ich möchte zwei kleine Tische, bitte.	3410230	5046
+Ich möchte zwei rote Handschuhe, bitte.	3415276	4988
+Ich möchte zwei rote Hunde, bitte.	3420264	4619
+Ich möchte zwei rote Mäntel, bitte.	3424883	5175
+Ich möchte zwei rote Socken, bitte.	3430058	4802
+Ich möchte zwei rote Stiefel, bitte.	3434860	5139
+Ich möchte zwei schwarze Bären, bitte.	3439999	5106
+Ich möchte zwei schwarze Bücher, bitte.	3445105	5030
+Ich möchte zwei schwarze Kerzen, bitte.	3450135	5237
+Ich möchte zwei weiße Boote, bitte.	3455372	4688
+Ich möchte zwei weiße Hüte, bitte.	3460060	4783
+Ich möchte zwei weiße Katzen, bitte.	3464843	4776
+Ich möchte zwei weiße Pferde, bitte.	3469619	4651
+Ja, ich habe Ananas.	3474270	4255
+Ja, ich habe Bananen.	3478525	3803
+Ja, ich habe Birnen.	3482328	3466
+Ja, ich habe Blumen.	3485794	3645
+Ja, ich habe Boote.	3489439	3244
+Ja, ich habe Bälle.	3492683	3444
+Ja, ich habe Bären.	3496127	3744
+Ja, ich habe Bücher.	3499871	3641
+Ja, ich habe Eier.	3503512	3530
+Ja, ich habe Enten.	3507042	3684
+Ja, ich habe Erdbeeren.	3510726	4103
+Ja, ich habe Fische.	3514829	3463
+Ja, ich habe Flaggen.	3518292	3614
+Ja, ich habe Gitarren.	3521906	4165
+Ja, ich habe Glocken.	3526071	3647
+Ja, ich habe Handschuhe.	3529718	3936
+Ja, ich habe Hemden.	3533654	3793
+Ja, ich habe Hunde.	3537447	3747
+Ja, ich habe Hüte.	3541194	3751
+Ja, ich habe Kaninchen.	3544945	3862
+Ja, ich habe Karotten.	3548807	3750
+Ja, ich habe Karten.	3552557	3520
+Ja, ich habe Katzen.	3556077	3262
+Ja, ich habe Kekse.	3559339	3586
+Ja, ich habe Kerzen.	3562925	3550
+Ja, ich habe Kirschen.	3566475	3796
+Ja, ich habe Kisten.	3570271	3546
+Ja, ich habe Kleider.	3573817	3747
+Ja, ich habe Kuchen.	3577564	3639
+Ja, ich habe Kühe.	3581203	3697
+Ja, ich habe Kürbisse.	3584900	3785
+Ja, ich habe Lampen.	3588685	3927
+Ja, ich habe Mäntel.	3592612	3663
+Ja, ich habe Mäuse.	3596275	3664
+Ja, ich habe Orangen.	3599939	3640
+Ja, ich habe Pferde.	3603579	3530
+Ja, ich habe Pflaumen.	3607109	3863
+Ja, ich habe Pizzas.	3610972	4107
+Ja, ich habe Regenschirme.	3615079	4456
+Ja, ich habe Schals.	3619535	3958
+Ja, ich habe Schlüssel.	3623493	3544
+Ja, ich habe Schuhe.	3627037	3782
+Ja, ich habe Socken.	3630819	3384
+Ja, ich habe Stiefel.	3634203	3959
+Ja, ich habe Stühle.	3638162	3656
+Ja, ich habe Taschen.	3641818	3640
+Ja, ich habe Tassen.	3645458	3499
+Ja, ich habe Tische.	3648957	3595
+Ja, ich habe Tomaten.	3652552	3780
+Ja, ich habe Uhren.	3656332	3499
+Ja, ich habe Vögel.	3659831	3469
+Ja, ich habe Wassermelonen.	3663300	4475
+Ja, ich habe Würste.	3667775	3712
+Ja, ich habe Zitronen.	3671487	4209
+Ja, ich habe Zwiebeln.	3675696	3957
+Ja, ich habe Äpfel.	3679653	3604
+Ja, ich mag Ananas.	3683257	4171
+Ja, ich mag Bananen.	3687428	4016
+Ja, ich mag Birnen.	3691444	3737
+Ja, ich mag Bären.	3695181	3872
+Ja, ich mag Eier.	3699053	3550
+Ja, ich mag Enten.	3702603	3904
+Ja, ich mag Erdbeeren.	3706507	4240
+Ja, ich mag Fische.	3710747	3487
+Ja, ich mag Hunde.	3714234	3590
+Ja, ich mag Kaninchen.	3717824	4057
+Ja, ich mag Karotten.	3721881	3734
+Ja, ich mag Katzen.	3725615	3662
+Ja, ich mag Kekse.	3729277	3595
+Ja, ich mag Kirschen.	3732872	3856
+Ja, ich mag Kuchen.	3736728	3565
+Ja, ich mag Kühe.	3740293	3469
+Ja, ich mag Kürbisse.	3743762	3845
+Ja, ich mag Mäuse.	3747607	3831
+Ja, ich mag Orangen.	3751438	3989
+Ja, ich mag Pferde.	3755427	3417
+Ja, ich mag Pflaumen.	3758844	3939
+Ja, ich mag Pizzas.	3762783	3751
+Ja, ich mag Tomaten.	3766534	3788
+Ja, ich mag Vögel.	3770322	3784
+Ja, ich mag Wassermelonen.	3774106	4900
+Ja, ich mag Würste.	3779006	3876
+Ja, ich mag Zitronen.	3782882	4190
+Ja, ich mag Zwiebeln.	3787072	3976
+Ja, ich mag Äpfel.	3791048	3634
+Magst du Ananas?	3794682	2275
+Magst du Bananen?	3796957	2488
+Magst du Birnen?	3799445	2436
+Magst du Bären?	3801881	2118
+Magst du Eier?	3803999	2121
+Magst du Enten?	3806120	2222
+Magst du Erdbeeren?	3808342	2518
+Magst du Fische?	3810860	2250
+Magst du Hunde?	3813110	2140
+Magst du Kaninchen?	3815250	2732
+Magst du Karotten?	3817982	2421
+Magst du Katzen?	3820403	2284
+Magst du Kekse?	3822687	2231
+Magst du Kirschen?	3824918	2404
+Magst du Kuchen?	3827322	2262
+Magst du Kühe?	3829584	2139
+Magst du Kürbisse?	3831723	2353
+Magst du Mäuse?	3834076	2641
+Magst du Orangen?	3836717	2418
+Magst du Pferde?	3839135	2147
+Magst du Pflaumen?	3841282	2561
+Magst du Pizzas?	3843843	2401
+Magst du Tomaten?	3846244	2455
+Magst du Vögel?	3848699	2102
+Magst du Wassermelonen?	3850801	3168
+Magst du Würste?	3853969	2256
+Magst du Zitronen?	3856225	2792
+Magst du Zwiebeln?	3859017	2608
+Magst du Äpfel?	3861625	2274
+Mir geht es gut, danke. Und dir?	3863899	5139
+Nein, ich habe keine Ananas.	3869038	4608
+Nein, ich habe keine Bananen.	3873646	4327
+Nein, ich habe keine Birnen.	3877973	3902
+Nein, ich habe keine Blumen.	3881875	4087
+Nein, ich habe keine Boote.	3885962	3720
+Nein, ich habe keine Bälle.	3889682	3767
+Nein, ich habe keine Bären.	3893449	4174
+Nein, ich habe keine Bücher.	3897623	4146
+Nein, ich habe keine Eier.	3901769	4333
+Nein, ich habe keine Enten.	3906102	4113
+Nein, ich habe keine Erdbeeren.	3910215	4610
+Nein, ich habe keine Fische.	3914825	3939
+Nein, ich habe keine Flaggen.	3918764	3835
+Nein, ich habe keine Gitarren.	3922599	4430
+Nein, ich habe keine Glocken.	3927029	4031
+Nein, ich habe keine Handschuhe.	3931060	4502
+Nein, ich habe keine Hemden.	3935562	4114
+Nein, ich habe keine Hunde.	3939676	3889
+Nein, ich habe keine Hüte.	3943565	3868
+Nein, ich habe keine Kaninchen.	3947433	4215
+Nein, ich habe keine Karotten.	3951648	4166
+Nein, ich habe keine Karten.	3955814	4075
+Nein, ich habe keine Katzen.	3959889	4167
+Nein, ich habe keine Kekse.	3964056	4270
+Nein, ich habe keine Kerzen.	3968326	4143
+Nein, ich habe keine Kirschen.	3972469	4019
+Nein, ich habe keine Kisten.	3976488	4012
+Nein, ich habe keine Kleider.	3980500	4281
+Nein, ich habe keine Kuchen.	3984781	4161
+Nein, ich habe keine Kühe.	3988942	4002
+Nein, ich habe keine Kürbisse.	3992944	4303
+Nein, ich habe keine Lampen.	3997247	4306
+Nein, ich habe keine Mäntel.	4001553	4191
+Nein, ich habe keine Mäuse.	4005744	4213
+Nein, ich habe keine Orangen.	4009957	4318
+Nein, ich habe keine Pferde.	4014275	4229
+Nein, ich habe keine Pflaumen.	4018504	4366
+Nein, ich habe keine Pizzas.	4022870	4145
+Nein, ich habe keine Regenschirme.	4027015	4928
+Nein, ich habe keine Schals.	4031943	4454
+Nein, ich habe keine Schlüssel.	4036397	4402
+Nein, ich habe keine Schuhe.	4040799	4389
+Nein, ich habe keine Socken.	4045188	3862
+Nein, ich habe keine Stiefel.	4049050	4562
+Nein, ich habe keine Stühle.	4053612	4185
+Nein, ich habe keine Taschen.	4057797	4128
+Nein, ich habe keine Tassen.	4061925	4116
+Nein, ich habe keine Tische.	4066041	4142
+Nein, ich habe keine Tomaten.	4070183	4569
+Nein, ich habe keine Uhren.	4074752	3858
+Nein, ich habe keine Vögel.	4078610	3993
+Nein, ich habe keine Wassermelonen.	4082603	5425
+Nein, ich habe keine Würste.	4088028	4407
+Nein, ich habe keine Zitronen.	4092435	4769
+Nein, ich habe keine Zwiebeln.	4097204	4621
+Nein, ich habe keine Äpfel.	4101825	4008
+Nein, ich mag keine Ananas.	4105833	4740
+Nein, ich mag keine Bananen.	4110573	4629
+Nein, ich mag keine Birnen.	4115202	4261
+Nein, ich mag keine Bären.	4119463	4421
+Nein, ich mag keine Eier.	4123884	4276
+Nein, ich mag keine Enten.	4128160	4382
+Nein, ich mag keine Erdbeeren.	4132542	4690
+Nein, ich mag keine Fische.	4137232	3974
+Nein, ich mag keine Hunde.	4141206	4129
+Nein, ich mag keine Kaninchen.	4145335	4807
+Nein, ich mag keine Karotten.	4150142	4258
+Nein, ich mag keine Katzen.	4154400	3956
+Nein, ich mag keine Kekse.	4158356	3929
+Nein, ich mag keine Kirschen.	4162285	4129
+Nein, ich mag keine Kuchen.	4166414	3970
+Nein, ich mag keine Kühe.	4170384	4302
+Nein, ich mag keine Kürbisse.	4174686	4435
+Nein, ich mag keine Mäuse.	4179121	4071
+Nein, ich mag keine Orangen.	4183192	4369
+Nein, ich mag keine Pferde.	4187561	4236
+Nein, ich mag keine Pflaumen.	4191797	4430
+Nein, ich mag keine Pizzas.	4196227	4507
+Nein, ich mag keine Tomaten.	4200734	4648
+Nein, ich mag keine Vögel.	4205382	4037
+Nein, ich mag keine Wassermelonen.	4209419	5686
+Nein, ich mag keine Würste.	4215105	4374
+Nein, ich mag keine Zitronen.	4219479	5007
+Nein, ich mag keine Zwiebeln.	4224486	4576
+Nein, ich mag keine Äpfel.	4229062	4069
+Neun Hüte, bitte.	4233131	3493
+Neun Katzen, bitte.	4236624	3413
+Neun Kühe, bitte.	4240037	3481
+Neun Schlüssel, bitte.	4243518	3327
+Neun Vögel, bitte.	4246845	3439
+Oh! Das ist das Museum.	4250284	4788
+Oh! Das ist das Schloss.	4255072	3802
+Oh! Das ist der Bahnhof.	4258874	4413
+Oh! Das ist der Park.	4263287	3457
+Oh! Das ist der Turm.	4266744	3633
+Oh! Das ist die Bibliothek.	4270377	3830
+Oh! Das ist die Bäckerei.	4274207	3808
+Oh! Das ist die Schule.	4278015	3766
+Perfekt!	4281781	1570
+Sechs Fische, bitte.	4283351	3250
+Sechs Handschuhe, bitte.	4286601	3388
+Sechs Schuhe, bitte.	4289989	3279
+Sechs Taschen, bitte.	4293268	3272
+Sieben Hunde, bitte.	4296540	2968
+Sieben Kuchen, bitte.	4299508	3414
+Sieben Regenschirme, bitte.	4302922	3827
+Super, danke!	4306749	2838
+Tschüss! Gute Nacht!	4309587	2968
+Vielen Dank!	4312555	1662
+Vier Kirschen, bitte.	4314217	3322
+Vier Mäuse, bitte.	4317539	2979
+Vier Orangen, bitte.	4320518	3462
+Vier Schals, bitte.	4323980	3232
+Vier Äpfel, bitte.	4327212	3058
+Was ist das?	4330270	1878
+Welche Farbe hat das Boot?	4332148	3239
+Welche Farbe hat das Buch?	4335387	3380
+Welche Farbe hat das Hemd?	4338767	3490
+Welche Farbe hat das Kaninchen?	4342257	4282
+Welche Farbe hat das Kleid?	4346539	3672
+Welche Farbe hat das Pferd?	4350211	3775
+Welche Farbe hat der Apfel?	4353986	3674
+Welche Farbe hat der Ball?	4357660	3567
+Welche Farbe hat der Bär?	4361227	3653
+Welche Farbe hat der Fisch?	4364880	3513
+Welche Farbe hat der Handschuh?	4368393	3715
+Welche Farbe hat der Hund?	4372108	3350
+Welche Farbe hat der Hut?	4375458	3069
+Welche Farbe hat der Mantel?	4378527	3694
+Welche Farbe hat der Regenschirm?	4382221	4338
+Welche Farbe hat der Schal?	4386559	3474
+Welche Farbe hat der Schlüssel?	4390033	3698
+Welche Farbe hat der Schuh?	4393731	3206
+Welche Farbe hat der Stiefel?	4396937	4136
+Welche Farbe hat der Stuhl?	4401073	3702
+Welche Farbe hat der Tisch?	4404775	3521
+Welche Farbe hat der Vogel?	4408296	3572
+Welche Farbe hat die Birne?	4411868	3432
+Welche Farbe hat die Blume?	4415300	3769
+Welche Farbe hat die Ente?	4419069	3886
+Welche Farbe hat die Flagge?	4422955	3843
+Welche Farbe hat die Gitarre?	4426798	3798
+Welche Farbe hat die Katze?	4430596	3843
+Welche Farbe hat die Kerze?	4434439	4004
+Welche Farbe hat die Kiste?	4438443	3824
+Welche Farbe hat die Kuh?	4442267	3265
+Welche Farbe hat die Lampe?	4445532	3693
+Welche Farbe hat die Maus?	4449225	3563
+Welche Farbe hat die Socke?	4452788	3513
+Welche Farbe hat die Tasche?	4456301	3645
+Welche Farbe hat die Tasse?	4459946	3672
+Welche Farbe hat die Tomate?	4463618	4137
+Welche Farbe hat die Uhr?	4467755	3274
+Wie bitte?	4471029	1496
+Wie heißt du?	4472525	1782
+Wie ist das Wetter?	4474307	2584
+Wie viel kostet das Boot?	4476891	3240
+Wie viel kostet das Buch?	4480131	3618
+Wie viel kostet das Ei?	4483749	3679
+Wie viel kostet das Hemd?	4487428	3470
+Wie viel kostet das Kaninchen?	4490898	4161
+Wie viel kostet das Kleid?	4495059	3778
+Wie viel kostet das Pferd?	4498837	3501
+Wie viel kostet der Apfel?	4502338	3681
+Wie viel kostet der Ball?	4506019	3390
+Wie viel kostet der Bär?	4509409	3670
+Wie viel kostet der Fisch?	4513079	3710
+Wie viel kostet der Handschuh?	4516789	3980
+Wie viel kostet der Hund?	4520769	3323
+Wie viel kostet der Hut?	4524092	3016
+Wie viel kostet der Keks?	4527108	3918
+Wie viel kostet der Kuchen?	4531026	3953
+Wie viel kostet der Kürbis?	4534979	4131
+Wie viel kostet der Mantel?	4539110	3702
+Wie viel kostet der Regenschirm?	4542812	4451
+Wie viel kostet der Schal?	4547263	3651
+Wie viel kostet der Schlüssel?	4550914	3727
+Wie viel kostet der Schuh?	4554641	3536
+Wie viel kostet der Stiefel?	4558177	3932
+Wie viel kostet der Stuhl?	4562109	3853
+Wie viel kostet der Tisch?	4565962	3539
+Wie viel kostet der Vogel?	4569501	3696
+Wie viel kostet die Ananas?	4573197	3940
+Wie viel kostet die Banane?	4577137	3995
+Wie viel kostet die Birne?	4581132	3608
+Wie viel kostet die Blume?	4584740	3526
+Wie viel kostet die Ente?	4588266	3850
+Wie viel kostet die Erdbeere?	4592116	4217
+Wie viel kostet die Flagge?	4596333	3721
+Wie viel kostet die Gitarre?	4600054	4169
+Wie viel kostet die Glocke?	4604223	3647
+Wie viel kostet die Karotte?	4607870	4024
+Wie viel kostet die Karte?	4611894	3945
+Wie viel kostet die Katze?	4615839	3802
+Wie viel kostet die Kerze?	4619641	3833
+Wie viel kostet die Kirsche?	4623474	4143
+Wie viel kostet die Kiste?	4627617	3772
+Wie viel kostet die Kuh?	4631389	3494
+Wie viel kostet die Lampe?	4634883	3818
+Wie viel kostet die Maus?	4638701	3688
+Wie viel kostet die Orange?	4642389	3760
+Wie viel kostet die Pflaume?	4646149	3874
+Wie viel kostet die Pizza?	4650023	3964
+Wie viel kostet die Socke?	4653987	3478
+Wie viel kostet die Tasche?	4657465	3700
+Wie viel kostet die Tasse?	4661165	3712
+Wie viel kostet die Tomate?	4664877	4199
+Wie viel kostet die Uhr?	4669076	3406
+Wie viel kostet die Wassermelone?	4672482	4895
+Wie viel kostet die Wurst?	4677377	3733
+Wie viel kostet die Zitrone?	4681110	4452
+Wie viel kostet die Zwiebel?	4685562	4034
+Wo bin ich?	4689596	1811
+Wo ist das Museum?	4691407	3115
+Wo ist das Schloss?	4694522	2694
+Wo ist der Bahnhof?	4697216	2819
+Wo ist der Hund?	4700035	2019
+Wo ist der Park?	4702054	2430
+Wo ist der Turm?	4704484	2457
+Wo ist die Bibliothek?	4706941	3087
+Wo ist die Blume?	4710028	2321
+Wo ist die Bäckerei?	4712349	2864
+Wo ist die Katze?	4715213	2669
+Wo ist die Kerze?	4717882	2598
+Wo ist die Lampe?	4720480	2418
+Wo ist die Schule?	4722898	2526
+Wo ist die Tasche?	4725424	2707
+Wo ist die Tasse?	4728131	2621
+Wo ist die Uhr?	4730752	2153
+Zehn Flaggen, bitte.	4732905	3122
+Zwei Birnen und eine Zitrone, bitte.	4736027	6121
+Zwei Bücher und zwei Tassen, bitte.	4742148	4991
+Zwei Bücher, bitte.	4747139	3529
+Zwei Enten, bitte.	4750668	3690
+Zwei Erdbeeren und eine Pflaume, bitte.	4754358	6236
+Zwei Erdbeeren, bitte.	4760594	3886
+Zwei Fische, bitte.	4764480	3253
+Zwei Flaggen und drei Glocken, bitte.	4767733	5258
+Zwei Flaggen, bitte.	4772991	3311
+Zwei Glocken und zwei Katzen, bitte.	4776302	5329
+Zwei Glocken, bitte.	4781631	3414
+Zwei Handschuhe, bitte.	4785045	3459
+Zwei Hunde und zwei Fische, bitte.	4788504	5126
+Zwei Hunde, bitte.	4793630	3184
+Zwei Hüte, bitte.	4796814	3546
+Zwei Katzen, bitte.	4800360	3325
+Zwei Kekse und eine Karotte, bitte.	4803685	5545
+Zwei Kerzen und drei Kisten, bitte.	4809230	5969
+Zwei Kirschen, bitte.	4815199	3583
+Zwei Kuchen, bitte.	4818782	3255
+Zwei Kühe, bitte.	4822037	3386
+Zwei Mäuse, bitte.	4825423	3515
+Zwei Orangen, bitte.	4828938	3787
+Zwei Pflaumen, bitte.	4832725	3465
+Zwei Pizzas und einen Schlüssel, bitte.	4836190	5570
+Zwei Pizzas, bitte.	4841760	3421
+Zwei Regenschirme und drei Boote, bitte.	4845181	6545
+Zwei Regenschirme, bitte.	4851726	4050
+Zwei Schals und einen Schuh, bitte.	4855776	4823
+Zwei Schals, bitte.	4860599	3405
+Zwei Schlüssel, bitte.	4864004	3243
+Zwei Schuhe und drei Handschuhe, bitte.	4867247	5136
+Zwei Schuhe, bitte.	4872383	3173
+Zwei Socken und zwei Hemden, bitte.	4875556	5232
+Zwei Socken, bitte.	4880788	3178
+Zwei Stühle und zwei Gitarren, bitte.	4883966	5952
+Zwei Taschen, bitte.	4889918	3138
+Zwei Tische, bitte.	4893056	3206
+Zwei Tomaten und drei Zwiebeln, bitte.	4896262	6500
+Zwei Uhren und einen Tisch, bitte.	4902762	5147
+Zwei Vögel und ein Pferd, bitte.	4907909	5163
+Zwei Vögel, bitte.	4913072	3296
+Zwei Wassermelonen und zwei Kuchen, bitte.	4916368	6547
+Zwei Zwiebeln und drei Pizzas, bitte.	4922915	6037
+Zwei blaue Kühe, bitte.	4928952	4080
+Zwei blaue Schals, bitte.	4933032	4446
+Zwei blaue Vögel, bitte.	4937478	3787
+Zwei gelbe Bälle, bitte.	4941265	4301
+Zwei gelbe Fische, bitte.	4945566	3953
+Zwei gelbe Flaggen, bitte.	4949519	4014
+Zwei gelbe Hüte, bitte.	4953533	3909
+Zwei gelbe Kleider, bitte.	4957442	4271
+Zwei gelbe Schuhe, bitte.	4961713	3920
+Zwei gelbe Äpfel, bitte.	4965633	4040
+Zwei große Gitarren, bitte.	4969673	4394
+Zwei große Lampen, bitte.	4974067	4071
+Zwei grüne Handschuhe, bitte.	4978138	4308
+Zwei grüne Hemden, bitte.	4982446	4226
+Zwei grüne Kühe, bitte.	4986672	4174
+Zwei grüne Mäntel, bitte.	4990846	4055
+Zwei grüne Regenschirme, bitte.	4994901	4695
+Zwei grüne Schals, bitte.	4999596	4316
+Zwei grüne Socken, bitte.	5003912	4142
+Zwei grüne Stiefel, bitte.	5008054	4249
+Zwei grüne Tassen, bitte.	5012303	4183
+Zwei kleine Kerzen, bitte.	5016486	4050
+Zwei kleine Kühe, bitte.	5020536	3959
+Zwei kleine Mäuse, bitte.	5024495	3921
+Zwei kleine Tassen, bitte.	5028416	4082
+Zwei kleine Vögel, bitte.	5032498	3970
+Zwei rote Enten, bitte.	5036468	4330
+Zwei rote Kisten, bitte.	5040798	4165
+Zwei rote Kleider, bitte.	5044963	4101
+Zwei rote Lampen, bitte.	5049064	4171
+Zwei rote Schlüssel, bitte.	5053235	3969
+Zwei rote Schuhe, bitte.	5057204	4191
+Zwei schwarze Fische, bitte.	5061395	4011
+Zwei schwarze Gitarren, bitte.	5065406	4605
+Zwei schwarze Kaninchen, bitte.	5070011	4720
+Zwei schwarze Kleider, bitte.	5074731	4300
+Zwei schwarze Pferde, bitte.	5079031	4164
+Zwei weiße Eier, bitte.	5083195	3931
+Zwei weiße Handschuhe, bitte.	5087126	4366
+Zwei weiße Hunde, bitte.	5091492	4308
+Zwei weiße Mäuse, bitte.	5095800	3983
+Zwei weiße Vögel, bitte.	5099783	4253
+Zwei Äpfel, bitte.	5104036	3413
+acht	5107449	1147
+auf dem Stuhl	5108596	2109
+auf dem Tisch	5110705	1963
+blau	5112668	1326
+das Museum	5113994	2342
+das Schloss	5116336	1785
+der Bahnhof	5118121	2033
+der Park	5120154	1480
+der Turm	5121634	1622
+die Bibliothek	5123256	2107
+die Bäckerei	5125363	1971
+die Schule	5127334	1641
+drei	5128975	1404
+ein Apfel	5130379	1812
+ein Ball	5132191	1624
+ein Boot	5133815	1641
+ein Buch	5135456	1526
+ein Bär	5136982	1636
+ein Ei	5138618	1970
+ein Fisch	5140588	1776
+ein Handschuh	5142364	1976
+ein Hemd	5144340	1532
+ein Hund	5145872	1526
+ein Hut	5147398	1459
+ein Kaninchen	5148857	2405
+ein Keks	5151262	1903
+ein Kleid	5153165	1662
+ein Kuchen	5154827	1896
+ein Kürbis	5156723	1930
+ein Mantel	5158653	1768
+ein Pferd	5160421	1589
+ein Regenschirm	5162010	2421
+ein Schal	5164431	1742
+ein Schlüssel	5166173	1779
+ein Schuh	5167952	1743
+ein Stiefel	5169695	1969
+ein Stuhl	5171664	1649
+ein Tisch	5173313	1641
+ein Vogel	5174954	1808
+eine Ananas	5176762	2147
+eine Banane	5178909	2294
+eine Birne	5181203	1809
+eine Blume	5183012	1838
+eine Ente	5184850	1941
+eine Erdbeere	5186791	2429
+eine Flagge	5189220	1825
+eine Gitarre	5191045	2252
+eine Glocke	5193297	1768
+eine Karotte	5195065	2098
+eine Karte	5197163	1929
+eine Katze	5199092	1920
+eine Kerze	5201012	1939
+eine Kirsche	5202951	2029
+eine Kiste	5204980	1927
+eine Kuh	5206907	1600
+eine Lampe	5208507	1939
+eine Maus	5210446	1988
+eine Orange	5212434	1956
+eine Pflaume	5214390	1978
+eine Pizza	5216368	1954
+eine Socke	5218322	1641
+eine Tasche	5219963	1899
+eine Tasse	5221862	2060
+eine Tomate	5223922	2254
+eine Uhr	5226176	1709
+eine Wassermelone	5227885	2922
+eine Wurst	5230807	1857
+eine Zitrone	5232664	2579
+eine Zwiebel	5235243	2095
+eins	5237338	1347
+fünf	5238685	1299
+gelb	5239984	1243
+groß	5241227	1312
+grün	5242539	1493
+in der Kiste	5244032	2064
+klein	5246096	1472
+neben dem Tisch	5247568	2325
+neun	5249893	1668
+rot	5251561	1198
+schwarz	5252759	1572
+sechs	5254331	1449
+sieben	5255780	1446
+unter dem Stuhl	5257226	2182
+unter dem Tisch	5259408	2279
+vier	5261687	1623
+weiß	5263310	1353
+zehn	5264663	1438
+zwei	5266101	1496
+Ananas	5267597	1769
+Apfel	5269366	1623
+Ball	5270989	1180
+Banane	5272169	1689
+Bananen	5273858	1943
+Bieg	5275801	1029
+Birne	5276830	1273
+Birnen	5278103	1337
+Bis morgen	5279440	1811
+Blume	5281251	1384
+Blumen	5282635	1309
+Boot	5283944	1092
+Boote	5285036	1312
+Buch	5286348	1031
+Bälle	5287379	1184
+Bär	5288563	1283
+Bären	5289846	1439
+Bücher	5291285	1664
+Das Boot	5292949	1561
+Das Buch	5294510	1472
+Das Hemd	5295982	1595
+Das Kaninchen	5297577	2407
+Das Kleid	5299984	1726
+Das Pferd	5301710	1629
+Das ist	5303339	1595
+Das kostet	5304934	1929
+Der Apfel	5306863	1881
+Der Ball	5308744	1586
+Der Bär	5310330	1742
+Der Fisch	5312072	1475
+Der Handschuh	5313547	1933
+Der Hund	5315480	1355
+Der Hund ist	5316835	1943
+Der Hut	5318778	1280
+Der Mantel	5320058	1797
+Der Regenschirm	5321855	2235
+Der Schal	5324090	1758
+Der Schlüssel	5325848	1760
+Der Schuh	5327608	1444
+Der Stiefel	5329052	1960
+Der Stuhl	5331012	1762
+Der Tisch	5332774	1629
+Der Vogel	5334403	1743
+Die Birne	5336146	1801
+Die Blume	5337947	1532
+Die Blume ist	5339479	2084
+Die Ente	5341563	1834
+Die Flagge	5343397	1463
+Die Gitarre	5344860	2038
+Die Katze	5346898	1774
+Die Katze ist	5348672	2227
+Die Kerze	5350899	1903
+Die Kerze ist	5352802	2205
+Die Kiste	5355007	1876
+Die Kuh	5356883	1634
+Die Lampe	5358517	1887
+Die Lampe ist	5360404	2292
+Die Maus	5362696	1626
+Die Socke	5364322	1604
+Die Tasche	5365926	1818
+Die Tasche ist	5367744	2355
+Die Tasse	5370099	1731
+Die Tasse ist	5371830	2209
+Die Tomate	5374039	1964
+Die Uhr	5376003	1559
+Die Uhr ist	5377562	1890
+Ei	5379452	1200
+Eier	5380652	1398
+Ente	5382050	1350
+Enten	5383400	1492
+Erdbeere	5384892	1876
+Erdbeeren	5386768	1881
+Es	5388649	948
+Es ist	5389597	1426
+Fisch	5391023	1155
+Fische	5392178	1305
+Flagge	5393483	1443
+Flaggen	5394926	1415
+Geh	5396341	963
+Gern	5397304	1361
+Gitarre	5398665	1787
+Gitarren	5400452	1723
+Glocke	5402175	1330
+Glocken	5403505	1448
+Gute Nacht	5404953	1821
+Handschuh	5406774	1593
+Handschuhe	5408367	1742
+Hemd	5410109	1251
+Hemden	5411360	1453
+Hund	5412813	1028
+Hunde	5413841	1324
+Hut	5415165	953
+Hüte	5416118	1293
+Ich heiße	5417411	1772
+Ich möchte	5419183	1568
+Ja	5420751	1276
+Kaninchen	5422027	1813
+Karotte	5423840	1454
+Karotten	5425294	1626
+Karte	5426920	1300
+Karten	5428220	1435
+Katze	5429655	1419
+Katzen	5431074	1421
+Keks	5432495	1258
+Kekse	5433753	1538
+Kerze	5435291	1390
+Kerzen	5436681	1575
+Kirsche	5438256	1478
+Kirschen	5439734	1765
+Kiste	5441499	1387
+Kisten	5442886	1585
+Kleid	5444471	1314
+Kleider	5445785	1643
+Kuchen	5447428	1416
+Kuh	5448844	1119
+Kühe	5449963	1326
+Kürbis	5451289	1475
+Kürbisse	5452764	1738
+Lampe	5454502	1483
+Lampen	5455985	1538
+Lumi	5457523	1266
+Mantel	5458789	1479
+Maus	5460268	1465
+Mir geht es gut	5461733	2248
+Mäntel	5463981	1449
+Mäuse	5465430	1519
+Münzen	5466949	1756
+Nein	5468705	1516
+Orange	5470221	1632
+Orangen	5471853	1668
+Pferd	5473521	1138
+Pferde	5474659	1453
+Pflaume	5476112	1462
+Pflaumen	5477574	1654
+Pizza	5479228	1463
+Pizzas	5480691	1622
+Regenschirm	5482313	1930
+Regenschirme	5484243	2096
+Schal	5486339	1304
+Schals	5487643	1581
+Schlüssel	5489224	1522
+Schuh	5490746	1277
+Schuhe	5492023	1632
+Socke	5493655	1468
+Socken	5495123	1487
+Stiefel	5496610	1778
+Stuhl	5498388	1516
+Stühle	5499904	1656
+Tasche	5501560	1329
+Taschen	5502889	1453
+Tasse	5504342	1248
+Tassen	5505590	1281
+Tisch	5506871	1168
+Tische	5508039	1270
+Tomate	5509309	1779
+Tomaten	5511088	1720
+Uhr	5512808	1206
+Uhren	5514014	1374
+Und dir	5515388	1732
+Vogel	5517120	1531
+Vögel	5518651	1465
+Wassermelone	5520116	2391
+Wassermelonen	5522507	2447
+Wurst	5524954	1267
+Würste	5526221	1370
+Zitrone	5527591	1955
+Zitronen	5529546	2090
+Zwiebel	5531636	1640
+Zwiebeln	5533276	1679
+auf	5534955	1046
+bis zum Brunnen	5536001	2246
+bitte	5538247	1187
+blaue	5539434	1344
+blauen	5540778	1637
+blauer	5542415	1462
+blaues	5543877	1645
+danke	5545522	1308
+dem Stuhl	5546830	2013
+dem Tisch	5548843	1605
+der Kiste	5550448	1882
+ein	5552330	1344
+eine	5553674	1291
+einen	5554965	1470
+gelbe	5556435	1431
+gelben	5557866	1426
+gelber	5559292	1438
+gelbes	5560730	1730
+geradeaus	5562460	1969
+geschehen	5564429	1620
+große	5566049	1630
+großen	5567679	1573
+großer	5569252	1499
+großes	5570751	1623
+grüne	5572374	1527
+grünen	5573901	1630
+grüner	5575531	1609
+grünes	5577140	1806
+ich habe	5578946	1560
+ich mag	5580506	1505
+in	5582011	983
+ist	5582994	1117
+kalt	5584111	1177
+keine	5585288	1326
+kleine	5586614	1479
+kleinen	5588093	1650
+kleiner	5589743	1655
+kleines	5591398	1791
+links ab	5593189	1468
+neben	5594657	1307
+rechts ab	5595964	1640
+regnet	5597604	1477
+rote	5599081	1357
+roten	5600438	1463
+roter	5601901	1479
+rotes	5603380	1802
+schneit	5605182	1511
+schwarze	5606693	1712
+schwarzen	5608405	1740
+schwarzer	5610145	1611
+schwarzes	5611756	1907
+sonnig	5613663	1512
+unter	5615175	1336
+weiße	5616511	1479
+weißen	5617990	1643
+weißer	5619633	1504
+weißes	5621137	1765
+windig	5622902	1347
+Äpfel	5624249	1761
+über die Brücke	5626010	2005

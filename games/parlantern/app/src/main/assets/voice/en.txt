@@ -1,0 +1,1672 @@
+A ball, please.	0	3563
+A banana and an orange, please.	3563	6656
+A banana, please.	10219	3533
+A bear, please.	13752	3715
+A big box, please.	17467	3762
+A big clock, please.	21229	3909
+A big duck, please.	25138	3656
+A big flower, please.	28794	4670
+A big horse, please.	33464	4504
+A big shoe, please.	37968	4020
+A black ball, please.	41988	4952
+A black boat, please.	46940	4646
+A black flower, please.	51586	5599
+A blue bag, please.	57185	4100
+A blue bear, please.	61285	4790
+A blue book, please.	66075	3961
+A blue candle, please.	70036	5024
+A blue chair, please.	75060	4801
+A blue cup, please.	79861	3665
+A blue sock, please.	83526	4638
+A blue umbrella, please.	88164	5034
+A boat, please.	93198	3294
+A boot and two socks, please.	96492	5878
+A boot, please.	102370	3482
+A box, please.	105852	3356
+A candle, please.	109208	3644
+A carrot, please.	112852	3447
+A chair, please.	116299	3917
+A cherry and a pineapple, please.	120216	5955
+A clock, please.	126171	3249
+A coat, please.	129420	3448
+A cookie, please.	132868	3598
+A cow and three bears, please.	136466	5838
+A cup and three chairs, please.	142304	5601
+A cup, please.	147905	2827
+A dress and two lamps, please.	150732	7462
+A dress, please.	158194	4337
+A fish and three rabbits, please.	162531	6486
+A flower, please.	169017	3949
+A glove and two dresses, please.	172966	7445
+A green bag, please.	180411	4706
+A green bird, please.	185117	4705
+A green candle, please.	189822	4763
+A green chair, please.	194585	5280
+A green dog, please.	199865	4508
+A green mouse, please.	204373	5035
+A green pear, please.	209408	4761
+A guitar, please.	214169	3796
+A hat and two coats, please.	217965	6044
+A horse and three mice, please.	224009	6212
+A horse, please.	230221	4000
+A lamp and two books, please.	234221	6405
+A lamp, please.	240626	3742
+A lemon, please.	244368	3812
+A map and two umbrellas, please.	248180	6452
+A map, please.	254632	2924
+A pear, please.	257556	3826
+A pineapple and two eggs, please.	261382	7078
+A pineapple, please.	268460	4792
+A plum and three watermelons, please.	273252	7428
+A pumpkin, please.	280680	3894
+A rabbit and a cow, please.	284574	5511
+A rabbit, please.	290085	3483
+A red apple, please.	293568	4289
+A red ball, please.	297857	4388
+A red fish, please.	302245	4817
+A red flag, please.	307062	5129
+A red flower, please.	312191	5261
+A red guitar, please.	317452	4573
+A red hat, please.	322025	4268
+A red pear, please.	326293	4639
+A red rabbit, please.	330932	4537
+A red tomato, please.	335469	4762
+A sausage and two maps, please.	340231	6564
+A sausage, please.	346795	3991
+A shirt and a candle, please.	350786	6099
+A shirt, please.	356885	3727
+A small book, please.	360612	4051
+A small chair, please.	364663	4485
+A small coat, please.	369148	4604
+A small dog, please.	373752	4952
+A tomato, please.	378704	4225
+A watermelon, please.	382929	4727
+A white bag, please.	387656	4437
+A white bear, please.	392093	4694
+A white chair, please.	396787	4968
+A white cow, please.	401755	4142
+A white scarf, please.	405897	4805
+A white shirt, please.	410702	4516
+A white sock, please.	415218	4493
+A yellow boat, please.	419711	4132
+A yellow clock, please.	423843	4712
+A yellow rabbit, please.	428555	4637
+An apple and three bananas, please.	433192	6614
+An egg and two cookies, please.	439806	5193
+An egg, please.	444999	3603
+An onion, please.	448602	3652
+An orange and three cherries, please.	452254	6923
+Cross the bridge.	459177	2974
+Do you have any apples?	462151	3289
+Do you have any bags?	465440	3179
+Do you have any balls?	468619	2887
+Do you have any bananas?	471506	3399
+Do you have any bears?	474905	3026
+Do you have any bells?	477931	2989
+Do you have any birds?	480920	3315
+Do you have any boats?	484235	2853
+Do you have any books?	487088	3003
+Do you have any boots?	490091	2841
+Do you have any boxes?	492932	3669
+Do you have any cakes?	496601	3110
+Do you have any candles?	499711	3299
+Do you have any carrots?	503010	3297
+Do you have any cats?	506307	3274
+Do you have any chairs?	509581	3108
+Do you have any cherries?	512689	3621
+Do you have any clocks?	516310	3107
+Do you have any coats?	519417	2958
+Do you have any cookies?	522375	3327
+Do you have any cows?	525702	3149
+Do you have any cups?	528851	2995
+Do you have any dogs?	531846	3292
+Do you have any dresses?	535138	3472
+Do you have any ducks?	538610	3019
+Do you have any eggs?	541629	2838
+Do you have any fish?	544467	2979
+Do you have any flags?	547446	3283
+Do you have any flowers?	550729	3461
+Do you have any gloves?	554190	3335
+Do you have any guitars?	557525	3504
+Do you have any hats?	561029	3135
+Do you have any horses?	564164	3470
+Do you have any keys?	567634	3035
+Do you have any lamps?	570669	3058
+Do you have any lemons?	573727	3305
+Do you have any maps?	577032	2971
+Do you have any mice?	580003	2970
+Do you have any onions?	582973	3203
+Do you have any oranges?	586176	3630
+Do you have any pears?	589806	3266
+Do you have any pineapples?	593072	3881
+Do you have any pizzas?	596953	3769
+Do you have any plums?	600722	3158
+Do you have any pumpkins?	603880	3626
+Do you have any rabbits?	607506	3486
+Do you have any sausages?	610992	4065
+Do you have any scarves?	615057	3398
+Do you have any shirts?	618455	3250
+Do you have any shoes?	621705	3023
+Do you have any socks?	624728	3253
+Do you have any strawberries?	627981	4071
+Do you have any tables?	632052	3316
+Do you have any tomatoes?	635368	3595
+Do you have any umbrellas?	638963	3743
+Do you have any watermelons?	642706	3930
+Do you like apples?	646636	3443
+Do you like bananas?	650079	3408
+Do you like bears?	653487	2965
+Do you like birds?	656452	3264
+Do you like cakes?	659716	3056
+Do you like carrots?	662772	3130
+Do you like cats?	665902	2956
+Do you like cherries?	668858	3269
+Do you like cookies?	672127	3464
+Do you like cows?	675591	2991
+Do you like dogs?	678582	3199
+Do you like ducks?	681781	2961
+Do you like eggs?	684742	2812
+Do you like fish?	687554	3107
+Do you like horses?	690661	3335
+Do you like lemons?	693996	3033
+Do you like mice?	697029	2836
+Do you like onions?	699865	3042
+Do you like oranges?	702907	3575
+Do you like pears?	706482	3101
+Do you like pineapples?	709583	3618
+Do you like pizzas?	713201	3394
+Do you like plums?	716595	3348
+Do you like pumpkins?	719943	3431
+Do you like rabbits?	723374	3307
+Do you like sausages?	726681	3739
+Do you like strawberries?	730420	3897
+Do you like tomatoes?	734317	3774
+Do you like watermelons?	738091	3498
+Eight bells, please.	741589	4030
+Eight books, please.	745619	4184
+Eight ducks, please.	749803	4593
+Eight pizzas, please.	754396	3983
+Eight socks, please.	758379	4883
+Eight tables, please.	763262	4517
+Five plums, please.	767779	4465
+Five strawberries, please.	772244	5906
+Four apples, please.	778150	4531
+Four cherries, please.	782681	4577
+Four mice, please.	787258	4547
+Four oranges, please.	791805	6035
+Four scarves, please.	797840	4847
+Go straight ahead.	802687	3056
+Go to the fountain.	805743	2786
+Good night! See you tomorrow!	808529	5066
+Goodbye! Good night!	813595	3719
+Great, thank you!	817314	3625
+Hello! How are you?	820939	3962
+Hello! What would you like?	824901	4452
+How much is the apple?	829353	3512
+How much is the bag?	832865	2977
+How much is the ball?	835842	3039
+How much is the banana?	838881	3217
+How much is the bear?	842098	3251
+How much is the bell?	845349	2994
+How much is the bird?	848343	3138
+How much is the boat?	851481	3024
+How much is the book?	854505	2844
+How much is the boot?	857349	3041
+How much is the box?	860390	3277
+How much is the cake?	863667	2930
+How much is the candle?	866597	3175
+How much is the carrot?	869772	3300
+How much is the cat?	873072	2974
+How much is the chair?	876046	3486
+How much is the cherry?	879532	3366
+How much is the clock?	882898	2984
+How much is the coat?	885882	2800
+How much is the cookie?	888682	3181
+How much is the cow?	891863	2845
+How much is the cup?	894708	2684
+How much is the dog?	897392	2702
+How much is the dress?	900094	3470
+How much is the duck?	903564	2460
+How much is the egg?	906024	2922
+How much is the fish?	908946	3543
+How much is the flag?	912489	3158
+How much is the flower?	915647	3797
+How much is the glove?	919444	3820
+How much is the guitar?	923264	3406
+How much is the hat?	926670	3132
+How much is the horse?	929802	3576
+How much is the key?	933378	3092
+How much is the lamp?	936470	3144
+How much is the lemon?	939614	3237
+How much is the map?	942851	2777
+How much is the mouse?	945628	3149
+How much is the onion?	948777	3650
+How much is the orange?	952427	4240
+How much is the pear?	956667	3069
+How much is the pineapple?	959736	3674
+How much is the pizza?	963410	3461
+How much is the plum?	966871	3386
+How much is the pumpkin?	970257	3484
+How much is the rabbit?	973741	3222
+How much is the sausage?	976963	3857
+How much is the scarf?	980820	3339
+How much is the shirt?	984159	3166
+How much is the shoe?	987325	3303
+How much is the sock?	990628	3074
+How much is the strawberry?	993702	3938
+How much is the table?	997640	3198
+How much is the tomato?	1000838	3566
+How much is the umbrella?	1004404	3839
+How much is the watermelon?	1008243	4428
+I would like a bag, please.	1012671	4746
+I would like a bell, please.	1017417	4226
+I would like a big book, please.	1021643	5166
+I would like a big boot, please.	1026809	5038
+I would like a big coat, please.	1031847	4991
+I would like a big cup, please.	1036838	4508
+I would like a big dog, please.	1041346	5020
+I would like a big shirt, please.	1046366	5866
+I would like a big sock, please.	1052232	5120
+I would like a bird, please.	1057352	4710
+I would like a black bag, please.	1062062	5668
+I would like a black chair, please.	1067730	6782
+I would like a black coat, please.	1074512	5934
+I would like a black cow, please.	1080446	5341
+I would like a black mouse, please.	1085787	5813
+I would like a blue boat, please.	1091600	5613
+I would like a blue box, please.	1097213	5553
+I would like a blue clock, please.	1102766	5572
+I would like a blue fish, please.	1108338	6191
+I would like a blue flower, please.	1114529	6406
+I would like a blue rabbit, please.	1120935	5800
+I would like a blue shoe, please.	1126735	5673
+I would like a book, please.	1132408	4214
+I would like a cake, please.	1136622	4801
+I would like a cat, please.	1141423	4596
+I would like a cherry, please.	1146019	4730
+I would like a cow, please.	1150749	3833
+I would like a dog, please.	1154582	4428
+I would like a duck, please.	1159010	4517
+I would like a fish, please.	1163527	4671
+I would like a flag, please.	1168198	5021
+I would like a glove, please.	1173219	5045
+I would like a green clock, please.	1178264	5647
+I would like a green hat, please.	1183911	5556
+I would like a green horse, please.	1189467	6301
+I would like a green key, please.	1195768	5541
+I would like a green shoe, please.	1201309	6273
+I would like a green tomato, please.	1207582	5971
+I would like a hat, please.	1213553	4617
+I would like a key, please.	1218170	4512
+I would like a mouse, please.	1222682	4596
+I would like a pizza, please.	1227278	5011
+I would like a plum, please.	1232289	4607
+I would like a red bag, please.	1236896	5625
+I would like a red bear, please.	1242521	5708
+I would like a red bird, please.	1248229	5822
+I would like a red chair, please.	1254051	6378
+I would like a red cup, please.	1260429	4705
+I would like a red mouse, please.	1265134	6175
+I would like a red scarf, please.	1271309	6593
+I would like a scarf, please.	1277902	4736
+I would like a shoe, please.	1282638	4649
+I would like a small box, please.	1287287	6090
+I would like a small cat, please.	1293377	5132
+I would like a small guitar, please.	1298509	5520
+I would like a small hat, please.	1304029	5250
+I would like a small rabbit, please.	1309279	5267
+I would like a sock, please.	1314546	4710
+I would like a strawberry, please.	1319256	5521
+I would like a table, please.	1324777	4784
+I would like a white ball, please.	1329561	5179
+I would like a white clock, please.	1334740	5560
+I would like a white dress, please.	1340300	6664
+I would like a white duck, please.	1346964	5315
+I would like a white fish, please.	1352279	5752
+I would like a white flower, please.	1358031	5690
+I would like a white guitar, please.	1363721	5399
+I would like a white shoe, please.	1369120	5357
+I would like a yellow bear, please.	1374477	5243
+I would like a yellow chair, please.	1379720	5515
+I would like a yellow dog, please.	1385235	5278
+I would like a yellow glove, please.	1390513	6247
+I would like a yellow scarf, please.	1396760	6047
+I would like an apple, please.	1402807	5328
+I would like an orange, please.	1408135	5703
+I would like an umbrella, please.	1413838	4863
+I would like eight cookies, please.	1418701	6226
+I would like five boots, please.	1424927	5767
+I would like five lemons, please.	1430694	6426
+I would like five pears, please.	1437120	6863
+I would like five shirts, please.	1443983	5931
+I would like five watermelons, please.	1449914	6761
+I would like four balls, please.	1456675	5865
+I would like four bananas, please.	1462540	6426
+I would like four pineapples, please.	1468966	7469
+I would like nine boats, please.	1476435	6091
+I would like nine candles, please.	1482526	6539
+I would like nine clocks, please.	1489065	6601
+I would like nine coats, please.	1495666	6173
+I would like nine flowers, please.	1501839	6316
+I would like nine rabbits, please.	1508155	5998
+I would like nine sausages, please.	1514153	7225
+I would like nine tomatoes, please.	1521378	6220
+I would like seven dresses, please.	1527598	6587
+I would like seven pumpkins, please.	1534185	6664
+I would like six chairs, please.	1540849	6739
+I would like six cups, please.	1547588	6061
+I would like six eggs, please.	1553649	5934
+I would like six guitars, please.	1559583	7263
+I would like six horses, please.	1566846	6704
+I would like six maps, please.	1573550	6228
+I would like six onions, please.	1579778	5327
+I would like ten bears, please.	1585105	6121
+I would like ten boxes, please.	1591226	6191
+I would like ten carrots, please.	1597417	6402
+I would like ten lamps, please.	1603819	6061
+I would like three apples, please.	1609880	5485
+I would like three bags, please.	1615365	5652
+I would like three bells, please.	1621017	5199
+I would like three big birds, please.	1626216	6345
+I would like three big candles, please.	1632561	6936
+I would like three big chairs, please.	1639497	7016
+I would like three big cows, please.	1646513	5594
+I would like three birds, please.	1652107	5461
+I would like three black birds, please.	1657568	6592
+I would like three black boots, please.	1664160	6569
+I would like three black cups, please.	1670729	5746
+I would like three black dogs, please.	1676475	6996
+I would like three black gloves, please.	1683471	7390
+I would like three black scarves, please.	1690861	7224
+I would like three black shirts, please.	1698085	6712
+I would like three black socks, please.	1704797	7295
+I would like three black umbrellas, please.	1712092	6600
+I would like three blue balls, please.	1718692	7108
+I would like three blue ducks, please.	1725800	6335
+I would like three blue flags, please.	1732135	7469
+I would like three blue guitars, please.	1739604	7626
+I would like three blue lamps, please.	1747230	6769
+I would like three blue tables, please.	1753999	7285
+I would like three books, please.	1761284	5672
+I would like three cakes, please.	1766956	6105
+I would like three cats, please.	1773061	4998
+I would like three cherries, please.	1778059	5501
+I would like three cows, please.	1783560	4886
+I would like three dogs, please.	1788446	5545
+I would like three ducks, please.	1793991	4836
+I would like three fish, please.	1798827	5292
+I would like three flags, please.	1804119	5525
+I would like three gloves, please.	1809644	6097
+I would like three green apples, please.	1815741	6617
+I would like three green dresses, please.	1822358	7588
+I would like three green fish, please.	1829946	7273
+I would like three green guitars, please.	1837219	7867
+I would like three green rabbits, please.	1845086	7519
+I would like three hats, please.	1852605	5000
+I would like three keys, please.	1857605	5818
+I would like three mice, please.	1863423	5270
+I would like three oranges, please.	1868693	6684
+I would like three pizzas, please.	1875377	6059
+I would like three plums, please.	1881436	5539
+I would like three red books, please.	1886975	6122
+I would like three red candles, please.	1893097	7532
+I would like three red cows, please.	1900629	6249
+I would like three red shirts, please.	1906878	6432
+I would like three red umbrellas, please.	1913310	6804
+I would like three scarves, please.	1920114	6170
+I would like three shoes, please.	1926284	5269
+I would like three small clocks, please.	1931553	7056
+I would like three small ducks, please.	1938609	6827
+I would like three small lamps, please.	1945436	6989
+I would like three socks, please.	1952425	6659
+I would like three strawberries, please.	1959084	6117
+I would like three tables, please.	1965201	5508
+I would like three umbrellas, please.	1970709	6211
+I would like three white boxes, please.	1976920	7410
+I would like three white flags, please.	1984330	6478
+I would like three white lamps, please.	1990808	5943
+I would like three white rabbits, please.	1996751	6158
+I would like three white tables, please.	2002909	5817
+I would like three yellow bags, please.	2008726	6141
+I would like three yellow birds, please.	2014867	5781
+I would like three yellow books, please.	2020648	5955
+I would like three yellow coats, please.	2026603	6449
+I would like three yellow cows, please.	2033052	5168
+I would like three yellow mice, please.	2038220	5471
+I would like three yellow shirts, please.	2043691	7541
+I would like two balls, please.	2051232	5742
+I would like two bananas, please.	2056974	6323
+I would like two bears, please.	2063297	5451
+I would like two big bears, please.	2068748	5765
+I would like two big mice, please.	2074513	6293
+I would like two black bears, please.	2080806	7163
+I would like two black books, please.	2087969	7057
+I would like two black candles, please.	2095026	7846
+I would like two blue cats, please.	2102872	5976
+I would like two blue dresses, please.	2108848	8039
+I would like two blue hats, please.	2116887	6904
+I would like two blue horses, please.	2123791	7601
+I would like two blue keys, please.	2131392	6712
+I would like two boats, please.	2138104	5520
+I would like two boots, please.	2143624	5544
+I would like two boxes, please.	2149168	5671
+I would like two candles, please.	2154839	6065
+I would like two carrots, please.	2160904	6451
+I would like two chairs, please.	2167355	6665
+I would like two clocks, please.	2174020	5574
+I would like two coats, please.	2179594	5674
+I would like two cookies, please.	2185268	6037
+I would like two cups, please.	2191305	5355
+I would like two dresses, please.	2196660	6481
+I would like two eggs, please.	2203141	5001
+I would like two flowers, please.	2208142	6368
+I would like two green balls, please.	2214510	6748
+I would like two green bananas, please.	2221258	7068
+I would like two green boats, please.	2228326	6972
+I would like two green boxes, please.	2235298	7169
+I would like two green cats, please.	2242467	7198
+I would like two green ducks, please.	2249665	7052
+I would like two green flags, please.	2256717	7122
+I would like two green flowers, please.	2263839	8329
+I would like two green lamps, please.	2272168	7895
+I would like two green tables, please.	2280063	6568
+I would like two guitars, please.	2286631	5632
+I would like two horses, please.	2292263	6176
+I would like two lamps, please.	2298439	6011
+I would like two lemons, please.	2304450	6000
+I would like two maps, please.	2310450	5908
+I would like two onions, please.	2316358	4683
+I would like two pears, please.	2321041	6389
+I would like two pineapples, please.	2327430	6503
+I would like two pumpkins, please.	2333933	6357
+I would like two rabbits, please.	2340290	6386
+I would like two red boots, please.	2346676	6891
+I would like two red coats, please.	2353567	6812
+I would like two red dogs, please.	2360379	6370
+I would like two red gloves, please.	2366749	7048
+I would like two red socks, please.	2373797	7241
+I would like two sausages, please.	2381038	6379
+I would like two shirts, please.	2387417	5905
+I would like two small fish, please.	2393322	6303
+I would like two small flowers, please.	2399625	7303
+I would like two small horses, please.	2406928	7216
+I would like two small shoes, please.	2414144	7184
+I would like two small tables, please.	2421328	6472
+I would like two tomatoes, please.	2427800	6652
+I would like two watermelons, please.	2434452	6537
+I would like two white boats, please.	2440989	6715
+I would like two white cats, please.	2447704	6288
+I would like two white hats, please.	2453992	5776
+I would like two white horses, please.	2459768	6906
+I would like two yellow boots, please.	2466674	5656
+I would like two yellow candles, please.	2472330	7514
+I would like two yellow cups, please.	2479844	5280
+I would like two yellow pears, please.	2485124	6360
+I would like two yellow socks, please.	2491484	6240
+I would like two yellow umbrellas, please.	2497724	6166
+I'm fine, thank you. And you?	2503890	5350
+It costs eight coins.	2509240	4965
+It costs five coins.	2514205	4880
+It costs four coins.	2519085	4557
+It costs nine coins.	2523642	4829
+It costs seven coins.	2528471	4995
+It costs six coins.	2533466	4919
+It costs ten coins.	2538385	4723
+It costs three coins.	2543108	5029
+It costs two coins.	2548137	4557
+It is a bag.	2552694	2517
+It is a ball.	2555211	2565
+It is a banana.	2557776	2696
+It is a bear.	2560472	2424
+It is a bell.	2562896	2394
+It is a bird.	2565290	2481
+It is a boat.	2567771	2160
+It is a book.	2569931	2146
+It is a boot.	2572077	2478
+It is a box.	2574555	2702
+It is a cake.	2577257	2647
+It is a candle.	2579904	3016
+It is a carrot.	2582920	2831
+It is a cat.	2585751	2324
+It is a chair.	2588075	2808
+It is a cherry.	2590883	2858
+It is a clock.	2593741	2540
+It is a coat.	2596281	2377
+It is a cookie.	2598658	2724
+It is a cow.	2601382	2672
+It is a cup.	2604054	2268
+It is a dog.	2606322	2489
+It is a dress.	2608811	2834
+It is a duck.	2611645	2295
+It is a fish.	2613940	2772
+It is a flag.	2616712	2825
+It is a flower.	2619537	2899
+It is a glove.	2622436	3393
+It is a guitar.	2625829	2853
+It is a hat.	2628682	2318
+It is a horse.	2631000	2874
+It is a key.	2633874	2549
+It is a lamp.	2636423	2539
+It is a lemon.	2638962	2657
+It is a map.	2641619	2026
+It is a mouse.	2643645	2688
+It is a pear.	2646333	2521
+It is a pineapple.	2648854	3584
+It is a pizza.	2652438	2853
+It is a plum.	2655291	2639
+It is a pumpkin.	2657930	3179
+It is a rabbit.	2661109	2578
+It is a sausage.	2663687	3295
+It is a scarf.	2666982	2987
+It is a shirt.	2669969	2611
+It is a shoe.	2672580	2823
+It is a sock.	2675403	2734
+It is a strawberry.	2678137	3332
+It is a table.	2681469	2676
+It is a tomato.	2684145	3199
+It is a watermelon.	2687344	3771
+It is an apple.	2691115	3266
+It is an egg.	2694381	2865
+It is an onion.	2697246	2933
+It is an orange.	2700179	3337
+It is an umbrella.	2703516	3519
+It is cold.	2707035	2705
+It is raining.	2709740	3040
+It is snowing.	2712780	2849
+It is sunny.	2715629	2511
+It is windy.	2718140	2747
+My name is Lumi.	2720887	3834
+Nine birds, please.	2724721	4811
+Nine cats, please.	2729532	4342
+Nine cows, please.	2733874	4066
+Nine hats, please.	2737940	4561
+Nine keys, please.	2742501	4419
+No, I don't have any apples.	2746920	5824
+No, I don't have any bags.	2752744	4542
+No, I don't have any balls.	2757286	4799
+No, I don't have any bananas.	2762085	5228
+No, I don't have any bears.	2767313	4280
+No, I don't have any bells.	2771593	4739
+No, I don't have any birds.	2776332	4530
+No, I don't have any boats.	2780862	4089
+No, I don't have any books.	2784951	4222
+No, I don't have any boots.	2789173	3974
+No, I don't have any boxes.	2793147	5072
+No, I don't have any cakes.	2798219	4377
+No, I don't have any candles.	2802596	5173
+No, I don't have any carrots.	2807769	4932
+No, I don't have any cats.	2812701	4221
+No, I don't have any chairs.	2816922	4520
+No, I don't have any cherries.	2821442	5349
+No, I don't have any clocks.	2826791	4223
+No, I don't have any coats.	2831014	4279
+No, I don't have any cookies.	2835293	5389
+No, I don't have any cows.	2840682	4529
+No, I don't have any cups.	2845211	4242
+No, I don't have any dogs.	2849453	5222
+No, I don't have any dresses.	2854675	5684
+No, I don't have any ducks.	2860359	3923
+No, I don't have any eggs.	2864282	4716
+No, I don't have any fish.	2868998	4514
+No, I don't have any flags.	2873512	4559
+No, I don't have any flowers.	2878071	5198
+No, I don't have any gloves.	2883269	4874
+No, I don't have any guitars.	2888143	4732
+No, I don't have any hats.	2892875	3905
+No, I don't have any horses.	2896780	4881
+No, I don't have any keys.	2901661	5000
+No, I don't have any lamps.	2906661	4579
+No, I don't have any lemons.	2911240	4878
+No, I don't have any maps.	2916118	4542
+No, I don't have any mice.	2920660	4257
+No, I don't have any onions.	2924917	4857
+No, I don't have any oranges.	2929774	6042
+No, I don't have any pears.	2935816	4676
+No, I don't have any pineapples.	2940492	6304
+No, I don't have any pizzas.	2946796	5025
+No, I don't have any plums.	2951821	5155
+No, I don't have any pumpkins.	2956976	5415
+No, I don't have any rabbits.	2962391	4864
+No, I don't have any sausages.	2967255	5979
+No, I don't have any scarves.	2973234	4882
+No, I don't have any shirts.	2978116	4383
+No, I don't have any shoes.	2982499	4423
+No, I don't have any socks.	2986922	3944
+No, I don't have any strawberries.	2990866	5388
+No, I don't have any tables.	2996254	5041
+No, I don't have any tomatoes.	3001295	5984
+No, I don't have any umbrellas.	3007279	5907
+No, I don't have any watermelons.	3013186	5310
+No, I don't like apples.	3018496	4390
+No, I don't like bananas.	3022886	4410
+No, I don't like bears.	3027296	4623
+No, I don't like birds.	3031919	4766
+No, I don't like cakes.	3036685	4160
+No, I don't like carrots.	3040845	4551
+No, I don't like cats.	3045396	4083
+No, I don't like cherries.	3049479	4807
+No, I don't like cookies.	3054286	4265
+No, I don't like cows.	3058551	3942
+No, I don't like dogs.	3062493	4532
+No, I don't like ducks.	3067025	4318
+No, I don't like eggs.	3071343	4082
+No, I don't like fish.	3075425	4528
+No, I don't like horses.	3079953	4711
+No, I don't like lemons.	3084664	4247
+No, I don't like mice.	3088911	4216
+No, I don't like onions.	3093127	3821
+No, I don't like oranges.	3096948	5277
+No, I don't like pears.	3102225	4789
+No, I don't like pineapples.	3107014	6105
+No, I don't like pizzas.	3113119	4677
+No, I don't like plums.	3117796	4518
+No, I don't like pumpkins.	3122314	5194
+No, I don't like rabbits.	3127508	4389
+No, I don't like sausages.	3131897	5164
+No, I don't like strawberries.	3137061	4887
+No, I don't like tomatoes.	3141948	5148
+No, I don't like watermelons.	3147096	4987
+Oh! This is the bakery.	3152083	5027
+Oh! This is the castle.	3157110	5050
+Oh! This is the library.	3162160	5186
+Oh! This is the museum.	3167346	4594
+Oh! This is the park.	3171940	4570
+Oh! This is the school.	3176510	4873
+Oh! This is the station.	3181383	5030
+Oh! This is the tower.	3186413	5197
+Perfect!	3191610	2104
+Seven cakes, please.	3193714	5788
+Seven dogs, please.	3199502	4819
+Seven umbrellas, please.	3204321	5849
+Six bags, please.	3210170	4614
+Six fish, please.	3214784	4322
+Six gloves, please.	3219106	4594
+Six shoes, please.	3223700	4195
+Sorry?	3227895	1995
+Ten flags, please.	3229890	4358
+Thank you very much!	3234248	4235
+Thank you!	3238483	2056
+The apple is green.	3240539	4138
+The apple is red.	3244677	4091
+The apple is yellow.	3248768	4101
+The bag goes in the box.	3252869	3917
+The bag goes next to the table.	3256786	4560
+The bag goes on the chair.	3261346	3945
+The bag goes on the table.	3265291	3944
+The bag goes under the chair.	3269235	4141
+The bag goes under the table.	3273376	4277
+The bag is black.	3277653	3010
+The bag is blue.	3280663	3236
+The bag is green.	3283899	3562
+The bag is in the box.	3287461	3579
+The bag is next to the table.	3291040	4003
+The bag is on the chair.	3295043	3661
+The bag is on the table.	3298704	3517
+The bag is red.	3302221	3521
+The bag is under the chair.	3305742	4285
+The bag is under the table.	3310027	4411
+The bag is white.	3314438	2999
+The bag is yellow.	3317437	2920
+The ball is black.	3320357	3087
+The ball is blue.	3323444	3525
+The ball is green.	3326969	3240
+The ball is red.	3330209	3276
+The ball is white.	3333485	3155
+The ball is yellow.	3336640	3066
+The bear is black.	3339706	3212
+The bear is blue.	3342918	3691
+The bear is green.	3346609	3261
+The bear is red.	3349870	3469
+The bear is white.	3353339	3294
+The bear is yellow.	3356633	2857
+The bird is black.	3359490	3054
+The bird is blue.	3362544	3368
+The bird is green.	3365912	3501
+The bird is red.	3369413	3358
+The bird is white.	3372771	2899
+The bird is yellow.	3375670	3056
+The black bag goes next to the table.	3378726	5678
+The black bag goes on the chair.	3384404	5085
+The black candle goes under the table.	3389489	5228
+The black cat goes on the chair.	3394717	4411
+The black dog goes in the box.	3399128	5285
+The black dog goes under the chair.	3404413	5903
+The black flower goes in the box.	3410316	5444
+The black lamp goes next to the table.	3415760	5500
+The black lamp goes under the table.	3421260	5794
+The blue candle goes in the box.	3427054	5160
+The blue candle goes under the chair.	3432214	5358
+The blue cat goes on the table.	3437572	4546
+The blue cat goes under the table.	3442118	5003
+The blue clock goes on the table.	3447121	4408
+The blue cup goes next to the table.	3451529	5148
+The blue cup goes under the chair.	3456677	4871
+The blue flower goes under the chair.	3461548	5817
+The boat is black.	3467365	3160
+The boat is blue.	3470525	3520
+The boat is green.	3474045	3381
+The boat is red.	3477426	3462
+The boat is white.	3480888	3344
+The boat is yellow.	3484232	2957
+The book is black.	3487189	2923
+The book is blue.	3490112	3066
+The book is green.	3493178	3073
+The book is red.	3496251	3057
+The book is white.	3499308	2952
+The book is yellow.	3502260	2771
+The boot is black.	3505031	3260
+The boot is blue.	3508291	3338
+The boot is green.	3511629	3413
+The boot is red.	3515042	3398
+The boot is white.	3518440	3153
+The boot is yellow.	3521593	3038
+The box is black.	3524631	3220
+The box is blue.	3527851	3582
+The box is green.	3531433	3351
+The box is red.	3534784	3298
+The box is white.	3538082	3054
+The box is yellow.	3541136	3060
+The candle goes in the box.	3544196	4025
+The candle goes next to the table.	3548221	4875
+The candle goes on the chair.	3553096	3809
+The candle goes on the table.	3556905	4107
+The candle goes under the chair.	3561012	4452
+The candle goes under the table.	3565464	4436
+The candle is black.	3569900	3801
+The candle is blue.	3573701	4107
+The candle is green.	3577808	3964
+The candle is in the box.	3581772	4398
+The candle is next to the table.	3586170	4900
+The candle is on the chair.	3591070	4423
+The candle is on the table.	3595493	4416
+The candle is red.	3599909	3955
+The candle is under the chair.	3603864	4942
+The candle is under the table.	3608806	5041
+The candle is white.	3613847	3768
+The candle is yellow.	3617615	4096
+The cat goes in the box.	3621711	3590
+The cat goes next to the table.	3625301	4248
+The cat goes on the chair.	3629549	3892
+The cat goes on the table.	3633441	3767
+The cat goes under the chair.	3637208	4236
+The cat goes under the table.	3641444	4221
+The cat is black.	3645665	3050
+The cat is blue.	3648715	3501
+The cat is green.	3652216	3372
+The cat is in the box.	3655588	3303
+The cat is next to the table.	3658891	4136
+The cat is on the chair.	3663027	3587
+The cat is on the table.	3666614	3349
+The cat is red.	3669963	3112
+The cat is under the chair.	3673075	4403
+The cat is under the table.	3677478	4432
+The cat is white.	3681910	3091
+The cat is yellow.	3685001	3074
+The chair is black.	3688075	3250
+The chair is blue.	3691325	3663
+The chair is green.	3694988	3816
+The chair is red.	3698804	3451
+The chair is white.	3702255	3247
+The chair is yellow.	3705502	3016
+The clock goes in the box.	3708518	3956
+The clock goes next to the table.	3712474	4264
+The clock goes on the chair.	3716738	3765
+The clock goes on the table.	3720503	3751
+The clock goes under the chair.	3724254	4312
+The clock goes under the table.	3728566	4169
+The clock is black.	3732735	3043
+The clock is blue.	3735778	3311
+The clock is green.	3739089	3526
+The clock is in the box.	3742615	3720
+The clock is next to the table.	3746335	4292
+The clock is on the chair.	3750627	3656
+The clock is on the table.	3754283	3473
+The clock is red.	3757756	3109
+The clock is under the chair.	3760865	4078
+The clock is under the table.	3764943	3830
+The clock is white.	3768773	2991
+The clock is yellow.	3771764	3164
+The coat is black.	3774928	3423
+The coat is blue.	3778351	3487
+The coat is green.	3781838	3511
+The coat is red.	3785349	3243
+The coat is white.	3788592	3323
+The coat is yellow.	3791915	3038
+The cow is black.	3794953	2828
+The cow is blue.	3797781	3356
+The cow is green.	3801137	3491
+The cow is red.	3804628	3149
+The cow is white.	3807777	3019
+The cow is yellow.	3810796	2680
+The cup goes in the box.	3813476	3600
+The cup goes next to the table.	3817076	4094
+The cup goes on the chair.	3821170	3485
+The cup goes on the table.	3824655	3636
+The cup goes under the chair.	3828291	3892
+The cup goes under the table.	3832183	4560
+The cup is black.	3836743	2931
+The cup is blue.	3839674	2983
+The cup is green.	3842657	3375
+The cup is in the box.	3846032	3606
+The cup is next to the table.	3849638	4082
+The cup is on the chair.	3853720	3621
+The cup is on the table.	3857341	3591
+The cup is red.	3860932	3026
+The cup is under the chair.	3863958	3929
+The cup is under the table.	3867887	4154
+The cup is white.	3872041	2838
+The cup is yellow.	3874879	2859
+The dog goes in the box.	3877738	4212
+The dog goes next to the table.	3881950	4730
+The dog goes on the chair.	3886680	4429
+The dog goes on the table.	3891109	4504
+The dog goes under the chair.	3895613	4989
+The dog goes under the table.	3900602	5225
+The dog is black.	3905827	3389
+The dog is blue.	3909216	3498
+The dog is green.	3912714	3640
+The dog is in the box.	3916354	3651
+The dog is next to the table.	3920005	4452
+The dog is on the chair.	3924457	3962
+The dog is on the table.	3928419	3923
+The dog is red.	3932342	3464
+The dog is under the chair.	3935806	4884
+The dog is under the table.	3940690	4516
+The dog is white.	3945206	3153
+The dog is yellow.	3948359	3186
+The dress is black.	3951545	3339
+The dress is blue.	3954884	3754
+The dress is green.	3958638	4097
+The dress is red.	3962735	3760
+The dress is white.	3966495	3857
+The dress is yellow.	3970352	3754
+The duck is black.	3974106	3158
+The duck is blue.	3977264	3520
+The duck is green.	3980784	3353
+The duck is red.	3984137	3440
+The duck is white.	3987577	3135
+The duck is yellow.	3990712	3039
+The fish is black.	3993751	3356
+The fish is blue.	3997107	3571
+The fish is green.	4000678	3573
+The fish is red.	4004251	3415
+The fish is white.	4007666	3279
+The fish is yellow.	4010945	3037
+The flag is black.	4013982	3575
+The flag is blue.	4017557	3794
+The flag is green.	4021351	3856
+The flag is red.	4025207	3636
+The flag is white.	4028843	3440
+The flag is yellow.	4032283	3135
+The flower goes in the box.	4035418	4028
+The flower goes next to the table.	4039446	4701
+The flower goes on the chair.	4044147	4298
+The flower goes on the table.	4048445	4266
+The flower goes under the chair.	4052711	4674
+The flower goes under the table.	4057385	4906
+The flower is black.	4062291	3550
+The flower is blue.	4065841	4056
+The flower is green.	4069897	3959
+The flower is in the box.	4073856	4173
+The flower is next to the table.	4078029	4797
+The flower is on the chair.	4082826	4408
+The flower is on the table.	4087234	4221
+The flower is red.	4091455	3705
+The flower is under the chair.	4095160	4644
+The flower is under the table.	4099804	5144
+The flower is white.	4104948	3785
+The flower is yellow.	4108733	3587
+The glove is black.	4112320	3241
+The glove is blue.	4115561	3779
+The glove is green.	4119340	3676
+The glove is red.	4123016	3440
+The glove is white.	4126456	3483
+The glove is yellow.	4129939	3638
+The green bag goes in the box.	4133577	5327
+The green bag goes on the table.	4138904	4922
+The green candle goes next to the table.	4143826	5958
+The green cat goes in the box.	4149784	4876
+The green dog goes on the table.	4154660	5327
+The green dog goes under the table.	4159987	6086
+The green lamp goes on the table.	4166073	5162
+The guitar is black.	4171235	3291
+The guitar is blue.	4174526	3777
+The guitar is green.	4178303	4309
+The guitar is red.	4182612	3440
+The guitar is white.	4186052	3498
+The guitar is yellow.	4189550	3391
+The hat is black.	4192941	2969
+The hat is blue.	4195910	3317
+The hat is green.	4199227	3403
+The hat is red.	4202630	3173
+The hat is white.	4205803	3147
+The hat is yellow.	4208950	2735
+The horse is black.	4211685	3259
+The horse is blue.	4214944	3516
+The horse is green.	4218460	3883
+The horse is red.	4222343	3337
+The horse is white.	4225680	3153
+The horse is yellow.	4228833	3007
+The key is blue.	4231840	3167
+The key is green.	4235007	3926
+The key is red.	4238933	3419
+The key is yellow.	4242352	3025
+The lamp goes in the box.	4245377	4029
+The lamp goes next to the table.	4249406	4576
+The lamp goes on the chair.	4253982	4360
+The lamp goes on the table.	4258342	4330
+The lamp goes under the chair.	4262672	4592
+The lamp goes under the table.	4267264	4907
+The lamp is black.	4272171	3161
+The lamp is blue.	4275332	3504
+The lamp is green.	4278836	3735
+The lamp is in the box.	4282571	3947
+The lamp is next to the table.	4286518	4470
+The lamp is on the chair.	4290988	3935
+The lamp is on the table.	4294923	4184
+The lamp is red.	4299107	3479
+The lamp is under the chair.	4302586	4768
+The lamp is under the table.	4307354	4733
+The lamp is white.	4312087	3453
+The lamp is yellow.	4315540	3385
+The mouse is black.	4318925	3294
+The mouse is blue.	4322219	3296
+The mouse is green.	4325515	3830
+The mouse is red.	4329345	3279
+The mouse is white.	4332624	3103
+The mouse is yellow.	4335727	2739
+The pear is green.	4338466	3522
+The pear is red.	4341988	3136
+The pear is yellow.	4345124	3034
+The rabbit is black.	4348158	3214
+The rabbit is blue.	4351372	3511
+The rabbit is green.	4354883	3735
+The rabbit is red.	4358618	3662
+The rabbit is white.	4362280	3596
+The rabbit is yellow.	4365876	3041
+The red bag goes under the chair.	4368917	5090
+The red cat goes under the chair.	4374007	5001
+The red clock goes in the box.	4379008	4555
+The red clock goes next to the table.	4383563	4999
+The red clock goes under the table.	4388562	5173
+The red cup goes on the table.	4393735	4639
+The red cup goes under the table.	4398374	4982
+The red dog goes on the chair.	4403356	5208
+The red flower goes next to the table.	4408564	5379
+The red flower goes under the table.	4413943	5937
+The red lamp goes on the chair.	4419880	4740
+The scarf is black.	4424620	3376
+The scarf is blue.	4427996	3876
+The scarf is green.	4431872	3655
+The scarf is red.	4435527	3900
+The scarf is white.	4439427	3436
+The scarf is yellow.	4442863	3305
+The shirt is black.	4446168	3239
+The shirt is blue.	4449407	3579
+The shirt is green.	4452986	3443
+The shirt is red.	4456429	3295
+The shirt is white.	4459724	3216
+The shirt is yellow.	4462940	3168
+The shoe is black.	4466108	3289
+The shoe is blue.	4469397	3481
+The shoe is green.	4472878	3755
+The shoe is red.	4476633	3426
+The shoe is white.	4480059	3362
+The shoe is yellow.	4483421	3010
+The sock is black.	4486431	3326
+The sock is blue.	4489757	3472
+The sock is green.	4493229	3508
+The sock is red.	4496737	3310
+The sock is white.	4500047	2968
+The sock is yellow.	4503015	3318
+The table is black.	4506333	3298
+The table is blue.	4509631	3470
+The table is green.	4513101	3924
+The table is red.	4517025	3463
+The table is white.	4520488	3434
+The table is yellow.	4523922	3332
+The tomato is green.	4527254	3982
+The tomato is red.	4531236	3808
+The tomato is yellow.	4535044	3977
+The umbrella is black.	4539021	3956
+The umbrella is blue.	4542977	4424
+The umbrella is green.	4547401	5320
+The umbrella is red.	4552721	5482
+The umbrella is white.	4558203	4874
+The umbrella is yellow.	4563077	4119
+The white bag goes under the table.	4567196	5330
+The white candle goes on the chair.	4572526	5139
+The white clock goes under the chair.	4577665	4837
+The white cup goes on the chair.	4582502	4706
+The white flower goes on the table.	4587208	5168
+The white lamp goes in the box.	4592376	4816
+The white lamp goes under the chair.	4597192	5964
+The yellow candle goes on the table.	4603156	4730
+The yellow cat goes next to the table.	4607886	5318
+The yellow clock goes on the chair.	4613204	4563
+The yellow cup goes in the box.	4617767	4217
+The yellow dog goes next to the table.	4621984	5978
+The yellow flower goes on the chair.	4627962	5166
+There is the bakery! Thank you!	4633128	5129
+There is the castle! Thank you!	4638257	5154
+There is the library! Thank you!	4643411	6029
+There is the museum! Thank you!	4649440	5419
+There is the park! Thank you!	4654859	4870
+There is the school! Thank you!	4659729	5156
+There is the station! Thank you!	4664885	5481
+There is the tower! Thank you!	4670366	5062
+Three bags and a flag, please.	4675428	6521
+Three balls and a dog, please.	4681949	5752
+Three balls, please.	4687701	4862
+Three bananas, please.	4692563	4850
+Three bears and a scarf, please.	4697413	6102
+Three bears, please.	4703515	4824
+Three big cats, please.	4708339	4915
+Three big fish, please.	4713254	5177
+Three big hats, please.	4718431	4954
+Three big rabbits, please.	4723385	5718
+Three big tables, please.	4729103	5447
+Three black boxes, please.	4734550	6456
+Three black cats, please.	4741006	5222
+Three black clocks, please.	4746228	5554
+Three black ducks, please.	4751782	5791
+Three black flags, please.	4757573	5757
+Three black hats, please.	4763330	5505
+Three black lamps, please.	4768835	5298
+Three black shoes, please.	4774133	5139
+Three black tables, please.	4779272	6165
+Three blue boots, please.	4785437	5943
+Three blue coats, please.	4791380	5506
+Three blue dogs, please.	4796886	5753
+Three blue gloves, please.	4802639	6073
+Three blue mice, please.	4808712	5911
+Three blue shirts, please.	4814623	5599
+Three boats and two balls, please.	4820222	6871
+Three boats, please.	4827093	4199
+Three boots, please.	4831292	4359
+Three boxes and two clocks, please.	4835651	8124
+Three boxes, please.	4843775	4841
+Three cakes and a tomato, please.	4848616	5942
+Three candles, please.	4854558	4540
+Three carrots and two pumpkins, please.	4859098	7173
+Three carrots, please.	4866271	4666
+Three cats and two birds, please.	4870937	6578
+Three chairs, please.	4877515	4394
+Three clocks, please.	4881909	4468
+Three coats and a boot, please.	4886377	5769
+Three coats, please.	4892146	4374
+Three cookies, please.	4896520	4464
+Three cups, please.	4900984	3684
+Three dresses, please.	4904668	4829
+Three ducks and a hat, please.	4909497	5442
+Three eggs, please.	4914939	4497
+Three flowers, please.	4919436	4820
+Three green bears, please.	4924256	6579
+Three green books, please.	4930835	5549
+Three guitars, please.	4936384	4453
+Three horses, please.	4940837	4463
+Three keys and a bag, please.	4945300	5489
+Three lamps, please.	4950789	4468
+Three lemons and a strawberry, please.	4955257	6604
+Three lemons, please.	4961861	4899
+Three maps, please.	4966760	4160
+Three mice and two ducks, please.	4970920	6406
+Three onions, please.	4977326	4929
+Three pears, please.	4982255	4704
+Three pineapples, please.	4986959	5083
+Three pumpkins and a sausage, please.	4992042	6576
+Three pumpkins, please.	4998618	4370
+Three rabbits, please.	5002988	4564
+Three red boats, please.	5007552	5540
+Three red cats, please.	5013092	4816
+Three red clocks, please.	5017908	5413
+Three red horses, please.	5023321	5751
+Three red tables, please.	5029072	5861
+Three sausages, please.	5034933	5219
+Three shirts, please.	5040152	4720
+Three small bears, please.	5044872	6297
+Three small boots, please.	5051169	5686
+Three small shirts, please.	5056855	7009
+Three small socks, please.	5063864	6300
+Three tables and three flowers, please.	5070164	7531
+Three tomatoes, please.	5077695	4850
+Three watermelons, please.	5082545	5775
+Three white books, please.	5088320	5002
+Three white boots, please.	5093322	4953
+Three white candles, please.	5098275	5435
+Three white coats, please.	5103710	5233
+Three white cups, please.	5108943	4871
+Three white umbrellas, please.	5113814	5975
+Three yellow bananas, please.	5119789	5277
+Three yellow boxes, please.	5125066	5446
+Three yellow cats, please.	5130512	4219
+Three yellow ducks, please.	5134731	4061
+Three yellow flowers, please.	5138792	5323
+Three yellow guitars, please.	5144115	5026
+Three yellow horses, please.	5149141	5375
+Three yellow keys, please.	5154516	4533
+Three yellow lamps, please.	5159049	4980
+Three yellow tables, please.	5164029	5248
+Three yellow tomatoes, please.	5169277	5869
+Turn left.	5175146	2959
+Turn right.	5178105	2356
+Two apples, please.	5180461	4598
+Two bags, please.	5185059	3744
+Two bells and two cats, please.	5188803	6007
+Two bells, please.	5194810	3914
+Two big guitars, please.	5198724	4595
+Two big lamps, please.	5203319	4362
+Two birds and a horse, please.	5207681	6186
+Two birds, please.	5213867	4275
+Two black dresses, please.	5218142	5898
+Two black fish, please.	5224040	5228
+Two black guitars, please.	5229268	5455
+Two black horses, please.	5234723	5323
+Two black rabbits, please.	5240046	4798
+Two blue birds, please.	5244844	5384
+Two blue cows, please.	5250228	4843
+Two blue scarves, please.	5255071	6095
+Two books and two cups, please.	5261166	6179
+Two books, please.	5267345	3557
+Two cakes, please.	5270902	4456
+Two candles and three boxes, please.	5275358	7470
+Two cats, please.	5282828	4009
+Two chairs and two guitars, please.	5286837	6970
+Two cherries, please.	5293807	4483
+Two clocks and a table, please.	5298290	5408
+Two cookies and a carrot, please.	5303698	5945
+Two cows, please.	5309643	3611
+Two dogs and two fish, please.	5313254	5804
+Two dogs, please.	5319058	3875
+Two ducks, please.	5322933	4161
+Two fish, please.	5327094	3894
+Two flags and three bells, please.	5330988	6673
+Two flags, please.	5337661	4225
+Two gloves, please.	5341886	4308
+Two green boots, please.	5346194	4799
+Two green coats, please.	5350993	5093
+Two green cows, please.	5356086	4907
+Two green cups, please.	5360993	5229
+Two green gloves, please.	5366222	5573
+Two green scarves, please.	5371795	5643
+Two green shirts, please.	5377438	5556
+Two green socks, please.	5382994	4999
+Two green umbrellas, please.	5387993	6413
+Two hats, please.	5394406	3836
+Two keys, please.	5398242	3763
+Two mice, please.	5402005	3627
+Two onions and three pizzas, please.	5405632	6870
+Two oranges, please.	5412502	4957
+Two pears and a lemon, please.	5417459	5633
+Two pizzas and a key, please.	5423092	5532
+Two pizzas, please.	5428624	4240
+Two plums, please.	5432864	4246
+Two red boxes, please.	5437110	5067
+Two red dresses, please.	5442177	5749
+Two red ducks, please.	5447926	5438
+Two red keys, please.	5453364	5067
+Two red lamps, please.	5458431	5940
+Two red shoes, please.	5464371	4984
+Two scarves and a shoe, please.	5469355	6010
+Two scarves, please.	5475365	4357
+Two shoes and three gloves, please.	5479722	7845
+Two shoes, please.	5487567	4014
+Two small birds, please.	5491581	5579
+Two small candles, please.	5497160	5873
+Two small cows, please.	5503033	6077
+Two small cups, please.	5509110	5064
+Two small mice, please.	5514174	5841
+Two socks and two shirts, please.	5520015	6421
+Two socks, please.	5526436	4008
+Two strawberries and a plum, please.	5530444	6548
+Two strawberries, please.	5536992	5156
+Two tables, please.	5542148	4489
+Two tomatoes and three onions, please.	5546637	7403
+Two umbrellas and three boats, please.	5554040	6802
+Two umbrellas, please.	5560842	4697
+Two watermelons and two cakes, please.	5565539	7818
+Two white birds, please.	5573357	4675
+Two white dogs, please.	5578032	4694
+Two white eggs, please.	5582726	4391
+Two white gloves, please.	5587117	5339
+Two white mice, please.	5592456	4597
+Two yellow apples, please.	5597053	5400
+Two yellow balls, please.	5602453	4630
+Two yellow dresses, please.	5607083	5834
+Two yellow fish, please.	5612917	4452
+Two yellow flags, please.	5617369	4817
+Two yellow hats, please.	5622186	4202
+Two yellow shoes, please.	5626388	5092
+What color is the apple?	5631480	4506
+What color is the bag?	5635986	3762
+What color is the ball?	5639748	3787
+What color is the bear?	5643535	3615
+What color is the bird?	5647150	3677
+What color is the boat?	5650827	3606
+What color is the book?	5654433	3446
+What color is the boot?	5657879	3777
+What color is the box?	5661656	3928
+What color is the candle?	5665584	4235
+What color is the cat?	5669819	3606
+What color is the chair?	5673425	3928
+What color is the clock?	5677353	3973
+What color is the coat?	5681326	3581
+What color is the cow?	5684907	3638
+What color is the cup?	5688545	3692
+What color is the dog?	5692237	3796
+What color is the dress?	5696033	4078
+What color is the duck?	5700111	3432
+What color is the fish?	5703543	4158
+What color is the flag?	5707701	3984
+What color is the flower?	5711685	4295
+What color is the glove?	5715980	4541
+What color is the guitar?	5720521	3940
+What color is the hat?	5724461	3605
+What color is the horse?	5728066	4327
+What color is the key?	5732393	3898
+What color is the lamp?	5736291	3859
+What color is the mouse?	5740150	4087
+What color is the pear?	5744237	3921
+What color is the rabbit?	5748158	3938
+What color is the scarf?	5752096	4369
+What color is the shirt?	5756465	3705
+What color is the shoe?	5760170	3798
+What color is the sock?	5763968	3968
+What color is the table?	5767936	3948
+What color is the tomato?	5771884	4769
+What color is the umbrella?	5776653	4868
+What is the weather like?	5781521	3357
+What is this?	5784878	3233
+What is your name?	5788111	3167
+Where am I?	5791278	2239
+Where is the bag?	5793517	2489
+Where is the bakery?	5796006	2893
+Where is the candle?	5798899	2832
+Where is the castle?	5801731	2891
+Where is the cat?	5804622	2663
+Where is the clock?	5807285	2615
+Where is the cup?	5809900	2438
+Where is the dog?	5812338	2672
+Where is the flower?	5815010	2889
+Where is the lamp?	5817899	2779
+Where is the library?	5820678	3099
+Where is the museum?	5823777	3048
+Where is the park?	5826825	2631
+Where is the school?	5829456	2982
+Where is the station?	5832438	3303
+Where is the tower?	5835741	2853
+Yes, I have apples.	5838594	4360
+Yes, I have bags.	5842954	4145
+Yes, I have balls.	5847099	4307
+Yes, I have bananas.	5851406	4190
+Yes, I have bears.	5855596	4547
+Yes, I have bells.	5860143	4306
+Yes, I have birds.	5864449	4323
+Yes, I have boats.	5868772	4176
+Yes, I have books.	5872948	3777
+Yes, I have boots.	5876725	4223
+Yes, I have boxes.	5880948	4337
+Yes, I have cakes.	5885285	4420
+Yes, I have candles.	5889705	4335
+Yes, I have carrots.	5894040	5247
+Yes, I have cats.	5899287	4433
+Yes, I have chairs.	5903720	4345
+Yes, I have cherries.	5908065	4399
+Yes, I have clocks.	5912464	4547
+Yes, I have coats.	5917011	4115
+Yes, I have cookies.	5921126	4440
+Yes, I have cows.	5925566	4321
+Yes, I have cups.	5929887	3834
+Yes, I have dogs.	5933721	4062
+Yes, I have dresses.	5937783	4664
+Yes, I have ducks.	5942447	4046
+Yes, I have eggs.	5946493	4228
+Yes, I have fish.	5950721	4017
+Yes, I have flags.	5954738	4298
+Yes, I have flowers.	5959036	4641
+Yes, I have gloves.	5963677	4605
+Yes, I have guitars.	5968282	4623
+Yes, I have hats.	5972905	3992
+Yes, I have horses.	5976897	4522
+Yes, I have keys.	5981419	4361
+Yes, I have lamps.	5985780	4504
+Yes, I have lemons.	5990284	4393
+Yes, I have maps.	5994677	4469
+Yes, I have mice.	5999146	4759
+Yes, I have onions.	6003905	4107
+Yes, I have oranges.	6008012	5334
+Yes, I have pears.	6013346	4367
+Yes, I have pineapples.	6017713	5289
+Yes, I have pizzas.	6023002	4648
+Yes, I have plums.	6027650	4370
+Yes, I have pumpkins.	6032020	4537
+Yes, I have rabbits.	6036557	4466
+Yes, I have sausages.	6041023	5059
+Yes, I have scarves.	6046082	4322
+Yes, I have shirts.	6050404	4538
+Yes, I have shoes.	6054942	4455
+Yes, I have socks.	6059397	4112
+Yes, I have strawberries.	6063509	4874
+Yes, I have tables.	6068383	4091
+Yes, I have tomatoes.	6072474	4933
+Yes, I have umbrellas.	6077407	5005
+Yes, I have watermelons.	6082412	4980
+Yes, I like apples.	6087392	5071
+Yes, I like bananas.	6092463	4923
+Yes, I like bears.	6097386	5009
+Yes, I like birds.	6102395	4949
+Yes, I like cakes.	6107344	5135
+Yes, I like carrots.	6112479	5603
+Yes, I like cats.	6118082	4801
+Yes, I like cherries.	6122883	5149
+Yes, I like cookies.	6128032	4999
+Yes, I like cows.	6133031	4667
+Yes, I like dogs.	6137698	4683
+Yes, I like ducks.	6142381	5273
+Yes, I like eggs.	6147654	4808
+Yes, I like fish.	6152462	4581
+Yes, I like horses.	6157043	4926
+Yes, I like lemons.	6161969	4836
+Yes, I like mice.	6166805	4959
+Yes, I like onions.	6171764	4529
+Yes, I like oranges.	6176293	6095
+Yes, I like pears.	6182388	4920
+Yes, I like pineapples.	6187308	5968
+Yes, I like pizzas.	6193276	5158
+Yes, I like plums.	6198434	4705
+Yes, I like pumpkins.	6203139	5610
+Yes, I like rabbits.	6208749	4643
+Yes, I like sausages.	6213392	5442
+Yes, I like strawberries.	6218834	5547
+Yes, I like tomatoes.	6224381	5614
+Yes, I like watermelons.	6229995	5632
+You're welcome!	6235627	2399
+a bag	6238026	1872
+a ball	6239898	1932
+a banana	6241830	2409
+a bear	6244239	2068
+a bell	6246307	1937
+a bird	6248244	1860
+a boat	6250104	1647
+a book	6251751	1705
+a boot	6253456	2019
+a box	6255475	2186
+a cake	6257661	1947
+a candle	6259608	2050
+a carrot	6261658	2274
+a cat	6263932	2043
+a chair	6265975	2024
+a cherry	6267999	2198
+a clock	6270197	1997
+a coat	6272194	1998
+a cookie	6274192	2202
+a cow	6276394	2044
+a cup	6278438	1672
+a dog	6280110	1878
+a dress	6281988	2425
+a duck	6284413	1588
+a fish	6286001	2349
+a flag	6288350	2352
+a flower	6290702	2414
+a glove	6293116	2112
+a guitar	6295228	2397
+a hat	6297625	1741
+a horse	6299366	2214
+a key	6301580	2075
+a lamp	6303655	1982
+a lemon	6305637	2077
+a map	6307714	1621
+a mouse	6309335	2062
+a pear	6311397	2225
+a pineapple	6313622	2908
+a pizza	6316530	2392
+a plum	6318922	2034
+a pumpkin	6320956	2362
+a rabbit	6323318	2200
+a sausage	6325518	2639
+a scarf	6328157	2367
+a shirt	6330524	1879
+a shoe	6332403	2159
+a sock	6334562	1957
+a strawberry	6336519	2660
+a table	6339179	2473
+a tomato	6341652	2935
+a watermelon	6344587	2865
+an apple	6347452	2350
+an egg	6349802	1943
+an onion	6351745	2402
+an orange	6354147	2471
+an umbrella	6356618	3184
+big	6359802	1553
+black	6361355	1586
+blue	6362941	1631
+eight	6364572	1560
+five	6366132	1848
+four	6367980	1775
+green	6369755	1788
+in the box	6371543	2355
+next to the table	6373898	3152
+nine	6377050	1739
+on the chair	6378789	2320
+on the table	6381109	2558
+one	6383667	1643
+red	6385310	1493
+seven	6386803	2111
+six	6388914	1949
+small	6390863	2159
+ten	6393022	1782
+the bakery	6394804	2273
+the castle	6397077	2374
+the library	6399451	2758
+the museum	6402209	2508
+the park	6404717	1953
+the school	6406670	2171
+the station	6408841	2551
+the tower	6411392	2117
+three	6413509	1784
+two	6415293	1545
+under the chair	6416838	2855
+under the table	6419693	2871
+white	6422564	1835
+yellow	6424399	1624
+And you	6426023	1930
+Cross	6427953	2073
+Go	6430026	1320
+Good night	6431346	2131
+I don't have	6433477	2502
+I don't like	6435979	1977
+I have	6437956	1829
+I like	6439785	1778
+I would like	6441563	2268
+I'm fine	6443831	2393
+It costs	6446224	2446
+It is	6448670	2140
+Lumi	6450810	1797
+My name is	6452607	2991
+No	6455598	1845
+See you tomorrow	6457443	3308
+The apple	6460751	2242
+The bag	6462993	1920
+The bag is	6464913	2478
+The ball	6467391	2041
+The bear	6469432	1974
+The bird	6471406	1785
+The boat	6473191	1772
+The book	6474963	1561
+The boot	6476524	1643
+The box	6478167	2062
+The candle	6480229	2081
+The candle is	6482310	3006
+The cat	6485316	1998
+The cat is	6487314	2387
+The chair	6489701	2079
+The clock	6491780	1852
+The clock is	6493632	2638
+The coat	6496270	1923
+The cow	6498193	1881
+The cup	6500074	1937
+The cup is	6502011	2206
+The dog	6504217	1797
+The dog is	6506014	2510
+The dress	6508524	2293
+The duck	6510817	1454
+The fish	6512271	2191
+The flag	6514462	2181
+The flower	6516643	2216
+The flower is	6518859	2888
+The glove	6521747	2242
+The guitar	6523989	2278
+The hat	6526267	1761
+The horse	6528028	2363
+The key	6530391	2096
+The lamp	6532487	1906
+The lamp is	6534393	2645
+The mouse	6537038	1914
+The pear	6538952	2256
+The rabbit	6541208	2176
+The scarf	6543384	2194
+The shirt	6545578	2045
+The shoe	6547623	2021
+The sock	6549644	1880
+The table	6551524	2212
+The tomato	6553736	2393
+The umbrella	6556129	3358
+Turn	6559487	1586
+Yes	6561073	1874
+You're	6562947	1516
+a	6564463	1553
+an	6566016	1197
+any	6567213	1493
+apple	6568706	1709
+apples	6570415	2053
+bag	6572468	1881
+bags	6574349	1879
+ball	6576228	1729
+balls	6577957	2056
+banana	6580013	2083
+bananas	6582096	2373
+bear	6584469	1284
+bears	6585753	1863
+bell	6587616	1452
+bells	6589068	1806
+bird	6590874	1604
+birds	6592478	1866
+boat	6594344	1417
+boats	6595761	1999
+book	6597760	1430
+books	6599190	1537
+boot	6600727	1310
+boots	6602037	1569
+box	6603606	1764
+boxes	6605370	2242
+cake	6607612	1408
+cakes	6609020	1849
+candle	6610869	1934
+candles	6612803	2213
+carrot	6615016	1709
+carrots	6616725	1979
+cat	6618704	1558
+cats	6620262	1858
+chair	6622120	1590
+chairs	6623710	2028
+cherries	6625738	1847
+cherry	6627585	1762
+clock	6629347	1434
+clocks	6630781	1967
+coat	6632748	1453
+coats	6634201	1835
+coins	6636036	2050
+cold	6638086	1624
+cookie	6639710	1918
+cookies	6641628	2079
+cow	6643707	1519
+cows	6645226	2049
+cup	6647275	1410
+cups	6648685	1807
+dog	6650492	1641
+dogs	6652133	1996
+dress	6654129	1847
+dresses	6655976	2352
+duck	6658328	1270
+ducks	6659598	1696
+egg	6661294	1594
+eggs	6662888	1692
+fish	6664580	1727
+flag	6666307	1798
+flags	6668105	1917
+flower	6670022	2377
+flowers	6672399	2219
+glove	6674618	1896
+gloves	6676514	1975
+guitar	6678489	1936
+guitars	6680425	2223
+hat	6682648	1524
+hats	6684172	1821
+horse	6685993	1983
+horses	6687976	2348
+in	6690324	1518
+is	6691842	1429
+key	6693271	1624
+keys	6694895	1941
+lamp	6696836	1759
+lamps	6698595	2052
+left	6700647	2461
+lemon	6703108	1787
+lemons	6704895	2258
+map	6707153	1559
+maps	6708712	2016
+mice	6710728	1918
+mouse	6712646	1940
+next to	6714586	2450
+on	6717036	1619
+onion	6718655	1647
+onions	6720302	2272
+orange	6722574	2078
+oranges	6724652	2543
+pear	6727195	1559
+pears	6728754	1878
+pineapple	6730632	2189
+pineapples	6732821	2799
+pizza	6735620	1902
+pizzas	6737522	2370
+please	6739892	1913
+plum	6741805	1537
+plums	6743342	1887
+pumpkin	6745229	2250
+pumpkins	6747479	2316
+rabbit	6749795	1917
+rabbits	6751712	2288
+raining	6754000	2205
+right	6756205	1619
+sausage	6757824	2470
+sausages	6760294	3042
+scarf	6763336	2461
+scarves	6765797	2381
+shirt	6768178	1723
+shirts	6769901	1601
+shoe	6771502	1814
+shoes	6773316	1886
+snowing	6775202	2324
+sock	6777526	2860
+socks	6780386	2123
+straight ahead	6782509	2972
+strawberries	6785481	3023
+strawberry	6788504	2571
+sunny	6791075	1884
+table	6792959	1873
+tables	6794832	2226
+thank you	6797058	2035
+the box	6799093	2072
+the bridge	6801165	2212
+the chair	6803377	2082
+the table	6805459	2225
+to the fountain	6807684	2509
+tomato	6810193	2532
+tomatoes	6812725	2658
+umbrella	6815383	2248
+umbrellas	6817631	2646
+under	6820277	1890
+watermelon	6822167	2565
+watermelons	6824732	2865
+welcome	6827597	2197
+windy	6829794	2119
