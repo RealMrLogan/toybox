@@ -98,6 +98,7 @@ class PlayActivity : Activity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         Fonts.load(assets)
+        window.decorView; window.setBackgroundDrawable(null) // the game paints every pixel itself, so Android needn't fill the window first
         window.attributes = window.attributes.apply { layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS }
         stock = Stock(read("goods")); art = Art(assets, stock); sounds = Sounds(assets)
         if (!me.begun) Lang.entries.firstOrNull { it.code == Locale.getDefault().language }.let { l -> first = l ?: Lang.EN }

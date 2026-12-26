@@ -7,6 +7,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Rect
 import android.graphics.RectF
 import android.view.Choreographer
 import android.view.HapticFeedbackConstants
@@ -102,7 +103,7 @@ class StallView(context: Context, private val art: Art, private val voice: Voice
     val touchable: List<Hit> get() = hits
     private var down: Hit? = null
 
-    private val painter = Painter(); private var lamps: Lamps? = null; private val p = painter.p; private val r = RectF(); private val path = Path()
+    private val painter = Painter(); private var lamps: Lamps? = null; private val p = painter.p; private val r = RectF(); private val part = Rect(); private val path = Path()
     private val said = Lettering(Fonts.bold, Palette.INK); private val caption = Lettering(Fonts.text, Palette.TEAL); private val wish = Lettering(Fonts.bold, Palette.INK, centred = true); private val ghost = Lettering(Fonts.text, Palette.INK.fade(120)); private val giveText = Lettering(Fonts.bold, Palette.WHITE, centred = true); private val label = Lettering(Fonts.bold, Palette.INK, centred = true)
     private val setter = Setter(Fonts.bold)
     private val money = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Fonts.bold; color = Palette.WHITE }
@@ -358,6 +359,8 @@ class StallView(context: Context, private val art: Art, private val voice: Voice
     }
     /** For the tests, and for keys: what is at a tile or a thing. */
     fun hit(id: Id, n: Int = 0): RectF? = when (id) { Id.BANK -> bank.firstOrNull { it.from == n }?.to; Id.STRIP -> line.getOrNull(n)?.to; else -> hits.firstOrNull { it.id == id && it.n == n }?.at }
+    /** For the tests: a finger on it, and off again. */
+    fun touch(id: Id, n: Int = 0) { val at = hit(id, n) ?: error("no $id $n"); for (what in intArrayOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) MotionEvent.obtain(0L, 0L, what, at.centerX(), at.centerY(), 0).let { onTouchEvent(it); it.recycle() } }
     val sentence: List<String> get() = line.map { it.text }
     val isReady get() = ready && (shift == null || props != null)
 
@@ -394,9 +397,10 @@ class StallView(context: Context, private val art: Art, private val voice: Voice
     // ---- Drawing
 
     override fun onDraw(c: Canvas) {
-        val from = System.nanoTime(); val w = width.toFloat(); val h = height.toFloat(); c.drawColor(0xFF22305E.toInt())
-        back?.let { b -> val k = max(w / b.width, h * 0.86f / b.height); r.set(w / 2 - b.width * k / 2, 0f, w / 2 + b.width * k / 2, b.height * k); c.drawBitmap(b, null, r, painter.photo) }
-        val s = shift
+        val from = System.nanoTime(); val w = width.toFloat(); val h = height.toFloat(); val s = shift
+        if (back == null || counter == null) c.drawColor(0xFF22305E.toInt())
+        // Only the part of the street that shows between the awning and the counter.
+        back?.let { b -> val k = max(w / b.width, h * 0.86f / b.height); val y = if (s == null) h * 0.72f else if (guide) folkY else shelfY; val x = (b.width - w / k) / 2; val y0 = h * 0.1f; part.set(x.toInt(), (y0 / k).toInt(), (x + w / k).toInt(), (y / k).toInt() + 1); r.set(0f, part.top * k, w, part.bottom * k); c.drawBitmap(b, part, r, painter.photo) }
         if (s == null) lumi?.let { folk(c, it, w * 0.225f, h * 0.72f, h * 0.5f, 0f) }
         else props?.let { q ->
             val slide = when (phase) { Phase.COME -> { val k = 1 - (t / 0.5f).coerceIn(0f, 1f); -k * k } Phase.GO -> (t / 0.4f).coerceIn(0f, 1f).let { it * it }; else -> 0f }
@@ -490,7 +494,7 @@ class StallView(context: Context, private val art: Art, private val voice: Voice
         val v = visit as Put; val q = props!!; val lost = nudge
         r.set(roomX[0] - roomS * 0.08f, wares[0].top, roomX[2] + roomS * 1.02f, height * 0.985f + 1); painter.box(c, r, height * 0.018f, 0xFFF3E3BD.toInt()); r.top = roomY + roomS * 0.9f; painter.box(c, r, height * 0.018f, 0xFFDCC48F.toInt())
         for (i in 0..2) painter.furniture(c, q.room, i, roomX[i], roomY, roomS)
-        for (h in hits) if (h.id == Id.SPOT) { val at = h.at; if (picked >= 0 && putAt == null) painter.frame(c, at, at.width() * 0.2f, if (lost && SPOTS[h.n] == v.spot) Palette.RED else 0x991D2440.toInt(), 2.5f * dp) }
+        for (i in hits.indices) if (hits[i].id == Id.SPOT) { val h = hits[i]; val at = h.at; if (picked >= 0 && putAt == null) painter.frame(c, at, at.width() * 0.2f, if (lost && SPOTS[h.n] == v.spot) Palette.RED else 0x991D2440.toInt(), 2.5f * dp) }
         putAt?.let { spot -> val i = SPOTS.indexOf(spot); val k = ROOM_OF[i]; painter.spotAt(spot, roomX[k], roomY, roomS, r); val x = r.centerX(); val y = r.centerY(); val size = r.width(); painter.image(c, q.shelf[putThing], x, y - (1 - min(1f, t * 6)) * size * 0.4f, size); if (spot == "in_box") painter.boxFront(c, q.room, roomX[0], roomY, roomS) }
         val round = height * 0.018f
         for (i in wares.indices) {
@@ -504,7 +508,7 @@ class StallView(context: Context, private val art: Art, private val voice: Voice
     private fun sentence(c: Canvas, h: Float) {
         painter.box(c, strip, h * 0.018f, 0xFFF7ECD2.toInt()); painter.frame(c, strip, h * 0.018f, 0x40101630, dp * 1.5f)
         val v = visit
-        if (line.isEmpty() || line.all { it.from < 0 }) { if (v is Say && (v.shown || ghosted) && line.isEmpty()) ghost.draw(c, stripInner.left, stripInner.centerY() - ghost.height / 2) }
+        if (line.isEmpty()) { if (v is Say && (v.shown || ghosted)) ghost.draw(c, stripInner.left, stripInner.centerY() - ghost.height / 2) }
         val lit = if (phase == Phase.SPEAK) voice.said - 1 else -1; val whole = phase == Phase.SPEAK && voice.said <= 1 && t < 0.2f
         for (i in line.indices) tile(c, line[i], lineLetters, if (phase == Phase.SPEAK && (i <= lit || whole)) Palette.GOLD else if (phase == Phase.WALK && stepOf(i) == leg) Palette.GOLD else if (line[i].kept) 0xFFDCE6B8.toInt() else Palette.WHITE)
         give(c, h, line.isNotEmpty(), Icon.TALK, nudge && complete())

@@ -59,7 +59,8 @@ class Painter {
         if (what.coins > 0) { val s = min(w * 0.42f, h * 0.8f); image(c, what.things[0].art, x + s / 2, y + h / 2, s); many(c, null, what.coins, x + s * 1.1f, y, w - s * 1.1f, h, h * 0.36f); return }
         if (what.hearts) { val s = min(w * 0.62f, most); image(c, what.things[0].art, x + w / 2 - s * 0.2f, y + h / 2, s); heart(c, x + w / 2 + s * 0.42f, y + h * 0.36f, s * 0.42f, Palette.RED); return }
         val n = what.things.size
-        for ((i, t) in what.things.withIndex()) {
+        for (i in 0 until n) {
+            val t = what.things[i]
             var ww = w / n; val xx = x + i * ww
             if (t.size != null) { val q = min(ww * 0.34f, h * 0.7f); image(c, t.art, xx + ww - q / 2, y + h / 2, if (t.size == "big") q * 0.5f else q, pale); ww -= q; many(c, t.art, t.count, xx, y, ww, h, most, if (t.size == "big") 1f else 0.56f) }
             else many(c, t.art, t.count, xx + ww * 0.03f, y, ww * 0.94f, h, most)

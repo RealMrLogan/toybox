@@ -83,7 +83,7 @@ class ScreensTest {
 
     private var down = 0L
     private fun touch(action: Int, x: Float, y: Float) { val now = SystemClock.uptimeMillis(); if (action == MotionEvent.ACTION_DOWN) down = now; MotionEvent.obtain(down, now, action, x, y, 0).let { game.dispatchTouchEvent(it); it.recycle() } }
-    private fun tap(id: Id, n: Int = 0) { val r = game.hit(id, n); assertNotNull("no $id $n", r); touch(MotionEvent.ACTION_DOWN, r!!.centerX(), r.centerY()); touch(MotionEvent.ACTION_UP, r.centerX(), r.centerY()); frames(2) }
+    private fun tap(id: Id, n: Int = 0) { game.touch(id, n); frames(2) }
 
     private fun asked() = until { game.phase == Phase.ASK }
     private fun tile(text: String) { val v = shop.visit; val bank = if (v is Say) v.bank else (v as Guide).bank; val n = bank.indices.first { bank[it] == text && game.hit(Id.BANK, it) != null }; tap(Id.BANK, n) }
