@@ -53,6 +53,19 @@ def plain(lang, s):
     s = re.sub(r"\d+", lambda m: NUMS[lang].split()[int(m[0]) - 1] if 0 < int(m[0]) < 11 else m[0], s.lower().replace("œ", "oe").replace("ß", "ss"))
     return re.sub(r"[^\w]", "", s)
 
+def telling(todo):
+    """The lines in an order that lets every word be heard early on."""
+    words = {t: set(re.findall(r"\w+", t.lower())) for t in todo}; seen, first = {}, []; rest = list(todo)
+    while rest:
+        t = max(rest, key=lambda t: sum(seen.get(w, 0) < 2 for w in words[t]))
+        if all(seen.get(w, 0) >= 2 for w in words[t]): break
+        rest.remove(t); first.append(t)
+        for w in words[t]: seen[w] = seen.get(w, 0) + 1
+    return first + rest
+
+# The recogniser knows less Danish: its small ear is no use, and it spells what it hears in its own way.
+EARS, SURE = {"da": ["small"]}, {"da": .8}
+
 def hear(voices, lang):
     import sherpa_onnx, soundfile
     models = {}
@@ -63,20 +76,20 @@ def hear(voices, lang):
         s = models[size].create_stream(); quiet = np.zeros(rate // 3); s.accept_waveform(rate, np.concatenate([quiet, x, quiet]).astype(np.float32)); models[size].decode_stream(s); return s.result.text
     def score(t, x, rate):
         best = (0, "")
-        for size in ("base", "small"):
+        for size in EARS.get(lang, ["base", "small"]):
             got = listen(size, x, rate); best = max(best, (difflib.SequenceMatcher(None, plain(lang, t), plain(lang, got)).ratio(), got))
             if best[0] >= .97: break
         return best
     note = BUILD / f"heard-{lang}.json"; heard = json.loads(note.read_text()) if note.exists() else {}
-    speak = None; todo = [t for t in lines(lang) if t not in heard and t[-1] in ".!?"]
+    speak = None; todo = [t for t in lines(lang) if t not in heard and t[-1] in ".!?"]; todo = telling(todo); sure = SURE.get(lang, .9)
     for i, t in enumerate(todo):
         x, rate = soundfile.read(clip(lang, t)); best = score(t, x, rate); way = 0
-        while best[0] < .9 and way + 1 < len(WAYS):
+        while best[0] < sure and way + 1 < len(WAYS):
             way += 1; speak = speak or speaker(voices, lang); y, rate = speak(t, way); again = score(t, y, rate)
             if again[0] > best[0] + .02: best = again; soundfile.write(clip(lang, t), y, rate)
         heard[t] = [round(best[0], 3), best[1], way]
-        if i % 50 == 0 or i == len(todo) - 1: note.write_text(json.dumps(heard, ensure_ascii=False, indent=0)); print(lang, i, "of", len(todo), flush=True)
-    low = sorted((v[0], k, v[1]) for k, v in heard.items() if v[0] < .9); print(lang, len(heard), "heard,", len(low), "still unsure"); [print("  ", *v) for v in low[:60]]
+        if i % 25 == 0 or i == len(todo) - 1: note.write_text(json.dumps(heard, ensure_ascii=False, indent=0)); print(lang, i, "of", len(todo), flush=True)
+    low = sorted((v[0], k, v[1]) for k, v in heard.items() if v[0] < sure); print(lang, len(heard), "heard,", len(low), "still unsure"); [print("  ", *v) for v in low[:60]]
 
 def pack():
     OUT.mkdir(parents=True, exist_ok=True)
