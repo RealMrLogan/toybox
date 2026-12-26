@@ -3,6 +3,7 @@
     python words/sentences.py                      writes build/voice-<language>.txt, what has to be said
     python voice.py say <voices> <language>        speaks whatever isn't in build/voice/<language> yet
     python voice.py hear <voices> <language>       lets a speech recogniser listen back, and speaks again what it misheard
+                                                     (with "again" at the end: tries harder at what is still unsure)
     python voice.py pack                           puts the clips into the game
 
 <voices> is a folder with the Piper voices and the Whisper model named below, from the releases tts-models and asr-models of github.com/k2-fsa/sherpa-onnx.
@@ -66,13 +67,13 @@ def telling(todo):
 # The recogniser knows less Danish: its small ear is no use, and it spells what it hears in its own way.
 EARS, SURE = {"da": ["small"]}, {"da": .8}
 
-def hear(voices, lang):
+def hear(voices, lang, again=""):
     import sherpa_onnx, soundfile
     models = {}
     def listen(size, x, rate):
         if size not in models:
             w = f"{voices}/sherpa-onnx-whisper-{size}/{size}-"
-            models[size] = sherpa_onnx.OfflineRecognizer.from_whisper(encoder=w + "encoder.int8.onnx", decoder=w + "decoder.int8.onnx", tokens=w + "tokens.txt", language=lang, num_threads=1)
+            models[size] = sherpa_onnx.OfflineRecognizer.from_whisper(encoder=w + "encoder.int8.onnx", decoder=w + "decoder.int8.onnx", tokens=w + "tokens.txt", language=lang, num_threads=2)
         s = models[size].create_stream(); quiet = np.zeros(rate // 3); s.accept_waveform(rate, np.concatenate([quiet, x, quiet]).astype(np.float32)); models[size].decode_stream(s); return s.result.text
     def score(t, x, rate):
         best = (0, "")
@@ -81,11 +82,12 @@ def hear(voices, lang):
             if best[0] >= .97: break
         return best
     note = BUILD / f"heard-{lang}.json"; heard = json.loads(note.read_text()) if note.exists() else {}
-    speak = None; todo = [t for t in lines(lang) if t not in heard and t[-1] in ".!?"]; todo = telling(todo); sure = SURE.get(lang, .9)
+    speak = None; todo = [t for t in lines(lang) if t not in heard and t[-1] in ".!?"]; todo = telling(todo); sure = SURE.get(lang, .9); ways = len(WAYS)
+    if again: todo = [t for t in lines(lang) if t in heard and heard[t][0] < sure]; ways *= 3  # no two takes are the same
     for i, t in enumerate(todo):
         x, rate = soundfile.read(clip(lang, t)); best = score(t, x, rate); way = 0
-        while best[0] < sure and way + 1 < len(WAYS):
-            way += 1; speak = speak or speaker(voices, lang); y, rate = speak(t, way); again = score(t, y, rate)
+        while best[0] < sure and way + 1 < ways:
+            way += 1; speak = speak or speaker(voices, lang); y, rate = speak(t, way % len(WAYS)); again = score(t, y, rate)
             if again[0] > best[0] + .02: best = again; soundfile.write(clip(lang, t), y, rate)
         heard[t] = [round(best[0], 3), best[1], way]
         if i % 25 == 0 or i == len(todo) - 1: note.write_text(json.dumps(heard, ensure_ascii=False, indent=0)); print(lang, i, "of", len(todo), flush=True)
