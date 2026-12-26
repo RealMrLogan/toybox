@@ -2,6 +2,7 @@ package io.github.realmrlogan.gamekit.gl
 
 import android.content.Context
 import android.opengl.GLSurfaceView
+import io.github.realmrlogan.gamekit.speed.Meter
 import javax.microedition.khronos.egl.EGL10
 import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.egl.EGLDisplay
@@ -43,6 +44,7 @@ abstract class GameSurface(c: Context) : GLSurfaceView(c) {
             override fun onSurfaceChanged(gl: GL10?, w: Int, h: Int) = resizeScene(w, h)
 
             override fun onDrawFrame(gl: GL10?) {
+                Meter.pictureIn3D()
                 val now = System.nanoTime()
                 val dt = if (last == 0L) 0f else ((now - last) / 1e9f).coerceIn(0f, 1 / 20f) // no leaps after a stall
                 last = now
