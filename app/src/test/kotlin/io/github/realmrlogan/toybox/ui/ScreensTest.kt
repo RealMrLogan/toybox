@@ -84,6 +84,7 @@ class ScreensTest {
 
     /** Lets the store's own threads finish, then whatever they posted to the screen. */
     private fun settle() = repeat(3) {
+        app.store.checking.submit {}.get(60, TimeUnit.SECONDS)
         app.store.io.submit {}.get(60, TimeUnit.SECONDS)
         ShadowLooper.idleMainLooper() // builds the views, which ask for their pictures
         app.images.decoding.submit {}.get(60, TimeUnit.SECONDS)

@@ -54,7 +54,7 @@ class StoreActivity : Activity() {
     private var tidyFor: String? = null
     internal val veils = Veils()
     private val onEvent: (Boolean) -> Unit = { reload ->
-        updateProgress() // straight away: loading the shelf can wait on the network
+        updateProgress() // straight away: loading the shelf takes a moment
         if (reload) reload()
     }
     private val releaseUnanswered = Runnable { store.releaseUnanswered() }
@@ -119,9 +119,7 @@ class StoreActivity : Activity() {
         store.events.listen(onEvent)
         onEvent(true)
         scroll.postDelayed(releaseUnanswered, UNANSWERED_MILLIS)
-        store.io.execute {
-            if (store.refresh()) store.updateGames(store.shelf())
-        }
+        store.checkForUpdates()
     }
 
     override fun onPause() {

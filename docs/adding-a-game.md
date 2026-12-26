@@ -47,7 +47,7 @@ Move something there once a second game needs it. Rules, colours, fonts and save
 | A folder name in lowercase letters and digits, never changed after the first release | It names the package, which is the game's identity on every device. |
 | A launcher activity (`MAIN` + `LAUNCHER`) | Toybox opens the game with it. |
 | An Exit button on its first screen that calls `exitToToybox()` | Children can always get back to their other games. [How](game-conventions.md#exit) |
-| Works fully offline | Toybox is a launcher when there's no internet, so any online feature must be optional. |
+| Works fully offline | Children play in cars and on planes. The catalog refuses a game that asks for `android.permission.INTERNET`. [How](game-conventions.md#offline) |
 | No in-app purchases, no ads | The catalog refuses `com.android.vending.BILLING` and `com.google.android.gms.permission.AD_ID`. |
 | Suitable for kids | The store is for kids: simple screens, nothing to buy, no chat with strangers. |
 
@@ -86,6 +86,6 @@ An old copy that nobody uninstalls keeps working. Toybox tries to update it only
 
 ## When something is wrong
 
-The catalog never ships a release it refuses: wrong signer, version not higher, wrong package, debug build, purchases or ads, or not exactly one APK. The game stays at the version already published, the rest of the catalog still deploys, and the Catalog job goes red with the reason in its annotations.
+The catalog never ships a release it refuses: wrong signer, version not higher, wrong package, debug build, purchases or ads, internet access in a game, or not exactly one APK. The game stays at the version already published, the rest of the catalog still deploys, and the Catalog job goes red with the reason in its annotations.
 
 To remove a game from the store, delete its `catalog/<game>.json`. It disappears from Get games. Devices that already have it keep it, and Toybox offers to remove it.

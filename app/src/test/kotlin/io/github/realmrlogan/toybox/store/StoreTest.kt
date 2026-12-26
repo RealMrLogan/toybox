@@ -13,6 +13,9 @@ import java.io.File
 import java.io.IOException
 import java.nio.file.Files
 import java.util.concurrent.AbstractExecutorService
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 class StoreTest {
@@ -31,6 +34,8 @@ class StoreTest {
 
     private var catalog = Catalog(emptyList())
     private var online = true
+    private var server = {}
+    private var newExecutor: () -> ExecutorService = ::DirectExecutor
     private var downloadFails = false
     private var onDevice = listOf<InstalledApp>()
     private var archives = true
@@ -43,7 +48,7 @@ class StoreTest {
             self = self,
             catalogFeed = object : CatalogFeed {
                 override fun cached() = null
-                override fun refresh() = if (online) catalog else throw IOException("offline")
+                override fun refresh() = server().let { if (online) catalog else throw IOException("offline") }
             },
             artwork = object : Artwork {
                 override fun fetch(url: String) {}
@@ -78,7 +83,7 @@ class StoreTest {
             events = events,
             logger = Logger { _, _ -> },
             now = { now },
-            newExecutor = ::DirectExecutor,
+            newExecutor = newExecutor,
         )
     }
 
@@ -97,6 +102,22 @@ class StoreTest {
         online = false
         store.backgroundSync()
         assertEquals(emptyList<String>(), log)
+    }
+
+    @Test fun `games still show and open while the server doesn't answer`() {
+        val asked = CountDownLatch(1)
+        val answer = CountDownLatch(1)
+        server = { asked.countDown(); answer.await() }
+        newExecutor = Executors::newSingleThreadExecutor
+        onDevice = listOf(installed("a.game"))
+        try {
+            store.checkForUpdates()
+            assertTrue(asked.await(10, TimeUnit.SECONDS))
+            assertEquals(listOf("a.game"), store.io.submit<List<String>> { store.shelf().myGames.map { it.packageName } }.get(10, TimeUnit.SECONDS))
+            assertTrue(store.launch("a.game"))
+        } finally {
+            answer.countDown()
+        }
     }
 
     @Test fun `a confirm opens straight away on screen, otherwise as a notification`() {

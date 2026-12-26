@@ -36,7 +36,7 @@ class GameActivity : Activity() {
     private val veils = Veils()
     private val onEvent: (Boolean) -> Unit = { reload ->
         if (reload) {
-            // Loading the shelf can wait on the network, so swap Play for "Updating…" (or back) before that.
+            // Loading the shelf takes a moment, so swap Play for "Updating…" (or back) before that.
             if (game?.installed?.archived == false) render()
             reload()
         } else veils.show(store.events.progress)

@@ -19,8 +19,9 @@ const val UNANSWERED_MILLIS = 15_000L
 
 /**
  * The store's use cases: refresh the catalog, get, update, put away and restore games.
- * Blocking work runs on [io] (what screens load), [background] (the periodic job, restores), [installs] (one
- * download at a time) or [saving] (asking games for their saves), so a long job never stalls a screen.
+ * Blocking work runs on [io] (what screens load; never the network), [checking] (asking the server what's new),
+ * [background] (the periodic job, restores), [installs] (one download at a time) or [saving] (asking games for their
+ * saves), so a long job never stalls a screen.
  */
 class Store(
     /** The store's own package name. */
@@ -40,6 +41,7 @@ class Store(
     newExecutor: () -> ExecutorService = Executors::newSingleThreadExecutor,
 ) {
     val io = newExecutor()
+    val checking = newExecutor()
     val background = newExecutor()
     private val installs = newExecutor()
     private val saving = newExecutor()
@@ -107,6 +109,9 @@ class Store(
         events.changed()
         return ok
     }
+
+    /** Looks for new versions and starts updating. Not on [io]: on Wi-Fi without internet this can take a minute, and games must still open. */
+    fun checkForUpdates() = checking.execute { if (refresh()) updateGames(shelf()) }
 
     fun markSeen(pkgs: Collection<String>) {
         if (!memory.seen.containsAll(pkgs)) memory.seen = memory.seen + pkgs

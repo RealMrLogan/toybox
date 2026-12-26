@@ -8,6 +8,7 @@ Each game has its own art, rules and feel. These are the parts that stay the sam
 
 - [ ] [Exit](#exit) on the first screen opens Toybox, also when the game was opened from the home screen
 - [ ] [Back](#back) goes up one step, and never throws away a run without warning
+- [ ] Everything in it [works offline](#offline)
 - [ ] The game [pauses itself](#pausing) and goes quiet when it leaves the screen
 - [ ] [Sound can be turned off](#sound), and stays off next time
 - [ ] [Buttons](#buttons-and-words) make sense to a child who can't read
@@ -39,6 +40,15 @@ Android's Back goes up one step: from a run to the pause card, from there to the
 
 - With an activity for each screen, Android does most of this. The run still has to keep what was earned in `onPause`.
 - With one activity and cards over it, use `BackListener` from `gamekit`, and turn it on whenever the first screen isn't showing. It covers Android 13 and later. Android 11 and 12 call `onBackPressed`, so override that too. `PlayActivity` in Scamper and Snack Horizon do both.
+
+## Offline
+
+Once a game is installed, all of it works with no connection: every level, picture, voice and reward, from the first start. Only Toybox uses the internet, to get and update games.
+
+- Don't ask for `android.permission.INTERNET`. Without it Android gives the game no network, so nothing can depend on one by accident. The catalog refuses a game that has it, also when a library added it.
+- Put everything in the APK: fonts, sounds, music, recorded voices, models and word lists. Nothing is downloaded on first use.
+- Android's own text-to-speech and speech recognition may need a download or a connection, depending on the device. Don't build a game on them: ship recordings.
+- Work out what is the same for everybody, such as a run of the day, from the date. Jawbreaker's `Challenge` does.
 
 ## Pausing
 

@@ -110,6 +110,12 @@ class PublishTest(unittest.TestCase):
         with self.assertRaisesRegex(publish.Refused, "advertising"):
             self.add(apk_info(permissions={"com.google.android.gms.permission.AD_ID"}))
 
+    def test_only_toybox_may_use_the_internet(self):
+        internet = {"android.permission.INTERNET"}
+        with self.assertRaisesRegex(publish.Refused, "offline"):
+            self.add(apk_info(permissions=internet))
+        self.add(apk_info(packageName=publish.TOYBOX, permissions=internet))
+
     def test_signer_change_refused(self):
         self.add()
         self.apk.write_bytes(b"apk v2")

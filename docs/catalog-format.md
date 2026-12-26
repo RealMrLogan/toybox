@@ -60,6 +60,7 @@ python3 -I tools/test_games.py
 - fails `apksigner verify`, or has more than one signer
 - is signed with the Android debug key, or is debuggable
 - asks for `com.android.vending.BILLING` (purchases) or `com.google.android.gms.permission.AD_ID` (ads)
+- asks for `android.permission.INTERNET`, unless it is Toybox itself
 - has a versionCode no higher than the published one (re-adding the identical APK is allowed)
 - is signed by a different key than the published version, without proof that the old key handed over to it
 
