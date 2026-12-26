@@ -28,7 +28,7 @@ class BenchTest {
         p.press("Journey")
         for (s in listOf(Stage.entries.first(), Stage.entries[Stage.entries.size / 2], Stage.entries.last())) {
             game.start(s, Mode.JOURNEY); var n = 0
-            bench.scene(s.title, 6, { val a = n++ / 90f; game.journey.steer(kotlin.math.cos(a), kotlin.math.sin(a)); true }) { p.frame(); chip.frame(); p.root.draw(it) }
+            bench.scene(s.title, 6, { val a = n++ / 90f; game.journey.steer(kotlin.math.cos(a), kotlin.math.sin(a)); true }) { p.frame(); chip.frame(); p.paint(it) }
         }
         bench.finish()
     }

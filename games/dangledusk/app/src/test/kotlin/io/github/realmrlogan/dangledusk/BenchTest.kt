@@ -27,7 +27,7 @@ class BenchTest {
                 val s = game.stage!!
                 if (n++ % 90 == 89 && s.boss != null) s.parts.indices.firstOrNull { s.tied(it) && Bots.would(s, it) }?.let { part -> val t = s.threads.indexOfFirst { it.part == part && !it.cut }; s.cut(t); s.strands[t].snip(NODES / 2) }
                 !s.over
-            }) { p.frame(); p.root.draw(it) }
+            }) { p.frame(); p.paint(it) }
             p.press("Pause"); p.press("Home")
         }
         play("Scene 45,", "middle act"); play("Scene 70,", "last act"); play("Scene 36,", "third boss"); play("Scene 72,", "last boss")

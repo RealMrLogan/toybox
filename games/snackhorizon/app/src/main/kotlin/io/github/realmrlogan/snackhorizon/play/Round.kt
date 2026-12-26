@@ -163,24 +163,24 @@ class Round(
     }
 
     fun step(dt: Float) {
-        for (p in pops) if (p.age < POP_S) p.age += dt
+        for (at in pops.indices) { val p = pops[at]; if (p.age < POP_S) p.age += dt }
         sincePower += dt
         sinceRain += dt
-        for (t in things) if (t.state == State.STANDING) t.travel(dt)
+        for (at in things.indices) { val t = things[at]; if (t.state == State.STANDING) t.travel(dt) }
         if (stage.turns) turn(dt)
         when (phase) {
             Phase.PLAYING -> play(dt)
             Phase.COLLAPSING -> collapse(dt)
             else -> {}
         }
-        for (t in things) if (t.state == State.LANDING) land(t, dt)
-        for (t in things) if (t.state == State.FALLING) fall(t, dt) // carries on after the bell
+        for (at in things.indices) { val t = things[at]; if (t.state == State.LANDING) land(t, dt) }
+        for (at in things.indices) { val t = things[at]; if (t.state == State.FALLING) fall(t, dt) } // carries on after the bell
     }
 
     /** The whole stage circles its middle, all at one rate, so nothing ever bumps. */
     private fun turn(dt: Float) {
         val c = cos(TURN * dt); val s = sin(TURN * dt)
-        for (t in things) {
+        for (at in things.indices) { val t = things[at]
             if (t.state != State.STANDING) continue
             val x = t.x * c + t.z * s
             t.z = t.z * c - t.x * s
@@ -195,10 +195,10 @@ class Round(
         if (mode != Mode.DEMO) pickups.step(player, dt)?.let(::take)
         if (pushers.isNotEmpty()) push(dt)
         if (stage.rains) rain(dt)
-        for (h in holes) move(h, dt)
-        for (h in holes) for (o in holes) if (h.canSwallow(o) && hypot(h.x - o.x, h.z - o.z) < h.radius * 0.85f) swallow(h, o)
+        for (at in holes.indices) { val h = holes[at]; move(h, dt) }
+        for (at in holes.indices) { val h = holes[at]; for (to in holes.indices) { val o = holes[to]; if (h.canSwallow(o) && hypot(h.x - o.x, h.z - o.z) < h.radius * 0.85f) swallow(h, o) } }
         blocked = false
-        for (t in things) if (t.state == State.STANDING) {
+        for (at in things.indices) { val t = things[at]; if (t.state != State.STANDING) continue
             if (t.kind.moves == Moves.FLEES) flee(t, dt)
             if (t.kind.moves == Moves.DASHES) dash(t, dt)
             stand(t, dt)
@@ -230,7 +230,8 @@ class Round(
         if (wave >= WAVE_EVERY_S) wave = 0f
         if (wave > WAVE_S) return
         val front = WAVE_REACH * wave / WAVE_S
-        for (t in pushers) for (h in holes) {
+        for (from in pushers.indices) for (at in holes.indices) {
+            val t = pushers[from]; val h = holes[at]
             if (t.state != State.STANDING || !h.inPlay || h.fits(t.kind)) continue
             val dx = h.x - t.x; val dz = h.z - t.z
             val d = hypot(dx, dz)
@@ -244,7 +245,7 @@ class Round(
     private fun flee(t: Thing, dt: Float) {
         var from: Hole? = null
         var near = FLEE_FROM
-        for (h in holes) {
+        for (at in holes.indices) { val h = holes[at]
             if (!h.inPlay || !h.fits(t.kind)) continue
             val gap = hypot(h.x - t.x, h.z - t.z) - h.radius
             if (gap < near) { near = gap; from = h }
@@ -318,8 +319,8 @@ class Round(
         player.sinceGrowth += dt
         val k = (collapse / COLLAPSE_S).coerceAtMost(1f)
         player.radius = RADII.last() + (COLLAPSE_RADIUS - RADII.last()) * k * k * k
-        for (o in holes) if (o !== player && o.inPlay && hypot(o.x - player.x, o.z - player.z) < player.radius) o.out = OUT_S
-        for (t in things) {
+        for (at in holes.indices) { val o = holes[at]; if (o !== player && o.inPlay && hypot(o.x - player.x, o.z - player.z) < player.radius) o.out = OUT_S }
+        for (at in things.indices) { val t = things[at]
             if (t.state != State.STANDING) continue
             t.wobble += (1f - t.wobble) * minOf(1f, 6f * dt)
             if (hypot(t.x - player.x, t.z - player.z) < player.radius) { drop(t, player); swallowed++ }
@@ -355,7 +356,7 @@ class Round(
         var into: Hole? = null
         var lean = 0f
         var shake = 0f
-        for (h in holes) {
+        for (at in holes.indices) { val h = holes[at]
             if (!h.inPlay) continue
             val dx = h.x - t.x
             val dz = h.z - t.z
@@ -436,7 +437,7 @@ class Round(
             val x = (i - BLOCKS / 2f) * PITCH
             val z = (j - BLOCKS / 2f) * PITCH
             var near = Float.MAX_VALUE
-            for (o in holes) if (o !== h && o.inPlay) near = minOf(near, hypot(o.x - x, o.z - z))
+            for (at in holes.indices) { val o = holes[at]; if (o !== h && o.inPlay) near = minOf(near, hypot(o.x - x, o.z - z)) }
             if (near > best) { best = near; h.x = x; h.z = z }
         }
         h.out = 0f
@@ -501,7 +502,8 @@ internal class Bot(private val rnd: Random, private val pace: Float) {
     private fun choose(me: Hole, round: Round) {
         var best = 0f
         prey = null
-        for (t in round.things) {
+        for (at in round.things.indices) {
+            val t = round.things[at]
             if (t.state != State.STANDING || !me.fits(t.kind)) continue
             val worth = t.kind.mass / (hypot(t.x - me.x, t.z - me.z) + 2.5f) * (0.7f + 0.6f * rnd.nextFloat())
             if (worth > best) { best = worth; prey = t }
@@ -512,7 +514,7 @@ internal class Bot(private val rnd: Random, private val pace: Float) {
 
     private inline fun nearest(me: Hole, round: Round, ok: (Hole) -> Boolean): Hole? {
         var best: Hole? = null
-        for (h in round.holes) if (ok(h) && (best == null || gap(me, h) < gap(me, best))) best = h
+        for (at in round.holes.indices) { val h = round.holes[at]; if (ok(h) && (best == null || gap(me, h) < gap(me, best))) best = h }
         return best
     }
 }

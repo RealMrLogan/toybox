@@ -29,7 +29,7 @@ class BenchTest {
         p.press("Play")
         fun run(trail: Trail?, name: String) {
             game.start(trail, Runner.FOX, gentle = false, seed = 3, helped = false); val pilot = Autopilot()
-            bench.scene(name, 6, { pilot.steer(game.run); true }) { p.frame(); chip.frame(); p.root.draw(it) }
+            bench.scene(name, 6, { pilot.steer(game.run); true }) { p.frame(); chip.frame(); p.paint(it) }
         }
         run(Trail.ALL[2], "first zone"); run(Trail.ALL[Trail.ALL.size / 2], "middle zone"); run(Trail.ALL.last(), "last trail"); run(null, "Wild Run")
         bench.finish()

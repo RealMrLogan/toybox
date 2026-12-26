@@ -38,9 +38,9 @@ class Pose(private val rig: Rig) {
     }
 
     private fun rest() {
-        for ((i, p) in rig.parts.withIndex()) {
+        for (i in rig.parts.indices) {
             val at = i * SIZE
-            p.pivot.copyInto(now, at)
+            rig.parts[i].pivot.copyInto(now, at)
             now[at + 3] = 0f; now[at + 4] = 0f; now[at + 5] = 0f; now[at + 6] = 1f
         }
     }
