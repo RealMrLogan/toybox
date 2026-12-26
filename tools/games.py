@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_catalog  # noqa: E402
 
 # A change here can break any game, so it checks them all.
-SHARED = ("gamekit/", "buildSrc/", "gradle/", "gradle.properties", "gradlew", "settings.gradle.kts", "build.gradle.kts",
+SHARED = ("gamekit/", "bench/", "buildSrc/", "gradle/", "gradle.properties", "gradlew", "settings.gradle.kts", "build.gradle.kts",
           ".github/")
 
 

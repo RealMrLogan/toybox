@@ -26,6 +26,7 @@ android {
         versionCode = ciVersion ?: 1
         versionName = if (ciVersion != null) "1.$ciVersion" else "1.0"
     }
+    testOptions.unitTests.isIncludeAndroidResources = true // for tests that open the real screens
     buildTypes {
         debug { applicationIdSuffix = ".debug" } // installs beside the release app instead of clashing with its signature
         release { // unsigned: .github/workflows/games.yml signs it
@@ -45,4 +46,14 @@ val libs = the<VersionCatalogsExtension>().named("libs")
 dependencies {
     implementation(project(":gamekit"))
     testImplementation(libs.findLibrary("junit").get())
+    testImplementation(project(":bench"))
+}
+
+// So that BenchTest sees every object a game makes, as an old tablet would, and who made it.
+tasks.withType<Test>().configureEach {
+    maxHeapSize = "2g"
+    // For javax.microedition.khronos, which Robolectric leaves out. Last, so that its stubs hide nothing.
+    val android = files(androidComponents.sdkComponents.bootClasspath)
+    doFirst { (this as Test).classpath += android }
+    jvmArgs("-XX:-DoEscapeAnalysis", "-XX:TLABSize=2k", "-XX:MinTLABSize=2k", "-XX:-ResizeTLAB")
 }
