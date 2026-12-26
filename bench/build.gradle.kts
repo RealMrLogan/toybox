@@ -4,6 +4,7 @@ plugins { id("com.android.library") }
 android {
     androidDefaults()
     namespace = "io.github.realmrlogan.bench"
+    lint { disable += "NewApi" } // it only ever runs on the computer's Java, never on a tablet
 }
 
 dependencies {

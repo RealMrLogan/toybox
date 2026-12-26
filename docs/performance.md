@@ -63,7 +63,7 @@ Each number is the game's worst scene. A Canvas game's few 3D columns are empty.
 | Wigglewatt | 2.1 | 67 | 16 | 6 | 2k | 110 B |
 <!-- /scoreboard -->
 
-When the targets were set, 12 of the 15 games were over a limit. The furthest were Jawbreaker (5.6 screens, 457 things drawn, 10 KB of garbage), Moonmelt (5.4 screens), Pinchpot (5.0 screens) and Snack Horizon (22 KB of garbage). They look the same as before.
+When the targets were set, 12 of the 15 games were over a limit. The furthest were Jawbreaker (5.6 screens, 457 things drawn, 10 KB of garbage), Moonmelt (5.4 screens), Pinchpot (5.0 screens) and Snack Horizon (22 KB of garbage). Jawbreaker was compared picture by picture with how it was: it drives the same, and only which piece of flying scrap overlaps which has changed.
 
 **One exception:** Sandy Claws may make 96 KB of garbage a picture. Nearly all of it comes from its physics library, dyn4j, in hundreds of places, and only while a castle is falling. Look at this game first on a real tablet. If it stutters, the way out is another physics library or our own.
 
