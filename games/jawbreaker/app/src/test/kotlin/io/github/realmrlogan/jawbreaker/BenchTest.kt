@@ -35,7 +35,7 @@ class BenchTest {
         fun drive(track: Int, name: String) {
             val p = Player(RunActivity::class.java, "garage", RunActivity.intent(app, track)) { for (part in Part.entries) putInt("level_${part.name}", part.levels); for (i in 0 until 80) putInt("stars_$i", 3) }
             val view = p.view<RunView>(); p.frames(5); val r: Run = peek(view, "run"); r.start()
-            bench.scene(name, 5, { r.goodDriver(); !r.over }) { p.frame(); p.root.draw(it) }
+            bench.scene(name, 5, { r.goodDriver(); !r.over }) { p.frame(); p.paint(it) }
             p.activity.finish()
         }
         drive(14, "first world"); drive(46, "third world"); drive(78, "last world")
@@ -46,6 +46,8 @@ class BenchTest {
         var run = crowd(); var scene = RunScene(run, emptyMap(), 1920, 1200, 1.5f); var n = 0
         bench.scene("crowd and scrap", 5, {
             if (run.over || run.enemies.size < 6) { run = crowd(); scene = RunScene(run, emptyMap(), 1920, 1200, 1.5f) }
+            for (e in run.enemies) e.armour = e.spec.armour
+            run.player.armour = run.player.spec.armour
             if (n++ % 20 == 0) for ((i, e) in run.enemies.withIndex()) { e.x = run.player.x + (i - 3) * 1.5f; if (i == n / 20 % 6) run.events += Event(Effect.EATEN, e.x, e.y, 14, e.kind) }
             true
         }) { repeat(2) { run.step(1f / 120) }; scene.advance(1f / 60); scene.draw(it) }

@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.WindowManager
 import io.github.realmrlogan.gamekit.BackListener
+import io.github.realmrlogan.gamekit.paintsEverything
 import io.github.realmrlogan.jawbreaker.JawbreakerActivity
 import io.github.realmrlogan.jawbreaker.Sounds
 import io.github.realmrlogan.jawbreaker.garage.Career
@@ -26,6 +27,7 @@ class RunActivity : JawbreakerActivity() {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
+        paintsEverything()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val store = PrefsGarageStore(this)
         val garage = Garage(store)

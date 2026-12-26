@@ -114,7 +114,7 @@ class HazardArt(/** See [Sprite]. */ scale: Float = 0f) {
 
     /** Special ground, painted over the plain steel between [left] and [right]. */
     fun patches(c: Canvas, track: Track, left: Float, right: Float, time: Float) {
-        for (p in track.patches) {
+        for (at in track.patches.indices) { val p = track.patches[at]
             if (p.to < left || p.from > right) continue
             when (p.footing) {
                 Footing.SLAG -> {

@@ -46,10 +46,10 @@ class TrackArt(/** See [Sprite]. */ private val scale: Float = 0f) {
     private val launchPad = Sprite(-1.3f, -0.25f, 1.3f, 0.2f, scale) { pad.draw(it) }
 
     fun behind(c: Canvas, run: Run, left: Float, right: Float, time: Float) {
-        for (l in run.track.loops) if (l.x + l.r > left - 1 && l.x - l.r < right + 1) loop(c, l, run.track.groundY(l.x))
-        for (d in run.track.decks) if (d.to > left && d.from < right) if (d.weak) planks(c, d, time) else deck(c, run, d, left, right)
-        for (s in run.track.springs) if (s.x > left - 2 && s.x < right + 2) spring(c, s.x, s.y(run.track), time)
-        for (g in run.gates) if (g.x > left - 3 && g.x < right + 3) gate(c, g, run.track.groundY(g.x))
+        for (at in run.track.loops.indices) { val l = run.track.loops[at]; if (l.x + l.r > left - 1 && l.x - l.r < right + 1) loop(c, l, run.track.groundY(l.x)) }
+        for (at in run.track.decks.indices) { val d = run.track.decks[at]; if (d.to > left && d.from < right) if (d.weak) planks(c, d, time) else deck(c, run, d, left, right) }
+        for (at in run.track.springs.indices) { val s = run.track.springs[at]; if (s.x > left - 2 && s.x < right + 2) spring(c, s.x, s.y(run.track), time) }
+        for (at in run.gates.indices) { val g = run.gates[at]; if (g.x > left - 3 && g.x < right + 3) gate(c, g, run.track.groundY(g.x)) }
         for (i in run.canisterTaken.indices) {
             val k = run.track.canisters[i]
             if (!run.canisterTaken[i] && k.x > left - 1 && k.x < right + 1) canister(c, k, time, run.player.armour < run.player.spec.armour * 0.4f)

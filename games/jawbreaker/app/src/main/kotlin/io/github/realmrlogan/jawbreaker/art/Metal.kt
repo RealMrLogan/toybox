@@ -2,6 +2,7 @@ package io.github.realmrlogan.jawbreaker.art
 
 import android.graphics.Canvas
 import android.graphics.LinearGradient
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
@@ -128,32 +129,32 @@ class Plate(private val points: FloatArray, light: Int, dark: Int, private val e
 
 /** A flat panel for the screens: bolted corners and a pressed-in face. */
 class Panel(light: Int, dark: Int) {
-    private val top = light; private val bottom = dark
     private val face = solid(light)
     private val rim = solid(Metal.SOOT)
     private val shine = line(fade(Metal.STEEL_LIGHT, 0.4f), 1f)
-    private val bolt = solid(Metal.STEEL)
+    private val bolt = line(Metal.STEEL, 1f)
     private val slot = line(Metal.SOOT, 1f)
-    private var height = Float.NaN
+    private val heads = FloatArray(8); private val slots = FloatArray(16) // drawn four at a time
+    private val shade = LinearGradient(0f, 0f, 0f, 1f, light, dark, Shader.TileMode.CLAMP) // one pixel tall, stretched over whatever is drawn
+    private val stretch = Matrix()
 
     fun draw(c: Canvas, r: RectF, u: Float, bolts: Boolean = true) {
         val round = 6 * u
-        if (height != r.top + r.height() * 7) { // rebuilt only when the panel moves
-            height = r.top + r.height() * 7
-            face.shader = LinearGradient(0f, r.top, 0f, r.bottom, top, bottom, Shader.TileMode.CLAMP)
-        }
+        stretch.setScale(1f, r.height()); stretch.postTranslate(0f, r.top)
+        shade.setLocalMatrix(stretch); face.shader = shade
         c.drawRoundRect(r.left - 2.5f * u, r.top - 2.5f * u, r.right + 2.5f * u, r.bottom + 4.5f * u, round * 1.3f, round * 1.3f, rim)
         c.drawRoundRect(r.left, r.top, r.right, r.bottom, round, round, face)
         shine.strokeWidth = 1.6f * u
         c.drawLine(r.left + round, r.top + 1.5f * u, r.right - round, r.top + 1.5f * u, shine)
         if (!bolts) return
-        slot.strokeWidth = 1.2f * u
+        bolt.strokeWidth = 7.2f * u; slot.strokeWidth = 1.2f * u
         for (i in 0..3) {
             val x = if (i % 2 == 0) r.left + 9 * u else r.right - 9 * u
             val y = if (i < 2) r.top + 9 * u else r.bottom - 9 * u
-            c.drawCircle(x, y, 3.6f * u, bolt)
-            c.drawLine(x - 2.2f * u, y - 1.5f * u, x + 2.2f * u, y + 1.5f * u, slot)
+            heads[2 * i] = x; heads[2 * i + 1] = y
+            slots[4 * i] = x - 2.2f * u; slots[4 * i + 1] = y - 1.5f * u; slots[4 * i + 2] = x + 2.2f * u; slots[4 * i + 3] = y + 1.5f * u
         }
+        c.drawPoints(heads, bolt); c.drawLines(slots, slot)
     }
 }
 

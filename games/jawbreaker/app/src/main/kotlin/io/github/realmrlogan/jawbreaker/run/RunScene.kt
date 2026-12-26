@@ -39,6 +39,7 @@ private val WON = listOf(Button.GARAGE, Button.AGAIN, Button.NEXT)
 private const val VIEW_H = 11.5f   // metres of world from top to bottom, standing still
 private const val VIEW_FAST = 2.2f // and this much more at full speed, to see what is coming
 private const val FULL_SPEED = 22f
+private val GAUGES = arrayOf("Armour", "Boost", "Rage")
 private const val NAME_W = 66f     // width of a gauge's name plate
 private const val PARTICLES = 180
 private const val HINT_S = 4f
@@ -281,11 +282,11 @@ class RunScene(
     }
 
     /** One flying plate for each colour that anything has come apart in. */
-    private val plates = ArrayList<Pair<Int, Sprite>>()
+    private val plateColors = IntArray(32); private val plates = ArrayList<Sprite>()
     private fun scrap(color: Int): Sprite {
-        for (i in plates.indices) if (plates[i].first == color) return plates[i].second
+        for (i in plates.indices) if (plateColors[i] == color) return plates[i]
         val made = Sprite.round(0.35f, h / VIEW_H) { c -> scrapPaint.color = color; c.drawPath(chunk, scrapPaint); c.drawPath(chunk, scrapEdge) }
-        plates += color to made
+        if (plates.size < plateColors.size) { plateColors[plates.size] = color; plates += made }
         return made
     }
 
@@ -310,7 +311,7 @@ class RunScene(
         val jolt = shake * shake * 0.35f
         val top = camY - viewH * if (tallBoss > 2f) 0.62f else if (tallBoss > 0f) 0.56f else if (run.boss != null) 0.5f else 0.44f + sin(time * 83) * jolt
         val right = left + w / metre
-        scenery.drawBackdrop(c, left, h / VIEW_H)
+        scenery.drawBackdrop(c, left, h / VIEW_H, scenery.hiddenBelow(run.track, left - 1, right + 1, top, metre))
 
         c.save()
         c.scale(metre, metre)
@@ -319,7 +320,7 @@ class RunScene(
         particles(c, SMOKE)
         scenery.drawGround(c, run.track, left - 1, right + 1, top + viewH + 1)
         hazards.patches(c, run.track, left - 1, right + 1, run.time)
-        for (f in run.track.fixtures) if (f.x > left - 4 && f.x < right + 4) hazards.behind(c, f, run.track, run.time)
+        for (at in run.track.fixtures.indices) { val f = run.track.fixtures[at]; if (f.x > left - 4 && f.x < right + 4) hazards.behind(c, f, run.track, run.time) }
         trackArt.behind(c, run, left, right, time)
         for (i in run.gears.indices) {
             val x = run.track.gearX[i]
@@ -329,14 +330,14 @@ class RunScene(
             val x = run.track.boltX[i]
             if (!run.boltTaken[i] && x > left - 1 && x < right + 1) bolt.draw(c, x, run.track.boltY[i] + 0.1f * sin(time * 4 + i), 0.34f, 20 * sin(time * 2 + i))
         }
-        for (m in run.mines) {
+        for (at in run.mines.indices) { val m = run.mines[at]
             c.drawCircle(m.x, m.y, 0.34f, mineBody); c.drawRect(m.x - 0.45f, m.y - 0.02f, m.x + 0.45f, m.y + 0.2f, mineBody)
             if ((m.age * 6).toInt() % 2 == 0) c.drawCircle(m.x, m.y - 0.2f, 0.14f, mineLamp)
         }
-        for (d in run.drums) if (d.x > left - 1 && d.x < right + 1) hazards.drum(c, d, time)
+        for (at in run.drums.indices) { val d = run.drums[at]; if (d.x > left - 1 && d.x < right + 1) hazards.drum(c, d, time) }
         if (run.boss?.beaten == false) bossArt?.draw(c, run.track, time)
-        for (e in run.enemies) if (e.pulling) pull(c, e)
-        for (e in run.enemies) if (e.x > left - 5 && e.x < right + 5) (if (e === run.prize) prizeArt!! else art.getValue(e.kind)).draw(c, e, time, true, false)
+        for (at in run.enemies.indices) { val e = run.enemies[at]; if (e.pulling) pull(c, e) }
+        for (at in run.enemies.indices) { val e = run.enemies[at]; if (e.x > left - 5 && e.x < right + 5) (if (e === run.prize) prizeArt!! else art.getValue(e.kind)).draw(c, e, time, true, false) }
         if (run.player.alive) {
             if (run.rampaging) for (i in 0..2) { // a furnace glow that flickers as the rampage runs out
                 heat.alpha = if (run.rage < 0.25f && (time * 8).toInt() % 2 == 0) 20 else 46
@@ -350,8 +351,8 @@ class RunScene(
         }
         if (run.track.shredder > 0f && run.shredX > left - 1) trackArt.shredder(c, run.shredX, run.track.groundY(run.shredX), time)
         if (run.slagY < top + viewH + 2) slag(c, left, right, top + viewH + 1)
-        for (s in run.shots) hazards.shot(c, s, run.track, time)
-        for (f in run.track.fixtures) if (f.x > left - 4 && f.x < right + 4) hazards.front(c, f, run.track, run.time)
+        for (at in run.shots.indices) { val s = run.shots[at]; hazards.shot(c, s, run.track, time) }
+        for (at in run.track.fixtures.indices) { val f = run.track.fixtures[at]; if (f.x > left - 4 && f.x < right + 4) hazards.front(c, f, run.track, run.time) }
         particles(c, REST)
         c.restore()
         weather.dark(c, (run.player.x - left) * metre, (run.player.y - top) * metre)
@@ -384,32 +385,42 @@ class RunScene(
     private val heat = solid(Metal.HOT)
     private val pulse = line(0xFF8FF0E0.toInt(), 0.2f)
 
+    private val sparks = FloatArray(4 * PARTICLES)
     private fun particles(c: Canvas, kinds: Int) {
+        var lit = 0; var scraps = false; var bolts = false
         for (i in 0 until PARTICLES) {
             if (life[i] <= 0f || kinds shr bit[i].ordinal and 1 == 0) continue
             val t = life[i] / span[i]
             when (bit[i]) {
-                Bit.SPARK -> c.drawLine(px[i], py[i], px[i] - (pvx[i] - run.player.vx * 0.5f) * 0.04f, py[i] - pvy[i] * 0.04f, sparkPaint)
+                Bit.SPARK -> { sparks[4 * lit] = px[i]; sparks[4 * lit + 1] = py[i]; sparks[4 * lit + 2] = px[i] - (pvx[i] - run.player.vx * 0.5f) * 0.04f; sparks[4 * lit + 3] = py[i] - pvy[i] * 0.04f; lit++ }
                 Bit.SMOKE -> { smokePaint.alpha = (110 * t).toInt(); c.drawCircle(px[i], py[i], 0.12f + (1 - t) * 0.45f, smokePaint) }
-                Bit.SCRAP -> {
-                    c.save(); c.translate(px[i], py[i]); c.rotate(life[i] * 500 + i * 40)
-                    scrap(tint[i]).draw(c)
-                    c.restore()
-                }
-                Bit.BOLT -> bolt.draw(c, px[i], py[i], 0.26f, life[i] * 400)
+                Bit.SCRAP -> { scrap(tint[i]); scraps = true }
+                Bit.BOLT -> bolts = true
                 Bit.BLAST -> { alarm.alpha = (230 * t).toInt(); c.drawCircle(px[i], py[i], 2.6f * (1.1f - t), alarm); alarm.alpha = 255 }
                 Bit.PULSE -> { pulse.alpha = (230 * t).toInt(); c.drawCircle(px[i], py[i], 9f * (1.02f - t), pulse) }
             }
         }
+        // One picture after the other, as a tablet draws all stamps of the same picture in one go.
+        if (scraps) for (k in plates.indices) for (i in 0 until PARTICLES) if (life[i] > 0f && bit[i] == Bit.SCRAP && tint[i] == plateColors[k]) {
+            c.save(); c.translate(px[i], py[i]); c.rotate(life[i] * 500 + i * 40)
+            plates[k].draw(c)
+            c.restore()
+        }
+        if (bolts) for (i in 0 until PARTICLES) if (life[i] > 0f && bit[i] == Bit.BOLT) bolt.draw(c, px[i], py[i], 0.26f, life[i] * 400)
+        if (lit > 0) c.drawLines(sparks, 0, 4 * lit, sparkPaint)
     }
 
     /** An arrow at the left edge while something is catching up off screen. */
     private fun chaserWarning(c: Canvas, left: Float) {
-        if (run.over || run.enemies.none { it.x < left - 0.5f }) return
+        if (run.over || !anyBehind(left - 0.5f)) return
         if ((time * 5).toInt() % 2 == 0) return
         val y = h * 0.5f; val x = 14 * u
         c.save(); c.translate(x, y); c.scale(u, u); c.drawPath(arrow, alarm); c.restore()
         c.label("!", x + 16 * u, y, 22 * u, ink)
+    }
+    private fun anyBehind(x: Float): Boolean {
+        for (i in run.enemies.indices) if (run.enemies[i].x < x) return true
+        return false
     }
     private val arrow = polygon(0f, 0f, 24f, -22f, 24f, 22f)
 
@@ -458,9 +469,10 @@ class RunScene(
     private fun gauges(c: Canvas) {
         powers(c)
         val x = 24 * u; val y = 18 * u
-        gauge(c, x, y, 136 * u, "Armour", run.player.armour / run.player.spec.armour, if (run.player.armour < run.player.spec.armour * 0.35f) Metal.HOT else Metal.GREEN)
-        gauge(c, x, y + 32 * u, 136 * u, "Boost", run.boost, Metal.YELLOW)
-        gauge(c, x, y + 64 * u, 136 * u, "Rage", run.rage, if (run.rampaging && (time * 6).toInt() % 2 == 0) Metal.GLOW else Metal.HOT)
+        gaugeBacks.draw(c)
+        gauge(c, x, y, 136 * u, run.player.armour / run.player.spec.armour, if (run.player.armour < run.player.spec.armour * 0.35f) Metal.HOT else Metal.GREEN)
+        gauge(c, x, y + 32 * u, 136 * u, run.boost, Metal.YELLOW)
+        gauge(c, x, y + 64 * u, 136 * u, run.rage, if (run.rampaging && (time * 6).toInt() % 2 == 0) Metal.GLOW else Metal.HOT)
 
         for (i in run.gears.indices) gear.draw(c, w - 104 * u + i * 26 * u, y + 52 * u, 10 * u, 0f, run.gears[i] || kept shr i and 1 == 1)
         if (shownBolts != run.bolts) { shownBolts = run.bolts; boltText = "${run.bolts}" }
@@ -499,23 +511,29 @@ class RunScene(
     private var shownSeconds = -1; private var clockText = ""
     private var shownMetres = -1; private var metresText = ""
 
-    private fun gauge(c: Canvas, x: Float, y: Float, width: Float, name: String, value: Float, color: Int) {
+    private val ticks = FloatArray(28); private val tick = line(well.color, 1.6f * u).apply { strokeCap = android.graphics.Paint.Cap.BUTT }
+    private val gaugeBacks = still(RectF(24 * u, 18 * u, (24 + NAME_W + 136) * u, 102 * u)) { c -> GAUGES.forEachIndexed { i, name -> gaugeBack(c, 24 * u, (18 + 32 * i) * u, 136 * u, name) } }
+    private fun gaugeBack(c: Canvas, x: Float, y: Float, width: Float, name: String) {
         c.drawRoundRect(x - 3 * u, y - 3 * u, x + NAME_W * u + 4 * u, y + 23 * u, 5 * u, 5 * u, well)
         c.label(name, x + NAME_W * u / 2, y + 10 * u, 15 * u, white)
         r.set(x + NAME_W * u, y, x + NAME_W * u + width, y + 20 * u)
         c.drawRoundRect(r.left - 3 * u, r.top - 3 * u, r.right + 3 * u, r.bottom + 3 * u, 5 * u, 5 * u, well)
         meter.color = Metal.GUN; c.drawRect(r.left, r.top, r.right, r.bottom, meter)
+    }
+    private fun gauge(c: Canvas, x: Float, y: Float, width: Float, value: Float, color: Int) {
+        r.set(x + NAME_W * u, y, x + NAME_W * u + width, y + 20 * u)
         meter.color = color; c.drawRect(r.left, r.top, r.left + width * value.coerceIn(0f, 1f), r.bottom, meter)
         meter.color = fade(Metal.STEEL_LIGHT, 0.35f); c.drawRect(r.left, r.top, r.left + width * value.coerceIn(0f, 1f), r.top + 5 * u, meter)
-        for (k in 1 until 8) c.drawRect(r.left + width * k / 8 - 0.8f * u, r.top, r.left + width * k / 8 + 0.8f * u, r.bottom, well)
+        for (k in 0 until 7) { val at = r.left + width * (k + 1) / 8; ticks[4 * k] = at; ticks[4 * k + 1] = r.top; ticks[4 * k + 2] = at; ticks[4 * k + 3] = r.bottom }
+        c.drawLines(ticks, tick)
     }
 
     private fun pedals(c: Canvas) {
         val k = run.controls
-        pedal(c, Button.BRAKE, k.brake, plate, white)
-        pedal(c, Button.GAS, k.gas, yellow, ink)
-        pedal(c, Button.BOOST, k.boost, if (run.boost > 0.08f) hot else plateDown, white)
-        pedal(c, Button.GADGET, false, if (run.charges > 0) plate else plateDown, white)
+        pedal(c, Button.BRAKE, k.brake)
+        pedal(c, Button.GAS, k.gas)
+        pedal(c, Button.BOOST, k.boost, run.boost > 0.08f)
+        pedal(c, Button.GADGET, false, run.charges > 0)
         val p = buttons.getValue(Button.PAUSE)
         plate.draw(c, p, u, bolts = false)
         for (k in 0..1) c.drawRect(p.centerX() - 8 * u + k * 10 * u, p.centerY() - 8 * u, p.centerX() - 2 * u + k * 10 * u, p.centerY() + 8 * u, starWhite)
@@ -527,7 +545,19 @@ class RunScene(
         }
     }
 
-    private fun pedal(c: Canvas, b: Button, down: Boolean, face: Panel, ink: android.graphics.Paint) {
+    // Every pedal in every state is painted once, as a dozen small pieces each on every frame add up.
+    private val pedals = HashMap<Int, Sprite>().also { all ->
+        for (b in PEDALS) if (b != Button.PAUSE) for (state in 0..3) all[b.ordinal * 4 + state] = still(buttons.getValue(b)) { paintPedal(it, b, state and 1 == 1, state and 2 == 2) }
+    }
+    private fun pedal(c: Canvas, b: Button, down: Boolean, ready: Boolean = true) = pedals.getValue(b.ordinal * 4 + (if (down) 1 else 0) + if (ready) 2 else 0).draw(c)
+
+    /** A piece of the controls that is painted once, with room around [at] for its rim. It starts on a whole pixel, so it stays sharp. */
+    private fun still(at: RectF, paint: (Canvas) -> Unit) =
+        Sprite(kotlin.math.floor(at.left - 6 * u), kotlin.math.floor(at.top - 6 * u), kotlin.math.ceil(at.right + 6 * u), kotlin.math.ceil(at.bottom + 10 * u), 1f, paint)
+
+    private fun paintPedal(c: Canvas, b: Button, down: Boolean, ready: Boolean) {
+        val face = if (!ready) plateDown else when (b) { Button.GAS -> yellow; Button.BOOST -> hot; else -> plate }
+        val ink = if (b == Button.GAS) ink else white
         val at = buttons.getValue(b)
         r.set(at); if (down) r.offset(0f, 3 * u)
         face.draw(c, r, u)
