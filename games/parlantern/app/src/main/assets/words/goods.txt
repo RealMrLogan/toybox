@@ -1,59 +1,59 @@
-good apple red,green,yellow 1 0
-good pear green,yellow,red 1 0
-good banana yellow,green 1 0
-good lemon - 1 0
-good orange - 1 0
-good strawberry - 1 0
-good cherry - 1 0
-good plum - 1 0
-good pineapple - 1 0
-good watermelon - 1 0
-good egg white 1 0
-good cake - 1 0
-good cookie - 1 0
-good tomato red,green,yellow 1 0
-good carrot - 1 0
-good onion - 1 0
-good pumpkin - 1 0
-good pizza - 1 0
-good sausage - 1 0
-good key red,green,yellow,blue 0 0
-good map - 0 0
-good bag red,green,yellow,blue,black,white 0 1
-good umbrella red,green,yellow,blue,black,white 0 0
-good flag red,green,yellow,blue,black,white 0 0
-good boat red,green,yellow,blue,black,white 0 0
-good bell - 0 0
-good ball red,green,yellow,blue,black,white 0 0
-good cat red,green,yellow,blue,black,white,big,small 1 1
-good dog red,green,yellow,blue,black,white,big,small 1 1
-good bird red,green,yellow,blue,black,white,big,small 1 0
-good fish red,green,yellow,blue,black,white,big,small 1 0
-good horse red,green,yellow,blue,black,white,big,small 1 0
-good rabbit red,green,yellow,blue,black,white,big,small 1 0
-good mouse red,green,yellow,blue,black,white,big,small 1 0
-good cow red,green,yellow,blue,black,white,big,small 1 0
-good duck red,green,yellow,blue,black,white,big,small 1 0
-good bear red,green,yellow,blue,black,white,big,small 1 0
-good hat red,green,yellow,blue,black,white,big,small 0 0
-good scarf red,green,yellow,blue,black,white 0 0
-good coat red,green,yellow,blue,black,white,big,small 0 0
-good shoe red,green,yellow,blue,black,white,big,small 0 0
-good boot red,green,yellow,blue,black,white,big,small 0 0
-good glove red,green,yellow,blue,black,white 0 0
-good sock red,green,yellow,blue,black,white,big,small 0 0
-good dress red,green,yellow,blue,black,white 0 0
-good shirt red,green,yellow,blue,black,white,big,small 0 0
-good lamp red,green,yellow,blue,black,white,big,small 0 1
-good candle red,green,yellow,blue,black,white,big,small 0 1
-good book red,green,yellow,blue,black,white,big,small 0 0
-good box red,green,yellow,blue,black,white,big,small 0 0
-good cup red,green,yellow,blue,black,white,big,small 0 1
-good clock red,green,yellow,blue,black,white,big,small 0 1
-good chair red,green,yellow,blue,black,white,big,small 0 0
-good table red,green,yellow,blue,black,white,big,small 0 0
-good guitar red,green,yellow,blue,black,white,big,small 0 0
-good flower red,green,yellow,blue,black,white,big,small 0 1
+good apple red,green,yellow 1 0 #d8412f
+good pear green,yellow,red 1 0 #5c9a3c
+good banana yellow,green 1 0 #f2b632
+good lemon - 1 0 #f2b632
+good orange - 1 0 #ea7d2c
+good strawberry - 1 0 #d8412f
+good cherry - 1 0 #d8412f
+good plum - 1 0 #73437e
+good pineapple - 1 0 #f2b632
+good watermelon - 1 0 #d8412f
+good egg white 1 0 #f3dcb8
+good cake - 1 0 #ec8f8a
+good cookie - 1 0 #cf934e
+good tomato red,green,yellow 1 0 #d8412f
+good carrot - 1 0 #ea7d2c
+good onion - 1 0 #d79a4a
+good pumpkin - 1 0 #ea7d2c
+good pizza - 1 0 #f2b632
+good sausage - 1 0 #b5492f
+good key red,green,yellow,blue 0 0 #f2b632
+good map - 0 0 #f7ecd2
+good bag red,green,yellow,blue,black,white 0 1 #b06a3a
+good umbrella red,green,yellow,blue,black,white 0 0 #d8412f
+good flag red,green,yellow,blue,black,white 0 0 #d8412f
+good boat red,green,yellow,blue,black,white 0 0 #d8412f
+good bell - 0 0 #f2b632
+good ball red,green,yellow,blue,black,white 0 0 #d8412f
+good cat red,green,yellow,blue,black,white,big,small 1 1 #ea7d2c
+good dog red,green,yellow,blue,black,white,big,small 1 1 #8a5231
+good bird red,green,yellow,blue,black,white,big,small 1 0 #2f76b8
+good fish red,green,yellow,blue,black,white,big,small 1 0 #2b8a83
+good horse red,green,yellow,blue,black,white,big,small 1 0 #8a5231
+good rabbit red,green,yellow,blue,black,white,big,small 1 0 #c8b39b
+good mouse red,green,yellow,blue,black,white,big,small 1 0 #9a93a0
+good cow red,green,yellow,blue,black,white,big,small 1 0 #f7ecd2
+good duck red,green,yellow,blue,black,white,big,small 1 0 #f2b632
+good bear red,green,yellow,blue,black,white,big,small 1 0 #8a5a3a
+good hat red,green,yellow,blue,black,white,big,small 0 0 #3f5a8c
+good scarf red,green,yellow,blue,black,white 0 0 #d8412f
+good coat red,green,yellow,blue,black,white,big,small 0 0 #2b8a83
+good shoe red,green,yellow,blue,black,white,big,small 0 0 #2f76b8
+good boot red,green,yellow,blue,black,white,big,small 0 0 #f2b632
+good glove red,green,yellow,blue,black,white 0 0 #5c9a3c
+good sock red,green,yellow,blue,black,white,big,small 0 0 #d8412f
+good dress red,green,yellow,blue,black,white 0 0 #ec8f8a
+good shirt red,green,yellow,blue,black,white,big,small 0 0 #f7ecd2
+good lamp red,green,yellow,blue,black,white,big,small 0 1 #f2b632
+good candle red,green,yellow,blue,black,white,big,small 0 1 #f7ecd2
+good book red,green,yellow,blue,black,white,big,small 0 0 #d8412f
+good box red,green,yellow,blue,black,white,big,small 0 0 #bb8147
+good cup red,green,yellow,blue,black,white,big,small 0 1 #2f76b8
+good clock red,green,yellow,blue,black,white,big,small 0 1 #d8412f
+good chair red,green,yellow,blue,black,white,big,small 0 0 #a9683a
+good table red,green,yellow,blue,black,white,big,small 0 0 #a9683a
+good guitar red,green,yellow,blue,black,white,big,small 0 0 #c9772f
+good flower red,green,yellow,blue,black,white,big,small 0 1 #ec8f8a
 want.1.-.apple
 ask.2.-.apple
 want.3.-.apple

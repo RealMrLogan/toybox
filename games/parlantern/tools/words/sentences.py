@@ -1,11 +1,13 @@
 """Puts the words together into every sentence the game can say. Writes the game's books, app/src/main/assets/words/<language>.txt:
-a line for each sentence, "name<tab>tile|tile|tile". The same name means the same thing in every language. goods.txt beside them lists the goods, and what is asked for.
+a line for each sentence, "name<tab>tile|tile|tile". The same name means the same thing in every language. goods.txt beside them lists the goods, and what is asked for,
+and menus.txt has what the buttons say, a column for each language.
 
     python sentences.py            writes the books, and build/voice-<language>.txt with what needs a voice
 """
 import pathlib, re, sys, zlib
 from lexicon import *
 from menus import MENUS
+sys.path.append(str(pathlib.Path(__file__).resolve().parent.parent / "art")); from goods import GOODS
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent.parent / "app/src/main/assets/words"
@@ -182,13 +184,14 @@ def tiles_spoken(rows, spoken):
 def spaced(lang, s): return re.sub(r" ([!?])", "\u202f\\1", s) if lang == "fr" else s
 
 if __name__ == "__main__":
-    OUT.mkdir(parents=True, exist_ok=True); goods = [f"good {k} {','.join(v[0]) or '-'} {int(k in LIKED)} {int(k in STANDING)}" for k, v in NOUNS.items()]
+    OUT.mkdir(parents=True, exist_ok=True); goods = [f"good {k} {','.join(v[0]) or '-'} {int(k in LIKED)} {int(k in STANDING)} {GOODS[k][0]}" for k, v in NOUNS.items()]
     goods += [f"{how}.{c}.{a or '-'}.{k}" for c, a, k, how in asked()] + ["pair.%d.%s.%d.%s" % p for p in pairs()]
+    for k, forms in MENUS.items(): assert len(forms) == len(LANGS), k
+    (OUT / "menus.txt").write_text("".join(k + "\t" + "\t".join(re.sub(r" (?=[!?:;])", "\u202f", f) for f in forms) + "\n" for k, forms in MENUS.items()))
     (OUT / "goods.txt").write_text("\n".join(goods) + "\n"); VOICE.mkdir(parents=True, exist_ok=True); names = None
     for lang in LANGS:
         rows, spoken = book(lang)
         assert names in (None, list(rows)), "every language has the same sentences"; names = list(rows)
-        for k, forms in MENUS.items(): assert len(forms) == len(LANGS), k; rows["ui." + k] = [forms[col(lang)]]
         (OUT / f"{lang}.txt").write_text("".join(f"{k}\t{spaced(lang, '|'.join(v))}\n" for k, v in rows.items()))
         said = {" ".join(rows[k]) for k in spoken}; tiles = tiles_spoken(rows, spoken) - said
         (VOICE / f"voice-{lang}.txt").write_text("".join(f"{s}\n" for s in sorted(said) + sorted(tiles)))
