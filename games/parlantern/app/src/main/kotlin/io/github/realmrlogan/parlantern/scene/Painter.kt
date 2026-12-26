@@ -2,7 +2,6 @@ package io.github.realmrlogan.parlantern.scene
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
@@ -94,7 +93,7 @@ class Painter {
     fun crossX(m: RectF, x: Float) = m.left + m.width() * (x + 0.5f) / Streets.COLS
     fun crossY(m: RectF, y: Float) = m.top + m.height() * (y + 0.58f) / Streets.ROWS
 
-    fun map(c: Canvas, m: RectF, s: Streets, art: MapArt, goal: Boolean, time: Float) {
+    private fun map(c: Canvas, m: RectF, s: Streets, art: MapArt) {
         val cw = m.width() / Streets.COLS; val ch = m.height() / Streets.ROWS; val road = min(cw, ch) * 0.3f; val round = min(cw, ch) * 0.13f
         box(c, m, round, 0xFFDCC795.toInt())
         // Lawns and houses between the streets.
@@ -104,7 +103,7 @@ class Painter {
         }
         if (s.river >= 0) {
             val x = (crossX(m, s.river - 1f) + crossX(m, s.river.toFloat())) / 2; val w = cw * 0.4f; p.color = 0xFF3F8FC4.toInt(); c.drawRect(x - w / 2, m.top, x + w / 2, m.bottom, p)
-            dots.pathEffect = null; dots.color = 0x80FFFFFF.toInt(); dots.strokeWidth = road * 0.1f; for (k in 0..7) { val y = m.top + m.height() * (k + 0.5f) / 8 + sin(time * 1.3f + k) * road * 0.12f; val xx = x + (if (k % 2 == 0) -1 else 1) * w * 0.16f; c.drawArc(xx - w * 0.16f, y - road * 0.14f, xx + w * 0.16f, y + road * 0.14f, 0f, 180f, false, dots) }
+            dots.pathEffect = null; dots.color = 0x80FFFFFF.toInt(); dots.strokeWidth = road * 0.1f; for (k in 0..7) { val y = m.top + m.height() * (k + 0.5f) / 8; val xx = x + (if (k % 2 == 0) -1 else 1) * w * 0.16f; c.drawArc(xx - w * 0.16f, y - road * 0.14f, xx + w * 0.16f, y + road * 0.14f, 0f, 180f, false, dots) }
         }
         dots.pathEffect = null
         for (pass in 0..1) {
@@ -120,10 +119,13 @@ class Painter {
         s.fountain?.let { (x, y) -> art.fountain?.let { image(c, it, crossX(m, x.toFloat()), crossY(m, y.toFloat()) - ch * 0.08f, size * 0.9f) } }
         for ((at, name) in s.places) {
             val x = crossX(m, at.first.toFloat()); val y = crossY(m, at.second.toFloat()) - ch * 0.1f
-            if (goal && name == s.goal) { p.color = 0x66F2B632; c.drawCircle(x, y, size * (0.56f + 0.05f * sin(time * 4)), p) }
             image(c, art.places[name] ?: continue, x, y, size)
         }
     }
+    /** The whole map as one picture, so that a frame has little to draw. For the loading thread, with a painter of its own. */
+    fun map(w: Int, h: Int, s: Streets, art: MapArt): Bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { map(Canvas(it), RectF(0f, 0f, w.toFloat(), h.toFloat()), s, art); it.prepareToDraw() }
+
+    fun glow(c: Canvas, m: RectF, at: Pair<Int, Int>, time: Float) { val cw = m.width() / Streets.COLS; val ch = m.height() / Streets.ROWS; val size = min(cw, ch) * 0.86f; p.style = Paint.Style.STROKE; p.strokeWidth = size * 0.09f; p.color = 0xD9F2A91E.toInt(); c.drawCircle(crossX(m, at.first.toFloat()), crossY(m, at.second.toFloat()) - ch * 0.1f, size * (0.58f + 0.04f * sin(time * 4)), p); p.style = Paint.Style.FILL }
 
     fun trail(c: Canvas, m: RectF, from: Walker, x: Float, y: Float) { dots.color = Palette.RED; dots.strokeWidth = min(m.width() / Streets.COLS, m.height() / Streets.ROWS) * 0.07f; c.drawLine(crossX(m, from.x.toFloat()), crossY(m, from.y.toFloat()), x, y, dots) }
 
@@ -132,11 +134,6 @@ class Painter {
         c.save(); c.translate(x, y); c.rotate(turn * 90f); path.rewind(); path.moveTo(0f, -size * 0.86f); path.lineTo(size * 0.34f, -size * 0.4f); path.lineTo(-size * 0.34f, -size * 0.4f); path.close(); p.color = Palette.RED; c.drawPath(path, p); p.style = Paint.Style.STROKE; p.strokeWidth = size * 0.05f; p.strokeJoin = Paint.Join.ROUND; p.color = Palette.INK; c.drawPath(path, p); p.style = Paint.Style.FILL; c.restore()
         image(c, who, x, y, size)
     }
-
-    /** A dashed ring where something may be put. */
-    private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-    fun dashes(dp: Float) { ring.strokeWidth = dp * 2.5f; ring.pathEffect = DashPathEffect(floatArrayOf(dp * 7, dp * 6), 0f) }
-    fun ring(c: Canvas, at: RectF, colour: Int) { ring.color = colour; c.drawRoundRect(at, at.width() * 0.2f, at.width() * 0.2f, ring) }
 
     /** Rings of sound, for a sentence that is only heard. */
     fun waves(c: Canvas, x: Float, y: Float, h: Float, time: Float, loud: Boolean, colour: Int) {

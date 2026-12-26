@@ -1,5 +1,6 @@
 package io.github.realmrlogan.parlantern.scene
 
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
@@ -87,6 +88,14 @@ class Stall {
         for (i in 0 until n) { p.color = if (i % 2 == 0) 0xFF9C5E37.toInt() else 0xFFA8683F.toInt(); val y = lip + (h - lip) * i / n; c.drawRect(0f, y, w, y + (h - lip) / n, p); p.color = 0x40301408; c.drawRect(0f, y, w, y + h * 0.008f, p); for (k in 0..6) { val x = dice.nextFloat() * w; val yy = y + (0.2f + dice.nextFloat() * 0.6f) * (h - lip) / n; p.color = 0x1F301408; r.set(x, yy, x + w * (0.05f + dice.nextFloat() * 0.12f), yy + h * 0.008f); c.drawRoundRect(r, 9f, 9f, p) } }
         p.color = 0xFFC98A55.toInt(); c.drawRect(0f, 0f, w, lip, p); p.color = 0x33301408; c.drawRect(0f, lip, w, lip * 1.5f, p); grain(c, 0f, 0f, w, h)
     }
+}
+
+/** The lanterns of the stall as pictures: painting their curves anew in every frame would cost too much. Each hangs from the middle of the top edge. */
+class Lamps(private val stall: Stall, private val look: Extra, small: Float, big: Float) {
+    private fun one(h: Float, colour: Int, lit: Float, burns: Boolean = false): Bitmap { val n = (h * 1.3f).toInt() + 2; return Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888).also { stall.lantern(Canvas(it), look, n / 2f, 0f, h, colour, lit, burns); it.prepareToDraw() } }
+    val lit = Array(7) { one(small, Palette.LIGHTS[it], 1f) }; val dark = Array(7) { one(small, Palette.LIGHTS[it], 0f) }; val dim = one(small, 0xFFB9A27A.toInt(), 0.5f)
+    /** The customer's own: all alight, and burnt down. */
+    val full = one(big, Palette.GOLD, 1f, true); val spent = one(big, Palette.GOLD, 0f, true)
 }
 
 fun mix(a: Int, b: Int, k: Float): Int { fun part(s: Int): Int { val u = a shr s and 255; val v = b shr s and 255; return (u + (v - u) * k).toInt() shl s }; return part(16) or part(8) or part(0) or (0xFF shl 24) }

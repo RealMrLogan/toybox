@@ -1,4 +1,4 @@
-"""Every word in the game, in every language. Checked by check.py; turned into sentences by sentences.py.
+"""Every word in the game, in every language. Turned into sentences by sentences.py.
 
 To add a language: add its column here, its grammar and its sentences in sentences.py, its words for the menus in menus.py, and its voice in ../voice.py.
 """

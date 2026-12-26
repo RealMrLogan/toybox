@@ -37,6 +37,7 @@ import io.github.realmrlogan.parlantern.play.Ware
 import io.github.realmrlogan.parlantern.scene.Art
 import io.github.realmrlogan.parlantern.scene.Face
 import io.github.realmrlogan.parlantern.scene.Folk
+import io.github.realmrlogan.parlantern.scene.Lamps
 import io.github.realmrlogan.parlantern.scene.Lettering
 import io.github.realmrlogan.parlantern.scene.Painter
 import io.github.realmrlogan.parlantern.scene.Picture
@@ -80,7 +81,7 @@ class StallView(context: Context, private val art: Art, private val voice: Voice
     // ---- The pictures on the screen now
     private var back: Bitmap? = null; private var backOf: Town? = null; private var awning: Bitmap? = null; private var counter: Bitmap? = null; private var dressed: Look? = null
     private var pet: Bitmap? = null; private var lumi: Bitmap? = null
-    private class Props(val faces: Array<Bitmap>, val shelf: List<Bitmap>, val picture: Picture?, val room: Room, val map: Painter.MapArt?)
+    private class Props(val faces: Array<Bitmap>, val shelf: List<Bitmap>, val picture: Picture?, val room: Room, val map: Painter.MapArt?, val streets: Bitmap?)
     private var props: Props? = null; private var face = Face.CALM
     /** Drawn in the bubble instead of the usual picture, after a wrong answer. */
     private var meantPicture: Picture? = null
@@ -101,7 +102,7 @@ class StallView(context: Context, private val art: Art, private val voice: Voice
     val touchable: List<Hit> get() = hits
     private var down: Hit? = null
 
-    private val painter = Painter().also { it.dashes(dp) }; private val stall = Stall(); private val p = painter.p; private val r = RectF(); private val path = Path()
+    private val painter = Painter(); private var lamps: Lamps? = null; private val p = painter.p; private val r = RectF(); private val path = Path()
     private val said = Lettering(Fonts.bold, Palette.INK); private val caption = Lettering(Fonts.text, Palette.TEAL); private val wish = Lettering(Fonts.bold, Palette.INK, centred = true); private val ghost = Lettering(Fonts.text, Palette.INK.fade(120)); private val giveText = Lettering(Fonts.bold, Palette.WHITE, centred = true); private val label = Lettering(Fonts.bold, Palette.INK, centred = true)
     private val setter = Setter(Fonts.bold)
     private val money = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Fonts.bold; color = Palette.WHITE }
@@ -144,16 +145,18 @@ class StallView(context: Context, private val art: Art, private val voice: Voice
     /** Fetches the street and paints the stall, if they changed. */
     private fun dress() {
         val w = width; val h = height; if (w == 0) return
-        val a = look; val at = town; val turn = ++loading; val oldBack = backOf == at; val oldLook = dressed === a && awning?.width == w
+        val a = look; val at = town; val turn = ++loading; val oldBack = backOf == at; val oldLook = dressed?.let { it.awning == a.awning && it.lantern == a.lantern } == true && awning?.width == w
         art.behind({
             val awn = if (oldLook) null else Bitmap.createBitmap(w, (h * 0.17f).toInt(), Bitmap.Config.ARGB_8888).also { stall0.awning(Canvas(it), a.awning, 0f, 0f, w.toFloat(), h * 0.155f); it.prepareToDraw() }
             val board = if (counter?.width == w && counter?.height == (h * 0.45f).toInt()) null else Bitmap.createBitmap(w, (h * 0.45f).toInt(), Bitmap.Config.ARGB_8888).also { stall0.counter(Canvas(it), w.toFloat(), h * 0.45f); it.setHasAlpha(false); it.prepareToDraw() }
-            arrayOf(if (oldBack) null else art.poster(at.file), awn, board, if (a.pet == Extra.NOBODY) null else art.picture("folk/pet-${a.pet.file}"), art.folk0("lumi-glad"))
-        }, { g ->
+            val lights = if (oldLook) null else Lamps(stall0, a.lantern, h * 0.101f, h * 0.17f)
+            lights to arrayOf(if (oldBack) null else art.poster(at.file), awn, board, if (a.pet == Extra.NOBODY) null else art.picture("folk/pet-${a.pet.file}"), art.folk0("lumi-glad"))
+        }, { (lights, g) ->
+            if (lights != null) lamps = lights
             if (g[0] != null) { back = g[0]; backOf = at }; if (g[1] != null) { awning = g[1]; dressed = a }; if (g[2] != null) counter = g[2]; if (turn == loading) { pet = g[3]; lumi = g[4]; ready = true }; invalidate()
         })
     }
-    private val stall0 = Stall() // for the loading thread
+    private val stall0 = Stall(); private val painter0 = Painter() // for the loading thread
     private fun Art.folk0(name: String) = picture("folk/$name")
 
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { dressed = null; dress(); layOut() }
@@ -164,15 +167,16 @@ class StallView(context: Context, private val art: Art, private val voice: Voice
         tray.clear(); bank.clear(); line.clear(); picked = -1; putAt = null; revealed = false; ghosted = false; slow = false; named = -1; leg = -1; trailed.clear(); walk = emptyList()
         when (v) {
             is Say -> { v.given.forEach { line += Tile(it, -1).apply { kept = true } }; v.bank.forEachIndexed { i, x -> bank += Tile(x, i) } }
-            is Guide -> { v.bank.forEachIndexed { i, x -> bank += Tile(x, i) }; walkX = v.streets.start.x.toFloat(); walkY = v.streets.start.y.toFloat(); turn = v.streets.start.face.toFloat() }
+            is Guide -> { v.bank.forEachIndexed { i, x -> bank += Tile(x, i) }; walkX = v.streets.start.x.toFloat(); walkY = v.streets.start.y.toFloat(); turn = v.streets.start.face.toFloat(); goalAt = v.streets.places.entries.first { it.value == v.streets.goal }.key }
             else -> Unit
         }
+        need = when (v) { is Say -> s.book.tiles(v.answers[0]); is Guide -> if (v.whole) v.steps.map { s.book.text(it.file) } else v.steps.flatMap { s.book.tiles(it.file) }; else -> emptyList() }
         layOut()
-        art.behind({ gather(s, v) }) { if (shift === s && visit === v) { props = it; t = 0f } }
+        val mw = mapBox.width().toInt(); val mh = mapBox.height().toInt(); art.behind({ gather(s, v, mw, mh) }) { if (shift === s && visit === v) { props = it; t = 0f } }
     }
 
     /** On the loading thread. */
-    private fun gather(s: Shift, v: Visit): Props {
+    private fun gather(s: Shift, v: Visit, mapW: Int, mapH: Int): Props {
         val who = Folk.entries[v.who]; fun thing(i: Item) = Thing(art.ware(Ware(i.good, i.paint)), i.count, i.paint?.takeIf { it == "big" || it == "small" })
         val picture = when (v) {
             is Serve -> if (v.shown) Picture(v.wants.map(::thing)) else null
@@ -185,7 +189,7 @@ class StallView(context: Context, private val art: Art, private val voice: Voice
         }
         val shelf = when (v) { is Serve -> v.shelf.map(art::ware); is Put -> v.things.map(art::ware); else -> emptyList() }
         val map = (v as? Guide)?.let { g -> Painter.MapArt(g.streets.places.values.associateWith { art.picture("place/$it") }, if (g.streets.fountain != null) art.picture("place/fountain") else null, art.badge(art.folk(who, Face.CALM), Palette.PAPER)) }
-        return Props(Array(3) { art.folk(who, Face.entries[it]) }, shelf, picture, Room(art), map)
+        return Props(Array(3) { art.folk(who, Face.entries[it]) }, shelf, picture, Room(art), map, if (v is Guide) painter0.map(mapW, mapH, v.streets, map!!) else null)
     }
 
     // ---- Where everything goes
@@ -251,7 +255,7 @@ class StallView(context: Context, private val art: Art, private val voice: Voice
         lineLetters = setter.lay(line, stripInner, min(most, letters * 1.1f), gap, stripInner.height().coerceAtMost(max(44 * dp, h * 0.1f)), if (v is Guide && v.whole) letters * 1.25f else 0f, centred = false); if (jump) line.forEach(Tile::jump)
         if (v is Say) ghost.set(s0().book.text(v.answers[0]), stripInner.width(), stripInner.height(), h * 0.042f)
     }
-    private var lineLetters = 20f
+    private var lineLetters = 20f; private var goalAt: Pair<Int, Int>? = null
     private fun s0() = shift!!
 
     // ---- Time
@@ -414,13 +418,15 @@ class StallView(context: Context, private val art: Art, private val voice: Voice
 
     /** The string of lanterns: one for each customer, lit once they are served. On the Long Night, one for each slip that's left. */
     private fun lights(c: Canvas, w: Float, h: Float) {
-        val s = shift; val sh = h * 0.075f; val y0 = h * 0.143f
-        if (s == null) { for (i in 0 until 3) { val k = (i + 0.5f) / 9; // the name of the game hangs beside them
-                stall.lantern(c, look.lantern, w * k + sin(time * 1.4f + i) * h * 0.003f, y0 + sin(k * PI.toFloat()) * h * 0.02f, h * 0.12f, Palette.LIGHTS[i % 7], 0.85f + 0.15f * sin(time * 2 + i * 2)) }; return }
+        val s = shift; val q = lamps ?: return
+        if (s == null) { for (i in 0 until 3) lamp(c, q.lit[i], w * (i + 0.5f) / 9 + sin(time * 1.4f + i) * h * 0.003f, h * (0.146f + i * 0.004f), 1.2f); return } // the name of the game hangs beside them
         val long = s.shop.night == null; val n = if (long) 3 else tally.size; val x0 = max(safeLeft, w * 0.015f) + h * 0.03f; val step = min(h * 0.07f, w * 0.5f / n); val y = h * 0.012f
-        for (i in 0 until n) { val v = if (long) (if (i < s.shop.hearts) 2 else 0) else tally[i]; stall.lantern(c, look.lantern, x0 + i * step, y, sh * 1.35f, if (v == 1) 0xFFB9A27A.toInt() else if (long) 0xFFE0452F.toInt() else Palette.LIGHTS[i % 7], if (v == 2) 0.9f + 0.1f * sin(time * 2 + i) else if (v == 1) 0.5f else 0f) }
-        if (!guide && phase != Phase.OVER) { val light = s.shop.light; stall.lantern(c, look.lantern, x0 + h * 0.03f, y0, h * 0.17f, if (light < 0.15f) 0xFF9C5A3A.toInt() else Palette.GOLD, light, burns = true) }
+        for (i in 0 until n) { val v = if (long) (if (i < s.shop.hearts) 2 else 0) else tally[i]; val k = if (long) 0 else i % 7; lamp(c, if (v == 1) q.dim else if (v == 2) q.lit[k] else q.dark[k], x0 + i * step, y, 1f) }
+        if (!guide && phase != Phase.OVER) { // the customer's lantern burns down while they wait
+            val x = x0 + h * 0.03f; val y0 = h * 0.143f; val b = q.full; lamp(c, q.spent, x, y0, 1f); val cut = y0 + h * 0.17f * (0.16f + 0.68f * (1 - s.shop.light)); if (s.shop.light > 0f) { c.save(); c.clipRect(x - b.width / 2f, cut, x + b.width / 2f, y0 + b.height); lamp(c, b, x, y0, 1f); c.restore() }
+        }
     }
+    private fun lamp(c: Canvas, b: Bitmap, x: Float, y: Float, k: Float) { r.set(x - b.width * k / 2, y, x + b.width * k / 2, y + b.height * k); c.drawBitmap(b, null, r, painter.photo) }
 
     private fun hud(c: Canvas, h: Float) {
         val on = !ghosted && phase == Phase.ASK; painter.ticket(c, hintAt, if (on) Palette.PAPER else Palette.GREY, 3 * dp, 9 * dp, if (down?.id == Id.HINT) 0.8f else 0f)
@@ -484,7 +490,7 @@ class StallView(context: Context, private val art: Art, private val voice: Voice
         val v = visit as Put; val q = props!!; val lost = nudge
         r.set(roomX[0] - roomS * 0.08f, wares[0].top, roomX[2] + roomS * 1.02f, height * 0.985f + 1); painter.box(c, r, height * 0.018f, 0xFFF3E3BD.toInt()); r.top = roomY + roomS * 0.9f; painter.box(c, r, height * 0.018f, 0xFFDCC48F.toInt())
         for (i in 0..2) painter.furniture(c, q.room, i, roomX[i], roomY, roomS)
-        for (h in hits) if (h.id == Id.SPOT) { val at = h.at; if (picked >= 0 && putAt == null) painter.ring(c, at, if (lost && SPOTS[h.n] == v.spot) Palette.RED else 0xB31D2440.toInt()) }
+        for (h in hits) if (h.id == Id.SPOT) { val at = h.at; if (picked >= 0 && putAt == null) painter.frame(c, at, at.width() * 0.2f, if (lost && SPOTS[h.n] == v.spot) Palette.RED else 0x991D2440.toInt(), 2.5f * dp) }
         putAt?.let { spot -> val i = SPOTS.indexOf(spot); val k = ROOM_OF[i]; painter.spotAt(spot, roomX[k], roomY, roomS, r); val x = r.centerX(); val y = r.centerY(); val size = r.width(); painter.image(c, q.shelf[putThing], x, y - (1 - min(1f, t * 6)) * size * 0.4f, size); if (spot == "in_box") painter.boxFront(c, q.room, roomX[0], roomY, roomS) }
         val round = height * 0.018f
         for (i in wares.indices) {
@@ -501,21 +507,19 @@ class StallView(context: Context, private val art: Art, private val voice: Voice
         if (line.isEmpty() || line.all { it.from < 0 }) { if (v is Say && (v.shown || ghosted) && line.isEmpty()) ghost.draw(c, stripInner.left, stripInner.centerY() - ghost.height / 2) }
         val lit = if (phase == Phase.SPEAK) voice.said - 1 else -1; val whole = phase == Phase.SPEAK && voice.said <= 1 && t < 0.2f
         for (i in line.indices) tile(c, line[i], lineLetters, if (phase == Phase.SPEAK && (i <= lit || whole)) Palette.GOLD else if (phase == Phase.WALK && stepOf(i) == leg) Palette.GOLD else if (line[i].kept) 0xFFDCE6B8.toInt() else Palette.WHITE)
-        give(c, h, line.isNotEmpty(), Icon.TALK, nudge && v is Say && sentence == s0().book.tiles(v.answers[0]))
+        give(c, h, line.isNotEmpty(), Icon.TALK, nudge && complete())
     }
+    private fun complete(): Boolean { if (line.size != need.size) return false; for (i in line.indices) if (line[i].text != need[i]) return false; return true }
     private fun stepOf(i: Int) = if ((visit as Guide).whole) i else i / 2
 
     private fun drawBank(c: Canvas) {
-        val v = visit; val want = if ((v.shown && nudge || ghosted) && phase == Phase.ASK) nextTile() else null
+        val want = if ((visit.shown && nudge || ghosted) && phase == Phase.ASK) nextTile() else null
         for (i in bank.indices) { val b = bank[i]; tile(c, b, letters, Palette.PAPER); if (b.text == want) painter.frame(c, b.at, height * 0.014f, Palette.RED.fade((150 + 100 * sin(time * 5)).toInt()), 3.5f * dp) }
     }
-    /** The tile that comes next in a right answer. */
-    private fun nextTile(): String? {
-        val v = visit; val book = s0().book; val i = line.size
-        val need = if (v is Say) book.tiles(v.answers[0]) else { val g = v as Guide; if (g.whole) g.steps.map { book.text(it.file) } else g.steps.flatMap { book.tiles(it.file) } }
-        for (k in 0 until min(i, need.size)) if (line[k].text != need[k]) return null
-        return need.getOrNull(i)
-    }
+    /** The tiles of a right answer. */
+    private var need: List<String> = emptyList()
+    /** The one that comes next. */
+    private fun nextTile(): String? { for (k in line.indices) if (k >= need.size || line[k].text != need[k]) return null; return need.getOrNull(line.size) }
 
     private fun tile(c: Canvas, b: Tile, size: Float, colour: Int) {
         val hot = down?.at === b.to; painter.ticket(c, b.at, if (hot) 0xFFFFE9B5.toInt() else colour, 2.5f * dp, height * 0.014f, if (hot) 0.8f else 0f)
@@ -527,9 +531,9 @@ class StallView(context: Context, private val art: Art, private val voice: Voice
     private var stepTexts = emptyArray<String>(); private var stepBook: Book? = null
 
     private fun streets(c: Canvas, h: Float) {
-        val v = visit as Guide; val q = props?.map ?: return
+        val v = visit as Guide; val q = props?.map ?: return; val goalAt = goalAt ?: return
         r.set(mapBox); r.inset(-h * 0.008f, -h * 0.008f); painter.ticket(c, r, Palette.WHITE, h * 0.008f, h * 0.02f)
-        c.save(); c.clipRect(mapBox); painter.map(c, mapBox, v.streets, q, v.shown || revealed, time)
+        c.save(); c.clipRect(mapBox); c.drawBitmap(props!!.streets!!, null, mapBox, painter.photo); if (v.shown || revealed) painter.glow(c, mapBox, goalAt, time)
         val x = painter.crossX(mapBox, walkX); val y = painter.crossY(mapBox, walkY)
         for (i in 1 until trailed.size) painter.trail(c, mapBox, trailed[i - 1], painter.crossX(mapBox, trailed[i].x.toFloat()), painter.crossY(mapBox, trailed[i].y.toFloat())); if (trailed.isNotEmpty()) painter.trail(c, mapBox, trailed.last(), x, y)
         painter.walker(c, x, y, turn, min(mapBox.width() / 5, mapBox.height() / 4) * 0.56f, q.who)

@@ -173,6 +173,18 @@ class ScreensTest {
         until { game.phase == Phase.OVER }; settle(); picture("long-end")
     }
 
+    /** The garbage collector must have nothing to do in the middle of play. */
+    @Test fun `frames make next to no garbage`() {
+        save(48); controller; settle(); val bean = java.lang.management.ManagementFactory.getThreadMXBean() as com.sun.management.ThreadMXBean; val me = Thread.currentThread().threadId(); val seen = HashSet<Kind>(); val worst = StringBuilder()
+        val b = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888); val c = Canvas(b)
+        for ((town, n) in listOf("Baker Street" to 8, "Harbour Town" to 8, "City of Lanterns" to 8)) {
+            night(town, n); until { game.isReady }
+            while (game.phase != Phase.OVER) { asked(); val k = shop.visit.kind; prepare(); if (seen.add(k)) { repeat(300) { game.draw(c) }; val from = bean.getThreadAllocatedBytes(me); repeat(200) { game.draw(c) }; val each = (bean.getThreadAllocatedBytes(me) - from) / 200; worst.append(" $k $each"); assertTrue("$k makes $each bytes a frame", each < 400) }; give(); until { game.phase == Phase.GLAD }; skip() }
+            settle(); press("Home")
+        }
+        println("bytes a frame:$worst")
+    }
+
     @Test fun `by ear nothing is written`() {
         save(8); controller; settle(); press("Towns"); press("Orchard Hill, Night 5,"); press("By ear"); until { game.isReady }; asked(); assertTrue(shop.visit.byEar); frames(20); picture("by-ear"); wholeNight(); assertEquals(3, saved.getInt("p0.es.ear4", 0))
     }
