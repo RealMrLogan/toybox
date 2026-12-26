@@ -1,0 +1,1671 @@
+Anden er blå.	0	2245
+Anden er grøn.	2245	2158
+Anden er gul.	4403	2281
+Anden er hvid.	6684	2248
+Anden er rød.	8932	1936
+Anden er sort.	10868	2491
+Bjørnen er blå.	13359	2235
+Bjørnen er grøn.	15594	1965
+Bjørnen er gul.	17559	2279
+Bjørnen er hvid.	19838	2107
+Bjørnen er rød.	21945	2444
+Bjørnen er sort.	24389	2113
+Blomsten er blå.	26502	2620
+Blomsten er grøn.	29122	2441
+Blomsten er gul.	31563	2728
+Blomsten er hvid.	34291	2569
+Blomsten er i kassen.	36860	3491
+Blomsten er på bordet.	40351	3229
+Blomsten er på stolen.	43580	3430
+Blomsten er rød.	47010	2613
+Blomsten er sort.	49623	2496
+Blomsten er under bordet.	52119	3712
+Blomsten er under stolen.	55831	4193
+Blomsten er ved siden af bordet.	60024	4458
+Blomsten skal i kassen.	64482	3443
+Blomsten skal på bordet.	67925	3347
+Blomsten skal på stolen.	71272	3646
+Blomsten skal stå ved siden af bordet.	74918	5259
+Blomsten skal under bordet.	80177	3646
+Blomsten skal under stolen.	83823	3937
+Bogen er blå.	87760	2352
+Bogen er grøn.	90112	2392
+Bogen er gul.	92504	2581
+Bogen er hvid.	95085	2197
+Bogen er rød.	97282	2740
+Bogen er sort.	100022	2526
+Bolden er blå.	102548	2394
+Bolden er grøn.	104942	2248
+Bolden er gul.	107190	2279
+Bolden er hvid.	109469	2287
+Bolden er rød.	111756	2461
+Bolden er sort.	114217	2438
+Bordet er blåt.	116655	2247
+Bordet er grønt.	118902	2381
+Bordet er gult.	121283	2706
+Bordet er hvidt.	123989	1904
+Bordet er rødt.	125893	2230
+Bordet er sort.	128123	2254
+Båden er blå.	130377	2715
+Båden er grøn.	133092	2399
+Båden er gul.	135491	2417
+Båden er hvid.	137908	2116
+Båden er rød.	140024	2435
+Båden er sort.	142459	2464
+Den blå blomst skal under stolen.	144923	5127
+Den blå kat skal på bordet.	150050	4188
+Den blå kat skal under bordet.	154238	4412
+Den blå kop skal stå ved siden af bordet.	158650	5586
+Den blå kop skal under stolen.	164236	4868
+Den grønne hund skal på bordet.	169104	4601
+Den grønne hund skal under bordet.	173705	4780
+Den grønne kat skal i kassen.	178485	4292
+Den grønne lampe skal på bordet.	182777	4691
+Den grønne taske skal i kassen.	187468	4768
+Den grønne taske skal på bordet.	192236	4687
+Den gule blomst skal på stolen.	196923	5092
+Den gule hund skal stå ved siden af bordet.	202015	6174
+Den gule kat skal stå ved siden af bordet.	208189	6073
+Den gule kop skal i kassen.	214262	4652
+Den hvide blomst skal på bordet.	218914	4863
+Den hvide kop skal på stolen.	223777	4593
+Den hvide lampe skal i kassen.	228370	4286
+Den hvide lampe skal under stolen.	232656	5077
+Den hvide taske skal under bordet.	237733	5211
+Den røde blomst skal stå ved siden af bordet.	242944	6074
+Den røde blomst skal under bordet.	249018	4851
+Den røde hund skal på stolen.	253869	4463
+Den røde kat skal under stolen.	258332	5194
+Den røde kop skal på bordet.	263526	4341
+Den røde kop skal under bordet.	267867	4549
+Den røde lampe skal på stolen.	272416	4627
+Den røde taske skal under stolen.	277043	5169
+Den sorte blomst skal i kassen.	282212	5007
+Den sorte hund skal i kassen.	287219	4580
+Den sorte hund skal under stolen.	291799	5109
+Den sorte kat skal på stolen.	296908	4890
+Den sorte lampe skal stå ved siden af bordet.	301798	5910
+Den sorte lampe skal under bordet.	307708	4642
+Den sorte taske skal på stolen.	312350	5229
+Den sorte taske skal stå ved siden af bordet.	317579	6159
+Der er bageriet! Tak!	323738	3386
+Der er biblioteket! Tak!	327124	4073
+Der er museet! Tak!	331197	3190
+Der er parken! Tak!	334387	3306
+Der er skolen! Tak!	337693	3476
+Der er slottet! Tak!	341169	3204
+Der er stationen! Tak!	344373	3880
+Der er tårnet! Tak!	348253	3361
+Det blå stearinlys skal i kassen.	351614	5172
+Det blå stearinlys skal under stolen.	356786	5910
+Det blå ur skal på bordet.	362696	3864
+Det blæser.	366560	1848
+Det er en ananas.	368408	2636
+Det er en and.	371044	1608
+Det er en appelsin.	372652	2883
+Det er en banan.	375535	2056
+Det er en bjørn.	377591	1936
+Det er en blomme.	379527	2107
+Det er en blomst.	381634	2061
+Det er en bog.	383695	1891
+Det er en bold.	385586	1774
+Det er en båd.	387360	1866
+Det er en citron.	389226	2349
+Det er en fisk.	391575	1978
+Det er en frakke.	393553	2041
+Det er en fugl.	395594	1911
+Det er en guitar.	397505	2200
+Det er en gulerod.	399705	2904
+Det er en handske.	402609	2420
+Det er en hat.	405029	1792
+Det er en hest.	406821	1860
+Det er en hund.	408681	1938
+Det er en kage.	410619	2071
+Det er en kanin.	412690	2360
+Det er en kasse.	415050	2296
+Det er en kat.	417346	1897
+Det er en kjole.	419243	2301
+Det er en klokke.	421544	2326
+Det er en ko.	423870	1730
+Det er en kop.	425600	1850
+Det er en lampe.	427450	2048
+Det er en mus.	429498	1819
+Det er en nøgle.	431317	2070
+Det er en paraply.	433387	2607
+Det er en pizza.	435994	2418
+Det er en pære.	438412	2169
+Det er en pølse.	440581	2243
+Det er en skjorte.	442824	2054
+Det er en sko.	444878	1762
+Det er en småkage.	446640	2683
+Det er en sok.	449323	1869
+Det er en stol.	451192	1979
+Det er en støvle.	453171	2220
+Det er en taske.	455391	2349
+Det er en tomat.	457740	2220
+Det er en vandmelon.	459960	2727
+Det er et bord.	462687	1788
+Det er et flag.	464475	1869
+Det er et græskar.	466344	2660
+Det er et halstørklæde.	469004	3442
+Det er et jordbær.	472446	2037
+Det er et kirsebær.	474483	2528
+Det er et kort.	477011	1888
+Det er et løg.	478899	1947
+Det er et stearinlys.	480846	3189
+Det er et ur.	484035	1591
+Det er et æble.	485626	2202
+Det er et æg.	487828	1900
+Det er koldt.	489728	1784
+Det grønne stearinlys skal stå ved siden af bordet.	491512	7347
+Det gule stearinlys skal på bordet.	498859	5296
+Det gule ur skal på stolen.	504155	4782
+Det går godt, tak. Hvad med dig?	508937	4478
+Det hvide stearinlys skal på stolen.	513415	5616
+Det hvide ur skal under stolen.	519031	4893
+Det koster fem mønter.	523924	3030
+Det koster fire mønter.	526954	3203
+Det koster ni mønter.	530157	2905
+Det koster otte mønter.	533062	3522
+Det koster seks mønter.	536584	3433
+Det koster syv mønter.	540017	3499
+Det koster ti mønter.	543516	3249
+Det koster to mønter.	546765	3246
+Det koster tre mønter.	550011	3275
+Det regner.	553286	1627
+Det røde ur skal i kassen.	554913	4106
+Det røde ur skal stå ved siden af bordet.	559019	6032
+Det røde ur skal under bordet.	565051	4791
+Det sner.	569842	1716
+Det sorte stearinlys skal under bordet.	571558	5886
+Drej til højre.	577444	2361
+Drej til venstre.	579805	2679
+En ananas og to æg, tak.	582484	5098
+En ananas, tak.	587582	3119
+En appelsin og tre kirsebær, tak.	590701	6070
+En banan og en appelsin, tak.	596771	5033
+En banan, tak.	601804	2676
+En bjørn, tak.	604480	2432
+En blomme og tre vandmeloner, tak.	606912	5428
+En blomst, tak.	612340	2618
+En blå bjørn, tak.	614958	3056
+En blå bog, tak.	618014	2832
+En blå kop, tak.	620846	2922
+En blå paraply, tak.	623768	3812
+En blå sok, tak.	627580	3005
+En blå stol, tak.	630585	3238
+En blå taske, tak.	633823	3540
+En bold, tak.	637363	2370
+En båd, tak.	639733	2323
+En citron, tak.	642056	2684
+En fisk og tre kaniner, tak.	644740	4703
+En frakke, tak.	649443	2875
+En grøn fugl, tak.	652318	3768
+En grøn hund, tak.	656086	2943
+En grøn mus, tak.	659029	3548
+En grøn pære, tak.	662577	3135
+En grøn stol, tak.	665712	4124
+En grøn taske, tak.	669836	3499
+En guitar, tak.	673335	2222
+En gul båd, tak.	675557	2872
+En gul kanin, tak.	678429	3258
+En gulerod, tak.	681687	3055
+En handske og to kjoler, tak.	684742	5342
+En hat og to frakker, tak.	690084	3945
+En hest og tre mus, tak.	694029	4290
+En hest, tak.	698319	2617
+En hvid bjørn, tak.	700936	3457
+En hvid ko, tak.	704393	2907
+En hvid skjorte, tak.	707300	3173
+En hvid sok, tak.	710473	2866
+En hvid stol, tak.	713339	3218
+En hvid taske, tak.	716557	3176
+En kanin og en ko, tak.	719733	4308
+En kanin, tak.	724041	2648
+En kasse, tak.	726689	2674
+En kjole og to lamper, tak.	729363	5076
+En kjole, tak.	734439	2676
+En ko og tre bjørne, tak.	737115	4427
+En kop og tre stole, tak.	741542	5487
+En kop, tak.	747029	2064
+En lampe og to bøger, tak.	749093	4451
+En lampe, tak.	753544	2522
+En lille bog, tak.	756066	2908
+En lille frakke, tak.	758974	3314
+En lille hund, tak.	762288	3050
+En lille stol, tak.	765338	3325
+En pære, tak.	768663	2255
+En pølse og to kort, tak.	770918	5195
+En pølse, tak.	776113	2518
+En rød blomst, tak.	778631	3158
+En rød bold, tak.	781789	3421
+En rød fisk, tak.	785210	2971
+En rød guitar, tak.	788181	3046
+En rød hat, tak.	791227	2915
+En rød kanin, tak.	794142	3044
+En rød pære, tak.	797186	3016
+En rød tomat, tak.	800202	3335
+En skjorte og et stearinlys, tak.	803537	5162
+En skjorte, tak.	808699	2489
+En småkage, tak.	811188	3117
+En sort blomst, tak.	814305	3403
+En sort bold, tak.	817708	3396
+En sort båd, tak.	821104	3475
+En stol, tak.	824579	2646
+En stor and, tak.	827225	3058
+En stor blomst, tak.	830283	3253
+En stor hest, tak.	833536	3491
+En stor kasse, tak.	837027	3568
+En stor sko, tak.	840595	3285
+En støvle og to sokker, tak.	843880	5084
+En støvle, tak.	848964	2645
+En tomat, tak.	851609	3051
+En vandmelon, tak.	854660	3831
+Et blåt stearinlys, tak.	858491	4475
+Et græskar, tak.	862966	2903
+Et grønt stearinlys, tak.	865869	4704
+Et gult ur, tak.	870573	3302
+Et hvidt halstørklæde, tak.	873875	4222
+Et kirsebær og en ananas, tak.	878097	5721
+Et kort og to paraplyer, tak.	883818	5280
+Et kort, tak.	889098	2976
+Et løg, tak.	892074	2198
+Et rødt flag, tak.	894272	3592
+Et rødt æble, tak.	897864	3495
+Et stearinlys, tak.	901359	3824
+Et stort ur, tak.	905183	3839
+Et ur, tak.	909022	2390
+Et æble og tre bananer, tak.	911412	4977
+Et æg og to småkager, tak.	916389	5638
+Et æg, tak.	922027	2315
+Farvel! Godnat!	924342	2673
+Fem blommer, tak.	927015	2575
+Fem jordbær, tak.	929590	3426
+Fire appelsiner, tak.	933016	3917
+Fire halstørklæder, tak.	936933	3596
+Fire kirsebær, tak.	940529	4467
+Fire mus, tak.	944996	2528
+Fire æbler, tak.	947524	3294
+Fisken er blå.	950818	2171
+Fisken er grøn.	952989	2074
+Fisken er gul.	955063	2614
+Fisken er hvid.	957677	2065
+Fisken er rød.	959742	2071
+Fisken er sort.	961813	2085
+Flaget er blåt.	963898	1921
+Flaget er grønt.	965819	2630
+Flaget er gult.	968449	2363
+Flaget er hvidt.	970812	2046
+Flaget er rødt.	972858	2259
+Flaget er sort.	975117	2362
+Frakken er blå.	977479	2024
+Frakken er grøn.	979503	1938
+Frakken er gul.	981441	1965
+Frakken er hvid.	983406	2039
+Frakken er rød.	985445	2062
+Frakken er sort.	987507	2226
+Fuglen er blå.	989733	2601
+Fuglen er grøn.	992334	2124
+Fuglen er gul.	994458	2362
+Fuglen er hvid.	996820	2167
+Fuglen er rød.	998987	2239
+Fuglen er sort.	1001226	2532
+Godnat! Vi ses i morgen!	1003758	4416
+Guitaren er blå.	1008174	2525
+Guitaren er grøn.	1010699	2263
+Guitaren er gul.	1012962	2114
+Guitaren er hvid.	1015076	1960
+Guitaren er rød.	1017036	2397
+Guitaren er sort.	1019433	2414
+Gå hen til springvandet.	1021847	3387
+Gå ligeud.	1025234	1564
+Gå over broen.	1026798	2473
+Halstørklædet er blåt.	1029271	3577
+Halstørklædet er grønt.	1032848	3999
+Halstørklædet er gult.	1036847	4133
+Halstørklædet er hvidt.	1040980	3346
+Halstørklædet er rødt.	1044326	3358
+Halstørklædet er sort.	1047684	4103
+Handsken er blå.	1051787	2350
+Handsken er grøn.	1054137	2484
+Handsken er gul.	1056621	2409
+Handsken er hvid.	1059030	2506
+Handsken er rød.	1061536	2366
+Handsken er sort.	1063902	2537
+Har du ananas?	1066439	2304
+Har du appelsiner?	1068743	3016
+Har du bananer?	1071759	2254
+Har du bjørne?	1074013	1966
+Har du blommer?	1075979	1969
+Har du blomster?	1077948	2288
+Har du bolde?	1080236	1835
+Har du borde?	1082071	2251
+Har du både?	1084322	1961
+Har du bøger?	1086283	1631
+Har du citroner?	1087914	2496
+Har du fisk?	1090410	1913
+Har du flag?	1092323	1976
+Har du frakker?	1094299	2233
+Har du fugle?	1096532	2518
+Har du græskar?	1099050	2552
+Har du guitarer?	1101602	2209
+Har du gulerødder?	1103811	3204
+Har du halstørklæder?	1107015	3245
+Har du handsker?	1110260	2299
+Har du hatte?	1112559	1777
+Har du heste?	1114336	2088
+Har du hunde?	1116424	2084
+Har du jordbær?	1118508	1799
+Har du kager?	1120307	1968
+Har du kaniner?	1122275	2582
+Har du kasser?	1124857	2245
+Har du katte?	1127102	2114
+Har du kirsebær?	1129216	2695
+Har du kjoler?	1131911	2100
+Har du klokker?	1134011	2199
+Har du kopper?	1136210	1885
+Har du kort?	1138095	2085
+Har du køer?	1140180	1910
+Har du lamper?	1142090	1837
+Har du løg?	1143927	1555
+Har du mus?	1145482	2388
+Har du nøgler?	1147870	1815
+Har du paraplyer?	1149685	2932
+Har du pizzaer?	1152617	2628
+Har du pærer?	1155245	2099
+Har du pølser?	1157344	2269
+Har du skjorter?	1159613	1999
+Har du sko?	1161612	1919
+Har du småkager?	1163531	2658
+Har du sokker?	1166189	2250
+Har du stearinlys?	1168439	3027
+Har du stole?	1171466	2429
+Har du støvler?	1173895	2275
+Har du tasker?	1176170	2374
+Har du tomater?	1178544	2687
+Har du ure?	1181231	1744
+Har du vandmeloner?	1182975	2900
+Har du æbler?	1185875	2101
+Har du æg?	1187976	1755
+Har du ænder?	1189731	1794
+Hatten er blå.	1191525	2251
+Hatten er grøn.	1193776	2054
+Hatten er gul.	1195830	2121
+Hatten er hvid.	1197951	2292
+Hatten er rød.	1200243	2207
+Hatten er sort.	1202450	2100
+Hej! Hvad vil du gerne have?	1204550	4016
+Hej! Hvordan går det?	1208566	3229
+Hesten er blå.	1211795	2164
+Hesten er grøn.	1213959	2105
+Hesten er gul.	1216064	2134
+Hesten er hvid.	1218198	2296
+Hesten er rød.	1220494	2204
+Hesten er sort.	1222698	2341
+Hunden er blå.	1225039	2028
+Hunden er grøn.	1227067	1950
+Hunden er gul.	1229017	2105
+Hunden er hvid.	1231122	1901
+Hunden er i kassen.	1233023	2823
+Hunden er på bordet.	1235846	2519
+Hunden er på stolen.	1238365	3058
+Hunden er rød.	1241423	1898
+Hunden er sort.	1243321	1968
+Hunden er under bordet.	1245289	2723
+Hunden er under stolen.	1248012	3622
+Hunden er ved siden af bordet.	1251634	3681
+Hunden skal i kassen.	1255315	2972
+Hunden skal på bordet.	1258287	3136
+Hunden skal på stolen.	1261423	3783
+Hunden skal stå ved siden af bordet.	1265206	4643
+Hunden skal under bordet.	1269849	3193
+Hunden skal under stolen.	1273042	3519
+Hvad er det?	1276561	1457
+Hvad hedder du?	1278018	1739
+Hvad koster ananassen?	1279757	3173
+Hvad koster anden?	1282930	2388
+Hvad koster appelsinen?	1285318	3479
+Hvad koster bananen?	1288797	3195
+Hvad koster bjørnen?	1291992	3088
+Hvad koster blommen?	1295080	2818
+Hvad koster blomsten?	1297898	2883
+Hvad koster bogen?	1300781	2668
+Hvad koster bolden?	1303449	2743
+Hvad koster bordet?	1306192	2725
+Hvad koster båden?	1308917	2795
+Hvad koster citronen?	1311712	3290
+Hvad koster fisken?	1315002	2750
+Hvad koster flaget?	1317752	2536
+Hvad koster frakken?	1320288	2875
+Hvad koster fuglen?	1323163	3052
+Hvad koster græskarret?	1326215	3222
+Hvad koster guitaren?	1329437	2892
+Hvad koster guleroden?	1332329	3663
+Hvad koster halstørklædet?	1335992	3987
+Hvad koster handsken?	1339979	2844
+Hvad koster hatten?	1342823	2854
+Hvad koster hesten?	1345677	2832
+Hvad koster hunden?	1348509	2595
+Hvad koster jordbærret?	1351104	3034
+Hvad koster kagen?	1354138	3013
+Hvad koster kaninen?	1357151	3286
+Hvad koster kassen?	1360437	3061
+Hvad koster katten?	1363498	2841
+Hvad koster kirsebærret?	1366339	3910
+Hvad koster kjolen?	1370249	3246
+Hvad koster klokken?	1373495	2844
+Hvad koster koen?	1376339	2906
+Hvad koster koppen?	1379245	2707
+Hvad koster kortet?	1381952	3220
+Hvad koster lampen?	1385172	2822
+Hvad koster løget?	1387994	2533
+Hvad koster musen?	1390527	2871
+Hvad koster nøglen?	1393398	2729
+Hvad koster paraplyen?	1396127	3334
+Hvad koster pizzaen?	1399461	3487
+Hvad koster pæren?	1402948	3022
+Hvad koster pølsen?	1405970	3091
+Hvad koster skjorten?	1409061	3070
+Hvad koster skoen?	1412131	2907
+Hvad koster småkagen?	1415038	3660
+Hvad koster sokken?	1418698	2881
+Hvad koster stearinlyset?	1421579	4324
+Hvad koster stolen?	1425903	3194
+Hvad koster støvlen?	1429097	3046
+Hvad koster tasken?	1432143	3159
+Hvad koster tomaten?	1435302	3192
+Hvad koster uret?	1438494	2533
+Hvad koster vandmelonen?	1441027	3520
+Hvad koster æblet?	1444547	2943
+Hvad koster ægget?	1447490	2895
+Hvad siger du?	1450385	2132
+Hvilken farve har anden?	1452517	3724
+Hvilken farve har bjørnen?	1456241	4138
+Hvilken farve har blomsten?	1460379	3775
+Hvilken farve har bogen?	1464154	4214
+Hvilken farve har bolden?	1468368	4095
+Hvilken farve har bordet?	1472463	3891
+Hvilken farve har båden?	1476354	3774
+Hvilken farve har fisken?	1480128	4102
+Hvilken farve har flaget?	1484230	3935
+Hvilken farve har frakken?	1488165	3990
+Hvilken farve har fuglen?	1492155	4192
+Hvilken farve har guitaren?	1496347	4143
+Hvilken farve har halstørklædet?	1500490	5380
+Hvilken farve har handsken?	1505870	4286
+Hvilken farve har hatten?	1510156	4101
+Hvilken farve har hesten?	1514257	4026
+Hvilken farve har hunden?	1518283	3928
+Hvilken farve har kaninen?	1522211	4388
+Hvilken farve har kassen?	1526599	4066
+Hvilken farve har katten?	1530665	3963
+Hvilken farve har kjolen?	1534628	4327
+Hvilken farve har koen?	1538955	4147
+Hvilken farve har koppen?	1543102	3683
+Hvilken farve har lampen?	1546785	3892
+Hvilken farve har musen?	1550677	3826
+Hvilken farve har nøglen?	1554503	4255
+Hvilken farve har paraplyen?	1558758	4572
+Hvilken farve har pæren?	1563330	3910
+Hvilken farve har skjorten?	1567240	3985
+Hvilken farve har skoen?	1571225	4133
+Hvilken farve har sokken?	1575358	4097
+Hvilken farve har stearinlyset?	1579455	5233
+Hvilken farve har stolen?	1584688	4454
+Hvilken farve har støvlen?	1589142	4519
+Hvilken farve har tasken?	1593661	4265
+Hvilken farve har tomaten?	1597926	4224
+Hvilken farve har uret?	1602150	3941
+Hvilken farve har æblet?	1606091	4463
+Hvor er bageriet?	1610554	2552
+Hvor er biblioteket?	1613106	3490
+Hvor er blomsten?	1616596	2512
+Hvor er hunden?	1619108	1815
+Hvor er jeg?	1620923	1640
+Hvor er katten?	1622563	1924
+Hvor er koppen?	1624487	1894
+Hvor er lampen?	1626381	1817
+Hvor er museet?	1628198	2591
+Hvor er parken?	1630789	2129
+Hvor er skolen?	1632918	2551
+Hvor er slottet?	1635469	2190
+Hvor er stationen?	1637659	2786
+Hvor er stearinlyset?	1640445	3852
+Hvor er tasken?	1644297	2257
+Hvor er tårnet?	1646554	2377
+Hvor er uret?	1648931	1804
+Hvordan er vejret?	1650735	2454
+Ja, jeg har ananas.	1653189	3377
+Ja, jeg har appelsiner.	1656566	3521
+Ja, jeg har bananer.	1660087	2877
+Ja, jeg har bjørne.	1662964	3171
+Ja, jeg har blommer.	1666135	3031
+Ja, jeg har blomster.	1669166	3200
+Ja, jeg har bolde.	1672366	3207
+Ja, jeg har borde.	1675573	2624
+Ja, jeg har både.	1678197	2711
+Ja, jeg har bøger.	1680908	2694
+Ja, jeg har citroner.	1683602	3552
+Ja, jeg har fisk.	1687154	2837
+Ja, jeg har flag.	1689991	2417
+Ja, jeg har frakker.	1692408	2733
+Ja, jeg har fugle.	1695141	3479
+Ja, jeg har græskar.	1698620	3835
+Ja, jeg har guitarer.	1702455	2559
+Ja, jeg har gulerødder.	1705014	3822
+Ja, jeg har halstørklæder.	1708836	4089
+Ja, jeg har handsker.	1712925	2869
+Ja, jeg har hatte.	1715794	3476
+Ja, jeg har heste.	1719270	3199
+Ja, jeg har hunde.	1722469	2745
+Ja, jeg har jordbær.	1725214	3014
+Ja, jeg har kager.	1728228	2730
+Ja, jeg har kaniner.	1730958	3000
+Ja, jeg har kasser.	1733958	2883
+Ja, jeg har katte.	1736841	2703
+Ja, jeg har kirsebær.	1739544	3444
+Ja, jeg har kjoler.	1742988	2682
+Ja, jeg har klokker.	1745670	2551
+Ja, jeg har kopper.	1748221	2409
+Ja, jeg har kort.	1750630	2352
+Ja, jeg har køer.	1752982	2244
+Ja, jeg har lamper.	1755226	2426
+Ja, jeg har løg.	1757652	2920
+Ja, jeg har mus.	1760572	2778
+Ja, jeg har nøgler.	1763350	3195
+Ja, jeg har paraplyer.	1766545	3562
+Ja, jeg har pizzaer.	1770107	3363
+Ja, jeg har pærer.	1773470	2893
+Ja, jeg har pølser.	1776363	2659
+Ja, jeg har skjorter.	1779022	2858
+Ja, jeg har sko.	1781880	2352
+Ja, jeg har småkager.	1784232	3650
+Ja, jeg har sokker.	1787882	2629
+Ja, jeg har stearinlys.	1790511	3662
+Ja, jeg har stole.	1794173	2916
+Ja, jeg har støvler.	1797089	2913
+Ja, jeg har tasker.	1800002	2670
+Ja, jeg har tomater.	1802672	3537
+Ja, jeg har ure.	1806209	2323
+Ja, jeg har vandmeloner.	1808532	4015
+Ja, jeg har æbler.	1812547	3077
+Ja, jeg har æg.	1815624	2828
+Ja, jeg har ænder.	1818452	3024
+Ja, jeg kan lide ananas.	1821476	3198
+Ja, jeg kan lide appelsiner.	1824674	3806
+Ja, jeg kan lide bananer.	1828480	3356
+Ja, jeg kan lide bjørne.	1831836	3826
+Ja, jeg kan lide blommer.	1835662	2912
+Ja, jeg kan lide citroner.	1838574	3552
+Ja, jeg kan lide fisk.	1842126	2690
+Ja, jeg kan lide fugle.	1844816	2881
+Ja, jeg kan lide græskar.	1847697	3480
+Ja, jeg kan lide gulerødder.	1851177	3674
+Ja, jeg kan lide heste.	1854851	3160
+Ja, jeg kan lide hunde.	1858011	2844
+Ja, jeg kan lide jordbær.	1860855	2947
+Ja, jeg kan lide kager.	1863802	2943
+Ja, jeg kan lide kaniner.	1866745	3025
+Ja, jeg kan lide katte.	1869770	3109
+Ja, jeg kan lide kirsebær.	1872879	3514
+Ja, jeg kan lide køer.	1876393	2579
+Ja, jeg kan lide løg.	1878972	2589
+Ja, jeg kan lide mus.	1881561	2890
+Ja, jeg kan lide pizzaer.	1884451	3679
+Ja, jeg kan lide pærer.	1888130	2976
+Ja, jeg kan lide pølser.	1891106	2860
+Ja, jeg kan lide småkager.	1893966	3788
+Ja, jeg kan lide tomater.	1897754	3209
+Ja, jeg kan lide vandmeloner.	1900963	4108
+Ja, jeg kan lide æbler.	1905071	3584
+Ja, jeg kan lide æg.	1908655	2885
+Ja, jeg kan lide ænder.	1911540	2939
+Jeg hedder Lumi.	1914479	2223
+Jeg vil gerne have en and, tak.	1916702	3961
+Jeg vil gerne have en appelsin, tak.	1920663	4346
+Jeg vil gerne have en blomme, tak.	1925009	3986
+Jeg vil gerne have en blå blomst, tak.	1928995	4612
+Jeg vil gerne have en blå båd, tak.	1933607	4127
+Jeg vil gerne have en blå fisk, tak.	1937734	4549
+Jeg vil gerne have en blå kanin, tak.	1942283	4839
+Jeg vil gerne have en blå kasse, tak.	1947122	5117
+Jeg vil gerne have en blå sko, tak.	1952239	4309
+Jeg vil gerne have en bog, tak.	1956548	3650
+Jeg vil gerne have en fisk, tak.	1960198	4342
+Jeg vil gerne have en fugl, tak.	1964540	4067
+Jeg vil gerne have en grøn hat, tak.	1968607	4553
+Jeg vil gerne have en grøn hest, tak.	1973160	4917
+Jeg vil gerne have en grøn nøgle, tak.	1978077	5040
+Jeg vil gerne have en grøn sko, tak.	1983117	4600
+Jeg vil gerne have en grøn tomat, tak.	1987717	5265
+Jeg vil gerne have en gul bjørn, tak.	1992982	4607
+Jeg vil gerne have en gul handske, tak.	1997589	4941
+Jeg vil gerne have en gul hund, tak.	2002530	4641
+Jeg vil gerne have en gul stol, tak.	2007171	4822
+Jeg vil gerne have en handske, tak.	2011993	4035
+Jeg vil gerne have en hat, tak.	2016028	3784
+Jeg vil gerne have en hund, tak.	2019812	3977
+Jeg vil gerne have en hvid and, tak.	2023789	3987
+Jeg vil gerne have en hvid blomst, tak.	2027776	4582
+Jeg vil gerne have en hvid bold, tak.	2032358	4271
+Jeg vil gerne have en hvid fisk, tak.	2036629	4487
+Jeg vil gerne have en hvid guitar, tak.	2041116	4185
+Jeg vil gerne have en hvid kjole, tak.	2045301	4803
+Jeg vil gerne have en hvid sko, tak.	2050104	4330
+Jeg vil gerne have en kage, tak.	2054434	3875
+Jeg vil gerne have en kat, tak.	2058309	3959
+Jeg vil gerne have en klokke, tak.	2062268	4087
+Jeg vil gerne have en ko, tak.	2066355	3943
+Jeg vil gerne have en lille guitar, tak.	2070298	4301
+Jeg vil gerne have en lille hat, tak.	2074599	4418
+Jeg vil gerne have en lille kanin, tak.	2079017	4778
+Jeg vil gerne have en lille kasse, tak.	2083795	4891
+Jeg vil gerne have en lille kat, tak.	2088686	4638
+Jeg vil gerne have en mus, tak.	2093324	3975
+Jeg vil gerne have en nøgle, tak.	2097299	4229
+Jeg vil gerne have en paraply, tak.	2101528	4931
+Jeg vil gerne have en pizza, tak.	2106459	4399
+Jeg vil gerne have en rød bjørn, tak.	2110858	4314
+Jeg vil gerne have en rød fugl, tak.	2115172	4362
+Jeg vil gerne have en rød kop, tak.	2119534	4078
+Jeg vil gerne have en rød mus, tak.	2123612	4664
+Jeg vil gerne have en rød stol, tak.	2128276	4631
+Jeg vil gerne have en rød taske, tak.	2132907	4998
+Jeg vil gerne have en sko, tak.	2137905	3785
+Jeg vil gerne have en sok, tak.	2141690	3751
+Jeg vil gerne have en sort frakke, tak.	2145441	4987
+Jeg vil gerne have en sort ko, tak.	2150428	4600
+Jeg vil gerne have en sort mus, tak.	2155028	5143
+Jeg vil gerne have en sort stol, tak.	2160171	4778
+Jeg vil gerne have en sort taske, tak.	2164949	4870
+Jeg vil gerne have en stor bog, tak.	2169819	4101
+Jeg vil gerne have en stor frakke, tak.	2173920	4699
+Jeg vil gerne have en stor hund, tak.	2178619	4515
+Jeg vil gerne have en stor kop, tak.	2183134	4386
+Jeg vil gerne have en stor skjorte, tak.	2187520	4474
+Jeg vil gerne have en stor sok, tak.	2191994	4627
+Jeg vil gerne have en stor støvle, tak.	2196621	5063
+Jeg vil gerne have en taske, tak.	2201684	4095
+Jeg vil gerne have et blåt ur, tak.	2205779	4712
+Jeg vil gerne have et bord, tak.	2210491	3657
+Jeg vil gerne have et flag, tak.	2214148	4572
+Jeg vil gerne have et grønt ur, tak.	2218720	5206
+Jeg vil gerne have et gult halstørklæde, tak.	2223926	5631
+Jeg vil gerne have et halstørklæde, tak.	2229557	4990
+Jeg vil gerne have et hvidt ur, tak.	2234547	4745
+Jeg vil gerne have et jordbær, tak.	2239292	3825
+Jeg vil gerne have et kirsebær, tak.	2243117	4377
+Jeg vil gerne have et rødt halstørklæde, tak.	2247494	5629
+Jeg vil gerne have et æble, tak.	2253123	4147
+Jeg vil gerne have fem citroner, tak.	2257270	4756
+Jeg vil gerne have fem pærer, tak.	2262026	4075
+Jeg vil gerne have fem skjorter, tak.	2266101	4485
+Jeg vil gerne have fem støvler, tak.	2270586	4567
+Jeg vil gerne have fem vandmeloner, tak.	2275153	5761
+Jeg vil gerne have fire ananas, tak.	2280914	5655
+Jeg vil gerne have fire bananer, tak.	2286569	5235
+Jeg vil gerne have fire bolde, tak.	2291804	4716
+Jeg vil gerne have ni blomster, tak.	2296520	4463
+Jeg vil gerne have ni både, tak.	2300983	3968
+Jeg vil gerne have ni frakker, tak.	2304951	4415
+Jeg vil gerne have ni kaniner, tak.	2309366	4408
+Jeg vil gerne have ni pølser, tak.	2313774	4390
+Jeg vil gerne have ni stearinlys, tak.	2318164	6147
+Jeg vil gerne have ni tomater, tak.	2324311	4791
+Jeg vil gerne have ni ure, tak.	2329102	4297
+Jeg vil gerne have otte småkager, tak.	2333399	5059
+Jeg vil gerne have seks guitarer, tak.	2338458	5100
+Jeg vil gerne have seks heste, tak.	2343558	5157
+Jeg vil gerne have seks kopper, tak.	2348715	4552
+Jeg vil gerne have seks kort, tak.	2353267	4936
+Jeg vil gerne have seks løg, tak.	2358203	4757
+Jeg vil gerne have seks stole, tak.	2362960	4945
+Jeg vil gerne have seks æg, tak.	2367905	5394
+Jeg vil gerne have syv græskar, tak.	2373299	4998
+Jeg vil gerne have syv kjoler, tak.	2378297	5035
+Jeg vil gerne have ti bjørne, tak.	2383332	5035
+Jeg vil gerne have ti gulerødder, tak.	2388367	5333
+Jeg vil gerne have ti kasser, tak.	2393700	4532
+Jeg vil gerne have ti lamper, tak.	2398232	4179
+Jeg vil gerne have to ananas, tak.	2402411	4660
+Jeg vil gerne have to bananer, tak.	2407071	4616
+Jeg vil gerne have to bjørne, tak.	2411687	5061
+Jeg vil gerne have to blomster, tak.	2416748	4622
+Jeg vil gerne have to blå hatte, tak.	2421370	4726
+Jeg vil gerne have to blå heste, tak.	2426096	4863
+Jeg vil gerne have to blå katte, tak.	2430959	5326
+Jeg vil gerne have to blå kjoler, tak.	2436285	5235
+Jeg vil gerne have to blå nøgler, tak.	2441520	4798
+Jeg vil gerne have to bolde, tak.	2446318	4148
+Jeg vil gerne have to både, tak.	2450466	3811
+Jeg vil gerne have to citroner, tak.	2454277	4586
+Jeg vil gerne have to frakker, tak.	2458863	4386
+Jeg vil gerne have to græskar, tak.	2463249	4772
+Jeg vil gerne have to grønne bananer, tak.	2468021	5901
+Jeg vil gerne have to grønne blomster, tak.	2473922	5404
+Jeg vil gerne have to grønne bolde, tak.	2479326	5117
+Jeg vil gerne have to grønne borde, tak.	2484443	5358
+Jeg vil gerne have to grønne både, tak.	2489801	5124
+Jeg vil gerne have to grønne flag, tak.	2494925	5785
+Jeg vil gerne have to grønne kasser, tak.	2500710	5492
+Jeg vil gerne have to grønne katte, tak.	2506202	5229
+Jeg vil gerne have to grønne lamper, tak.	2511431	5091
+Jeg vil gerne have to grønne ænder, tak.	2516522	5532
+Jeg vil gerne have to guitarer, tak.	2522054	4582
+Jeg vil gerne have to gule kopper, tak.	2526636	5596
+Jeg vil gerne have to gule paraplyer, tak.	2532232	6302
+Jeg vil gerne have to gule pærer, tak.	2538534	5331
+Jeg vil gerne have to gule sokker, tak.	2543865	5596
+Jeg vil gerne have to gule stearinlys, tak.	2549461	6580
+Jeg vil gerne have to gule støvler, tak.	2556041	5866
+Jeg vil gerne have to gulerødder, tak.	2561907	5395
+Jeg vil gerne have to heste, tak.	2567302	4364
+Jeg vil gerne have to hvide både, tak.	2571666	4517
+Jeg vil gerne have to hvide hatte, tak.	2576183	5226
+Jeg vil gerne have to hvide heste, tak.	2581409	5159
+Jeg vil gerne have to hvide katte, tak.	2586568	5153
+Jeg vil gerne have to kaniner, tak.	2591721	4743
+Jeg vil gerne have to kasser, tak.	2596464	4678
+Jeg vil gerne have to kjoler, tak.	2601142	4597
+Jeg vil gerne have to kopper, tak.	2605739	4355
+Jeg vil gerne have to kort, tak.	2610094	4632
+Jeg vil gerne have to lamper, tak.	2614726	4503
+Jeg vil gerne have to løg, tak.	2619229	4281
+Jeg vil gerne have to pærer, tak.	2623510	4230
+Jeg vil gerne have to pølser, tak.	2627740	4602
+Jeg vil gerne have to røde frakker, tak.	2632342	5511
+Jeg vil gerne have to røde handsker, tak.	2637853	5173
+Jeg vil gerne have to røde hunde, tak.	2643026	5209
+Jeg vil gerne have to røde sokker, tak.	2648235	5824
+Jeg vil gerne have to røde støvler, tak.	2654059	4892
+Jeg vil gerne have to skjorter, tak.	2658951	4269
+Jeg vil gerne have to små blomster, tak.	2663220	5693
+Jeg vil gerne have to små borde, tak.	2668913	5558
+Jeg vil gerne have to små fisk, tak.	2674471	5897
+Jeg vil gerne have to små heste, tak.	2680368	5318
+Jeg vil gerne have to små sko, tak.	2685686	5216
+Jeg vil gerne have to småkager, tak.	2690902	5144
+Jeg vil gerne have to sorte bjørne, tak.	2696046	5235
+Jeg vil gerne have to sorte bøger, tak.	2701281	5029
+Jeg vil gerne have to sorte stearinlys, tak.	2706310	6967
+Jeg vil gerne have to stearinlys, tak.	2713277	5806
+Jeg vil gerne have to stole, tak.	2719083	4732
+Jeg vil gerne have to store bjørne, tak.	2723815	5404
+Jeg vil gerne have to store mus, tak.	2729219	5198
+Jeg vil gerne have to støvler, tak.	2734417	4314
+Jeg vil gerne have to tomater, tak.	2738731	4911
+Jeg vil gerne have to ure, tak.	2743642	4146
+Jeg vil gerne have to vandmeloner, tak.	2747788	5264
+Jeg vil gerne have to æg, tak.	2753052	4337
+Jeg vil gerne have tre appelsiner, tak.	2757389	5374
+Jeg vil gerne have tre blommer, tak.	2762763	4541
+Jeg vil gerne have tre blå bolde, tak.	2767304	5185
+Jeg vil gerne have tre blå borde, tak.	2772489	5345
+Jeg vil gerne have tre blå flag, tak.	2777834	5033
+Jeg vil gerne have tre blå guitarer, tak.	2782867	5515
+Jeg vil gerne have tre blå lamper, tak.	2788382	4914
+Jeg vil gerne have tre blå ænder, tak.	2793296	4762
+Jeg vil gerne have tre borde, tak.	2798058	4665
+Jeg vil gerne have tre bøger, tak.	2802723	4284
+Jeg vil gerne have tre fisk, tak.	2807007	5083
+Jeg vil gerne have tre flag, tak.	2812090	5040
+Jeg vil gerne have tre fugle, tak.	2817130	5299
+Jeg vil gerne have tre grønne fisk, tak.	2822429	5845
+Jeg vil gerne have tre grønne guitarer, tak.	2828274	5887
+Jeg vil gerne have tre grønne kaniner, tak.	2834161	5845
+Jeg vil gerne have tre grønne kjoler, tak.	2840006	6059
+Jeg vil gerne have tre grønne æbler, tak.	2846065	5389
+Jeg vil gerne have tre gule bøger, tak.	2851454	5698
+Jeg vil gerne have tre gule frakker, tak.	2857152	5970
+Jeg vil gerne have tre gule fugle, tak.	2863122	6538
+Jeg vil gerne have tre gule køer, tak.	2869660	5556
+Jeg vil gerne have tre gule mus, tak.	2875216	5957
+Jeg vil gerne have tre gule skjorter, tak.	2881173	5869
+Jeg vil gerne have tre gule tasker, tak.	2887042	5967
+Jeg vil gerne have tre halstørklæder, tak.	2893009	5498
+Jeg vil gerne have tre handsker, tak.	2898507	4574
+Jeg vil gerne have tre hatte, tak.	2903081	4738
+Jeg vil gerne have tre hunde, tak.	2907819	4461
+Jeg vil gerne have tre hvide borde, tak.	2912280	5776
+Jeg vil gerne have tre hvide flag, tak.	2918056	5579
+Jeg vil gerne have tre hvide kaniner, tak.	2923635	5693
+Jeg vil gerne have tre hvide kasser, tak.	2929328	5602
+Jeg vil gerne have tre hvide lamper, tak.	2934930	4974
+Jeg vil gerne have tre jordbær, tak.	2939904	4622
+Jeg vil gerne have tre kager, tak.	2944526	5390
+Jeg vil gerne have tre katte, tak.	2949916	4641
+Jeg vil gerne have tre kirsebær, tak.	2954557	4881
+Jeg vil gerne have tre klokker, tak.	2959438	4864
+Jeg vil gerne have tre køer, tak.	2964302	4704
+Jeg vil gerne have tre mus, tak.	2969006	5065
+Jeg vil gerne have tre nøgler, tak.	2974071	4819
+Jeg vil gerne have tre paraplyer, tak.	2978890	5193
+Jeg vil gerne have tre pizzaer, tak.	2984083	5578
+Jeg vil gerne have tre røde bøger, tak.	2989661	5843
+Jeg vil gerne have tre røde køer, tak.	2995504	5784
+Jeg vil gerne have tre røde paraplyer, tak.	3001288	6320
+Jeg vil gerne have tre røde skjorter, tak.	3007608	5708
+Jeg vil gerne have tre røde stearinlys, tak.	3013316	7219
+Jeg vil gerne have tre sko, tak.	3020535	4566
+Jeg vil gerne have tre små lamper, tak.	3025101	5398
+Jeg vil gerne have tre små ure, tak.	3030499	5588
+Jeg vil gerne have tre små ænder, tak.	3036087	5249
+Jeg vil gerne have tre sokker, tak.	3041336	5002
+Jeg vil gerne have tre sorte fugle, tak.	3046338	5786
+Jeg vil gerne have tre sorte halstørklæder, tak.	3052124	6602
+Jeg vil gerne have tre sorte handsker, tak.	3058726	5703
+Jeg vil gerne have tre sorte hunde, tak.	3064429	5653
+Jeg vil gerne have tre sorte kopper, tak.	3070082	5646
+Jeg vil gerne have tre sorte paraplyer, tak.	3075728	6195
+Jeg vil gerne have tre sorte skjorter, tak.	3081923	5450
+Jeg vil gerne have tre sorte sokker, tak.	3087373	6028
+Jeg vil gerne have tre sorte støvler, tak.	3093401	6049
+Jeg vil gerne have tre store fugle, tak.	3099450	5850
+Jeg vil gerne have tre store køer, tak.	3105300	5365
+Jeg vil gerne have tre store stearinlys, tak.	3110665	6515
+Jeg vil gerne have tre store stole, tak.	3117180	5917
+Jeg vil gerne have tre tasker, tak.	3123097	4825
+Jeg vil gerne have tre æbler, tak.	3127922	4492
+Jeg vil gerne have tre ænder, tak.	3132414	4456
+Kan du lide ananas?	3136870	2772
+Kan du lide appelsiner?	3139642	3312
+Kan du lide bananer?	3142954	2850
+Kan du lide bjørne?	3145804	2380
+Kan du lide blommer?	3148184	2029
+Kan du lide citroner?	3150213	2677
+Kan du lide fisk?	3152890	2232
+Kan du lide fugle?	3155122	2724
+Kan du lide græskar?	3157846	2698
+Kan du lide gulerødder?	3160544	2953
+Kan du lide heste?	3163497	2117
+Kan du lide hunde?	3165614	2361
+Kan du lide jordbær?	3167975	2233
+Kan du lide kager?	3170208	2238
+Kan du lide kaniner?	3172446	2764
+Kan du lide katte?	3175210	2377
+Kan du lide kirsebær?	3177587	3018
+Kan du lide køer?	3180605	2059
+Kan du lide løg?	3182664	2052
+Kan du lide mus?	3184716	2388
+Kan du lide pizzaer?	3187104	3031
+Kan du lide pærer?	3190135	2423
+Kan du lide pølser?	3192558	2538
+Kan du lide småkager?	3195096	3018
+Kan du lide tomater?	3198114	3040
+Kan du lide vandmeloner?	3201154	3163
+Kan du lide æbler?	3204317	2329
+Kan du lide æg?	3206646	2087
+Kan du lide ænder?	3208733	2107
+Kaninen er blå.	3210840	2526
+Kaninen er grøn.	3213366	2429
+Kaninen er gul.	3215795	2961
+Kaninen er hvid.	3218756	2372
+Kaninen er rød.	3221128	2440
+Kaninen er sort.	3223568	2714
+Kassen er blå.	3226282	2067
+Kassen er grøn.	3228349	2065
+Kassen er gul.	3230414	2109
+Kassen er hvid.	3232523	2234
+Kassen er rød.	3234757	2361
+Kassen er sort.	3237118	2375
+Katten er blå.	3239493	2112
+Katten er grøn.	3241605	2051
+Katten er gul.	3243656	2087
+Katten er hvid.	3245743	2164
+Katten er i kassen.	3247907	2851
+Katten er på bordet.	3250758	2903
+Katten er på stolen.	3253661	3333
+Katten er rød.	3256994	2093
+Katten er sort.	3259087	2215
+Katten er under bordet.	3261302	3296
+Katten er under stolen.	3264598	3796
+Katten er ved siden af bordet.	3268394	3696
+Katten skal i kassen.	3272090	3197
+Katten skal på bordet.	3275287	3201
+Katten skal på stolen.	3278488	3711
+Katten skal stå ved siden af bordet.	3282199	4673
+Katten skal under bordet.	3286872	3393
+Katten skal under stolen.	3290265	3945
+Kjolen er blå.	3294210	2389
+Kjolen er grøn.	3296599	2540
+Kjolen er gul.	3299139	2444
+Kjolen er hvid.	3301583	2400
+Kjolen er rød.	3303983	2867
+Kjolen er sort.	3306850	2531
+Koen er blå.	3309381	2218
+Koen er grøn.	3311599	1956
+Koen er gul.	3313555	2244
+Koen er hvid.	3315799	1976
+Koen er rød.	3317775	2242
+Koen er sort.	3320017	2249
+Koppen er blå.	3322266	1930
+Koppen er grøn.	3324196	2112
+Koppen er gul.	3326308	2065
+Koppen er hvid.	3328373	2119
+Koppen er i kassen.	3330492	2817
+Koppen er på bordet.	3333309	2905
+Koppen er på stolen.	3336214	3186
+Koppen er rød.	3339400	2097
+Koppen er sort.	3341497	2042
+Koppen er under bordet.	3343539	3338
+Koppen er under stolen.	3346877	3527
+Koppen er ved siden af bordet.	3350404	3721
+Koppen skal i kassen.	3354125	3073
+Koppen skal på bordet.	3357198	3018
+Koppen skal på stolen.	3360216	3461
+Koppen skal stå ved siden af bordet.	3363677	4441
+Koppen skal under bordet.	3368118	3010
+Koppen skal under stolen.	3371128	3657
+Lampen er blå.	3374785	2275
+Lampen er grøn.	3377060	2724
+Lampen er gul.	3379784	2655
+Lampen er hvid.	3382439	2419
+Lampen er i kassen.	3384858	3670
+Lampen er på bordet.	3388528	3090
+Lampen er på stolen.	3391618	3523
+Lampen er rød.	3395141	2470
+Lampen er sort.	3397611	2450
+Lampen er under bordet.	3400061	3445
+Lampen er under stolen.	3403506	4317
+Lampen er ved siden af bordet.	3407823	3922
+Lampen skal i kassen.	3411745	3322
+Lampen skal på bordet.	3415067	3077
+Lampen skal på stolen.	3418144	3673
+Lampen skal stå ved siden af bordet.	3421817	4931
+Lampen skal under bordet.	3426748	3215
+Lampen skal under stolen.	3429963	4005
+Mange tak!	3433968	1925
+Musen er blå.	3435893	2388
+Musen er grøn.	3438281	2282
+Musen er gul.	3440563	2365
+Musen er hvid.	3442928	2309
+Musen er rød.	3445237	2254
+Musen er sort.	3447491	2400
+Nej, jeg har ingen ananas.	3449891	3986
+Nej, jeg har ingen appelsiner.	3453877	4130
+Nej, jeg har ingen bananer.	3458007	3758
+Nej, jeg har ingen bjørne.	3461765	3404
+Nej, jeg har ingen blommer.	3465169	3208
+Nej, jeg har ingen blomster.	3468377	3581
+Nej, jeg har ingen bolde.	3471958	3411
+Nej, jeg har ingen borde.	3475369	3222
+Nej, jeg har ingen både.	3478591	3097
+Nej, jeg har ingen bøger.	3481688	3231
+Nej, jeg har ingen citroner.	3484919	3649
+Nej, jeg har ingen fisk.	3488568	3339
+Nej, jeg har ingen flag.	3491907	3358
+Nej, jeg har ingen frakker.	3495265	3277
+Nej, jeg har ingen fugle.	3498542	3347
+Nej, jeg har ingen græskar.	3501889	4150
+Nej, jeg har ingen guitarer.	3506039	3082
+Nej, jeg har ingen gulerødder.	3509121	4334
+Nej, jeg har ingen halstørklæder.	3513455	5107
+Nej, jeg har ingen handsker.	3518562	3676
+Nej, jeg har ingen hatte.	3522238	3512
+Nej, jeg har ingen heste.	3525750	3668
+Nej, jeg har ingen hunde.	3529418	3352
+Nej, jeg har ingen jordbær.	3532770	3552
+Nej, jeg har ingen kager.	3536322	3230
+Nej, jeg har ingen kaniner.	3539552	3327
+Nej, jeg har ingen kasser.	3542879	3627
+Nej, jeg har ingen katte.	3546506	3161
+Nej, jeg har ingen kirsebær.	3549667	4133
+Nej, jeg har ingen kjoler.	3553800	3108
+Nej, jeg har ingen klokker.	3556908	3019
+Nej, jeg har ingen kopper.	3559927	2896
+Nej, jeg har ingen kort.	3562823	3009
+Nej, jeg har ingen køer.	3565832	2868
+Nej, jeg har ingen lamper.	3568700	3026
+Nej, jeg har ingen løg.	3571726	2882
+Nej, jeg har ingen mus.	3574608	3054
+Nej, jeg har ingen nøgler.	3577662	3087
+Nej, jeg har ingen paraplyer.	3580749	3846
+Nej, jeg har ingen pizzaer.	3584595	3781
+Nej, jeg har ingen pærer.	3588376	3001
+Nej, jeg har ingen pølser.	3591377	3379
+Nej, jeg har ingen skjorter.	3594756	3096
+Nej, jeg har ingen sko.	3597852	2918
+Nej, jeg har ingen småkager.	3600770	3949
+Nej, jeg har ingen sokker.	3604719	3325
+Nej, jeg har ingen stearinlys.	3608044	4333
+Nej, jeg har ingen stole.	3612377	3324
+Nej, jeg har ingen støvler.	3615701	3224
+Nej, jeg har ingen tasker.	3618925	3356
+Nej, jeg har ingen tomater.	3622281	3509
+Nej, jeg har ingen ure.	3625790	2773
+Nej, jeg har ingen vandmeloner.	3628563	4035
+Nej, jeg har ingen æbler.	3632598	4021
+Nej, jeg har ingen æg.	3636619	3108
+Nej, jeg har ingen ænder.	3639727	3257
+Nej, jeg kan ikke lide ananas.	3642984	3724
+Nej, jeg kan ikke lide appelsiner.	3646708	4452
+Nej, jeg kan ikke lide bananer.	3651160	4116
+Nej, jeg kan ikke lide bjørne.	3655276	4016
+Nej, jeg kan ikke lide blommer.	3659292	3491
+Nej, jeg kan ikke lide citroner.	3662783	3829
+Nej, jeg kan ikke lide fisk.	3666612	2953
+Nej, jeg kan ikke lide fugle.	3669565	3289
+Nej, jeg kan ikke lide græskar.	3672854	4198
+Nej, jeg kan ikke lide gulerødder.	3677052	4242
+Nej, jeg kan ikke lide heste.	3681294	3324
+Nej, jeg kan ikke lide hunde.	3684618	3189
+Nej, jeg kan ikke lide jordbær.	3687807	3469
+Nej, jeg kan ikke lide kager.	3691276	3197
+Nej, jeg kan ikke lide kaniner.	3694473	3542
+Nej, jeg kan ikke lide katte.	3698015	3611
+Nej, jeg kan ikke lide kirsebær.	3701626	4063
+Nej, jeg kan ikke lide køer.	3705689	3087
+Nej, jeg kan ikke lide løg.	3708776	3052
+Nej, jeg kan ikke lide mus.	3711828	3188
+Nej, jeg kan ikke lide pizzaer.	3715016	4230
+Nej, jeg kan ikke lide pærer.	3719246	3832
+Nej, jeg kan ikke lide pølser.	3723078	3366
+Nej, jeg kan ikke lide småkager.	3726444	4119
+Nej, jeg kan ikke lide tomater.	3730563	3810
+Nej, jeg kan ikke lide vandmeloner.	3734373	4274
+Nej, jeg kan ikke lide æbler.	3738647	4384
+Nej, jeg kan ikke lide æg.	3743031	3130
+Nej, jeg kan ikke lide ænder.	3746161	3207
+Ni fugle, tak.	3749368	2811
+Ni hatte, tak.	3752179	2858
+Ni katte, tak.	3755037	2651
+Ni køer, tak.	3757688	2505
+Ni nøgler, tak.	3760193	2554
+Nøglen er blå.	3762747	2576
+Nøglen er grøn.	3765323	2674
+Nøglen er gul.	3767997	2745
+Nøglen er rød.	3770742	2931
+Otte borde, tak.	3773673	3420
+Otte bøger, tak.	3777093	3004
+Otte klokker, tak.	3780097	3182
+Otte pizzaer, tak.	3783279	3656
+Otte sokker, tak.	3786935	3160
+Otte ænder, tak.	3790095	3258
+Paraplyen er blå.	3793353	2898
+Paraplyen er grøn.	3796251	2892
+Paraplyen er gul.	3799143	3074
+Paraplyen er hvid.	3802217	2747
+Paraplyen er rød.	3804964	3102
+Paraplyen er sort.	3808066	3231
+Perfekt!	3811297	1619
+Pæren er grøn.	3812916	2089
+Pæren er gul.	3815005	2134
+Pæren er rød.	3817139	2025
+Seks fisk, tak.	3819164	3239
+Seks handsker, tak.	3822403	3280
+Seks sko, tak.	3825683	3026
+Seks tasker, tak.	3828709	3295
+Selv tak!	3832004	1882
+Skjorten er blå.	3833886	2200
+Skjorten er grøn.	3836086	2072
+Skjorten er gul.	3838158	2102
+Skjorten er hvid.	3840260	2197
+Skjorten er rød.	3842457	2242
+Skjorten er sort.	3844699	2268
+Skoen er blå.	3846967	2007
+Skoen er grøn.	3848974	2028
+Skoen er gul.	3851002	2188
+Skoen er hvid.	3853190	1788
+Skoen er rød.	3854978	2154
+Skoen er sort.	3857132	2195
+Sokken er blå.	3859327	2030
+Sokken er grøn.	3861357	1940
+Sokken er gul.	3863297	2212
+Sokken er hvid.	3865509	2203
+Sokken er rød.	3867712	2272
+Sokken er sort.	3869984	2414
+Solen skinner.	3872398	2724
+Stearinlyset er blåt.	3875122	3726
+Stearinlyset er grønt.	3878848	3826
+Stearinlyset er gult.	3882674	4079
+Stearinlyset er hvidt.	3886753	3559
+Stearinlyset er i kassen.	3890312	4571
+Stearinlyset er på bordet.	3894883	4305
+Stearinlyset er på stolen.	3899188	4733
+Stearinlyset er rødt.	3903921	3710
+Stearinlyset er sort.	3907631	3841
+Stearinlyset er under bordet.	3911472	4789
+Stearinlyset er under stolen.	3916261	5284
+Stearinlyset er ved siden af bordet.	3921545	5365
+Stearinlyset skal i kassen.	3926910	4685
+Stearinlyset skal på bordet.	3931595	4320
+Stearinlyset skal på stolen.	3935915	4847
+Stearinlyset skal stå ved siden af bordet.	3940762	6283
+Stearinlyset skal under bordet.	3947045	4613
+Stearinlyset skal under stolen.	3951658	4913
+Stolen er blå.	3956571	2258
+Stolen er grøn.	3958829	2152
+Stolen er gul.	3960981	2434
+Stolen er hvid.	3963415	2392
+Stolen er rød.	3965807	2485
+Stolen er sort.	3968292	2555
+Støvlen er blå.	3970847	2179
+Støvlen er grøn.	3973026	2062
+Støvlen er gul.	3975088	2088
+Støvlen er hvid.	3977176	1921
+Støvlen er rød.	3979097	2230
+Støvlen er sort.	3981327	2268
+Super, tak!	3983595	2088
+Syv hunde, tak.	3985683	2836
+Syv kager, tak.	3988519	2498
+Syv paraplyer, tak.	3991017	3530
+Tak!	3994547	997
+Tasken er blå.	3995544	2367
+Tasken er grøn.	3997911	2280
+Tasken er gul.	4000191	2247
+Tasken er hvid.	4002438	2378
+Tasken er i kassen.	4004816	3178
+Tasken er på bordet.	4007994	3040
+Tasken er på stolen.	4011034	3624
+Tasken er rød.	4014658	2221
+Tasken er sort.	4016879	2392
+Tasken er under bordet.	4019271	3423
+Tasken er under stolen.	4022694	3976
+Tasken er ved siden af bordet.	4026670	3971
+Tasken skal i kassen.	4030641	3215
+Tasken skal på bordet.	4033856	3254
+Tasken skal på stolen.	4037110	3737
+Tasken skal stå ved siden af bordet.	4040847	4779
+Tasken skal under bordet.	4045626	3549
+Tasken skal under stolen.	4049175	4055
+Ti flag, tak.	4053230	2970
+To appelsiner, tak.	4056200	3271
+To blommer, tak.	4059471	2370
+To blå fugle, tak.	4061841	3706
+To blå halstørklæder, tak.	4065547	4005
+To blå køer, tak.	4069552	3182
+To borde, tak.	4072734	2804
+To bøger og to kopper, tak.	4075538	4639
+To bøger, tak.	4080177	2339
+To fisk, tak.	4082516	2614
+To flag og tre klokker, tak.	4085130	4434
+To flag, tak.	4089564	2879
+To fugle og en hest, tak.	4092443	4322
+To fugle, tak.	4096765	2819
+To grønne frakker, tak.	4099584	3580
+To grønne halstørklæder, tak.	4103164	4539
+To grønne handsker, tak.	4107703	3952
+To grønne kopper, tak.	4111655	3594
+To grønne køer, tak.	4115249	3479
+To grønne paraplyer, tak.	4118728	4935
+To grønne skjorter, tak.	4123663	3471
+To grønne sokker, tak.	4127134	3554
+To grønne støvler, tak.	4130688	3832
+To gule bolde, tak.	4134520	3753
+To gule fisk, tak.	4138273	3747
+To gule flag, tak.	4142020	3731
+To gule hatte, tak.	4145751	3484
+To gule kjoler, tak.	4149235	3825
+To gule sko, tak.	4153060	3700
+To gule æbler, tak.	4156760	3642
+To halstørklæder og en sko, tak.	4160402	5486
+To halstørklæder, tak.	4165888	3751
+To handsker, tak.	4169639	3121
+To hatte, tak.	4172760	2482
+To hunde og to fisk, tak.	4175242	4159
+To hunde, tak.	4179401	2387
+To hvide fugle, tak.	4181788	4042
+To hvide handsker, tak.	4185830	3614
+To hvide hunde, tak.	4189444	3429
+To hvide mus, tak.	4192873	3388
+To hvide æg, tak.	4196261	3216
+To jordbær og en blomme, tak.	4199477	4695
+To jordbær, tak.	4204172	2941
+To kager, tak.	4207113	2303
+To katte, tak.	4209416	2331
+To kirsebær, tak.	4211747	3850
+To klokker og to katte, tak.	4215597	4389
+To klokker, tak.	4219986	2410
+To køer, tak.	4222396	2630
+To løg og tre pizzaer, tak.	4225026	5130
+To mus, tak.	4230156	2499
+To nøgler, tak.	4232655	2350
+To paraplyer og tre både, tak.	4235005	5637
+To paraplyer, tak.	4240642	3214
+To pizzaer og en nøgle, tak.	4243856	5168
+To pizzaer, tak.	4249024	2994
+To pærer og en citron, tak.	4252018	4434
+To røde kasser, tak.	4256452	3705
+To røde kjoler, tak.	4260157	3882
+To røde lamper, tak.	4264039	3336
+To røde nøgler, tak.	4267375	3543
+To røde sko, tak.	4270918	3248
+To røde ænder, tak.	4274166	3320
+To sko og tre handsker, tak.	4277486	5130
+To sko, tak.	4282616	2357
+To små fugle, tak.	4284973	4430
+To små kopper, tak.	4289403	3943
+To små køer, tak.	4293346	4096
+To små mus, tak.	4297442	3603
+To små stearinlys, tak.	4301045	5593
+To småkager og en gulerod, tak.	4306638	5284
+To sokker og to skjorter, tak.	4311922	5592
+To sokker, tak.	4317514	2954
+To sorte fisk, tak.	4320468	4278
+To sorte guitarer, tak.	4324746	3763
+To sorte heste, tak.	4328509	4117
+To sorte kaniner, tak.	4332626	4762
+To sorte kjoler, tak.	4337388	4105
+To stearinlys og tre kasser, tak.	4341493	6303
+To stole og to guitarer, tak.	4347796	5306
+To store guitarer, tak.	4353102	3440
+To store lamper, tak.	4356542	3267
+To tasker, tak.	4359809	2760
+To tomater og tre løg, tak.	4362569	5102
+To ure og et bord, tak.	4367671	4380
+To vandmeloner og to kager, tak.	4372051	5887
+To æbler, tak.	4377938	2950
+To ænder, tak.	4380888	2601
+Tomaten er grøn.	4383489	2692
+Tomaten er gul.	4386181	2924
+Tomaten er rød.	4389105	2696
+Tre ananas, tak.	4391801	3124
+Tre bananer, tak.	4394925	2968
+Tre bjørne og et halstørklæde, tak.	4397893	5653
+Tre bjørne, tak.	4403546	2991
+Tre blomster, tak.	4406537	2635
+Tre blå frakker, tak.	4409172	3234
+Tre blå handsker, tak.	4412406	3946
+Tre blå hunde, tak.	4416352	3156
+Tre blå mus, tak.	4419508	2676
+Tre blå skjorter, tak.	4422184	3271
+Tre blå støvler, tak.	4425455	3566
+Tre bolde og en hund, tak.	4429021	4540
+Tre bolde, tak.	4433561	2793
+Tre borde og tre blomster, tak.	4436354	4735
+Tre både og to bolde, tak.	4441089	4424
+Tre både, tak.	4445513	2371
+Tre citroner og et jordbær, tak.	4447884	5739
+Tre citroner, tak.	4453623	3559
+Tre frakker og en støvle, tak.	4457182	4818
+Tre frakker, tak.	4462000	2809
+Tre græskar og en pølse, tak.	4464809	5294
+Tre græskar, tak.	4470103	3107
+Tre grønne bjørne, tak.	4473210	3997
+Tre grønne bøger, tak.	4477207	3593
+Tre guitarer, tak.	4480800	2503
+Tre gule bananer, tak.	4483303	4192
+Tre gule blomster, tak.	4487495	4009
+Tre gule borde, tak.	4491504	3924
+Tre gule guitarer, tak.	4495428	3562
+Tre gule heste, tak.	4498990	4345
+Tre gule kasser, tak.	4503335	3912
+Tre gule katte, tak.	4507247	4123
+Tre gule lamper, tak.	4511370	3647
+Tre gule nøgler, tak.	4515017	3816
+Tre gule tomater, tak.	4518833	4266
+Tre gule ænder, tak.	4523099	3929
+Tre gulerødder og to græskar, tak.	4527028	6390
+Tre gulerødder, tak.	4533418	3668
+Tre heste, tak.	4537086	3013
+Tre hvide bøger, tak.	4540099	3550
+Tre hvide frakker, tak.	4543649	4173
+Tre hvide kopper, tak.	4547822	3403
+Tre hvide paraplyer, tak.	4551225	4251
+Tre hvide stearinlys, tak.	4555476	4861
+Tre hvide støvler, tak.	4560337	3755
+Tre kager og en tomat, tak.	4564092	5053
+Tre kaniner, tak.	4569145	3265
+Tre kasser og to ure, tak.	4572410	4297
+Tre kasser, tak.	4576707	3044
+Tre katte og to fugle, tak.	4579751	5396
+Tre kjoler, tak.	4585147	3175
+Tre kopper, tak.	4588322	2499
+Tre kort, tak.	4590821	2897
+Tre lamper, tak.	4593718	2492
+Tre løg, tak.	4596210	2506
+Tre mus og to ænder, tak.	4598716	4722
+Tre nøgler og en taske, tak.	4603438	4335
+Tre pærer, tak.	4607773	2490
+Tre pølser, tak.	4610263	3081
+Tre røde borde, tak.	4613344	4033
+Tre røde både, tak.	4617377	3883
+Tre røde heste, tak.	4621260	3840
+Tre røde katte, tak.	4625100	3605
+Tre røde ure, tak.	4628705	4119
+Tre skjorter, tak.	4632824	3093
+Tre små bjørne, tak.	4635917	4061
+Tre små skjorter, tak.	4639978	4645
+Tre små sokker, tak.	4644623	3928
+Tre små støvler, tak.	4648551	4181
+Tre småkager, tak.	4652732	3357
+Tre sorte borde, tak.	4656089	4558
+Tre sorte flag, tak.	4660647	4385
+Tre sorte hatte, tak.	4665032	4366
+Tre sorte kasser, tak.	4669398	3871
+Tre sorte katte, tak.	4673269	4158
+Tre sorte lamper, tak.	4677427	3725
+Tre sorte sko, tak.	4681152	3905
+Tre sorte ure, tak.	4685057	4310
+Tre sorte ænder, tak.	4689367	3923
+Tre stearinlys, tak.	4693290	4466
+Tre stole, tak.	4697756	3616
+Tre store borde, tak.	4701372	3910
+Tre store fisk, tak.	4705282	3782
+Tre store hatte, tak.	4709064	3504
+Tre store kaniner, tak.	4712568	4241
+Tre store katte, tak.	4716809	3731
+Tre støvler, tak.	4720540	2963
+Tre tasker og et flag, tak.	4723503	4310
+Tre tomater, tak.	4727813	3247
+Tre ure, tak.	4731060	2475
+Tre vandmeloner, tak.	4733535	4034
+Tre æg, tak.	4737569	2704
+Tre ænder og en hat, tak.	4740273	3936
+Uret er blåt.	4744209	2409
+Uret er grønt.	4746618	2365
+Uret er gult.	4748983	2365
+Uret er hvidt.	4751348	1928
+Uret er i kassen.	4753276	2406
+Uret er på bordet.	4755682	3194
+Uret er på stolen.	4758876	3368
+Uret er rødt.	4762244	1984
+Uret er sort.	4764228	2340
+Uret er under bordet.	4766568	3658
+Uret er under stolen.	4770226	4054
+Uret er ved siden af bordet.	4774280	3997
+Uret skal i kassen.	4778277	2697
+Uret skal på bordet.	4780974	2728
+Uret skal på stolen.	4783702	3358
+Uret skal stå ved siden af bordet.	4787060	4643
+Uret skal under bordet.	4791703	3125
+Uret skal under stolen.	4794828	3465
+bageriet	4798293	1761
+biblioteket	4800054	2572
+blå	4802626	992
+en	4803618	975
+en ananas	4804593	2087
+en and	4806680	1317
+en appelsin	4807997	2551
+en banan	4810548	1810
+en bjørn	4812358	1533
+en blomme	4813891	1769
+en blomst	4815660	1844
+en bog	4817504	1453
+en bold	4818957	1598
+en båd	4820555	1451
+en citron	4822006	1977
+en fisk	4823983	1578
+en frakke	4825561	1907
+en fugl	4827468	1623
+en guitar	4829091	1898
+en gulerod	4830989	2253
+en handske	4833242	1985
+en hat	4835227	1475
+en hest	4836702	1439
+en hund	4838141	1373
+en kage	4839514	2014
+en kanin	4841528	1965
+en kasse	4843493	2033
+en kat	4845526	1456
+en kjole	4846982	2078
+en klokke	4849060	1808
+en ko	4850868	1309
+en kop	4852177	1468
+en lampe	4853645	1917
+en mus	4855562	1475
+en nøgle	4857037	1626
+en paraply	4858663	2105
+en pizza	4860768	1942
+en pære	4862710	1775
+en pølse	4864485	1738
+en skjorte	4866223	1640
+en sko	4867863	1450
+en småkage	4869313	2339
+en sok	4871652	1608
+en stol	4873260	1935
+en støvle	4875195	1815
+en taske	4877010	1958
+en tomat	4878968	1761
+en vandmelon	4880729	2259
+et bord	4882988	1551
+et flag	4884539	1592
+et græskar	4886131	2078
+et halstørklæde	4888209	3125
+et jordbær	4891334	1934
+et kirsebær	4893268	2366
+et kort	4895634	1711
+et løg	4897345	1646
+et stearinlys	4898991	2767
+et ur	4901758	1328
+et æble	4903086	1928
+et æg	4905014	1593
+fem	4906607	1123
+fire	4907730	1159
+grøn	4908889	1159
+gul	4910048	981
+hvid	4911029	1128
+i kassen	4912157	1932
+lille	4914089	1143
+museet	4915232	1643
+ni	4916875	1138
+otte	4918013	1175
+parken	4919188	1218
+på bordet	4920406	1600
+på stolen	4922006	1929
+rød	4923935	1144
+seks	4925079	1271
+skolen	4926350	1292
+slottet	4927642	1269
+sort	4928911	1143
+stationen	4930054	1814
+stor	4931868	871
+syv	4932739	1170
+ti	4933909	1005
+to	4934914	807
+tre	4935721	884
+tårnet	4936605	1305
+under bordet	4937910	2097
+under stolen	4940007	2232
+ved siden af bordet	4942239	2848
+Åh! Det er bageriet.	4945087	2826
+Åh! Det er biblioteket.	4947913	3957
+Åh! Det er museet.	4951870	3024
+Åh! Det er parken.	4954894	2804
+Åh! Det er skolen.	4957698	2938
+Åh! Det er slottet.	4960636	2617
+Åh! Det er stationen.	4963253	3216
+Åh! Det er tårnet.	4966469	2717
+Æblet er grønt.	4969186	2669
+Æblet er gult.	4971855	2537
+Æblet er rødt.	4974392	2402
+Anden	4976794	1269
+Bjørnen	4978063	1434
+Blomsten	4979497	1642
+Blomsten er	4981139	1756
+Bogen	4982895	1099
+Bolden	4983994	1458
+Bordet	4985452	1300
+Båden	4986752	1182
+Det	4987934	926
+Det er	4988860	861
+Det går godt	4989721	1620
+Det koster	4991341	1772
+Drej	4993113	1111
+Fisken	4994224	1419
+Flaget	4995643	965
+Frakken	4996608	1313
+Fuglen	4997921	1133
+Godnat	4999054	1396
+Guitaren	5000450	1555
+Gå	5002005	828
+Halstørklædet	5002833	2403
+Handsken	5005236	1683
+Hatten	5006919	1313
+Hesten	5008232	1627
+Hunden	5009859	1259
+Hunden er	5011118	1441
+Hvad med dig	5012559	1683
+Ja	5014242	1015
+Jeg hedder	5015257	1464
+Jeg vil gerne have	5016721	2249
+Kaninen	5018970	1726
+Kassen	5020696	1439
+Katten	5022135	1413
+Katten er	5023548	1469
+Kjolen	5025017	1450
+Koen	5026467	1012
+Koppen	5027479	1155
+Koppen er	5028634	1168
+Lampen	5029802	1307
+Lampen er	5031109	1693
+Lumi	5032802	1505
+Musen	5034307	1449
+Nej	5035756	1021
+Nøglen	5036777	1478
+Paraplyen	5038255	2043
+Pæren	5040298	1132
+Selv	5041430	1133
+Skjorten	5042563	1310
+Skoen	5043873	1090
+Sokken	5044963	1312
+Solen	5046275	1496
+Stearinlyset	5047771	2690
+Stearinlyset er	5050461	3212
+Stolen	5053673	1348
+Støvlen	5055021	1126
+Tasken	5056147	1579
+Tasken er	5057726	1611
+Tomaten	5059337	1821
+Uret	5061158	969
+Uret er	5062127	1172
+Vi ses i morgen	5063299	2938
+ananas	5066237	1879
+and	5068116	973
+appelsin	5069089	2274
+appelsiner	5071363	2276
+banan	5073639	1216
+bananer	5074855	1456
+bjørn	5076311	1024
+bjørne	5077335	1313
+blomme	5078648	1209
+blommer	5079857	1202
+blomst	5081059	1325
+blomster	5082384	1413
+blåt	5083797	1015
+blæser	5084812	1579
+bog	5086391	764
+bold	5087155	1025
+bolde	5088180	1362
+bord	5089542	1017
+borde	5090559	1286
+bordet	5091845	1158
+båd	5093003	1015
+både	5094018	1106
+bøger	5095124	1040
+citron	5096164	1577
+citroner	5097741	1620
+er	5099361	827
+et	5100188	789
+fisk	5100977	1106
+flag	5102083	1040
+frakke	5103123	1316
+frakker	5104439	1272
+fugl	5105711	934
+fugle	5106645	1030
+græskar	5107675	1770
+grønne	5109445	1315
+grønt	5110760	1274
+guitar	5112034	1478
+guitarer	5113512	1299
+gule	5114811	1155
+gulerod	5115966	1671
+gulerødder	5117637	1950
+gult	5119587	1035
+halstørklæde	5120622	2493
+halstørklæder	5123115	2430
+handske	5125545	1633
+handsker	5127178	1616
+hat	5128794	967
+hatte	5129761	1324
+hen til springvandet	5131085	3030
+hest	5134115	1489
+heste	5135604	1500
+hund	5137104	1141
+hunde	5138245	1259
+hvide	5139504	1245
+hvidt	5140749	1052
+i	5141801	861
+ingen	5142662	1135
+jeg har	5143797	1434
+jeg kan ikke lide	5145231	1843
+jeg kan lide	5147074	1714
+jordbær	5148788	1507
+kage	5150295	943
+kager	5151238	1022
+kanin	5152260	1311
+kaniner	5153571	1656
+kasse	5155227	1407
+kassen	5156634	1404
+kasser	5158038	1397
+kat	5159435	982
+katte	5160417	1254
+kirsebær	5161671	1798
+kjole	5163469	1222
+kjoler	5164691	1324
+klokke	5166015	1165
+klokker	5167180	1173
+ko	5168353	713
+koldt	5169066	1028
+kop	5170094	832
+kopper	5170926	1166
+kort	5172092	951
+køer	5173043	992
+lampe	5174035	1383
+lamper	5175418	1494
+ligeud	5176912	1465
+løg	5178377	1147
+mus	5179524	1205
+mønter	5180729	1476
+nøgle	5182205	1616
+nøgler	5183821	1478
+over broen	5185299	2095
+paraply	5187394	1705
+paraplyer	5189099	2044
+pizza	5191143	1482
+pizzaer	5192625	1770
+på	5194395	755
+pære	5195150	1138
+pærer	5196288	1098
+pølse	5197386	1282
+pølser	5198668	1440
+regner	5200108	1268
+røde	5201376	1314
+rødt	5202690	1107
+skinner	5203797	1165
+skjorte	5204962	1278
+skjorter	5206240	1181
+sko	5207421	787
+små	5208208	981
+småkage	5209189	1765
+småkager	5210954	1884
+sner	5212838	1433
+sok	5214271	1123
+sokker	5215394	1263
+sorte	5216657	1309
+stearinlys	5217966	2308
+stol	5220274	1143
+stole	5221417	1221
+stolen	5222638	1344
+store	5223982	1125
+stort	5225107	881
+støvle	5225988	1151
+støvler	5227139	1134
+tak	5228273	834
+taske	5229107	1448
+tasker	5230555	1391
+til højre	5231946	1595
+til venstre	5233541	1775
+tomat	5235316	1404
+tomater	5236720	1738
+under	5238458	1025
+ur	5239483	843
+ure	5240326	888
+vandmelon	5241214	1887
+vandmeloner	5243101	1951
+ved siden af	5245052	2402
+Æblet	5247454	1346
+æble	5248800	1303
+æbler	5250103	1200
+æg	5251303	1117
+ænder	5252420	982

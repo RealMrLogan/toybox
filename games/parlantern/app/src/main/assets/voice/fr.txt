@@ -1,0 +1,1730 @@
+Au revoir ! Bonne nuit !	0	4163
+Bonjour ! Qu'est-ce que tu veux ?	4163	4797
+Bonne nuit ! À demain !	8960	3651
+C'est un ananas.	12611	2673
+C'est un ballon.	15284	2369
+C'est un bateau.	17653	2315
+C'est un biscuit.	19968	2480
+C'est un canard.	22448	2693
+C'est un chapeau.	25141	2230
+C'est un chat.	27371	2051
+C'est un cheval.	29422	2665
+C'est un chien.	32087	2106
+C'est un citron.	34193	2506
+C'est un drapeau.	36699	2496
+C'est un gant.	39195	2049
+C'est un gâteau.	41244	2339
+C'est un lapin.	43583	2289
+C'est un livre.	45872	2499
+C'est un manteau.	48371	2374
+C'est un oignon.	50745	2357
+C'est un oiseau.	53102	2374
+C'est un ours.	55476	2480
+C'est un parapluie.	57956	2557
+C'est un poisson.	60513	2364
+C'est un sac.	62877	1963
+C'est un œuf.	64840	2076
+C'est une banane.	66916	2643
+C'est une botte.	69559	2189
+C'est une bougie.	71748	2494
+C'est une boîte.	74242	2134
+C'est une carotte.	76376	2225
+C'est une carte.	78601	2719
+C'est une cerise.	81320	2540
+C'est une chaise.	83860	2659
+C'est une chaussette.	86519	2589
+C'est une chaussure.	89108	2819
+C'est une chemise.	91927	2847
+C'est une citrouille.	94774	2823
+C'est une cloche.	97597	2659
+C'est une clé.	100256	2235
+C'est une fleur.	102491	2519
+C'est une fraise.	105010	2812
+C'est une guitare.	107822	2702
+C'est une horloge.	110524	2947
+C'est une lampe.	113471	2490
+C'est une orange.	115961	2842
+C'est une pastèque.	118803	2402
+C'est une pizza.	121205	2387
+C'est une poire.	123592	2401
+C'est une pomme.	125993	2219
+C'est une prune.	128212	2682
+C'est une robe.	130894	2525
+C'est une saucisse.	133419	2809
+C'est une souris.	136228	2201
+C'est une table.	138429	2417
+C'est une tasse.	140846	2621
+C'est une tomate.	143467	2099
+C'est une vache.	145566	2566
+C'est une écharpe.	148132	2183
+Cinq fraises, s'il te plaît.	150315	4564
+Cinq prunes, s'il te plaît.	154879	4402
+Combien coûte l'ananas ?	159281	3031
+Combien coûte l'horloge ?	162312	3192
+Combien coûte l'oignon ?	165504	2844
+Combien coûte l'oiseau ?	168348	2851
+Combien coûte l'orange ?	171199	3330
+Combien coûte l'ours ?	174529	3434
+Combien coûte l'écharpe ?	177963	3358
+Combien coûte l'œuf ?	181321	2550
+Combien coûte la banane ?	183871	3489
+Combien coûte la botte ?	187360	3230
+Combien coûte la bougie ?	190590	3034
+Combien coûte la boîte ?	193624	2955
+Combien coûte la carotte ?	196579	3417
+Combien coûte la carte ?	199996	3236
+Combien coûte la cerise ?	203232	3779
+Combien coûte la chaise ?	207011	3462
+Combien coûte la chaussette ?	210473	3693
+Combien coûte la chaussure ?	214166	3295
+Combien coûte la chemise ?	217461	3490
+Combien coûte la citrouille ?	220951	3778
+Combien coûte la cloche ?	224729	3326
+Combien coûte la clé ?	228055	2833
+Combien coûte la fleur ?	230888	3213
+Combien coûte la fraise ?	234101	3482
+Combien coûte la guitare ?	237583	3370
+Combien coûte la lampe ?	240953	3098
+Combien coûte la pastèque ?	244051	3712
+Combien coûte la pizza ?	247763	3223
+Combien coûte la poire ?	250986	2938
+Combien coûte la pomme ?	253924	3257
+Combien coûte la prune ?	257181	3327
+Combien coûte la robe ?	260508	3491
+Combien coûte la saucisse ?	263999	3826
+Combien coûte la souris ?	267825	3061
+Combien coûte la table ?	270886	3485
+Combien coûte la tasse ?	274371	3449
+Combien coûte la tomate ?	277820	3487
+Combien coûte la vache ?	281307	3417
+Combien coûte le ballon ?	284724	2990
+Combien coûte le bateau ?	287714	2990
+Combien coûte le biscuit ?	290704	3460
+Combien coûte le canard ?	294164	3352
+Combien coûte le chapeau ?	297516	3271
+Combien coûte le chat ?	300787	2877
+Combien coûte le cheval ?	303664	3496
+Combien coûte le chien ?	307160	2922
+Combien coûte le citron ?	310082	3173
+Combien coûte le drapeau ?	313255	3281
+Combien coûte le gant ?	316536	3045
+Combien coûte le gâteau ?	319581	3185
+Combien coûte le lapin ?	322766	3258
+Combien coûte le livre ?	326024	3299
+Combien coûte le manteau ?	329323	3110
+Combien coûte le parapluie ?	332433	3326
+Combien coûte le poisson ?	335759	3490
+Combien coûte le sac ?	339249	3264
+Comment tu t'appelles ?	342513	2891
+De quelle couleur est l'horloge ?	345404	4028
+De quelle couleur est l'oiseau ?	349432	3647
+De quelle couleur est l'ours ?	353079	3789
+De quelle couleur est l'écharpe ?	356868	3986
+De quelle couleur est la botte ?	360854	3822
+De quelle couleur est la bougie ?	364676	3640
+De quelle couleur est la boîte ?	368316	3966
+De quelle couleur est la chaise ?	372282	4185
+De quelle couleur est la chaussette ?	376467	4225
+De quelle couleur est la chaussure ?	380692	4085
+De quelle couleur est la chemise ?	384777	4091
+De quelle couleur est la clé ?	388868	3719
+De quelle couleur est la fleur ?	392587	3760
+De quelle couleur est la guitare ?	396347	4068
+De quelle couleur est la lampe ?	400415	3997
+De quelle couleur est la poire ?	404412	3632
+De quelle couleur est la pomme ?	408044	3871
+De quelle couleur est la robe ?	411915	4109
+De quelle couleur est la souris ?	416024	3942
+De quelle couleur est la table ?	419966	4099
+De quelle couleur est la tasse ?	424065	4173
+De quelle couleur est la tomate ?	428238	4212
+De quelle couleur est la vache ?	432450	3992
+De quelle couleur est le ballon ?	436442	3860
+De quelle couleur est le bateau ?	440302	3878
+De quelle couleur est le canard ?	444180	3918
+De quelle couleur est le chapeau ?	448098	3788
+De quelle couleur est le chat ?	451886	3471
+De quelle couleur est le cheval ?	455357	4089
+De quelle couleur est le chien ?	459446	3781
+De quelle couleur est le drapeau ?	463227	3941
+De quelle couleur est le gant ?	467168	3386
+De quelle couleur est le lapin ?	470554	3743
+De quelle couleur est le livre ?	474297	4089
+De quelle couleur est le manteau ?	478386	3743
+De quelle couleur est le parapluie ?	482129	4063
+De quelle couleur est le poisson ?	486192	3928
+De quelle couleur est le sac ?	490120	4003
+De rien !	494123	1778
+Deux ballons jaunes, s'il te plaît.	495901	4964
+Deux biscuits et une carotte, s'il te plaît.	500865	6855
+Deux bottes vertes, s'il te plaît.	507720	4758
+Deux bougies et trois boîtes, s'il te plaît.	512478	6851
+Deux boîtes rouges, s'il te plaît.	519329	4951
+Deux canards rouges, s'il te plaît.	524280	5345
+Deux canards, s'il te plaît.	529625	4561
+Deux cerises, s'il te plaît.	534186	4560
+Deux chaises et deux guitares, s'il te plaît.	538746	6065
+Deux chapeaux jaunes, s'il te plaît.	544811	5132
+Deux chapeaux, s'il te plaît.	549943	4185
+Deux chats, s'il te plaît.	554128	3921
+Deux chaussettes et deux chemises, s'il te plaît.	558049	6257
+Deux chaussettes vertes, s'il te plaît.	564306	5404
+Deux chaussettes, s'il te plaît.	569710	4456
+Deux chaussures et trois gants, s'il te plaît.	574166	6802
+Deux chaussures jaunes, s'il te plaît.	580968	5414
+Deux chaussures rouges, s'il te plaît.	586382	5630
+Deux chaussures, s'il te plaît.	592012	4654
+Deux chemises vertes, s'il te plaît.	596666	4880
+Deux chevaux noirs, s'il te plaît.	601546	5130
+Deux chiens blancs, s'il te plaît.	606676	4800
+Deux chiens et deux poissons, s'il te plaît.	611476	5805
+Deux chiens, s'il te plaît.	617281	4063
+Deux cloches et deux chats, s'il te plaît.	621344	6144
+Deux cloches, s'il te plaît.	627488	4318
+Deux clés rouges, s'il te plaît.	631806	5104
+Deux clés, s'il te plaît.	636910	4287
+Deux drapeaux et trois cloches, s'il te plaît.	641197	6583
+Deux drapeaux jaunes, s'il te plaît.	647780	5185
+Deux drapeaux, s'il te plaît.	652965	4143
+Deux fraises et une prune, s'il te plaît.	657108	5732
+Deux fraises, s'il te plaît.	662840	4444
+Deux gants blancs, s'il te plaît.	667284	4967
+Deux gants verts, s'il te plaît.	672251	4886
+Deux gants, s'il te plaît.	677137	3935
+Deux grandes guitares, s'il te plaît.	681072	5361
+Deux grandes lampes, s'il te plaît.	686433	5207
+Deux guitares noires, s'il te plaît.	691640	5249
+Deux gâteaux, s'il te plaît.	696889	4208
+Deux horloges et une table, s'il te plaît.	701097	7509
+Deux lampes rouges, s'il te plaît.	708606	5198
+Deux lapins noirs, s'il te plaît.	713804	5230
+Deux livres et deux tasses, s'il te plaît.	719034	6120
+Deux livres, s'il te plaît.	725154	4354
+Deux manteaux verts, s'il te plaît.	729508	5045
+Deux oignons et trois pizzas, s'il te plaît.	734553	6997
+Deux oiseaux blancs, s'il te plaît.	741550	4984
+Deux oiseaux bleus, s'il te plaît.	746534	4962
+Deux oiseaux et un cheval, s'il te plaît.	751496	5915
+Deux oiseaux, s'il te plaît.	757411	4568
+Deux oranges, s'il te plaît.	761979	4997
+Deux parapluies et trois bateaux, s'il te plaît.	766976	6710
+Deux parapluies verts, s'il te plaît.	773686	5368
+Deux parapluies, s'il te plaît.	779054	4420
+Deux pastèques et deux gâteaux, s'il te plaît.	783474	6371
+Deux petites bougies, s'il te plaît.	789845	5040
+Deux petites souris, s'il te plaît.	794885	5096
+Deux petites tasses, s'il te plaît.	799981	4983
+Deux petites vaches, s'il te plaît.	804964	4923
+Deux petits oiseaux, s'il te plaît.	809887	4941
+Deux pizzas et une clé, s'il te plaît.	814828	6073
+Deux pizzas, s'il te plaît.	820901	4351
+Deux poires et un citron, s'il te plaît.	825252	6025
+Deux poissons jaunes, s'il te plaît.	831277	5347
+Deux poissons noirs, s'il te plaît.	836624	5318
+Deux poissons, s'il te plaît.	841942	4498
+Deux pommes jaunes, s'il te plaît.	846440	4780
+Deux pommes, s'il te plaît.	851220	4216
+Deux prunes, s'il te plaît.	855436	4402
+Deux robes jaunes, s'il te plaît.	859838	5053
+Deux robes noires, s'il te plaît.	864891	4982
+Deux robes rouges, s'il te plaît.	869873	4925
+Deux sacs, s'il te plaît.	874798	3952
+Deux souris blanches, s'il te plaît.	878750	5388
+Deux souris, s'il te plaît.	884138	4245
+Deux tables, s'il te plaît.	888383	4373
+Deux tasses vertes, s'il te plaît.	892756	4844
+Deux tomates et trois oignons, s'il te plaît.	897600	6515
+Deux vaches bleues, s'il te plaît.	904115	4847
+Deux vaches vertes, s'il te plaît.	908962	4928
+Deux vaches, s'il te plaît.	913890	4091
+Deux écharpes bleues, s'il te plaît.	917981	5146
+Deux écharpes et une chaussure, s'il te plaît.	923127	7471
+Deux écharpes vertes, s'il te plaît.	930598	5448
+Deux écharpes, s'il te plaît.	936046	4870
+Deux œufs blancs, s'il te plaît.	940916	4711
+Dix drapeaux, s'il te plaît.	945627	4471
+Huit canards, s'il te plaît.	950098	4232
+Huit chaussettes, s'il te plaît.	954330	4634
+Huit cloches, s'il te plaît.	958964	4532
+Huit livres, s'il te plaît.	963496	4365
+Huit pizzas, s'il te plaît.	967861	4832
+Huit tables, s'il te plaît.	972693	4442
+Il fait froid.	977135	2134
+Il neige.	979269	2207
+Il pleut.	981476	1745
+Il y a du soleil.	983221	2926
+Il y a du vent.	986147	2100
+Je m'appelle Lumi.	988247	2652
+Je voudrais cinq bottes, s'il te plaît.	990899	5540
+Je voudrais cinq chemises, s'il te plaît.	996439	6011
+Je voudrais cinq citrons, s'il te plaît.	1002450	5486
+Je voudrais cinq pastèques, s'il te plaît.	1007936	6598
+Je voudrais cinq poires, s'il te plaît.	1014534	5095
+Je voudrais deux ananas, s'il te plaît.	1019629	5557
+Je voudrais deux ballons verts, s'il te plaît.	1025186	5929
+Je voudrais deux ballons, s'il te plaît.	1031115	4853
+Je voudrais deux bananes vertes, s'il te plaît.	1035968	6369
+Je voudrais deux bananes, s'il te plaît.	1042337	5616
+Je voudrais deux bateaux blancs, s'il te plaît.	1047953	5964
+Je voudrais deux bateaux verts, s'il te plaît.	1053917	5674
+Je voudrais deux bateaux, s'il te plaît.	1059591	5152
+Je voudrais deux biscuits, s'il te plaît.	1064743	5361
+Je voudrais deux bottes jaunes, s'il te plaît.	1070104	5745
+Je voudrais deux bottes rouges, s'il te plaît.	1075849	5928
+Je voudrais deux bottes, s'il te plaît.	1081777	5012
+Je voudrais deux bougies jaunes, s'il te plaît.	1086789	6026
+Je voudrais deux bougies noires, s'il te plaît.	1092815	6165
+Je voudrais deux bougies, s'il te plaît.	1098980	5545
+Je voudrais deux boîtes vertes, s'il te plaît.	1104525	5724
+Je voudrais deux boîtes, s'il te plaît.	1110249	4911
+Je voudrais deux canards verts, s'il te plaît.	1115160	6057
+Je voudrais deux carottes, s'il te plaît.	1121217	5327
+Je voudrais deux cartes, s'il te plaît.	1126544	5504
+Je voudrais deux chaises, s'il te plaît.	1132048	5589
+Je voudrais deux chapeaux blancs, s'il te plaît.	1137637	5712
+Je voudrais deux chapeaux bleus, s'il te plaît.	1143349	5787
+Je voudrais deux chats blancs, s'il te plaît.	1149136	5837
+Je voudrais deux chats bleus, s'il te plaît.	1154973	5552
+Je voudrais deux chats verts, s'il te plaît.	1160525	5647
+Je voudrais deux chaussettes jaunes, s'il te plaît.	1166172	6125
+Je voudrais deux chaussettes rouges, s'il te plaît.	1172297	6524
+Je voudrais deux chemises, s'il te plaît.	1178821	5752
+Je voudrais deux chevaux blancs, s'il te plaît.	1184573	6085
+Je voudrais deux chevaux bleus, s'il te plaît.	1190658	5895
+Je voudrais deux chevaux, s'il te plaît.	1196553	5098
+Je voudrais deux chiens rouges, s'il te plaît.	1201651	6353
+Je voudrais deux citrons, s'il te plaît.	1208004	5587
+Je voudrais deux citrouilles, s'il te plaît.	1213591	5807
+Je voudrais deux clés bleues, s'il te plaît.	1219398	5474
+Je voudrais deux drapeaux verts, s'il te plaît.	1224872	6123
+Je voudrais deux fleurs vertes, s'il te plaît.	1230995	5974
+Je voudrais deux fleurs, s'il te plaît.	1236969	5430
+Je voudrais deux gants rouges, s'il te plaît.	1242399	5767
+Je voudrais deux grandes souris, s'il te plaît.	1248166	5760
+Je voudrais deux grands ours, s'il te plaît.	1253926	6050
+Je voudrais deux guitares, s'il te plaît.	1259976	5509
+Je voudrais deux horloges, s'il te plaît.	1265485	5894
+Je voudrais deux lampes vertes, s'il te plaît.	1271379	5661
+Je voudrais deux lampes, s'il te plaît.	1277040	5676
+Je voudrais deux lapins, s'il te plaît.	1282716	5478
+Je voudrais deux livres noirs, s'il te plaît.	1288194	5776
+Je voudrais deux manteaux rouges, s'il te plaît.	1293970	5967
+Je voudrais deux manteaux, s'il te plaît.	1299937	5489
+Je voudrais deux oignons, s'il te plaît.	1305426	5180
+Je voudrais deux ours noirs, s'il te plaît.	1310606	6325
+Je voudrais deux ours, s'il te plaît.	1316931	5882
+Je voudrais deux parapluies jaunes, s'il te plaît.	1322813	6631
+Je voudrais deux pastèques, s'il te plaît.	1329444	5435
+Je voudrais deux petites chaussures, s'il te plaît.	1334879	6332
+Je voudrais deux petites fleurs, s'il te plaît.	1341211	6003
+Je voudrais deux petites tables, s'il te plaît.	1347214	6453
+Je voudrais deux petits chevaux, s'il te plaît.	1353667	5514
+Je voudrais deux petits poissons, s'il te plaît.	1359181	5879
+Je voudrais deux poires jaunes, s'il te plaît.	1365060	5755
+Je voudrais deux poires, s'il te plaît.	1370815	5490
+Je voudrais deux robes bleues, s'il te plaît.	1376305	5617
+Je voudrais deux robes, s'il te plaît.	1381922	5203
+Je voudrais deux saucisses, s'il te plaît.	1387125	6112
+Je voudrais deux tables vertes, s'il te plaît.	1393237	6205
+Je voudrais deux tasses jaunes, s'il te plaît.	1399442	6106
+Je voudrais deux tasses, s'il te plaît.	1405548	5163
+Je voudrais deux tomates, s'il te plaît.	1410711	5298
+Je voudrais deux œufs, s'il te plaît.	1416009	4940
+Je voudrais dix boîtes, s'il te plaît.	1420949	5020
+Je voudrais dix carottes, s'il te plaît.	1425969	5615
+Je voudrais dix lampes, s'il te plaît.	1431584	5276
+Je voudrais dix ours, s'il te plaît.	1436860	5361
+Je voudrais huit biscuits, s'il te plaît.	1442221	5598
+Je voudrais neuf bateaux, s'il te plaît.	1447819	5430
+Je voudrais neuf bougies, s'il te plaît.	1453249	5555
+Je voudrais neuf fleurs, s'il te plaît.	1458804	5427
+Je voudrais neuf horloges, s'il te plaît.	1464231	5809
+Je voudrais neuf lapins, s'il te plaît.	1470040	5392
+Je voudrais neuf manteaux, s'il te plaît.	1475432	5417
+Je voudrais neuf saucisses, s'il te plaît.	1480849	5705
+Je voudrais neuf tomates, s'il te plaît.	1486554	5651
+Je voudrais quatre ananas, s'il te plaît.	1492205	5489
+Je voudrais quatre ballons, s'il te plaît.	1497694	5556
+Je voudrais quatre bananes, s'il te plaît.	1503250	5973
+Je voudrais sept citrouilles, s'il te plaît.	1509223	5654
+Je voudrais sept robes, s'il te plaît.	1514877	5207
+Je voudrais six cartes, s'il te plaît.	1520084	5480
+Je voudrais six chaises, s'il te plaît.	1525564	5197
+Je voudrais six chevaux, s'il te plaît.	1530761	5118
+Je voudrais six guitares, s'il te plaît.	1535879	5529
+Je voudrais six oignons, s'il te plaît.	1541408	5345
+Je voudrais six tasses, s'il te plaît.	1546753	5461
+Je voudrais six œufs, s'il te plaît.	1552214	5261
+Je voudrais trois ballons bleus, s'il te plaît.	1557475	5818
+Je voudrais trois bottes noires, s'il te plaît.	1563293	6419
+Je voudrais trois bougies rouges, s'il te plaît.	1569712	6354
+Je voudrais trois boîtes blanches, s'il te plaît.	1576066	6210
+Je voudrais trois canards bleus, s'il te plaît.	1582276	6160
+Je voudrais trois canards, s'il te plaît.	1588436	5089
+Je voudrais trois cerises, s'il te plaît.	1593525	5837
+Je voudrais trois chapeaux, s'il te plaît.	1599362	5511
+Je voudrais trois chats, s'il te plaît.	1604873	5310
+Je voudrais trois chaussettes noires, s'il te plaît.	1610183	6514
+Je voudrais trois chaussettes, s'il te plaît.	1616697	6062
+Je voudrais trois chaussures, s'il te plaît.	1622759	5736
+Je voudrais trois chemises jaunes, s'il te plaît.	1628495	6277
+Je voudrais trois chemises noires, s'il te plaît.	1634772	6570
+Je voudrais trois chemises rouges, s'il te plaît.	1641342	6611
+Je voudrais trois chiens noirs, s'il te plaît.	1647953	5934
+Je voudrais trois chiens, s'il te plaît.	1653887	5324
+Je voudrais trois cloches, s'il te plaît.	1659211	5874
+Je voudrais trois clés, s'il te plaît.	1665085	5188
+Je voudrais trois drapeaux blancs, s'il te plaît.	1670273	5944
+Je voudrais trois drapeaux bleus, s'il te plaît.	1676217	6098
+Je voudrais trois drapeaux, s'il te plaît.	1682315	5207
+Je voudrais trois fraises, s'il te plaît.	1687522	6048
+Je voudrais trois gants noirs, s'il te plaît.	1693570	6139
+Je voudrais trois gants, s'il te plaît.	1699709	5169
+Je voudrais trois grandes bougies, s'il te plaît.	1704878	6077
+Je voudrais trois grandes chaises, s'il te plaît.	1710955	6066
+Je voudrais trois grandes vaches, s'il te plaît.	1717021	5935
+Je voudrais trois grands oiseaux, s'il te plaît.	1722956	5872
+Je voudrais trois guitares bleues, s'il te plaît.	1728828	5851
+Je voudrais trois guitares vertes, s'il te plaît.	1734679	6270
+Je voudrais trois gâteaux, s'il te plaît.	1740949	5208
+Je voudrais trois lampes blanches, s'il te plaît.	1746157	6789
+Je voudrais trois lampes bleues, s'il te plaît.	1752946	5959
+Je voudrais trois lapins blancs, s'il te plaît.	1758905	6075
+Je voudrais trois lapins verts, s'il te plaît.	1764980	6140
+Je voudrais trois livres jaunes, s'il te plaît.	1771120	6203
+Je voudrais trois livres rouges, s'il te plaît.	1777323	6428
+Je voudrais trois livres, s'il te plaît.	1783751	5447
+Je voudrais trois manteaux jaunes, s'il te plaît.	1789198	5861
+Je voudrais trois oiseaux jaunes, s'il te plaît.	1795059	5901
+Je voudrais trois oiseaux noirs, s'il te plaît.	1800960	6490
+Je voudrais trois oiseaux, s'il te plaît.	1807450	5363
+Je voudrais trois oranges, s'il te plaît.	1812813	5885
+Je voudrais trois parapluies noirs, s'il te plaît.	1818698	6321
+Je voudrais trois parapluies rouges, s'il te plaît.	1825019	6354
+Je voudrais trois parapluies, s'il te plaît.	1831373	5522
+Je voudrais trois petites horloges, s'il te plaît.	1836895	6585
+Je voudrais trois petites lampes, s'il te plaît.	1843480	6208
+Je voudrais trois petits canards, s'il te plaît.	1849688	5749
+Je voudrais trois pizzas, s'il te plaît.	1855437	5350
+Je voudrais trois poissons verts, s'il te plaît.	1860787	6237
+Je voudrais trois poissons, s'il te plaît.	1867024	5242
+Je voudrais trois pommes vertes, s'il te plaît.	1872266	5788
+Je voudrais trois pommes, s'il te plaît.	1878054	5200
+Je voudrais trois prunes, s'il te plaît.	1883254	5268
+Je voudrais trois robes vertes, s'il te plaît.	1888522	6074
+Je voudrais trois sacs jaunes, s'il te plaît.	1894596	6191
+Je voudrais trois sacs, s'il te plaît.	1900787	5084
+Je voudrais trois souris jaunes, s'il te plaît.	1905871	6173
+Je voudrais trois souris, s'il te plaît.	1912044	5504
+Je voudrais trois tables blanches, s'il te plaît.	1917548	6311
+Je voudrais trois tables bleues, s'il te plaît.	1923859	6227
+Je voudrais trois tables, s'il te plaît.	1930086	5808
+Je voudrais trois tasses noires, s'il te plaît.	1935894	5950
+Je voudrais trois vaches jaunes, s'il te plaît.	1941844	5656
+Je voudrais trois vaches rouges, s'il te plaît.	1947500	6168
+Je voudrais trois vaches, s'il te plaît.	1953668	5369
+Je voudrais trois écharpes noires, s'il te plaît.	1959037	6885
+Je voudrais trois écharpes, s'il te plaît.	1965922	5837
+Je voudrais un ballon blanc, s'il te plaît.	1971759	5467
+Je voudrais un bateau bleu, s'il te plaît.	1977226	5787
+Je voudrais un canard blanc, s'il te plaît.	1983013	5980
+Je voudrais un canard, s'il te plaît.	1988993	5324
+Je voudrais un chapeau vert, s'il te plaît.	1994317	6325
+Je voudrais un chapeau, s'il te plaît.	2000642	5159
+Je voudrais un chat, s'il te plaît.	2005801	4777
+Je voudrais un cheval vert, s'il te plaît.	2010578	5860
+Je voudrais un chien jaune, s'il te plaît.	2016438	5603
+Je voudrais un chien, s'il te plaît.	2022041	5300
+Je voudrais un drapeau, s'il te plaît.	2027341	5366
+Je voudrais un gant jaune, s'il te plaît.	2032707	5462
+Je voudrais un gant, s'il te plaît.	2038169	4973
+Je voudrais un grand chien, s'il te plaît.	2043142	5960
+Je voudrais un grand livre, s'il te plaît.	2049102	5952
+Je voudrais un grand manteau, s'il te plaît.	2055054	5770
+Je voudrais un gâteau, s'il te plaît.	2060824	5235
+Je voudrais un lapin bleu, s'il te plaît.	2066059	5494
+Je voudrais un livre, s'il te plaît.	2071553	5051
+Je voudrais un manteau noir, s'il te plaît.	2076604	5813
+Je voudrais un oiseau rouge, s'il te plaît.	2082417	5785
+Je voudrais un oiseau, s'il te plaît.	2088202	5055
+Je voudrais un ours jaune, s'il te plaît.	2093257	5931
+Je voudrais un ours rouge, s'il te plaît.	2099188	6158
+Je voudrais un parapluie, s'il te plaît.	2105346	5404
+Je voudrais un petit chapeau, s'il te plaît.	2110750	5907
+Je voudrais un petit chat, s'il te plaît.	2116657	5545
+Je voudrais un petit lapin, s'il te plaît.	2122202	5690
+Je voudrais un poisson blanc, s'il te plaît.	2127892	5748
+Je voudrais un poisson bleu, s'il te plaît.	2133640	5890
+Je voudrais un poisson, s'il te plaît.	2139530	5330
+Je voudrais un sac noir, s'il te plaît.	2144860	6166
+Je voudrais un sac rouge, s'il te plaît.	2151026	5923
+Je voudrais un sac, s'il te plaît.	2156949	4909
+Je voudrais une boîte bleue, s'il te plaît.	2161858	5591
+Je voudrais une cerise, s'il te plaît.	2167449	5483
+Je voudrais une chaise jaune, s'il te plaît.	2172932	5951
+Je voudrais une chaise noire, s'il te plaît.	2178883	5793
+Je voudrais une chaise rouge, s'il te plaît.	2184676	5815
+Je voudrais une chaussette, s'il te plaît.	2190491	5423
+Je voudrais une chaussure blanche, s'il te plaît.	2195914	6508
+Je voudrais une chaussure bleue, s'il te plaît.	2202422	5823
+Je voudrais une chaussure verte, s'il te plaît.	2208245	6207
+Je voudrais une chaussure, s'il te plaît.	2214452	5387
+Je voudrais une cloche, s'il te plaît.	2219839	5279
+Je voudrais une clé verte, s'il te plaît.	2225118	6065
+Je voudrais une clé, s'il te plaît.	2231183	5104
+Je voudrais une fleur blanche, s'il te plaît.	2236287	6146
+Je voudrais une fleur bleue, s'il te plaît.	2242433	5880
+Je voudrais une fraise, s'il te plaît.	2248313	5717
+Je voudrais une grande botte, s'il te plaît.	2254030	5825
+Je voudrais une grande chaussette, s'il te plaît.	2259855	6245
+Je voudrais une grande chemise, s'il te plaît.	2266100	6448
+Je voudrais une grande tasse, s'il te plaît.	2272548	6077
+Je voudrais une guitare blanche, s'il te plaît.	2278625	6348
+Je voudrais une horloge blanche, s'il te plaît.	2284973	6523
+Je voudrais une horloge bleue, s'il te plaît.	2291496	5879
+Je voudrais une horloge verte, s'il te plaît.	2297375	6053
+Je voudrais une orange, s'il te plaît.	2303428	5575
+Je voudrais une petite boîte, s'il te plaît.	2309003	5932
+Je voudrais une petite guitare, s'il te plaît.	2314935	6571
+Je voudrais une pizza, s'il te plaît.	2321506	5198
+Je voudrais une pomme, s'il te plaît.	2326704	5101
+Je voudrais une prune, s'il te plaît.	2331805	5308
+Je voudrais une robe blanche, s'il te plaît.	2337113	5944
+Je voudrais une souris noire, s'il te plaît.	2343057	6124
+Je voudrais une souris rouge, s'il te plaît.	2349181	6173
+Je voudrais une souris, s'il te plaît.	2355354	5403
+Je voudrais une table, s'il te plaît.	2360757	5457
+Je voudrais une tasse rouge, s'il te plaît.	2366214	5805
+Je voudrais une tomate verte, s'il te plaît.	2372019	6034
+Je voudrais une vache noire, s'il te plaît.	2378053	5768
+Je voudrais une vache, s'il te plaît.	2383821	5102
+Je voudrais une écharpe jaune, s'il te plaît.	2388923	6345
+Je voudrais une écharpe rouge, s'il te plaît.	2395268	6473
+Je voudrais une écharpe, s'il te plaît.	2401741	5613
+L'horloge blanche va sous la chaise.	2407354	5447
+L'horloge bleue va sur la table.	2412801	4794
+L'horloge est blanche.	2417595	3427
+L'horloge est bleue.	2421022	2817
+L'horloge est dans la boîte.	2423839	3054
+L'horloge est jaune.	2426893	2985
+L'horloge est noire.	2429878	2868
+L'horloge est rouge.	2432746	3030
+L'horloge est sous la chaise.	2435776	4012
+L'horloge est sous la table.	2439788	3734
+L'horloge est sur la chaise.	2443522	3886
+L'horloge est sur la table.	2447408	3811
+L'horloge est verte.	2451219	3093
+L'horloge est à côté de la table.	2454312	4295
+L'horloge jaune va sur la chaise.	2458607	4775
+L'horloge rouge va dans la boîte.	2463382	3618
+L'horloge rouge va sous la table.	2467000	4678
+L'horloge rouge va à côté de la table.	2471678	5165
+L'horloge va dans la boîte.	2476843	3457
+L'horloge va sous la chaise.	2480300	4171
+L'horloge va sous la table.	2484471	4060
+L'horloge va sur la chaise.	2488531	4196
+L'horloge va sur la table.	2492727	4209
+L'horloge va à côté de la table.	2496936	5547
+L'oiseau est blanc.	2502483	2671
+L'oiseau est bleu.	2505154	2662
+L'oiseau est jaune.	2507816	2801
+L'oiseau est noir.	2510617	2821
+L'oiseau est rouge.	2513438	3133
+L'oiseau est vert.	2516571	2576
+L'ours est blanc.	2519147	2589
+L'ours est bleu.	2521736	2664
+L'ours est jaune.	2524400	2834
+L'ours est noir.	2527234	2690
+L'ours est rouge.	2529924	3011
+L'ours est vert.	2532935	2661
+L'écharpe est blanche.	2535596	3900
+L'écharpe est bleue.	2539496	2905
+L'écharpe est jaune.	2542401	3119
+L'écharpe est noire.	2545520	3123
+L'écharpe est rouge.	2548643	3333
+L'écharpe est verte.	2551976	3090
+La botte est blanche.	2555066	3156
+La botte est bleue.	2558222	2357
+La botte est jaune.	2560579	2856
+La botte est noire.	2563435	2641
+La botte est rouge.	2566076	2904
+La botte est verte.	2568980	2980
+La bougie blanche va sur la chaise.	2571960	4960
+La bougie bleue va dans la boîte.	2576920	4109
+La bougie bleue va sous la chaise.	2581029	4820
+La bougie est blanche.	2585849	3570
+La bougie est bleue.	2589419	3022
+La bougie est dans la boîte.	2592441	3638
+La bougie est jaune.	2596079	3930
+La bougie est noire.	2600009	3137
+La bougie est rouge.	2603146	3378
+La bougie est sous la chaise.	2606524	4140
+La bougie est sous la table.	2610664	4870
+La bougie est sur la chaise.	2615534	4032
+La bougie est sur la table.	2619566	4922
+La bougie est verte.	2624488	3114
+La bougie est à côté de la table.	2627602	5421
+La bougie jaune va sur la table.	2633023	4545
+La bougie noire va sous la table.	2637568	4847
+La bougie va dans la boîte.	2642415	3476
+La bougie va sous la chaise.	2645891	4353
+La bougie va sous la table.	2650244	3941
+La bougie va sur la chaise.	2654185	4188
+La bougie va sur la table.	2658373	4272
+La bougie va à côté de la table.	2662645	4677
+La bougie verte va à côté de la table.	2667322	6647
+La boîte est blanche.	2673969	3287
+La boîte est bleue.	2677256	2533
+La boîte est jaune.	2679789	2710
+La boîte est noire.	2682499	2596
+La boîte est rouge.	2685095	3003
+La boîte est verte.	2688098	2995
+La chaise est blanche.	2691093	3311
+La chaise est bleue.	2694404	2638
+La chaise est jaune.	2697042	3757
+La chaise est noire.	2700799	2876
+La chaise est rouge.	2703675	3593
+La chaise est verte.	2707268	3216
+La chaussette est blanche.	2710484	3600
+La chaussette est bleue.	2714084	3172
+La chaussette est jaune.	2717256	3148
+La chaussette est noire.	2720404	3722
+La chaussette est rouge.	2724126	3215
+La chaussette est verte.	2727341	3250
+La chaussure est blanche.	2730591	3741
+La chaussure est bleue.	2734332	3292
+La chaussure est jaune.	2737624	3415
+La chaussure est noire.	2741039	3297
+La chaussure est rouge.	2744336	3561
+La chaussure est verte.	2747897	3549
+La chemise est blanche.	2751446	3428
+La chemise est bleue.	2754874	3001
+La chemise est jaune.	2757875	3067
+La chemise est noire.	2760942	3102
+La chemise est rouge.	2764044	3283
+La chemise est verte.	2767327	3119
+La clé est bleue.	2770446	2357
+La clé est jaune.	2772803	2962
+La clé est rouge.	2775765	3029
+La clé est verte.	2778794	2812
+La fleur blanche va sur la table.	2781606	5275
+La fleur bleue va sous la chaise.	2786881	5124
+La fleur est blanche.	2792005	3411
+La fleur est bleue.	2795416	2742
+La fleur est dans la boîte.	2798158	3258
+La fleur est jaune.	2801416	3039
+La fleur est noire.	2804455	2990
+La fleur est rouge.	2807445	2999
+La fleur est sous la chaise.	2810444	4207
+La fleur est sous la table.	2814651	5072
+La fleur est sur la chaise.	2819723	4078
+La fleur est sur la table.	2823801	4711
+La fleur est verte.	2828512	3139
+La fleur est à côté de la table.	2831651	4579
+La fleur jaune va sur la chaise.	2836230	6151
+La fleur noire va dans la boîte.	2842381	4145
+La fleur rouge va sous la table.	2846526	4946
+La fleur rouge va à côté de la table.	2851472	5966
+La fleur va dans la boîte.	2857438	3798
+La fleur va sous la chaise.	2861236	4330
+La fleur va sous la table.	2865566	5177
+La fleur va sur la chaise.	2870743	4650
+La fleur va sur la table.	2875393	4388
+La fleur va à côté de la table.	2879781	5674
+La guitare est blanche.	2885455	4206
+La guitare est bleue.	2889661	2830
+La guitare est jaune.	2892491	3181
+La guitare est noire.	2895672	3153
+La guitare est rouge.	2898825	3315
+La guitare est verte.	2902140	3228
+La lampe blanche va dans la boîte.	2905368	4197
+La lampe blanche va sous la chaise.	2909565	5268
+La lampe est blanche.	2914833	3171
+La lampe est bleue.	2918004	2542
+La lampe est dans la boîte.	2920546	3206
+La lampe est jaune.	2923752	2662
+La lampe est noire.	2926414	2683
+La lampe est rouge.	2929097	3136
+La lampe est sous la chaise.	2932233	3811
+La lampe est sous la table.	2936044	3623
+La lampe est sur la chaise.	2939667	3710
+La lampe est sur la table.	2943377	3620
+La lampe est verte.	2946997	2931
+La lampe est à côté de la table.	2949928	4552
+La lampe noire va sous la table.	2954480	5004
+La lampe noire va à côté de la table.	2959484	6267
+La lampe rouge va sur la chaise.	2965751	4492
+La lampe va dans la boîte.	2970243	4066
+La lampe va sous la chaise.	2974309	4965
+La lampe va sous la table.	2979274	4415
+La lampe va sur la chaise.	2983689	4923
+La lampe va sur la table.	2988612	4703
+La lampe va à côté de la table.	2993315	5219
+La lampe verte va sur la table.	2998534	6186
+La poire est jaune.	3004720	2885
+La poire est rouge.	3007605	3022
+La poire est verte.	3010627	2953
+La pomme est jaune.	3013580	2941
+La pomme est rouge.	3016521	2981
+La pomme est verte.	3019502	2904
+La robe est blanche.	3022406	3462
+La robe est bleue.	3025868	2578
+La robe est jaune.	3028446	3072
+La robe est noire.	3031518	2697
+La robe est rouge.	3034215	3028
+La robe est verte.	3037243	3094
+La souris est blanche.	3040337	4321
+La souris est bleue.	3044658	3053
+La souris est jaune.	3047711	4044
+La souris est noire.	3051755	3830
+La souris est rouge.	3055585	3600
+La souris est verte.	3059185	3381
+La table est blanche.	3062566	3414
+La table est bleue.	3065980	2697
+La table est jaune.	3068677	3009
+La table est noire.	3071686	2993
+La table est rouge.	3074679	3103
+La table est verte.	3077782	2829
+La tasse blanche va sur la chaise.	3080611	5279
+La tasse bleue va sous la chaise.	3085890	4785
+La tasse bleue va à côté de la table.	3090675	5442
+La tasse est blanche.	3096117	3310
+La tasse est bleue.	3099427	2680
+La tasse est dans la boîte.	3102107	3300
+La tasse est jaune.	3105407	2872
+La tasse est noire.	3108279	2835
+La tasse est rouge.	3111114	3310
+La tasse est sous la chaise.	3114424	3867
+La tasse est sous la table.	3118291	3920
+La tasse est sur la chaise.	3122211	3889
+La tasse est sur la table.	3126100	3876
+La tasse est verte.	3129976	2992
+La tasse est à côté de la table.	3132968	4418
+La tasse jaune va dans la boîte.	3137386	4861
+La tasse rouge va sous la table.	3142247	4947
+La tasse rouge va sur la table.	3147194	4706
+La tasse va dans la boîte.	3151900	3505
+La tasse va sous la chaise.	3155405	3981
+La tasse va sous la table.	3159386	4167
+La tasse va sur la chaise.	3163553	4316
+La tasse va sur la table.	3167869	4229
+La tasse va à côté de la table.	3172098	5032
+La tomate est jaune.	3177130	2905
+La tomate est rouge.	3180035	3598
+La tomate est verte.	3183633	3105
+La vache est blanche.	3186738	3293
+La vache est bleue.	3190031	2707
+La vache est jaune.	3192738	2961
+La vache est noire.	3195699	3012
+La vache est rouge.	3198711	3424
+La vache est verte.	3202135	3094
+Le ballon est blanc.	3205229	2552
+Le ballon est bleu.	3207781	2557
+Le ballon est jaune.	3210338	2991
+Le ballon est noir.	3213329	2732
+Le ballon est rouge.	3216061	3288
+Le ballon est vert.	3219349	3000
+Le bateau est blanc.	3222349	2664
+Le bateau est bleu.	3225013	2877
+Le bateau est jaune.	3227890	3128
+Le bateau est noir.	3231018	3037
+Le bateau est rouge.	3234055	3326
+Le bateau est vert.	3237381	3161
+Le canard est blanc.	3240542	2757
+Le canard est bleu.	3243299	2856
+Le canard est jaune.	3246155	3127
+Le canard est noir.	3249282	3038
+Le canard est rouge.	3252320	3325
+Le canard est vert.	3255645	2918
+Le chapeau est blanc.	3258563	3014
+Le chapeau est bleu.	3261577	2862
+Le chapeau est jaune.	3264439	3227
+Le chapeau est noir.	3267666	3197
+Le chapeau est rouge.	3270863	3417
+Le chapeau est vert.	3274280	3204
+Le chat bleu va sous la table.	3277484	4348
+Le chat bleu va sur la table.	3281832	4348
+Le chat est blanc.	3286180	2403
+Le chat est bleu.	3288583	2670
+Le chat est dans la boîte.	3291253	2873
+Le chat est jaune.	3294126	3060
+Le chat est noir.	3297186	2798
+Le chat est rouge.	3299984	3324
+Le chat est sous la chaise.	3303308	3570
+Le chat est sous la table.	3306878	4163
+Le chat est sur la chaise.	3311041	3887
+Le chat est sur la table.	3314928	3646
+Le chat est vert.	3318574	2469
+Le chat est à côté de la table.	3321043	4232
+Le chat jaune va à côté de la table.	3325275	5128
+Le chat noir va sur la chaise.	3330403	4986
+Le chat rouge va sous la chaise.	3335389	4426
+Le chat va dans la boîte.	3339815	2974
+Le chat va sous la chaise.	3342789	3769
+Le chat va sous la table.	3346558	3894
+Le chat va sur la chaise.	3350452	3938
+Le chat va sur la table.	3354390	3887
+Le chat va à côté de la table.	3358277	5869
+Le chat vert va dans la boîte.	3364146	3615
+Le cheval est blanc.	3367761	2647
+Le cheval est bleu.	3370408	2667
+Le cheval est jaune.	3373075	3264
+Le cheval est noir.	3376339	3036
+Le cheval est rouge.	3379375	3171
+Le cheval est vert.	3382546	3092
+Le chien est blanc.	3385638	2679
+Le chien est bleu.	3388317	2646
+Le chien est dans la boîte.	3390963	3031
+Le chien est jaune.	3393994	3071
+Le chien est noir.	3397065	3039
+Le chien est rouge.	3400104	3159
+Le chien est sous la chaise.	3403263	3949
+Le chien est sous la table.	3407212	3960
+Le chien est sur la chaise.	3411172	4091
+Le chien est sur la table.	3415263	3947
+Le chien est vert.	3419210	2624
+Le chien est à côté de la table.	3421834	4441
+Le chien jaune va à côté de la table.	3426275	5461
+Le chien noir va dans la boîte.	3431736	4203
+Le chien noir va sous la chaise.	3435939	4769
+Le chien rouge va sur la chaise.	3440708	4785
+Le chien va dans la boîte.	3445493	3222
+Le chien va sous la chaise.	3448715	3952
+Le chien va sous la table.	3452667	3917
+Le chien va sur la chaise.	3456584	4180
+Le chien va sur la table.	3460764	4091
+Le chien va à côté de la table.	3464855	4687
+Le chien vert va sous la table.	3469542	4526
+Le chien vert va sur la table.	3474068	4713
+Le drapeau est blanc.	3478781	2894
+Le drapeau est bleu.	3481675	2998
+Le drapeau est jaune.	3484673	3316
+Le drapeau est noir.	3487989	3015
+Le drapeau est rouge.	3491004	3503
+Le drapeau est vert.	3494507	3308
+Le gant est blanc.	3497815	2701
+Le gant est bleu.	3500516	2666
+Le gant est jaune.	3503182	2779
+Le gant est noir.	3505961	2850
+Le gant est rouge.	3508811	3133
+Le gant est vert.	3511944	2667
+Le lapin est blanc.	3514611	2872
+Le lapin est bleu.	3517483	2654
+Le lapin est jaune.	3520137	3003
+Le lapin est noir.	3523140	2857
+Le lapin est rouge.	3525997	3168
+Le lapin est vert.	3529165	2974
+Le livre est blanc.	3532139	2684
+Le livre est bleu.	3534823	2704
+Le livre est jaune.	3537527	2991
+Le livre est noir.	3540518	3282
+Le livre est rouge.	3543800	3056
+Le livre est vert.	3546856	2966
+Le manteau est blanc.	3549822	2858
+Le manteau est bleu.	3552680	2701
+Le manteau est jaune.	3555381	3158
+Le manteau est noir.	3558539	3020
+Le manteau est rouge.	3561559	3268
+Le manteau est vert.	3564827	2847
+Le parapluie est blanc.	3567674	3313
+Le parapluie est bleu.	3570987	3063
+Le parapluie est jaune.	3574050	3460
+Le parapluie est noir.	3577510	3607
+Le parapluie est rouge.	3581117	3659
+Le parapluie est vert.	3584776	3336
+Le poisson est blanc.	3588112	3169
+Le poisson est bleu.	3591281	3055
+Le poisson est jaune.	3594336	3265
+Le poisson est noir.	3597601	3125
+Le poisson est rouge.	3600726	3442
+Le poisson est vert.	3604168	2981
+Le sac blanc va sous la table.	3607149	4705
+Le sac est blanc.	3611854	2525
+Le sac est bleu.	3614379	2516
+Le sac est dans la boîte.	3616895	3029
+Le sac est jaune.	3619924	2916
+Le sac est noir.	3622840	2804
+Le sac est rouge.	3625644	3002
+Le sac est sous la chaise.	3628646	3831
+Le sac est sous la table.	3632477	3796
+Le sac est sur la chaise.	3636273	3847
+Le sac est sur la table.	3640120	3802
+Le sac est vert.	3643922	2861
+Le sac est à côté de la table.	3646783	4376
+Le sac noir va sur la chaise.	3651159	5091
+Le sac noir va à côté de la table.	3656250	6158
+Le sac rouge va sous la chaise.	3662408	4737
+Le sac va dans la boîte.	3667145	3409
+Le sac va sous la chaise.	3670554	4297
+Le sac va sous la table.	3674851	4192
+Le sac va sur la chaise.	3679043	4203
+Le sac va sur la table.	3683246	4073
+Le sac va à côté de la table.	3687319	5443
+Le sac vert va dans la boîte.	3692762	3994
+Le sac vert va sur la table.	3696756	4960
+Merci !	3701716	1738
+Merci beaucoup !	3703454	3117
+Neuf chapeaux, s'il te plaît.	3706571	4253
+Neuf chats, s'il te plaît.	3710824	4158
+Neuf clés, s'il te plaît.	3714982	4396
+Neuf oiseaux, s'il te plaît.	3719378	4109
+Neuf vaches, s'il te plaît.	3723487	4419
+Non, je n'ai pas d'ananas.	3727906	3738
+Non, je n'ai pas d'horloges.	3731644	4250
+Non, je n'ai pas d'oignons.	3735894	3780
+Non, je n'ai pas d'oiseaux.	3739674	3682
+Non, je n'ai pas d'oranges.	3743356	4298
+Non, je n'ai pas d'ours.	3747654	3992
+Non, je n'ai pas d'écharpes.	3751646	3783
+Non, je n'ai pas d'œufs.	3755429	3308
+Non, je n'ai pas de ballons.	3758737	3878
+Non, je n'ai pas de bananes.	3762615	4124
+Non, je n'ai pas de bateaux.	3766739	3751
+Non, je n'ai pas de biscuits.	3770490	3989
+Non, je n'ai pas de bottes.	3774479	3691
+Non, je n'ai pas de bougies.	3778170	3810
+Non, je n'ai pas de boîtes.	3781980	3464
+Non, je n'ai pas de canards.	3785444	4198
+Non, je n'ai pas de carottes.	3789642	3710
+Non, je n'ai pas de cartes.	3793352	4014
+Non, je n'ai pas de cerises.	3797366	4011
+Non, je n'ai pas de chaises.	3801377	3984
+Non, je n'ai pas de chapeaux.	3805361	3977
+Non, je n'ai pas de chats.	3809338	3422
+Non, je n'ai pas de chaussettes.	3812760	4565
+Non, je n'ai pas de chaussures.	3817325	4438
+Non, je n'ai pas de chemises.	3821763	3990
+Non, je n'ai pas de chevaux.	3825753	3721
+Non, je n'ai pas de chiens.	3829474	3612
+Non, je n'ai pas de citrons.	3833086	3936
+Non, je n'ai pas de citrouilles.	3837022	4298
+Non, je n'ai pas de cloches.	3841320	3994
+Non, je n'ai pas de clés.	3845314	3668
+Non, je n'ai pas de drapeaux.	3848982	4257
+Non, je n'ai pas de fleurs.	3853239	3859
+Non, je n'ai pas de fraises.	3857098	4098
+Non, je n'ai pas de gants.	3861196	3512
+Non, je n'ai pas de guitares.	3864708	4192
+Non, je n'ai pas de gâteaux.	3868900	3930
+Non, je n'ai pas de lampes.	3872830	3938
+Non, je n'ai pas de lapins.	3876768	3581
+Non, je n'ai pas de livres.	3880349	4016
+Non, je n'ai pas de manteaux.	3884365	3984
+Non, je n'ai pas de parapluies.	3888349	4280
+Non, je n'ai pas de pastèques.	3892629	4484
+Non, je n'ai pas de pizzas.	3897113	3963
+Non, je n'ai pas de poires.	3901076	3727
+Non, je n'ai pas de poissons.	3904803	3947
+Non, je n'ai pas de pommes.	3908750	3568
+Non, je n'ai pas de prunes.	3912318	3985
+Non, je n'ai pas de robes.	3916303	3910
+Non, je n'ai pas de sacs.	3920213	3813
+Non, je n'ai pas de saucisses.	3924026	4401
+Non, je n'ai pas de souris.	3928427	3927
+Non, je n'ai pas de tables.	3932354	4093
+Non, je n'ai pas de tasses.	3936447	3881
+Non, je n'ai pas de tomates.	3940328	3833
+Non, je n'ai pas de vaches.	3944161	3742
+Non, je n'aime pas les ananas.	3947903	4632
+Non, je n'aime pas les bananes.	3952535	4585
+Non, je n'aime pas les biscuits.	3957120	4277
+Non, je n'aime pas les canards.	3961397	4553
+Non, je n'aime pas les carottes.	3965950	4631
+Non, je n'aime pas les cerises.	3970581	4425
+Non, je n'aime pas les chats.	3975006	3762
+Non, je n'aime pas les chevaux.	3978768	4393
+Non, je n'aime pas les chiens.	3983161	3959
+Non, je n'aime pas les citrons.	3987120	4244
+Non, je n'aime pas les citrouilles.	3991364	4726
+Non, je n'aime pas les fraises.	3996090	4672
+Non, je n'aime pas les gâteaux.	4000762	4563
+Non, je n'aime pas les lapins.	4005325	4496
+Non, je n'aime pas les oignons.	4009821	4417
+Non, je n'aime pas les oiseaux.	4014238	4448
+Non, je n'aime pas les oranges.	4018686	4892
+Non, je n'aime pas les ours.	4023578	4714
+Non, je n'aime pas les pastèques.	4028292	4825
+Non, je n'aime pas les pizzas.	4033117	4465
+Non, je n'aime pas les poires.	4037582	4183
+Non, je n'aime pas les poissons.	4041765	4198
+Non, je n'aime pas les pommes.	4045963	4000
+Non, je n'aime pas les prunes.	4049963	4192
+Non, je n'aime pas les saucisses.	4054155	4763
+Non, je n'aime pas les souris.	4058918	4043
+Non, je n'aime pas les tomates.	4062961	4353
+Non, je n'aime pas les vaches.	4067314	4179
+Non, je n'aime pas les œufs.	4071493	3970
+Oh ! C'est l'école.	4075463	3726
+Oh ! C'est la bibliothèque.	4079189	4494
+Oh ! C'est la boulangerie.	4083683	4070
+Oh ! C'est la gare.	4087753	3566
+Oh ! C'est la tour.	4091319	3695
+Oh ! C'est le château.	4095014	3727
+Oh ! C'est le musée.	4098741	3687
+Oh ! C'est le parc.	4102428	3300
+Oui, j'ai des ananas.	4105728	3966
+Oui, j'ai des ballons.	4109694	3431
+Oui, j'ai des bananes.	4113125	3708
+Oui, j'ai des bateaux.	4116833	3424
+Oui, j'ai des biscuits.	4120257	3679
+Oui, j'ai des bottes.	4123936	3307
+Oui, j'ai des bougies.	4127243	3578
+Oui, j'ai des boîtes.	4130821	3413
+Oui, j'ai des canards.	4134234	3769
+Oui, j'ai des carottes.	4138003	3702
+Oui, j'ai des cartes.	4141705	3148
+Oui, j'ai des cerises.	4144853	3915
+Oui, j'ai des chaises.	4148768	3705
+Oui, j'ai des chapeaux.	4152473	3452
+Oui, j'ai des chats.	4155925	3155
+Oui, j'ai des chaussettes.	4159080	3987
+Oui, j'ai des chaussures.	4163067	4044
+Oui, j'ai des chemises.	4167111	3866
+Oui, j'ai des chevaux.	4170977	3566
+Oui, j'ai des chiens.	4174543	3340
+Oui, j'ai des citrons.	4177883	3651
+Oui, j'ai des citrouilles.	4181534	3732
+Oui, j'ai des cloches.	4185266	3916
+Oui, j'ai des clés.	4189182	3358
+Oui, j'ai des drapeaux.	4192540	3665
+Oui, j'ai des fleurs.	4196205	3595
+Oui, j'ai des fraises.	4199800	3960
+Oui, j'ai des gants.	4203760	3279
+Oui, j'ai des guitares.	4207039	3933
+Oui, j'ai des gâteaux.	4210972	3447
+Oui, j'ai des horloges.	4214419	4016
+Oui, j'ai des lampes.	4218435	3932
+Oui, j'ai des lapins.	4222367	3646
+Oui, j'ai des livres.	4226013	4059
+Oui, j'ai des manteaux.	4230072	3673
+Oui, j'ai des oignons.	4233745	3608
+Oui, j'ai des oiseaux.	4237353	3499
+Oui, j'ai des oranges.	4240852	3739
+Oui, j'ai des ours.	4244591	3579
+Oui, j'ai des parapluies.	4248170	3829
+Oui, j'ai des pastèques.	4251999	4151
+Oui, j'ai des pizzas.	4256150	3603
+Oui, j'ai des poires.	4259753	3758
+Oui, j'ai des poissons.	4263511	3653
+Oui, j'ai des pommes.	4267164	3539
+Oui, j'ai des prunes.	4270703	3547
+Oui, j'ai des robes.	4274250	3606
+Oui, j'ai des sacs.	4277856	3247
+Oui, j'ai des saucisses.	4281103	3943
+Oui, j'ai des souris.	4285046	3594
+Oui, j'ai des tables.	4288640	3750
+Oui, j'ai des tasses.	4292390	3824
+Oui, j'ai des tomates.	4296214	3620
+Oui, j'ai des vaches.	4299834	3846
+Oui, j'ai des écharpes.	4303680	3672
+Oui, j'ai des œufs.	4307352	3313
+Oui, j'aime les ananas.	4310665	4005
+Oui, j'aime les bananes.	4314670	4380
+Oui, j'aime les biscuits.	4319050	3884
+Oui, j'aime les canards.	4322934	4363
+Oui, j'aime les carottes.	4327297	3886
+Oui, j'aime les cerises.	4331183	4114
+Oui, j'aime les chats.	4335297	3623
+Oui, j'aime les chevaux.	4338920	3877
+Oui, j'aime les chiens.	4342797	3776
+Oui, j'aime les citrons.	4346573	3865
+Oui, j'aime les citrouilles.	4350438	4437
+Oui, j'aime les fraises.	4354875	4026
+Oui, j'aime les gâteaux.	4358901	3724
+Oui, j'aime les lapins.	4362625	3862
+Oui, j'aime les oignons.	4366487	3857
+Oui, j'aime les oiseaux.	4370344	4285
+Oui, j'aime les oranges.	4374629	4921
+Oui, j'aime les ours.	4379550	3886
+Oui, j'aime les pastèques.	4383436	4349
+Oui, j'aime les pizzas.	4387785	4059
+Oui, j'aime les poires.	4391844	3805
+Oui, j'aime les poissons.	4395649	3892
+Oui, j'aime les pommes.	4399541	3690
+Oui, j'aime les prunes.	4403231	4036
+Oui, j'aime les saucisses.	4407267	4535
+Oui, j'aime les souris.	4411802	3760
+Oui, j'aime les tomates.	4415562	3455
+Oui, j'aime les vaches.	4419017	3958
+Oui, j'aime les œufs.	4422975	3908
+Où est l'horloge ?	4426883	2759
+Où est l'école ?	4429642	2262
+Où est la bibliothèque ?	4431904	3238
+Où est la bougie ?	4435142	2134
+Où est la boulangerie ?	4437276	2474
+Où est la fleur ?	4439750	2361
+Où est la gare ?	4442111	2238
+Où est la lampe ?	4444349	2316
+Où est la tasse ?	4446665	2635
+Où est la tour ?	4449300	2044
+Où est le chat ?	4451344	1727
+Où est le chien ?	4453071	2015
+Où est le château ?	4455086	2333
+Où est le musée ?	4457419	2205
+Où est le parc ?	4459624	2469
+Où est le sac ?	4462093	1742
+Où suis-je ?	4463835	2139
+Pardon ?	4465974	1469
+Parfait !	4467443	1584
+Qu'est-ce que c'est ?	4469027	2054
+Quatre cerises, s'il te plaît.	4471081	4903
+Quatre oranges, s'il te plaît.	4475984	4904
+Quatre pommes, s'il te plaît.	4480888	4433
+Quatre souris, s'il te plaît.	4485321	4527
+Quatre écharpes, s'il te plaît.	4489848	4658
+Quel temps fait-il ?	4494506	2515
+Salut ! Comment ça va ?	4497021	3483
+Sept chiens, s'il te plaît.	4500504	4396
+Sept gâteaux, s'il te plaît.	4504900	4886
+Sept parapluies, s'il te plaît.	4509786	4566
+Six chaussures, s'il te plaît.	4514352	4468
+Six gants, s'il te plaît.	4518820	3509
+Six poissons, s'il te plaît.	4522329	4005
+Six sacs, s'il te plaît.	4526334	4024
+Super, merci !	4530358	3261
+Tourne à droite.	4533619	2139
+Tourne à gauche.	4535758	2532
+Traverse le pont.	4538290	2629
+Trois ananas, s'il te plaît.	4540919	4536
+Trois ballons et un chien, s'il te plaît.	4545455	5290
+Trois ballons, s'il te plaît.	4550745	3885
+Trois bananes jaunes, s'il te plaît.	4554630	4816
+Trois bananes, s'il te plaît.	4559446	4358
+Trois bateaux et deux ballons, s'il te plaît.	4563804	5563
+Trois bateaux rouges, s'il te plaît.	4569367	5159
+Trois bateaux, s'il te plaît.	4574526	3981
+Trois biscuits, s'il te plaît.	4578507	4411
+Trois bottes blanches, s'il te plaît.	4582918	5168
+Trois bottes bleues, s'il te plaît.	4588086	4500
+Trois bottes, s'il te plaît.	4592586	3698
+Trois bougies blanches, s'il te plaît.	4596284	5479
+Trois bougies, s'il te plaît.	4601763	4209
+Trois boîtes et deux horloges, s'il te plaît.	4605972	6366
+Trois boîtes jaunes, s'il te plaît.	4612338	4422
+Trois boîtes noires, s'il te plaît.	4616760	4669
+Trois boîtes, s'il te plaît.	4621429	4038
+Trois canards et un chapeau, s'il te plaît.	4625467	5908
+Trois canards jaunes, s'il te plaît.	4631375	4838
+Trois canards noirs, s'il te plaît.	4636213	5292
+Trois carottes et deux citrouilles, s'il te plaît.	4641505	6504
+Trois carottes, s'il te plaît.	4648009	4440
+Trois cartes, s'il te plaît.	4652449	4108
+Trois chaises, s'il te plaît.	4656557	4604
+Trois chapeaux noirs, s'il te plaît.	4661161	5163
+Trois chats et deux oiseaux, s'il te plaît.	4666324	5931
+Trois chats jaunes, s'il te plaît.	4672255	4468
+Trois chats noirs, s'il te plaît.	4676723	4729
+Trois chats rouges, s'il te plaît.	4681452	4615
+Trois chaussures noires, s'il te plaît.	4686067	5673
+Trois chemises bleues, s'il te plaît.	4691740	4859
+Trois chemises, s'il te plaît.	4696599	4795
+Trois chevaux jaunes, s'il te plaît.	4701394	4697
+Trois chevaux rouges, s'il te plaît.	4706091	5204
+Trois chevaux, s'il te plaît.	4711295	4192
+Trois chiens bleus, s'il te plaît.	4715487	4519
+Trois citrons et une fraise, s'il te plaît.	4720006	6936
+Trois citrons, s'il te plaît.	4726942	4217
+Trois citrouilles et une saucisse, s'il te plaît.	4731159	7090
+Trois citrouilles, s'il te plaît.	4738249	4619
+Trois clés et un sac, s'il te plaît.	4742868	5928
+Trois clés jaunes, s'il te plaît.	4748796	4783
+Trois drapeaux noirs, s'il te plaît.	4753579	4945
+Trois fleurs jaunes, s'il te plaît.	4758524	4884
+Trois fleurs, s'il te plaît.	4763408	4454
+Trois gants bleus, s'il te plaît.	4767862	4665
+Trois grandes tables, s'il te plaît.	4772527	5111
+Trois grands chapeaux, s'il te plaît.	4777638	4629
+Trois grands chats, s'il te plaît.	4782267	4598
+Trois grands lapins, s'il te plaît.	4786865	4642
+Trois grands poissons, s'il te plaît.	4791507	4908
+Trois guitares jaunes, s'il te plaît.	4796415	5020
+Trois guitares, s'il te plaît.	4801435	4368
+Trois gâteaux et une tomate, s'il te plaît.	4805803	6522
+Trois horloges noires, s'il te plaît.	4812325	5749
+Trois horloges rouges, s'il te plaît.	4818074	5219
+Trois horloges, s'il te plaît.	4823293	4693
+Trois lampes jaunes, s'il te plaît.	4827986	4845
+Trois lampes noires, s'il te plaît.	4832831	4869
+Trois lampes, s'il te plaît.	4837700	4184
+Trois lapins, s'il te plaît.	4841884	3790
+Trois livres blancs, s'il te plaît.	4845674	5034
+Trois livres verts, s'il te plaît.	4850708	5063
+Trois manteaux blancs, s'il te plaît.	4855771	4877
+Trois manteaux bleus, s'il te plaît.	4860648	4828
+Trois manteaux et une botte, s'il te plaît.	4865476	6244
+Trois manteaux, s'il te plaît.	4871720	4216
+Trois oignons, s'il te plaît.	4875936	4215
+Trois ours et une écharpe, s'il te plaît.	4880151	7057
+Trois ours verts, s'il te plaît.	4887208	5138
+Trois ours, s'il te plaît.	4892346	4115
+Trois parapluies blancs, s'il te plaît.	4896461	5169
+Trois pastèques, s'il te plaît.	4901630	4280
+Trois petites bottes, s'il te plaît.	4905910	4911
+Trois petites chaussettes, s'il te plaît.	4910821	5346
+Trois petites chemises, s'il te plaît.	4916167	5611
+Trois petits ours, s'il te plaît.	4921778	4746
+Trois poires, s'il te plaît.	4926524	4013
+Trois robes, s'il te plaît.	4930537	4326
+Trois sacs et un drapeau, s'il te plaît.	4934863	5949
+Trois saucisses, s'il te plaît.	4940812	4661
+Trois souris bleues, s'il te plaît.	4945473	4843
+Trois souris et deux canards, s'il te plaît.	4950316	7174
+Trois tables et trois fleurs, s'il te plaît.	4957490	6219
+Trois tables jaunes, s'il te plaît.	4963709	4746
+Trois tables noires, s'il te plaît.	4968455	4987
+Trois tables rouges, s'il te plaît.	4973442	5020
+Trois tasses blanches, s'il te plaît.	4978462	5014
+Trois tasses, s'il te plaît.	4983476	4122
+Trois tomates jaunes, s'il te plaît.	4987598	4854
+Trois tomates, s'il te plaît.	4992452	4080
+Trois œufs, s'il te plaît.	4996532	3903
+Tu aimes les ananas ?	5000435	2661
+Tu aimes les bananes ?	5003096	2792
+Tu aimes les biscuits ?	5005888	2381
+Tu aimes les canards ?	5008269	2491
+Tu aimes les carottes ?	5010760	2888
+Tu aimes les cerises ?	5013648	2862
+Tu aimes les chats ?	5016510	2154
+Tu aimes les chevaux ?	5018664	2431
+Tu aimes les chiens ?	5021095	2195
+Tu aimes les citrons ?	5023290	2439
+Tu aimes les citrouilles ?	5025729	3122
+Tu aimes les fraises ?	5028851	2674
+Tu aimes les gâteaux ?	5031525	2297
+Tu aimes les lapins ?	5033822	2289
+Tu aimes les oignons ?	5036111	2822
+Tu aimes les oiseaux ?	5038933	2521
+Tu aimes les oranges ?	5041454	2815
+Tu aimes les ours ?	5044269	2853
+Tu aimes les pastèques ?	5047122	2792
+Tu aimes les pizzas ?	5049914	2778
+Tu aimes les poires ?	5052692	2265
+Tu aimes les poissons ?	5054957	2625
+Tu aimes les pommes ?	5057582	2645
+Tu aimes les prunes ?	5060227	2482
+Tu aimes les saucisses ?	5062709	3114
+Tu aimes les souris ?	5065823	2396
+Tu aimes les tomates ?	5068219	2733
+Tu aimes les vaches ?	5070952	2596
+Tu aimes les œufs ?	5073548	2212
+Tu as des ananas ?	5075760	2480
+Tu as des ballons ?	5078240	2146
+Tu as des bananes ?	5080386	2818
+Tu as des bateaux ?	5083204	2288
+Tu as des biscuits ?	5085492	2245
+Tu as des bottes ?	5087737	2545
+Tu as des bougies ?	5090282	2073
+Tu as des boîtes ?	5092355	2318
+Tu as des canards ?	5094673	2530
+Tu as des carottes ?	5097203	2780
+Tu as des cartes ?	5099983	2416
+Tu as des cerises ?	5102399	2836
+Tu as des chaises ?	5105235	2673
+Tu as des chapeaux ?	5107908	2354
+Tu as des chats ?	5110262	1949
+Tu as des chaussettes ?	5112211	2910
+Tu as des chaussures ?	5115121	2639
+Tu as des chemises ?	5117760	2673
+Tu as des chevaux ?	5120433	2011
+Tu as des chiens ?	5122444	2040
+Tu as des citrons ?	5124484	2190
+Tu as des citrouilles ?	5126674	2695
+Tu as des cloches ?	5129369	2632
+Tu as des clés ?	5132001	2130
+Tu as des drapeaux ?	5134131	2387
+Tu as des fleurs ?	5136518	2461
+Tu as des fraises ?	5138979	2621
+Tu as des gants ?	5141600	1831
+Tu as des guitares ?	5143431	2384
+Tu as des gâteaux ?	5145815	2302
+Tu as des horloges ?	5148117	2994
+Tu as des lampes ?	5151111	2139
+Tu as des lapins ?	5153250	2207
+Tu as des livres ?	5155457	2487
+Tu as des manteaux ?	5157944	2285
+Tu as des oignons ?	5160229	2207
+Tu as des oiseaux ?	5162436	2234
+Tu as des oranges ?	5164670	2818
+Tu as des ours ?	5167488	2504
+Tu as des parapluies ?	5169992	2527
+Tu as des pastèques ?	5172519	2657
+Tu as des pizzas ?	5175176	2356
+Tu as des poires ?	5177532	2277
+Tu as des poissons ?	5179809	2348
+Tu as des pommes ?	5182157	2148
+Tu as des prunes ?	5184305	2504
+Tu as des robes ?	5186809	2357
+Tu as des sacs ?	5189166	2338
+Tu as des saucisses ?	5191504	2948
+Tu as des souris ?	5194452	2095
+Tu as des tables ?	5196547	2546
+Tu as des tasses ?	5199093	2458
+Tu as des tomates ?	5201551	2041
+Tu as des vaches ?	5203592	2597
+Tu as des écharpes ?	5206189	2863
+Tu as des œufs ?	5209052	1926
+Un ananas et deux œufs, s'il te plaît.	5210978	5939
+Un ananas, s'il te plaît.	5216917	4367
+Un ballon noir, s'il te plaît.	5221284	4554
+Un ballon rouge, s'il te plaît.	5225838	5118
+Un ballon, s'il te plaît.	5230956	3777
+Un bateau jaune, s'il te plaît.	5234733	5070
+Un bateau noir, s'il te plaît.	5239803	5090
+Un bateau, s'il te plaît.	5244893	4147
+Un biscuit, s'il te plaît.	5249040	4520
+Un chapeau et deux manteaux, s'il te plaît.	5253560	5989
+Un chapeau rouge, s'il te plaît.	5259549	5085
+Un cheval et trois souris, s'il te plaît.	5264634	6979
+Un cheval, s'il te plaît.	5271613	4278
+Un chien vert, s'il te plaît.	5275891	4846
+Un citron, s'il te plaît.	5280737	4266
+Un drapeau rouge, s'il te plaît.	5285003	5109
+Un gant et deux robes, s'il te plaît.	5290112	5285
+Un grand canard, s'il te plaît.	5295397	5073
+Un grand cheval, s'il te plaît.	5300470	5087
+Un lapin et une vache, s'il te plaît.	5305557	5172
+Un lapin jaune, s'il te plaît.	5310729	4842
+Un lapin rouge, s'il te plaît.	5315571	4987
+Un lapin, s'il te plaît.	5320558	4073
+Un livre bleu, s'il te plaît.	5324631	5016
+Un manteau, s'il te plaît.	5329647	4133
+Un oignon, s'il te plaît.	5333780	4131
+Un oiseau vert, s'il te plaît.	5337911	4821
+Un ours blanc, s'il te plaît.	5342732	4721
+Un ours bleu, s'il te plaît.	5347453	4719
+Un ours, s'il te plaît.	5352172	4190
+Un parapluie bleu, s'il te plaît.	5356362	5314
+Un petit chien, s'il te plaît.	5361676	4482
+Un petit livre, s'il te plaît.	5366158	4956
+Un petit manteau, s'il te plaît.	5371114	4937
+Un poisson et trois lapins, s'il te plaît.	5376051	6465
+Un poisson rouge, s'il te plaît.	5382516	5089
+Un sac blanc, s'il te plaît.	5387605	4663
+Un sac bleu, s'il te plaît.	5392268	4630
+Un sac vert, s'il te plaît.	5396898	4527
+Un œuf et deux biscuits, s'il te plaît.	5401425	5703
+Un œuf, s'il te plaît.	5407128	3265
+Une banane et une orange, s'il te plaît.	5410393	7392
+Une banane, s'il te plaît.	5417785	4436
+Une botte et deux chaussettes, s'il te plaît.	5422221	5849
+Une botte, s'il te plaît.	5428070	3750
+Une bougie bleue, s'il te plaît.	5431820	4753
+Une bougie verte, s'il te plaît.	5436573	5102
+Une bougie, s'il te plaît.	5441675	4541
+Une boîte, s'il te plaît.	5446216	4310
+Une carotte, s'il te plaît.	5450526	4286
+Une carte et deux parapluies, s'il te plaît.	5454812	5897
+Une carte, s'il te plaît.	5460709	3748
+Une cerise et un ananas, s'il te plaît.	5464457	6955
+Une chaise blanche, s'il te plaît.	5471412	5022
+Une chaise bleue, s'il te plaît.	5476434	4718
+Une chaise verte, s'il te plaît.	5481152	4907
+Une chaise, s'il te plaît.	5486059	4263
+Une chaussette blanche, s'il te plaît.	5490322	5532
+Une chaussette bleue, s'il te plaît.	5495854	4918
+Une chemise blanche, s'il te plaît.	5500772	5175
+Une chemise et une bougie, s'il te plaît.	5505947	7029
+Une chemise, s'il te plaît.	5512976	4765
+Une citrouille, s'il te plaît.	5517741	4726
+Une fleur noire, s'il te plaît.	5522467	4752
+Une fleur rouge, s'il te plaît.	5527219	5040
+Une fleur, s'il te plaît.	5532259	4160
+Une grande boîte, s'il te plaît.	5536419	4842
+Une grande chaussure, s'il te plaît.	5541261	5322
+Une grande fleur, s'il te plaît.	5546583	5271
+Une grande horloge, s'il te plaît.	5551854	5614
+Une guitare rouge, s'il te plaît.	5557468	5189
+Une guitare, s'il te plaît.	5562657	4435
+Une horloge jaune, s'il te plaît.	5567092	4930
+Une horloge, s'il te plaît.	5572022	4808
+Une lampe et deux livres, s'il te plaît.	5576830	6375
+Une lampe, s'il te plaît.	5583205	4251
+Une orange et trois cerises, s'il te plaît.	5587456	6597
+Une pastèque, s'il te plaît.	5594053	4623
+Une petite chaise, s'il te plaît.	5598676	4818
+Une poire rouge, s'il te plaît.	5603494	4905
+Une poire verte, s'il te plaît.	5608399	4558
+Une poire, s'il te plaît.	5612957	3504
+Une pomme et trois bananes, s'il te plaît.	5616461	6660
+Une pomme rouge, s'il te plaît.	5623121	5265
+Une prune et trois pastèques, s'il te plaît.	5628386	6953
+Une robe et deux lampes, s'il te plaît.	5635339	6058
+Une robe, s'il te plaît.	5641397	4184
+Une saucisse et deux cartes, s'il te plaît.	5645581	6462
+Une saucisse, s'il te plaît.	5652043	4457
+Une souris verte, s'il te plaît.	5656500	4911
+Une tasse bleue, s'il te plaît.	5661411	4915
+Une tasse et trois chaises, s'il te plaît.	5666326	6596
+Une tasse, s'il te plaît.	5672922	4244
+Une tomate rouge, s'il te plaît.	5677166	5419
+Une tomate, s'il te plaît.	5682585	3721
+Une vache blanche, s'il te plaît.	5686306	5379
+Une vache et trois ours, s'il te plaît.	5691685	6349
+Une écharpe blanche, s'il te plaît.	5698034	5530
+Va jusqu'à la fontaine.	5703564	3863
+Va tout droit.	5707427	2119
+Voilà l'école ! Merci !	5709546	4441
+Voilà la bibliothèque ! Merci !	5713987	5592
+Voilà la boulangerie ! Merci !	5719579	4685
+Voilà la gare ! Merci !	5724264	4296
+Voilà la tour ! Merci !	5728560	4593
+Voilà le château ! Merci !	5733153	4700
+Voilà le musée ! Merci !	5737853	4373
+Voilà le parc ! Merci !	5742226	4543
+blanc	5746769	1435
+bleu	5748204	1369
+cinq	5749573	1311
+dans la boîte	5750884	2163
+deux	5753047	1270
+dix	5754317	1551
+grand	5755868	1433
+huit	5757301	1497
+jaune	5758798	1726
+l'école	5760524	2113
+la bibliothèque	5762637	2825
+la boulangerie	5765462	2402
+la gare	5767864	1954
+la tour	5769818	1911
+le château	5771729	2021
+le musée	5773750	1931
+le parc	5775681	1652
+neuf	5777333	1580
+noir	5778913	1742
+petit	5780655	1446
+quatre	5782101	1566
+rouge	5783667	1807
+sept	5785474	1677
+six	5787151	1721
+sous la chaise	5788872	2753
+sous la table	5791625	2508
+sur la chaise	5794133	2920
+sur la table	5797053	2808
+trois	5799861	1404
+un	5801265	1291
+un ananas	5802556	2051
+un ballon	5804607	1775
+un bateau	5806382	1973
+un biscuit	5808355	2235
+un canard	5810590	2231
+un chapeau	5812821	2006
+un chat	5814827	1716
+un cheval	5816543	2328
+un chien	5818871	1736
+un citron	5820607	1918
+un drapeau	5822525	2095
+un gant	5824620	1588
+un gâteau	5826208	1880
+un lapin	5828088	1854
+un livre	5829942	2082
+un manteau	5832024	1848
+un oignon	5833872	1897
+un oiseau	5835769	1902
+un ours	5837671	1890
+un parapluie	5839561	2341
+un poisson	5841902	2081
+un sac	5843983	1699
+un œuf	5845682	1701
+une banane	5847383	2468
+une botte	5849851	1814
+une bougie	5851665	2289
+une boîte	5853954	2131
+une carotte	5856085	2096
+une carte	5858181	2112
+une cerise	5860293	2343
+une chaise	5862636	2306
+une chaussette	5864942	2421
+une chaussure	5867363	2636
+une chemise	5869999	2478
+une citrouille	5872477	2320
+une cloche	5874797	2177
+une clé	5876974	1733
+une fleur	5878707	2160
+une fraise	5880867	2414
+une guitare	5883281	2333
+une horloge	5885614	2643
+une lampe	5888257	2096
+une orange	5890353	2440
+une pastèque	5892793	2360
+une pizza	5895153	2061
+une poire	5897214	2320
+une pomme	5899534	1951
+une prune	5901485	2301
+une robe	5903786	2196
+une saucisse	5905982	2435
+une souris	5908417	1875
+une table	5910292	2308
+une tasse	5912600	2140
+une tomate	5914740	1988
+une vache	5916728	2256
+une écharpe	5918984	2250
+vert	5921234	1473
+Ça coûte cinq pièces.	5922707	3624
+Ça coûte deux pièces.	5926331	3716
+Ça coûte dix pièces.	5930047	3553
+Ça coûte huit pièces.	5933600	3226
+Ça coûte neuf pièces.	5936826	3125
+Ça coûte quatre pièces.	5939951	3898
+Ça coûte sept pièces.	5943849	3432
+Ça coûte six pièces.	5947281	3403
+Ça coûte trois pièces.	5950684	3386
+Ça va bien, merci. Et toi ?	5954070	5207
+à côté de la table	5959277	3441
+Bonne nuit	5962718	1675
+C'est	5964393	1393
+De	5965786	1052
+Et toi	5966838	1611
+Il	5968449	1303
+Il fait	5969752	1735
+Il y a	5971487	1594
+Je m'appelle	5973081	2284
+Je voudrais	5975365	2070
+L'horloge	5977435	2396
+L'horloge est	5979831	2220
+L'oiseau	5982051	1872
+L'ours	5983923	1879
+L'écharpe	5985802	2274
+La botte	5988076	1850
+La bougie	5989926	1936
+La bougie est	5991862	2661
+La boîte	5994523	2066
+La chaise	5996589	2353
+La chaussette	5998942	2407
+La chaussure	6001349	2547
+La chemise	6003896	2405
+La clé	6006301	1730
+La fleur	6008031	2088
+La fleur est	6010119	2155
+La guitare	6012274	2222
+La lampe	6014496	2005
+La lampe est	6016501	1986
+La poire	6018487	2032
+La pomme	6020519	1950
+La robe	6022469	2367
+La souris	6024836	1901
+La table	6026737	2166
+La tasse	6028903	2150
+La tasse est	6031053	2209
+La tomate	6033262	2251
+La vache	6035513	2192
+Le ballon	6037705	1758
+Le bateau	6039463	1997
+Le canard	6041460	2192
+Le chapeau	6043652	2012
+Le chat	6045664	1695
+Le chat est	6047359	1889
+Le cheval	6049248	2305
+Le chien	6051553	1626
+Le chien est	6053179	2331
+Le drapeau	6055510	2008
+Le gant	6057518	1743
+Le lapin	6059261	1702
+Le livre	6060963	2076
+Le manteau	6063039	1879
+Le parapluie	6064918	2321
+Le poisson	6067239	2042
+Le sac	6069281	1673
+Le sac est	6070954	2000
+Lumi	6072954	1427
+Non	6074381	1109
+Oui	6075490	1280
+Tourne	6076770	1618
+Traverse	6078388	2342
+Va	6080730	1290
+ananas	6082020	1614
+ballon	6083634	1309
+ballons	6084943	1318
+banane	6086261	1858
+bananes	6088119	1713
+bateau	6089832	1702
+bateaux	6091534	1733
+biscuit	6093267	1695
+biscuits	6094962	1789
+blanche	6096751	1895
+blanches	6098646	1874
+blancs	6100520	1429
+bleue	6101949	1012
+bleues	6102961	1009
+bleus	6103970	1006
+botte	6104976	1561
+bottes	6106537	1400
+bougie	6107937	1716
+bougies	6109653	1617
+boîte	6111270	1697
+boîtes	6112967	1956
+canard	6114923	1655
+canards	6116578	1782
+carotte	6118360	1736
+carottes	6120096	1816
+carte	6121912	1463
+cartes	6123375	1547
+cerise	6124922	1934
+cerises	6126856	2081
+chaise	6128937	1862
+chaises	6130799	2030
+chapeau	6132829	1689
+chapeaux	6134518	1719
+chat	6136237	1398
+chats	6137635	1416
+chaussette	6139051	1978
+chaussettes	6141029	2075
+chaussure	6143104	2237
+chaussures	6145341	2240
+chemise	6147581	2003
+chemises	6149584	1925
+cheval	6151509	2019
+chevaux	6153528	1579
+chien	6155107	1289
+chiens	6156396	1427
+citron	6157823	1687
+citrons	6159510	1838
+citrouille	6161348	2243
+citrouilles	6163591	2234
+cloche	6165825	1740
+cloches	6167565	1702
+clé	6169267	1277
+clés	6170544	1255
+d'ananas	6171799	1802
+d'horloges	6173601	2462
+d'oignons	6176063	1813
+d'oiseaux	6177876	2011
+d'oranges	6179887	2121
+d'ours	6182008	2029
+d'écharpes	6184037	2233
+d'œufs	6186270	1245
+dans	6187515	1245
+de	6188760	1107
+des	6189867	1279
+drapeau	6191146	1882
+drapeaux	6193028	1860
+du soleil	6194888	2388
+du vent	6197276	1544
+est	6198820	966
+fleur	6199786	1609
+fleurs	6201395	1560
+fraise	6202955	1888
+fraises	6204843	1868
+froid	6206711	1314
+gant	6208025	1297
+gants	6209322	1253
+grande	6210575	1598
+grandes	6212173	1870
+grands	6214043	1485
+guitare	6215528	2018
+guitares	6217546	2033
+gâteau	6219579	1553
+gâteaux	6221132	1717
+horloge	6222849	2213
+horloges	6225062	2238
+j'ai	6227300	1390
+j'aime	6228690	1587
+jaunes	6230277	1686
+je n'ai pas	6231963	1745
+je n'aime pas	6233708	1989
+jusqu'à la fontaine	6235697	3247
+la boîte	6238944	1942
+la chaise	6240886	2330
+la table	6243216	2324
+lampe	6245540	1693
+lampes	6247233	1677
+lapin	6248910	1585
+lapins	6250495	1585
+le pont	6252080	1413
+les ananas	6253493	2188
+les bananes	6255681	2225
+les biscuits	6257906	2080
+les canards	6259986	2251
+les carottes	6262237	2295
+les cerises	6264532	2351
+les chats	6266883	1731
+les chevaux	6268614	2013
+les chiens	6270627	1749
+les citrons	6272376	1986
+les citrouilles	6274362	2412
+les fraises	6276774	2372
+les gâteaux	6279146	1904
+les lapins	6281050	1880
+les oignons	6282930	1941
+les oiseaux	6284871	1936
+les oranges	6286807	2489
+les ours	6289296	2164
+les pastèques	6291460	1869
+les pizzas	6293329	1954
+les poires	6295283	1927
+les poissons	6297210	2016
+les pommes	6299226	1927
+les prunes	6301153	2042
+les saucisses	6303195	2436
+les souris	6305631	1957
+les tomates	6307588	2106
+les vaches	6309694	2162
+les œufs	6311856	1707
+livre	6313563	1900
+livres	6315463	1891
+manteau	6317354	1680
+manteaux	6319034	1554
+merci	6320588	1757
+neige	6322345	1762
+noire	6324107	1635
+noires	6325742	1603
+noirs	6327345	1786
+oignon	6329131	1559
+oignons	6330690	1590
+oiseau	6332280	1737
+oiseaux	6334017	1776
+orange	6335793	2015
+oranges	6337808	2030
+ours	6339838	1693
+parapluie	6341531	1908
+parapluies	6343439	1917
+pastèque	6345356	1519
+pastèques	6346875	1517
+petite	6348392	1787
+petites	6350179	1904
+petits	6352083	1398
+pizza	6353481	1680
+pizzas	6355161	1714
+pièces	6356875	1600
+pleut	6358475	1120
+poire	6359595	1472
+poires	6361067	1461
+poisson	6362528	1714
+poissons	6364242	1602
+pomme	6365844	1281
+pommes	6367125	1275
+prune	6368400	1547
+prunes	6369947	1624
+rien	6371571	1651
+robe	6373222	1604
+robes	6374826	1761
+rouges	6376587	1777
+s'il te plaît	6378364	2170
+sac	6380534	1409
+sacs	6381943	1401
+saucisse	6383344	2048
+saucisses	6385392	2015
+souris	6387407	1811
+sous	6389218	1318
+sur	6390536	1628
+table	6392164	1587
+tables	6393751	1605
+tasse	6395356	1601
+tasses	6396957	1562
+tomate	6398519	1451
+tomates	6399970	1522
+tout droit	6401492	1629
+une	6403121	1302
+vache	6404423	1836
+vaches	6406259	1763
+verte	6408022	1870
+vertes	6409892	1943
+verts	6411835	1486
+À demain	6413321	1728
+Ça coûte	6415049	2129
+Ça va bien	6417178	1913
+à côté de	6419091	2288
+à droite	6421379	1852
+à gauche	6423231	2026
+écharpe	6425257	1990
+écharpes	6427247	2091
+œuf	6429338	1397
+œufs	6430735	963

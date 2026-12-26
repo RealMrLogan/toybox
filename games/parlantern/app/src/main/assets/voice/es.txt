@@ -1,0 +1,1721 @@
+Cinco ciruelas, por favor.	0	5721
+Cinco fresas, por favor.	5721	5251
+Cruza el puente.	10972	3183
+Cuatro bufandas, por favor.	14155	5550
+Cuatro cerezas, por favor.	19705	4525
+Cuatro manzanas, por favor.	24230	5284
+Cuatro naranjas, por favor.	29514	5208
+Cuatro ratones, por favor.	34722	4778
+Cuesta cinco monedas.	39500	3822
+Cuesta cuatro monedas.	43322	3924
+Cuesta diez monedas.	47246	3671
+Cuesta dos monedas.	50917	3483
+Cuesta nueve monedas.	54400	3635
+Cuesta ocho monedas.	58035	3670
+Cuesta seis monedas.	61705	3599
+Cuesta siete monedas.	65304	3798
+Cuesta tres monedas.	69102	3506
+De nada.	72608	1794
+Diez banderas, por favor.	74402	4405
+Dos abrigos verdes, por favor.	78807	5943
+Dos banderas amarillas, por favor.	84750	5990
+Dos banderas y tres campanas, por favor.	90740	8257
+Dos banderas, por favor.	98997	4450
+Dos bolsas, por favor.	103447	4290
+Dos botas verdes, por favor.	107737	5621
+Dos bufandas azules, por favor.	113358	6705
+Dos bufandas verdes, por favor.	120063	6309
+Dos bufandas y un zapato, por favor.	126372	7267
+Dos bufandas, por favor.	133639	5134
+Dos caballos negros, por favor.	138773	5937
+Dos cajas rojas, por favor.	144710	5952
+Dos calcetines verdes, por favor.	150662	6174
+Dos calcetines y dos camisas, por favor.	156836	7633
+Dos calcetines, por favor.	164469	4989
+Dos camisas verdes, por favor.	169458	6044
+Dos campanas y dos gatos, por favor.	175502	7087
+Dos campanas, por favor.	182589	4965
+Dos cebollas y tres pizzas, por favor.	187554	6183
+Dos cerezas, por favor.	193737	3925
+Dos ciruelas, por favor.	197662	4923
+Dos conejos negros, por favor.	202585	6460
+Dos fresas y una ciruela, por favor.	209045	7525
+Dos fresas, por favor.	216570	4540
+Dos galletas y una zanahoria, por favor.	221110	7556
+Dos gatos, por favor.	228666	3983
+Dos guantes blancos, por favor.	232649	5968
+Dos guantes verdes, por favor.	238617	5949
+Dos guantes, por favor.	244566	4631
+Dos guitarras grandes, por favor.	249197	6177
+Dos guitarras negras, por favor.	255374	6055
+Dos huevos blancos, por favor.	261429	5734
+Dos libros y dos tazas, por favor.	267163	6213
+Dos libros, por favor.	273376	4865
+Dos llaves rojas, por favor.	278241	5610
+Dos llaves, por favor.	283851	4253
+Dos lámparas grandes, por favor.	288104	6325
+Dos lámparas rojas, por favor.	294429	6142
+Dos manzanas amarillas, por favor.	300571	6812
+Dos manzanas, por favor.	307383	5043
+Dos mesas, por favor.	312426	4056
+Dos naranjas, por favor.	316482	5217
+Dos paraguas verdes, por favor.	321699	5881
+Dos paraguas y tres barcos, por favor.	327580	6965
+Dos paraguas, por favor.	334545	4961
+Dos pasteles, por favor.	339506	4118
+Dos patos rojos, por favor.	343624	5042
+Dos patos, por favor.	348666	3907
+Dos peces amarillos, por favor.	352573	5363
+Dos peces negros, por favor.	357936	5648
+Dos peces, por favor.	363584	4002
+Dos pelotas amarillas, por favor.	367586	6558
+Dos peras y un limón, por favor.	374144	6454
+Dos perros blancos, por favor.	380598	5912
+Dos perros y dos peces, por favor.	386510	5648
+Dos perros, por favor.	392158	3677
+Dos pizzas y una llave, por favor.	395835	6745
+Dos pizzas, por favor.	402580	3982
+Dos pájaros azules, por favor.	406562	6300
+Dos pájaros blancos, por favor.	412862	6169
+Dos pájaros pequeños, por favor.	419031	6201
+Dos pájaros y un caballo, por favor.	425232	7302
+Dos pájaros, por favor.	432534	4385
+Dos ratones blancos, por favor.	436919	5758
+Dos ratones pequeños, por favor.	442677	5613
+Dos ratones, por favor.	448290	4566
+Dos relojes y una mesa, por favor.	452856	8202
+Dos sandías y dos pasteles, por favor.	461058	6851
+Dos sillas y dos guitarras, por favor.	467909	6377
+Dos sombreros amarillos, por favor.	474286	6308
+Dos sombreros, por favor.	480594	4723
+Dos tazas pequeñas, por favor.	485317	5319
+Dos tazas verdes, por favor.	490636	5073
+Dos tomates y tres cebollas, por favor.	495709	6572
+Dos vacas azules, por favor.	502281	6018
+Dos vacas pequeñas, por favor.	508299	6019
+Dos vacas verdes, por favor.	514318	5825
+Dos vacas, por favor.	520143	4317
+Dos velas pequeñas, por favor.	524460	5633
+Dos velas y tres cajas, por favor.	530093	6803
+Dos vestidos amarillos, por favor.	536896	6399
+Dos vestidos negros, por favor.	543295	6133
+Dos vestidos rojos, por favor.	549428	6090
+Dos zapatos amarillos, por favor.	555518	5799
+Dos zapatos rojos, por favor.	561317	5414
+Dos zapatos y tres guantes, por favor.	566731	6476
+Dos zapatos, por favor.	573207	4154
+El abrigo es amarillo.	577361	4941
+El abrigo es azul.	582302	4182
+El abrigo es blanco.	586484	4350
+El abrigo es negro.	590834	4236
+El abrigo es rojo.	595070	4317
+El abrigo es verde.	599387	4397
+El barco es amarillo.	603784	4293
+El barco es azul.	608077	3749
+El barco es blanco.	611826	3951
+El barco es negro.	615777	3448
+El barco es rojo.	619225	4135
+El barco es verde.	623360	3946
+El caballo es amarillo.	627306	5182
+El caballo es azul.	632488	3926
+El caballo es blanco.	636414	4632
+El caballo es negro.	641046	3807
+El caballo es rojo.	644853	4909
+El caballo es verde.	649762	4813
+El calcetín es amarillo.	654575	4511
+El calcetín es azul.	659086	4017
+El calcetín es blanco.	663103	4213
+El calcetín es negro.	667316	3935
+El calcetín es rojo.	671251	4078
+El calcetín es verde.	675329	3862
+El conejo es amarillo.	679191	4658
+El conejo es azul.	683849	3892
+El conejo es blanco.	687741	4064
+El conejo es negro.	691805	3783
+El conejo es rojo.	695588	4123
+El conejo es verde.	699711	4097
+El gato amarillo va al lado de la mesa.	703808	7367
+El gato azul va debajo de la mesa.	711175	6097
+El gato azul va sobre la mesa.	717272	5463
+El gato es amarillo.	722735	3895
+El gato es azul.	726630	3406
+El gato es blanco.	730036	3580
+El gato es negro.	733616	3445
+El gato es rojo.	737061	3422
+El gato es verde.	740483	3300
+El gato está al lado de la mesa.	743783	5645
+El gato está debajo de la mesa.	749428	5058
+El gato está debajo de la silla.	754486	5278
+El gato está en la caja.	759764	4279
+El gato está sobre la mesa.	764043	4689
+El gato está sobre la silla.	768732	4697
+El gato negro va sobre la silla.	773429	5370
+El gato rojo va debajo de la silla.	778799	6122
+El gato va al lado de la mesa.	784921	5876
+El gato va debajo de la mesa.	790797	4999
+El gato va debajo de la silla.	795796	5140
+El gato va en la caja.	800936	4745
+El gato va sobre la mesa.	805681	4569
+El gato va sobre la silla.	810250	4658
+El gato verde va en la caja.	814908	5920
+El guante es amarillo.	820828	4362
+El guante es azul.	825190	3527
+El guante es blanco.	828717	3797
+El guante es negro.	832514	3570
+El guante es rojo.	836084	3768
+El guante es verde.	839852	3647
+El libro es amarillo.	843499	3826
+El libro es azul.	847325	3070
+El libro es blanco.	850395	3677
+El libro es negro.	854072	3327
+El libro es rojo.	857399	3614
+El libro es verde.	861013	3073
+El oso es amarillo.	864086	3796
+El oso es azul.	867882	3059
+El oso es blanco.	870941	3366
+El oso es negro.	874307	3190
+El oso es rojo.	877497	3622
+El oso es verde.	881119	3065
+El paraguas es amarillo.	884184	4536
+El paraguas es azul.	888720	3776
+El paraguas es blanco.	892496	4116
+El paraguas es negro.	896612	3824
+El paraguas es rojo.	900436	4211
+El paraguas es verde.	904647	3985
+El pato es amarillo.	908632	4222
+El pato es azul.	912854	3432
+El pato es blanco.	916286	3744
+El pato es negro.	920030	3356
+El pato es rojo.	923386	3798
+El pato es verde.	927184	4182
+El perro amarillo va al lado de la mesa.	931366	7416
+El perro es amarillo.	938782	4325
+El perro es azul.	943107	3794
+El perro es blanco.	946901	4042
+El perro es negro.	950943	3801
+El perro es rojo.	954744	4424
+El perro es verde.	959168	4254
+El perro está al lado de la mesa.	963422	5760
+El perro está debajo de la mesa.	969182	5570
+El perro está debajo de la silla.	974752	6134
+El perro está en la caja.	980886	5456
+El perro está sobre la mesa.	986342	4825
+El perro está sobre la silla.	991167	5480
+El perro negro va debajo de la silla.	996647	6123
+El perro negro va en la caja.	1002770	5849
+El perro rojo va sobre la silla.	1008619	5788
+El perro va al lado de la mesa.	1014407	5492
+El perro va debajo de la mesa.	1019899	5470
+El perro va debajo de la silla.	1025369	5298
+El perro va en la caja.	1030667	5214
+El perro va sobre la mesa.	1035881	4557
+El perro va sobre la silla.	1040438	4728
+El perro verde va debajo de la mesa.	1045166	6108
+El perro verde va sobre la mesa.	1051274	5482
+El pez es amarillo.	1056756	3655
+El pez es azul.	1060411	3107
+El pez es blanco.	1063518	3516
+El pez es negro.	1067034	3279
+El pez es rojo.	1070313	3402
+El pez es verde.	1073715	3146
+El pájaro es amarillo.	1076861	4710
+El pájaro es azul.	1081571	4082
+El pájaro es blanco.	1085653	4285
+El pájaro es negro.	1089938	3692
+El pájaro es rojo.	1093630	4689
+El pájaro es verde.	1098319	4795
+El ratón es amarillo.	1103114	4495
+El ratón es azul.	1107609	3775
+El ratón es blanco.	1111384	3784
+El ratón es negro.	1115168	3488
+El ratón es rojo.	1118656	3635
+El ratón es verde.	1122291	3579
+El reloj amarillo va sobre la silla.	1125870	7280
+El reloj azul va sobre la mesa.	1133150	5933
+El reloj blanco va debajo de la silla.	1139083	7227
+El reloj es amarillo.	1146310	4362
+El reloj es azul.	1150672	3741
+El reloj es blanco.	1154413	4136
+El reloj es negro.	1158549	3729
+El reloj es rojo.	1162278	3979
+El reloj es verde.	1166257	4122
+El reloj está al lado de la mesa.	1170379	6066
+El reloj está debajo de la mesa.	1176445	5830
+El reloj está debajo de la silla.	1182275	5955
+El reloj está en la caja.	1188230	4986
+El reloj está sobre la mesa.	1193216	4999
+El reloj está sobre la silla.	1198215	5297
+El reloj rojo va al lado de la mesa.	1203512	6899
+El reloj rojo va debajo de la mesa.	1210411	6579
+El reloj rojo va en la caja.	1216990	6061
+El reloj va al lado de la mesa.	1223051	5556
+El reloj va debajo de la mesa.	1228607	5707
+El reloj va debajo de la silla.	1234314	5748
+El reloj va en la caja.	1240062	4836
+El reloj va sobre la mesa.	1244898	5017
+El reloj va sobre la silla.	1249915	5187
+El sombrero es amarillo.	1255102	4523
+El sombrero es azul.	1259625	3853
+El sombrero es blanco.	1263478	3925
+El sombrero es negro.	1267403	3925
+El sombrero es rojo.	1271328	4282
+El sombrero es verde.	1275610	3904
+El tomate es amarillo.	1279514	5055
+El tomate es rojo.	1284569	4527
+El tomate es verde.	1289096	4134
+El vestido es amarillo.	1293230	5116
+El vestido es azul.	1298346	4164
+El vestido es blanco.	1302510	4765
+El vestido es negro.	1307275	4278
+El vestido es rojo.	1311553	4565
+El vestido es verde.	1316118	4564
+El zapato es amarillo.	1320682	4392
+El zapato es azul.	1325074	3604
+El zapato es blanco.	1328678	3972
+El zapato es negro.	1332650	3573
+El zapato es rojo.	1336223	4114
+El zapato es verde.	1340337	3919
+Es un abrigo.	1344256	2983
+Es un barco.	1347239	2782
+Es un caballo.	1350021	3226
+Es un calcetín.	1353247	3026
+Es un conejo.	1356273	2934
+Es un gato.	1359207	2617
+Es un guante.	1361824	2705
+Es un huevo.	1364529	2507
+Es un libro.	1367036	2701
+Es un limón.	1369737	2844
+Es un mapa.	1372581	2479
+Es un oso.	1375060	2318
+Es un paraguas.	1377378	2864
+Es un pastel.	1380242	2605
+Es un pato.	1382847	2436
+Es un perro.	1385283	2356
+Es un pez.	1387639	2435
+Es un plátano.	1390074	2805
+Es un pájaro.	1392879	2789
+Es un ratón.	1395668	2756
+Es un reloj.	1398424	2526
+Es un sombrero.	1400950	3170
+Es un tomate.	1404120	2857
+Es un vestido.	1406977	2736
+Es un zapato.	1409713	2932
+Es una bandera.	1412645	2994
+Es una bolsa.	1415639	2910
+Es una bota.	1418549	2525
+Es una bufanda.	1421074	3294
+Es una caja.	1424368	3105
+Es una calabaza.	1427473	3639
+Es una camisa.	1431112	3310
+Es una campana.	1434422	3554
+Es una cebolla.	1437976	3209
+Es una cereza.	1441185	2999
+Es una ciruela.	1444184	3139
+Es una flor.	1447323	2665
+Es una fresa.	1449988	2789
+Es una galleta.	1452777	3138
+Es una guitarra.	1455915	3148
+Es una llave.	1459063	2824
+Es una lámpara.	1461887	3023
+Es una manzana.	1464910	3255
+Es una mesa.	1468165	2703
+Es una naranja.	1470868	3121
+Es una pelota.	1473989	3003
+Es una pera.	1476992	2505
+Es una pizza.	1479497	2781
+Es una piña.	1482278	2671
+Es una salchicha.	1484949	3343
+Es una sandía.	1488292	3170
+Es una silla.	1491462	2879
+Es una taza.	1494341	2632
+Es una vaca.	1496973	2645
+Es una vela.	1499618	2663
+Es una zanahoria.	1502281	3501
+Estoy bien, gracias. ¿Y tú?	1505782	5908
+Está lloviendo.	1511690	2718
+Está nevando.	1514408	2707
+Gira a la derecha.	1517115	3221
+Gira a la izquierda.	1520336	3791
+Hace frío.	1524127	2383
+Hace sol.	1526510	2082
+Hace viento.	1528592	2282
+La bandera es amarilla.	1530874	5056
+La bandera es azul.	1535930	3667
+La bandera es blanca.	1539597	4086
+La bandera es negra.	1543683	4142
+La bandera es roja.	1547825	4486
+La bandera es verde.	1552311	3791
+La bolsa blanca va debajo de la mesa.	1556102	6519
+La bolsa es amarilla.	1562621	4394
+La bolsa es azul.	1567015	3623
+La bolsa es blanca.	1570638	4152
+La bolsa es negra.	1574790	3773
+La bolsa es roja.	1578563	4116
+La bolsa es verde.	1582679	3945
+La bolsa está al lado de la mesa.	1586624	6092
+La bolsa está debajo de la mesa.	1592716	5363
+La bolsa está debajo de la silla.	1598079	5718
+La bolsa está en la caja.	1603797	4533
+La bolsa está sobre la mesa.	1608330	4922
+La bolsa está sobre la silla.	1613252	5048
+La bolsa negra va al lado de la mesa.	1618300	7174
+La bolsa negra va sobre la silla.	1625474	5913
+La bolsa roja va debajo de la silla.	1631387	6582
+La bolsa va al lado de la mesa.	1637969	5700
+La bolsa va debajo de la mesa.	1643669	5230
+La bolsa va debajo de la silla.	1648899	5522
+La bolsa va en la caja.	1654421	4416
+La bolsa va sobre la mesa.	1658837	4636
+La bolsa va sobre la silla.	1663473	4778
+La bolsa verde va en la caja.	1668251	6194
+La bolsa verde va sobre la mesa.	1674445	5613
+La bota es amarilla.	1680058	4370
+La bota es azul.	1684428	3484
+La bota es blanca.	1687912	3802
+La bota es negra.	1691714	3549
+La bota es roja.	1695263	3934
+La bota es verde.	1699197	4019
+La bufanda es amarilla.	1703216	4700
+La bufanda es azul.	1707916	4123
+La bufanda es blanca.	1712039	4210
+La bufanda es negra.	1716249	3990
+La bufanda es roja.	1720239	4276
+La bufanda es verde.	1724515	4105
+La caja es amarilla.	1728620	5239
+La caja es azul.	1733859	4086
+La caja es blanca.	1737945	4157
+La caja es negra.	1742102	4074
+La caja es roja.	1746176	4582
+La caja es verde.	1750758	4717
+La camisa es amarilla.	1755475	5301
+La camisa es azul.	1760776	4380
+La camisa es blanca.	1765156	4938
+La camisa es negra.	1770094	4379
+La camisa es roja.	1774473	4837
+La camisa es verde.	1779310	4929
+La flor amarilla va sobre la silla.	1784239	6433
+La flor azul va debajo de la silla.	1790672	6313
+La flor blanca va sobre la mesa.	1796985	5725
+La flor es amarilla.	1802710	4246
+La flor es azul.	1806956	3529
+La flor es blanca.	1810485	4047
+La flor es negra.	1814532	3485
+La flor es roja.	1818017	3706
+La flor es verde.	1821723	3616
+La flor está al lado de la mesa.	1825339	5837
+La flor está debajo de la mesa.	1831176	5307
+La flor está debajo de la silla.	1836483	5470
+La flor está en la caja.	1841953	4383
+La flor está sobre la mesa.	1846336	4810
+La flor está sobre la silla.	1851146	5044
+La flor negra va en la caja.	1856190	5305
+La flor roja va al lado de la mesa.	1861495	6522
+La flor roja va debajo de la mesa.	1868017	6396
+La flor va al lado de la mesa.	1874413	5323
+La flor va debajo de la mesa.	1879736	5020
+La flor va debajo de la silla.	1884756	5329
+La flor va en la caja.	1890085	4232
+La flor va sobre la mesa.	1894317	4594
+La flor va sobre la silla.	1898911	4759
+La guitarra es amarilla.	1903670	5366
+La guitarra es azul.	1909036	4175
+La guitarra es blanca.	1913211	4385
+La guitarra es negra.	1917596	4279
+La guitarra es roja.	1921875	4827
+La guitarra es verde.	1926702	4420
+La llave es amarilla.	1931122	4589
+La llave es azul.	1935711	3523
+La llave es roja.	1939234	4207
+La llave es verde.	1943441	3949
+La lámpara blanca va debajo de la silla.	1947390	6779
+La lámpara blanca va en la caja.	1954169	6406
+La lámpara es amarilla.	1960575	4978
+La lámpara es azul.	1965553	3934
+La lámpara es blanca.	1969487	4388
+La lámpara es negra.	1973875	4380
+La lámpara es roja.	1978255	4622
+La lámpara es verde.	1982877	4153
+La lámpara está al lado de la mesa.	1987030	6132
+La lámpara está debajo de la mesa.	1993162	5649
+La lámpara está debajo de la silla.	1998811	5695
+La lámpara está en la caja.	2004506	5156
+La lámpara está sobre la mesa.	2009662	5008
+La lámpara está sobre la silla.	2014670	6099
+La lámpara negra va al lado de la mesa.	2020769	7167
+La lámpara negra va debajo de la mesa.	2027936	6322
+La lámpara roja va sobre la silla.	2034258	6179
+La lámpara va al lado de la mesa.	2040437	6204
+La lámpara va debajo de la mesa.	2046641	5425
+La lámpara va debajo de la silla.	2052066	5745
+La lámpara va en la caja.	2057811	5088
+La lámpara va sobre la mesa.	2062899	4919
+La lámpara va sobre la silla.	2067818	5205
+La lámpara verde va sobre la mesa.	2073023	5883
+La manzana es amarilla.	2078906	5224
+La manzana es roja.	2084130	4933
+La manzana es verde.	2089063	4337
+La mesa es amarilla.	2093400	4532
+La mesa es azul.	2097932	3597
+La mesa es blanca.	2101529	3994
+La mesa es negra.	2105523	3634
+La mesa es roja.	2109157	4430
+La mesa es verde.	2113587	3673
+La pelota es amarilla.	2117260	4649
+La pelota es azul.	2121909	3827
+La pelota es blanca.	2125736	4229
+La pelota es negra.	2129965	3931
+La pelota es roja.	2133896	4716
+La pelota es verde.	2138612	4416
+La pera es amarilla.	2143028	4478
+La pera es roja.	2147506	4326
+La pera es verde.	2151832	3481
+La silla es amarilla.	2155313	5071
+La silla es azul.	2160384	3344
+La silla es blanca.	2163728	4653
+La silla es negra.	2168381	4122
+La silla es roja.	2172503	4019
+La silla es verde.	2176522	4469
+La taza amarilla va en la caja.	2180991	6470
+La taza azul va al lado de la mesa.	2187461	6312
+La taza azul va debajo de la silla.	2193773	6227
+La taza blanca va sobre la silla.	2200000	6440
+La taza es amarilla.	2206440	4140
+La taza es azul.	2210580	3366
+La taza es blanca.	2213946	3758
+La taza es negra.	2217704	3622
+La taza es roja.	2221326	3663
+La taza es verde.	2224989	3604
+La taza está al lado de la mesa.	2228593	5467
+La taza está debajo de la mesa.	2234060	5194
+La taza está debajo de la silla.	2239254	5465
+La taza está en la caja.	2244719	4409
+La taza está sobre la mesa.	2249128	4703
+La taza está sobre la silla.	2253831	4812
+La taza roja va debajo de la mesa.	2258643	6261
+La taza roja va sobre la mesa.	2264904	6275
+La taza va al lado de la mesa.	2271179	5410
+La taza va debajo de la mesa.	2276589	4928
+La taza va debajo de la silla.	2281517	5207
+La taza va en la caja.	2286724	4066
+La taza va sobre la mesa.	2290790	4438
+La taza va sobre la silla.	2295228	4608
+La vaca es amarilla.	2299836	4562
+La vaca es azul.	2304398	3996
+La vaca es blanca.	2308394	4078
+La vaca es negra.	2312472	3956
+La vaca es roja.	2316428	4324
+La vaca es verde.	2320752	4279
+La vela amarilla va sobre la mesa.	2325031	6507
+La vela azul va debajo de la silla.	2331538	6889
+La vela azul va en la caja.	2338427	5900
+La vela blanca va sobre la silla.	2344327	5827
+La vela es amarilla.	2350154	5277
+La vela es azul.	2355431	3958
+La vela es blanca.	2359389	3798
+La vela es negra.	2363187	4378
+La vela es roja.	2367565	4452
+La vela es verde.	2372017	3808
+La vela está al lado de la mesa.	2375825	5757
+La vela está debajo de la mesa.	2381582	5186
+La vela está debajo de la silla.	2386768	5350
+La vela está en la caja.	2392118	4229
+La vela está sobre la mesa.	2396347	4641
+La vela está sobre la silla.	2400988	4743
+La vela negra va debajo de la mesa.	2405731	5860
+La vela va al lado de la mesa.	2411591	5386
+La vela va debajo de la mesa.	2416977	4701
+La vela va debajo de la silla.	2421678	5081
+La vela va en la caja.	2426759	4093
+La vela va sobre la mesa.	2430852	4328
+La vela va sobre la silla.	2435180	4461
+La vela verde va al lado de la mesa.	2439641	6566
+Me llamo Lumi.	2446207	2929
+No, no me gustan las calabazas.	2449136	5665
+No, no me gustan las cebollas.	2454801	5027
+No, no me gustan las cerezas.	2459828	4999
+No, no me gustan las ciruelas.	2464827	5194
+No, no me gustan las fresas.	2470021	5095
+No, no me gustan las galletas.	2475116	5142
+No, no me gustan las manzanas.	2480258	5496
+No, no me gustan las naranjas.	2485754	5620
+No, no me gustan las peras.	2491374	4938
+No, no me gustan las pizzas.	2496312	4988
+No, no me gustan las piñas.	2501300	5084
+No, no me gustan las salchichas.	2506384	6067
+No, no me gustan las sandías.	2512451	5497
+No, no me gustan las vacas.	2517948	5011
+No, no me gustan las zanahorias.	2522959	5331
+No, no me gustan los caballos.	2528290	5011
+No, no me gustan los conejos.	2533301	5435
+No, no me gustan los gatos.	2538736	5096
+No, no me gustan los huevos.	2543832	4544
+No, no me gustan los limones.	2548376	5339
+No, no me gustan los osos.	2553715	4538
+No, no me gustan los pasteles.	2558253	5162
+No, no me gustan los patos.	2563415	4949
+No, no me gustan los peces.	2568364	4930
+No, no me gustan los perros.	2573294	5126
+No, no me gustan los plátanos.	2578420	5541
+No, no me gustan los pájaros.	2583961	5250
+No, no me gustan los ratones.	2589211	5275
+No, no me gustan los tomates.	2594486	5212
+No, no tengo abrigos.	2599698	3905
+No, no tengo banderas.	2603603	4432
+No, no tengo barcos.	2608035	4090
+No, no tengo bolsas.	2612125	4054
+No, no tengo botas.	2616179	3870
+No, no tengo bufandas.	2620049	4799
+No, no tengo caballos.	2624848	4357
+No, no tengo cajas.	2629205	4067
+No, no tengo calabazas.	2633272	4616
+No, no tengo calcetines.	2637888	4570
+No, no tengo camisas.	2642458	4269
+No, no tengo campanas.	2646727	4743
+No, no tengo cebollas.	2651470	4102
+No, no tengo cerezas.	2655572	3885
+No, no tengo ciruelas.	2659457	4343
+No, no tengo conejos.	2663800	4028
+No, no tengo flores.	2667828	4014
+No, no tengo fresas.	2671842	3878
+No, no tengo galletas.	2675720	4076
+No, no tengo gatos.	2679796	3878
+No, no tengo guantes.	2683674	3890
+No, no tengo guitarras.	2687564	4070
+No, no tengo huevos.	2691634	3780
+No, no tengo libros.	2695414	3650
+No, no tengo limones.	2699064	3903
+No, no tengo llaves.	2702967	3923
+No, no tengo lámparas.	2706890	4402
+No, no tengo manzanas.	2711292	4296
+No, no tengo mapas.	2715588	4135
+No, no tengo mesas.	2719723	3891
+No, no tengo naranjas.	2723614	4341
+No, no tengo osos.	2727955	3793
+No, no tengo paraguas.	2731748	3980
+No, no tengo pasteles.	2735728	4104
+No, no tengo patos.	2739832	3832
+No, no tengo peces.	2743664	3757
+No, no tengo pelotas.	2747421	4139
+No, no tengo peras.	2751560	3497
+No, no tengo perros.	2755057	3753
+No, no tengo pizzas.	2758810	3697
+No, no tengo piñas.	2762507	4284
+No, no tengo plátanos.	2766791	4194
+No, no tengo pájaros.	2770985	4070
+No, no tengo ratones.	2775055	4033
+No, no tengo relojes.	2779088	4461
+No, no tengo salchichas.	2783549	5537
+No, no tengo sandías.	2789086	4419
+No, no tengo sillas.	2793505	4038
+No, no tengo sombreros.	2797543	4271
+No, no tengo tazas.	2801814	3862
+No, no tengo tomates.	2805676	4218
+No, no tengo vacas.	2809894	4129
+No, no tengo velas.	2814023	3713
+No, no tengo vestidos.	2817736	4112
+No, no tengo zanahorias.	2821848	4613
+No, no tengo zapatos.	2826461	4012
+Nueve gatos, por favor.	2830473	4554
+Nueve llaves, por favor.	2835027	4735
+Nueve pájaros, por favor.	2839762	5050
+Nueve sombreros, por favor.	2844812	5022
+Nueve vacas, por favor.	2849834	4559
+Ocho calcetines, por favor.	2854393	5717
+Ocho campanas, por favor.	2860110	5363
+Ocho libros, por favor.	2865473	5087
+Ocho mesas, por favor.	2870560	4506
+Ocho patos, por favor.	2875066	4349
+Ocho pizzas, por favor.	2879415	4663
+Quisiera cinco botas, por favor.	2884078	5946
+Quisiera cinco camisas, por favor.	2890024	6702
+Quisiera cinco limones, por favor.	2896726	6487
+Quisiera cinco peras, por favor.	2903213	5962
+Quisiera cinco sandías, por favor.	2909175	6752
+Quisiera cuatro pelotas, por favor.	2915927	6518
+Quisiera cuatro piñas, por favor.	2922445	6548
+Quisiera cuatro plátanos, por favor.	2928993	6582
+Quisiera diez cajas, por favor.	2935575	5670
+Quisiera diez lámparas, por favor.	2941245	7384
+Quisiera diez osos, por favor.	2948629	5470
+Quisiera diez zanahorias, por favor.	2954099	5870
+Quisiera dos abrigos rojos, por favor.	2959969	7354
+Quisiera dos abrigos, por favor.	2967323	6095
+Quisiera dos banderas verdes, por favor.	2973418	6756
+Quisiera dos barcos blancos, por favor.	2980174	7346
+Quisiera dos barcos verdes, por favor.	2987520	6886
+Quisiera dos barcos, por favor.	2994406	5789
+Quisiera dos botas amarillas, por favor.	3000195	7402
+Quisiera dos botas rojas, por favor.	3007597	7256
+Quisiera dos botas, por favor.	3014853	5645
+Quisiera dos caballos azules, por favor.	3020498	7750
+Quisiera dos caballos blancos, por favor.	3028248	7588
+Quisiera dos caballos pequeños, por favor.	3035836	7383
+Quisiera dos caballos, por favor.	3043219	5872
+Quisiera dos cajas verdes, por favor.	3049091	6759
+Quisiera dos cajas, por favor.	3055850	5709
+Quisiera dos calabazas, por favor.	3061559	5976
+Quisiera dos calcetines amarillos, por favor.	3067535	8313
+Quisiera dos calcetines rojos, por favor.	3075848	7394
+Quisiera dos camisas, por favor.	3083242	6107
+Quisiera dos cebollas, por favor.	3089349	6011
+Quisiera dos conejos, por favor.	3095360	6074
+Quisiera dos flores pequeñas, por favor.	3101434	7408
+Quisiera dos flores verdes, por favor.	3108842	6995
+Quisiera dos flores, por favor.	3115837	6098
+Quisiera dos galletas, por favor.	3121935	5911
+Quisiera dos gatos azules, por favor.	3127846	7234
+Quisiera dos gatos blancos, por favor.	3135080	7304
+Quisiera dos gatos verdes, por favor.	3142384	6914
+Quisiera dos guantes rojos, por favor.	3149298	7246
+Quisiera dos guitarras, por favor.	3156544	6072
+Quisiera dos huevos, por favor.	3162616	5695
+Quisiera dos libros negros, por favor.	3168311	7138
+Quisiera dos limones, por favor.	3175449	6083
+Quisiera dos llaves azules, por favor.	3181532	7447
+Quisiera dos lámparas verdes, por favor.	3188979	7216
+Quisiera dos lámparas, por favor.	3196195	6398
+Quisiera dos mapas, por favor.	3202593	5897
+Quisiera dos mesas pequeñas, por favor.	3208490	7141
+Quisiera dos mesas verdes, por favor.	3215631	6764
+Quisiera dos osos grandes, por favor.	3222395	6722
+Quisiera dos osos negros, por favor.	3229117	6900
+Quisiera dos osos, por favor.	3236017	5455
+Quisiera dos paraguas amarillos, por favor.	3241472	7459
+Quisiera dos patos verdes, por favor.	3248931	6634
+Quisiera dos peces pequeños, por favor.	3255565	6654
+Quisiera dos pelotas verdes, por favor.	3262219	7021
+Quisiera dos pelotas, por favor.	3269240	6044
+Quisiera dos peras amarillas, por favor.	3275284	7047
+Quisiera dos peras, por favor.	3282331	5253
+Quisiera dos perros rojos, por favor.	3287584	6766
+Quisiera dos piñas, por favor.	3294350	5754
+Quisiera dos plátanos verdes, por favor.	3300104	7131
+Quisiera dos plátanos, por favor.	3307235	6116
+Quisiera dos ratones grandes, por favor.	3313351	7175
+Quisiera dos relojes, por favor.	3320526	6131
+Quisiera dos salchichas, por favor.	3326657	6449
+Quisiera dos sandías, por favor.	3333106	6056
+Quisiera dos sillas, por favor.	3339162	5422
+Quisiera dos sombreros azules, por favor.	3344584	7716
+Quisiera dos sombreros blancos, por favor.	3352300	7645
+Quisiera dos tazas amarillas, por favor.	3359945	7195
+Quisiera dos tazas, por favor.	3367140	5364
+Quisiera dos tomates, por favor.	3372504	5833
+Quisiera dos velas amarillas, por favor.	3378337	7267
+Quisiera dos velas negras, por favor.	3385604	6768
+Quisiera dos velas, por favor.	3392372	5777
+Quisiera dos vestidos azules, por favor.	3398149	7653
+Quisiera dos vestidos, por favor.	3405802	5864
+Quisiera dos zanahorias, por favor.	3411666	5935
+Quisiera dos zapatos pequeños, por favor.	3417601	6801
+Quisiera nueve abrigos, por favor.	3424402	6193
+Quisiera nueve barcos, por favor.	3430595	6023
+Quisiera nueve conejos, por favor.	3436618	6627
+Quisiera nueve flores, por favor.	3443245	6587
+Quisiera nueve relojes, por favor.	3449832	6575
+Quisiera nueve salchichas, por favor.	3456407	6663
+Quisiera nueve tomates, por favor.	3463070	6478
+Quisiera nueve velas, por favor.	3469548	6047
+Quisiera ocho galletas, por favor.	3475595	6378
+Quisiera seis caballos, por favor.	3481973	6065
+Quisiera seis cebollas, por favor.	3488038	6041
+Quisiera seis guitarras, por favor.	3494079	5908
+Quisiera seis huevos, por favor.	3499987	5795
+Quisiera seis mapas, por favor.	3505782	5963
+Quisiera seis sillas, por favor.	3511745	5795
+Quisiera seis tazas, por favor.	3517540	5468
+Quisiera siete calabazas, por favor.	3523008	6250
+Quisiera siete vestidos, por favor.	3529258	6051
+Quisiera tres abrigos amarillos, por favor.	3535309	7600
+Quisiera tres banderas azules, por favor.	3542909	7649
+Quisiera tres banderas blancas, por favor.	3550558	7504
+Quisiera tres banderas, por favor.	3558062	5822
+Quisiera tres bolsas amarillas, por favor.	3563884	7748
+Quisiera tres bolsas, por favor.	3571632	5745
+Quisiera tres botas negras, por favor.	3577377	6790
+Quisiera tres bufandas negras, por favor.	3584167	7434
+Quisiera tres bufandas, por favor.	3591601	6257
+Quisiera tres cajas blancas, por favor.	3597858	7430
+Quisiera tres calcetines negros, por favor.	3605288	7314
+Quisiera tres calcetines, por favor.	3612602	6584
+Quisiera tres camisas amarillas, por favor.	3619186	7833
+Quisiera tres camisas negras, por favor.	3627019	7563
+Quisiera tres camisas rojas, por favor.	3634582	7783
+Quisiera tres campanas, por favor.	3642365	6173
+Quisiera tres cerezas, por favor.	3648538	5337
+Quisiera tres ciruelas, por favor.	3653875	6106
+Quisiera tres conejos blancos, por favor.	3659981	7540
+Quisiera tres conejos verdes, por favor.	3667521	7275
+Quisiera tres fresas, por favor.	3674796	5843
+Quisiera tres gatos, por favor.	3680639	5092
+Quisiera tres guantes negros, por favor.	3685731	7023
+Quisiera tres guantes, por favor.	3692754	5794
+Quisiera tres guitarras azules, por favor.	3698548	7673
+Quisiera tres guitarras verdes, por favor.	3706221	6875
+Quisiera tres libros amarillos, por favor.	3713096	8308
+Quisiera tres libros rojos, por favor.	3721404	8291
+Quisiera tres libros, por favor.	3729695	6901
+Quisiera tres llaves, por favor.	3736596	5617
+Quisiera tres lámparas azules, por favor.	3742213	8814
+Quisiera tres lámparas blancas, por favor.	3751027	8704
+Quisiera tres lámparas pequeñas, por favor.	3759731	8540
+Quisiera tres manzanas verdes, por favor.	3768271	7072
+Quisiera tres manzanas, por favor.	3775343	6318
+Quisiera tres mesas azules, por favor.	3781661	7181
+Quisiera tres mesas blancas, por favor.	3788842	7294
+Quisiera tres mesas, por favor.	3796136	5468
+Quisiera tres naranjas, por favor.	3801604	6246
+Quisiera tres paraguas negros, por favor.	3807850	7106
+Quisiera tres paraguas rojos, por favor.	3814956	7220
+Quisiera tres paraguas, por favor.	3822176	5892
+Quisiera tres pasteles, por favor.	3828068	5874
+Quisiera tres patos azules, por favor.	3833942	6996
+Quisiera tres patos pequeños, por favor.	3840938	6637
+Quisiera tres patos, por favor.	3847575	5294
+Quisiera tres peces verdes, por favor.	3852869	6414
+Quisiera tres peces, por favor.	3859283	5280
+Quisiera tres pelotas azules, por favor.	3864563	7345
+Quisiera tres perros negros, por favor.	3871908	6737
+Quisiera tres perros, por favor.	3878645	5231
+Quisiera tres pizzas, por favor.	3883876	5454
+Quisiera tres pájaros amarillos, por favor.	3889330	7422
+Quisiera tres pájaros grandes, por favor.	3896752	7098
+Quisiera tres pájaros negros, por favor.	3903850	7137
+Quisiera tres pájaros, por favor.	3910987	5823
+Quisiera tres ratones amarillos, por favor.	3916810	7710
+Quisiera tres ratones, por favor.	3924520	6049
+Quisiera tres relojes pequeños, por favor.	3930569	7502
+Quisiera tres sillas grandes, por favor.	3938071	6764
+Quisiera tres sombreros, por favor.	3944835	5962
+Quisiera tres tazas negras, por favor.	3950797	6796
+Quisiera tres vacas amarillas, por favor.	3957593	7551
+Quisiera tres vacas grandes, por favor.	3965144	6992
+Quisiera tres vacas rojas, por favor.	3972136	7206
+Quisiera tres vacas, por favor.	3979342	5580
+Quisiera tres velas grandes, por favor.	3984922	6971
+Quisiera tres velas rojas, por favor.	3991893	7222
+Quisiera tres vestidos verdes, por favor.	3999115	6980
+Quisiera tres zapatos, por favor.	4006095	5379
+Quisiera un abrigo grande, por favor.	4011474	6975
+Quisiera un abrigo negro, por favor.	4018449	6596
+Quisiera un barco azul, por favor.	4025045	7653
+Quisiera un caballo verde, por favor.	4032698	7017
+Quisiera un calcetín grande, por favor.	4039715	7402
+Quisiera un calcetín, por favor.	4047117	5887
+Quisiera un conejo azul, por favor.	4053004	6759
+Quisiera un conejo pequeño, por favor.	4059763	6983
+Quisiera un gato pequeño, por favor.	4066746	6665
+Quisiera un gato, por favor.	4073411	5465
+Quisiera un guante amarillo, por favor.	4078876	6953
+Quisiera un guante, por favor.	4085829	5208
+Quisiera un libro grande, por favor.	4091037	6948
+Quisiera un libro, por favor.	4097985	5624
+Quisiera un oso amarillo, por favor.	4103609	6900
+Quisiera un oso rojo, por favor.	4110509	6310
+Quisiera un paraguas, por favor.	4116819	6038
+Quisiera un pastel, por favor.	4122857	4995
+Quisiera un pato blanco, por favor.	4127852	6546
+Quisiera un pato, por favor.	4134398	5368
+Quisiera un perro amarillo, por favor.	4139766	7973
+Quisiera un perro grande, por favor.	4147739	7369
+Quisiera un perro, por favor.	4155108	5772
+Quisiera un pez azul, por favor.	4160880	5625
+Quisiera un pez blanco, por favor.	4166505	6600
+Quisiera un pez, por favor.	4173105	5211
+Quisiera un pájaro rojo, por favor.	4178316	7497
+Quisiera un pájaro, por favor.	4185813	6251
+Quisiera un ratón negro, por favor.	4192064	6310
+Quisiera un ratón rojo, por favor.	4198374	6527
+Quisiera un ratón, por favor.	4204901	5487
+Quisiera un reloj azul, por favor.	4210388	6905
+Quisiera un reloj blanco, por favor.	4217293	8493
+Quisiera un reloj verde, por favor.	4225786	8124
+Quisiera un sombrero pequeño, por favor.	4233910	7082
+Quisiera un sombrero verde, por favor.	4240992	7061
+Quisiera un sombrero, por favor.	4248053	5830
+Quisiera un tomate verde, por favor.	4253883	7378
+Quisiera un vestido blanco, por favor.	4261261	6905
+Quisiera un zapato azul, por favor.	4268166	6414
+Quisiera un zapato blanco, por favor.	4274580	6973
+Quisiera un zapato verde, por favor.	4281553	6420
+Quisiera un zapato, por favor.	4287973	5622
+Quisiera una bandera, por favor.	4293595	6097
+Quisiera una bolsa negra, por favor.	4299692	6733
+Quisiera una bolsa roja, por favor.	4306425	7231
+Quisiera una bolsa, por favor.	4313656	5884
+Quisiera una bota grande, por favor.	4319540	6659
+Quisiera una bufanda amarilla, por favor.	4326199	7690
+Quisiera una bufanda roja, por favor.	4333889	7231
+Quisiera una bufanda, por favor.	4341120	6064
+Quisiera una caja azul, por favor.	4347184	6591
+Quisiera una caja pequeña, por favor.	4353775	7206
+Quisiera una camisa grande, por favor.	4360981	8348
+Quisiera una campana, por favor.	4369329	6466
+Quisiera una cereza, por favor.	4375795	5720
+Quisiera una ciruela, por favor.	4381515	6089
+Quisiera una flor azul, por favor.	4387604	6539
+Quisiera una flor blanca, por favor.	4394143	7248
+Quisiera una fresa, por favor.	4401391	5634
+Quisiera una guitarra blanca, por favor.	4407025	7317
+Quisiera una guitarra pequeña, por favor.	4414342	7041
+Quisiera una llave verde, por favor.	4421383	7463
+Quisiera una llave, por favor.	4428846	5577
+Quisiera una manzana, por favor.	4434423	6021
+Quisiera una mesa, por favor.	4440444	5848
+Quisiera una naranja, por favor.	4446292	6261
+Quisiera una pelota blanca, por favor.	4452553	7262
+Quisiera una pizza, por favor.	4459815	5577
+Quisiera una silla amarilla, por favor.	4465392	7719
+Quisiera una silla negra, por favor.	4473111	6586
+Quisiera una silla roja, por favor.	4479697	6887
+Quisiera una taza grande, por favor.	4486584	6675
+Quisiera una taza roja, por favor.	4493259	6748
+Quisiera una vaca negra, por favor.	4500007	6490
+Quisiera una vaca, por favor.	4506497	5758
+Seis bolsas, por favor.	4512255	4486
+Seis guantes, por favor.	4516741	5038
+Seis peces, por favor.	4521779	4278
+Seis zapatos, por favor.	4526057	4280
+Siete paraguas, por favor.	4530337	4864
+Siete pasteles, por favor.	4535201	4606
+Siete perros, por favor.	4539807	4220
+Sigue recto.	4544027	2462
+Sí, me gustan las calabazas.	4546489	5737
+Sí, me gustan las cebollas.	4552226	5560
+Sí, me gustan las cerezas.	4557786	5375
+Sí, me gustan las ciruelas.	4563161	5160
+Sí, me gustan las fresas.	4568321	5499
+Sí, me gustan las galletas.	4573820	5380
+Sí, me gustan las manzanas.	4579200	5701
+Sí, me gustan las naranjas.	4584901	5693
+Sí, me gustan las peras.	4590594	5063
+Sí, me gustan las pizzas.	4595657	5163
+Sí, me gustan las piñas.	4600820	5031
+Sí, me gustan las salchichas.	4605851	5973
+Sí, me gustan las sandías.	4611824	5586
+Sí, me gustan las vacas.	4617410	5234
+Sí, me gustan las zanahorias.	4622644	5595
+Sí, me gustan los caballos.	4628239	5418
+Sí, me gustan los conejos.	4633657	5403
+Sí, me gustan los gatos.	4639060	5467
+Sí, me gustan los huevos.	4644527	5169
+Sí, me gustan los limones.	4649696	5417
+Sí, me gustan los osos.	4655113	4885
+Sí, me gustan los pasteles.	4659998	5474
+Sí, me gustan los patos.	4665472	5113
+Sí, me gustan los peces.	4670585	5125
+Sí, me gustan los perros.	4675710	4878
+Sí, me gustan los plátanos.	4680588	5420
+Sí, me gustan los pájaros.	4686008	5324
+Sí, me gustan los ratones.	4691332	5229
+Sí, me gustan los tomates.	4696561	5375
+Sí, tengo abrigos.	4701936	3653
+Sí, tengo banderas.	4705589	3714
+Sí, tengo barcos.	4709303	3452
+Sí, tengo bolsas.	4712755	3587
+Sí, tengo botas.	4716342	3288
+Sí, tengo bufandas.	4719630	4176
+Sí, tengo caballos.	4723806	3745
+Sí, tengo cajas.	4727551	3406
+Sí, tengo calabazas.	4730957	4166
+Sí, tengo calcetines.	4735123	4059
+Sí, tengo camisas.	4739182	3720
+Sí, tengo campanas.	4742902	3941
+Sí, tengo cebollas.	4746843	3864
+Sí, tengo cerezas.	4750707	3470
+Sí, tengo ciruelas.	4754177	3898
+Sí, tengo conejos.	4758075	3589
+Sí, tengo flores.	4761664	3588
+Sí, tengo fresas.	4765252	3432
+Sí, tengo galletas.	4768684	3527
+Sí, tengo gatos.	4772211	3850
+Sí, tengo guantes.	4776061	3578
+Sí, tengo guitarras.	4779639	3732
+Sí, tengo huevos.	4783371	3520
+Sí, tengo libros.	4786891	3560
+Sí, tengo limones.	4790451	3701
+Sí, tengo llaves.	4794152	3491
+Sí, tengo lámparas.	4797643	3879
+Sí, tengo manzanas.	4801522	3747
+Sí, tengo mapas.	4805269	3379
+Sí, tengo mesas.	4808648	3283
+Sí, tengo naranjas.	4811931	3756
+Sí, tengo osos.	4815687	3256
+Sí, tengo paraguas.	4818943	3749
+Sí, tengo pasteles.	4822692	3699
+Sí, tengo patos.	4826391	3367
+Sí, tengo peces.	4829758	3210
+Sí, tengo pelotas.	4832968	3679
+Sí, tengo peras.	4836647	3383
+Sí, tengo perros.	4840030	3239
+Sí, tengo pizzas.	4843269	3550
+Sí, tengo piñas.	4846819	3670
+Sí, tengo plátanos.	4850489	3694
+Sí, tengo pájaros.	4854183	3706
+Sí, tengo ratones.	4857889	3529
+Sí, tengo relojes.	4861418	3706
+Sí, tengo salchichas.	4865124	4275
+Sí, tengo sandías.	4869399	3774
+Sí, tengo sillas.	4873173	3567
+Sí, tengo sombreros.	4876740	3944
+Sí, tengo tazas.	4880684	3296
+Sí, tengo tomates.	4883980	3691
+Sí, tengo vacas.	4887671	3414
+Sí, tengo velas.	4891085	3303
+Sí, tengo vestidos.	4894388	3715
+Sí, tengo zanahorias.	4898103	3903
+Sí, tengo zapatos.	4902006	3701
+Tres abrigos azules, por favor.	4905707	6466
+Tres abrigos blancos, por favor.	4912173	6276
+Tres abrigos y una bota, por favor.	4918449	6773
+Tres abrigos, por favor.	4925222	4476
+Tres banderas negras, por favor.	4929698	6086
+Tres barcos rojos, por favor.	4935784	5714
+Tres barcos y dos pelotas, por favor.	4941498	6883
+Tres barcos, por favor.	4948381	4405
+Tres bolsas y una bandera, por favor.	4952786	7424
+Tres botas azules, por favor.	4960210	6139
+Tres botas blancas, por favor.	4966349	5740
+Tres botas pequeñas, por favor.	4972089	5754
+Tres botas, por favor.	4977843	4259
+Tres caballos amarillos, por favor.	4982102	6185
+Tres caballos rojos, por favor.	4988287	6158
+Tres caballos, por favor.	4994445	4522
+Tres cajas amarillas, por favor.	4998967	6419
+Tres cajas negras, por favor.	5005386	5798
+Tres cajas y dos relojes, por favor.	5011184	7899
+Tres cajas, por favor.	5019083	4361
+Tres calabazas y una salchicha, por favor.	5023444	8423
+Tres calabazas, por favor.	5031867	4851
+Tres calcetines pequeños, por favor.	5036718	6123
+Tres camisas azules, por favor.	5042841	6576
+Tres camisas pequeñas, por favor.	5049417	6583
+Tres camisas, por favor.	5056000	5023
+Tres cebollas, por favor.	5061023	4489
+Tres conejos grandes, por favor.	5065512	6272
+Tres conejos, por favor.	5071784	5040
+Tres flores amarillas, por favor.	5076824	6542
+Tres flores, por favor.	5083366	4636
+Tres galletas, por favor.	5088002	4411
+Tres gatos amarillos, por favor.	5092413	6092
+Tres gatos grandes, por favor.	5098505	5905
+Tres gatos negros, por favor.	5104410	5613
+Tres gatos rojos, por favor.	5110023	5518
+Tres gatos y dos pájaros, por favor.	5115541	6556
+Tres guantes azules, por favor.	5122097	6437
+Tres guitarras amarillas, por favor.	5128534	6508
+Tres guitarras, por favor.	5135042	4536
+Tres huevos, por favor.	5139578	4335
+Tres libros blancos, por favor.	5143913	6660
+Tres libros verdes, por favor.	5150573	5849
+Tres limones y una fresa, por favor.	5156422	8031
+Tres limones, por favor.	5164453	4946
+Tres llaves amarillas, por favor.	5169399	5765
+Tres llaves y una bolsa, por favor.	5175164	6935
+Tres lámparas amarillas, por favor.	5182099	7824
+Tres lámparas negras, por favor.	5189923	7260
+Tres lámparas, por favor.	5197183	5776
+Tres mapas, por favor.	5202959	4493
+Tres mesas amarillas, por favor.	5207452	6328
+Tres mesas grandes, por favor.	5213780	5527
+Tres mesas negras, por favor.	5219307	5762
+Tres mesas rojas, por favor.	5225069	5648
+Tres mesas y tres flores, por favor.	5230717	6919
+Tres osos pequeños, por favor.	5237636	5289
+Tres osos verdes, por favor.	5242925	5108
+Tres osos y una bufanda, por favor.	5248033	7063
+Tres osos, por favor.	5255096	4142
+Tres paraguas blancos, por favor.	5259238	6134
+Tres pasteles y un tomate, por favor.	5265372	7090
+Tres patos amarillos, por favor.	5272462	5784
+Tres patos negros, por favor.	5278246	5568
+Tres patos y un sombrero, por favor.	5283814	6543
+Tres peces grandes, por favor.	5290357	5213
+Tres pelotas y un perro, por favor.	5295570	7587
+Tres pelotas, por favor.	5303157	4456
+Tres peras, por favor.	5307613	4090
+Tres perros azules, por favor.	5311703	5832
+Tres piñas, por favor.	5317535	4791
+Tres plátanos amarillos, por favor.	5322326	6612
+Tres plátanos, por favor.	5328938	4433
+Tres ratones azules, por favor.	5333371	6500
+Tres ratones y dos patos, por favor.	5339871	6561
+Tres relojes negros, por favor.	5346432	6268
+Tres relojes rojos, por favor.	5352700	6193
+Tres relojes, por favor.	5358893	4769
+Tres salchichas, por favor.	5363662	5142
+Tres sandías, por favor.	5368804	4589
+Tres sillas, por favor.	5373393	4087
+Tres sombreros grandes, por favor.	5377480	6215
+Tres sombreros negros, por favor.	5383695	6357
+Tres tazas blancas, por favor.	5390052	5342
+Tres tazas, por favor.	5395394	4052
+Tres tomates amarillos, por favor.	5399446	6223
+Tres tomates, por favor.	5405669	4602
+Tres velas blancas, por favor.	5410271	5867
+Tres velas, por favor.	5416138	4348
+Tres vestidos, por favor.	5420486	4636
+Tres zanahorias y dos calabazas, por favor.	5425122	7186
+Tres zanahorias, por favor.	5432308	4520
+Tres zapatos negros, por favor.	5436828	5491
+Un abrigo pequeño, por favor.	5442319	5838
+Un abrigo, por favor.	5448157	4889
+Un barco amarillo, por favor.	5453046	7107
+Un barco negro, por favor.	5460153	4944
+Un barco, por favor.	5465097	4495
+Un caballo grande, por favor.	5469592	5881
+Un caballo y tres ratones, por favor.	5475473	8200
+Un caballo, por favor.	5483673	5111
+Un calcetín azul, por favor.	5488784	5207
+Un calcetín blanco, por favor.	5493991	5573
+Un conejo amarillo, por favor.	5499564	6646
+Un conejo rojo, por favor.	5506210	5682
+Un conejo y una vaca, por favor.	5511892	7853
+Un conejo, por favor.	5519745	4566
+Un guante y dos vestidos, por favor.	5524311	7383
+Un huevo y dos galletas, por favor.	5531694	7255
+Un huevo, por favor.	5538949	3867
+Un libro azul, por favor.	5542816	4905
+Un libro pequeño, por favor.	5547721	5758
+Un limón, por favor.	5553479	4498
+Un mapa y dos paraguas, por favor.	5557977	7659
+Un mapa, por favor.	5565636	4576
+Un oso azul, por favor.	5570212	4801
+Un oso blanco, por favor.	5575013	5278
+Un oso, por favor.	5580291	3813
+Un paraguas azul, por favor.	5584104	5260
+Un pato grande, por favor.	5589364	5215
+Un perro pequeño, por favor.	5594579	5539
+Un perro verde, por favor.	5600118	5186
+Un pez rojo, por favor.	5605304	5753
+Un pez y tres conejos, por favor.	5611057	7335
+Un plátano y una naranja, por favor.	5618392	8315
+Un plátano, por favor.	5626707	4493
+Un pájaro verde, por favor.	5631200	5533
+Un ratón verde, por favor.	5636733	5452
+Un reloj amarillo, por favor.	5642185	7082
+Un reloj grande, por favor.	5649267	5651
+Un reloj, por favor.	5654918	4617
+Un sombrero rojo, por favor.	5659535	5345
+Un sombrero y dos abrigos, por favor.	5664880	7763
+Un tomate rojo, por favor.	5672643	5624
+Un tomate, por favor.	5678267	4606
+Un vestido y dos lámparas, por favor.	5682873	7458
+Un vestido, por favor.	5690331	3914
+Un zapato grande, por favor.	5694245	5505
+Una bandera roja, por favor.	5699750	5699
+Una bolsa azul, por favor.	5705449	5224
+Una bolsa blanca, por favor.	5710673	5903
+Una bolsa verde, por favor.	5716576	5303
+Una bota y dos calcetines, por favor.	5721879	7088
+Una bota, por favor.	5728967	4617
+Una bufanda blanca, por favor.	5733584	6349
+Una caja grande, por favor.	5739933	5824
+Una caja, por favor.	5745757	4976
+Una calabaza, por favor.	5750733	5399
+Una camisa blanca, por favor.	5756132	6588
+Una camisa y una vela, por favor.	5762720	8489
+Una camisa, por favor.	5771209	5406
+Una cebolla, por favor.	5776615	5401
+Una cereza y una piña, por favor.	5782016	7546
+Una ciruela y tres sandías, por favor.	5789562	7310
+Una flor grande, por favor.	5796872	5662
+Una flor negra, por favor.	5802534	5651
+Una flor roja, por favor.	5808185	5562
+Una flor, por favor.	5813747	4577
+Una galleta, por favor.	5818324	4969
+Una guitarra roja, por favor.	5823293	6227
+Una guitarra, por favor.	5829520	5334
+Una lámpara y dos libros, por favor.	5834854	7831
+Una lámpara, por favor.	5842685	5020
+Una manzana roja, por favor.	5847705	5984
+Una manzana y tres plátanos, por favor.	5853689	8128
+Una naranja y tres cerezas, por favor.	5861817	7349
+Una pelota negra, por favor.	5869166	5929
+Una pelota roja, por favor.	5875095	5902
+Una pelota, por favor.	5880997	4775
+Una pera roja, por favor.	5885772	5676
+Una pera verde, por favor.	5891448	5283
+Una pera, por favor.	5896731	4782
+Una piña y dos huevos, por favor.	5901513	7753
+Una piña, por favor.	5909266	4707
+Una salchicha y dos mapas, por favor.	5913973	7513
+Una salchicha, por favor.	5921486	5364
+Una sandía, por favor.	5926850	5046
+Una silla azul, por favor.	5931896	5175
+Una silla blanca, por favor.	5937071	6136
+Una silla pequeña, por favor.	5943207	6015
+Una silla verde, por favor.	5949222	5522
+Una silla, por favor.	5954744	4939
+Una taza azul, por favor.	5959683	4778
+Una taza y tres sillas, por favor.	5964461	6501
+Una taza, por favor.	5970962	4558
+Una vaca blanca, por favor.	5975520	5950
+Una vaca y tres osos, por favor.	5981470	6406
+Una vela azul, por favor.	5987876	5235
+Una vela verde, por favor.	5993111	5114
+Una vela, por favor.	5998225	4743
+Una zanahoria, por favor.	6002968	5389
+Ve hasta la fuente.	6008357	3127
+al lado de la mesa	6011484	3177
+amarillo	6014661	2259
+azul	6016920	1737
+blanco	6018657	1929
+cinco	6020586	2009
+cuatro	6022595	1603
+debajo de la mesa	6024198	3334
+debajo de la silla	6027532	3359
+diez	6030891	1418
+dos	6032309	1301
+el castillo	6033610	2333
+el museo	6035943	1936
+el parque	6037879	2043
+en la caja	6039922	2164
+grande	6042086	2072
+la biblioteca	6044158	3026
+la escuela	6047184	2127
+la estación	6049311	2417
+la panadería	6051728	2850
+la torre	6054578	1808
+negro	6056386	1598
+nueve	6057984	1643
+ocho	6059627	1619
+pequeño	6061246	1889
+rojo	6063135	1742
+seis	6064877	1517
+siete	6066394	1713
+sobre la mesa	6068107	2845
+sobre la silla	6070952	2750
+tres	6073702	1294
+un abrigo	6074996	2271
+un barco	6077267	2324
+un caballo	6079591	2545
+un calcetín	6082136	2678
+un conejo	6084814	2316
+un gato	6087130	2156
+un guante	6089286	2254
+un huevo	6091540	2059
+un libro	6093599	2248
+un limón	6095847	2347
+un mapa	6098194	2046
+un oso	6100240	2020
+un paraguas	6102260	2364
+un pastel	6104624	2179
+un pato	6106803	2110
+un perro	6108913	1890
+un pez	6110803	1826
+un plátano	6112629	2323
+un pájaro	6114952	2340
+un ratón	6117292	2216
+un reloj	6119508	2041
+un sombrero	6121549	2526
+un tomate	6124075	2381
+un vestido	6126456	2293
+un zapato	6128749	2429
+una bandera	6131178	2511
+una bolsa	6133689	2372
+una bota	6136061	2056
+una bufanda	6138117	2639
+una caja	6140756	2461
+una calabaza	6143217	3133
+una camisa	6146350	2696
+una campana	6149046	2825
+una cebolla	6151871	2606
+una cereza	6154477	2488
+una ciruela	6156965	2691
+una flor	6159656	2389
+una fresa	6162045	2405
+una galleta	6164450	2556
+una guitarra	6167006	2687
+una llave	6169693	2215
+una lámpara	6171908	2507
+una manzana	6174415	2539
+una mesa	6176954	2108
+una naranja	6179062	2666
+una pelota	6181728	2539
+una pera	6184267	2070
+una pizza	6186337	2322
+una piña	6188659	2239
+una salchicha	6190898	2876
+una sandía	6193774	2573
+una silla	6196347	2286
+una taza	6198633	2074
+una vaca	6200707	2151
+una vela	6202858	2135
+una zanahoria	6204993	2966
+uno	6207959	1424
+verde	6209383	1762
+¡Adiós! ¡Buenas noches!	6211145	4742
+¡Ahí está el castillo! ¡Gracias!	6215887	5938
+¡Ahí está el museo! ¡Gracias!	6221825	5637
+¡Ahí está el parque! ¡Gracias!	6227462	6216
+¡Ahí está la biblioteca! ¡Gracias!	6233678	6909
+¡Ahí está la escuela! ¡Gracias!	6240587	5935
+¡Ahí está la estación! ¡Gracias!	6246522	6049
+¡Ahí está la panadería! ¡Gracias!	6252571	6561
+¡Ahí está la torre! ¡Gracias!	6259132	5464
+¡Buenas noches! ¡Hasta mañana!	6264596	5680
+¡Genial, gracias!	6270276	3327
+¡Gracias!	6273603	2081
+¡Hola! ¿Cómo estás?	6275684	3649
+¡Hola! ¿Qué quieres?	6279333	3882
+¡Muchas gracias!	6283215	3390
+¡Oh! Esta es la biblioteca.	6286605	6569
+¡Oh! Esta es la escuela.	6293174	4735
+¡Oh! Esta es la estación.	6297909	5808
+¡Oh! Esta es la panadería.	6303717	6092
+¡Oh! Esta es la torre.	6309809	5477
+¡Oh! Este es el castillo.	6315286	4783
+¡Oh! Este es el museo.	6320069	4254
+¡Oh! Este es el parque.	6324323	5127
+¡Perfecto!	6329450	2262
+¿Cuánto cuesta el abrigo?	6331712	3965
+¿Cuánto cuesta el barco?	6335677	3788
+¿Cuánto cuesta el caballo?	6339465	4250
+¿Cuánto cuesta el calcetín?	6343715	4370
+¿Cuánto cuesta el conejo?	6348085	4090
+¿Cuánto cuesta el gato?	6352175	3755
+¿Cuánto cuesta el guante?	6355930	3820
+¿Cuánto cuesta el huevo?	6359750	3754
+¿Cuánto cuesta el libro?	6363504	3999
+¿Cuánto cuesta el limón?	6367503	3774
+¿Cuánto cuesta el mapa?	6371277	3738
+¿Cuánto cuesta el oso?	6375015	3514
+¿Cuánto cuesta el paraguas?	6378529	4268
+¿Cuánto cuesta el pastel?	6382797	4074
+¿Cuánto cuesta el pato?	6386871	3628
+¿Cuánto cuesta el perro?	6390499	3732
+¿Cuánto cuesta el pez?	6394231	3392
+¿Cuánto cuesta el plátano?	6397623	3895
+¿Cuánto cuesta el pájaro?	6401518	3883
+¿Cuánto cuesta el ratón?	6405401	3931
+¿Cuánto cuesta el reloj?	6409332	3664
+¿Cuánto cuesta el sombrero?	6412996	4150
+¿Cuánto cuesta el tomate?	6417146	4190
+¿Cuánto cuesta el vestido?	6421336	4079
+¿Cuánto cuesta el zapato?	6425415	4086
+¿Cuánto cuesta la bandera?	6429501	4086
+¿Cuánto cuesta la bolsa?	6433587	3848
+¿Cuánto cuesta la bota?	6437435	3645
+¿Cuánto cuesta la bufanda?	6441080	4350
+¿Cuánto cuesta la caja?	6445430	3748
+¿Cuánto cuesta la calabaza?	6449178	4468
+¿Cuánto cuesta la camisa?	6453646	4072
+¿Cuánto cuesta la campana?	6457718	4195
+¿Cuánto cuesta la cebolla?	6461913	4312
+¿Cuánto cuesta la cereza?	6466225	3962
+¿Cuánto cuesta la ciruela?	6470187	3953
+¿Cuánto cuesta la flor?	6474140	3932
+¿Cuánto cuesta la fresa?	6478072	3948
+¿Cuánto cuesta la galleta?	6482020	4336
+¿Cuánto cuesta la guitarra?	6486356	4218
+¿Cuánto cuesta la llave?	6490574	3671
+¿Cuánto cuesta la lámpara?	6494245	3983
+¿Cuánto cuesta la manzana?	6498228	4125
+¿Cuánto cuesta la mesa?	6502353	3760
+¿Cuánto cuesta la naranja?	6506113	4201
+¿Cuánto cuesta la pelota?	6510314	3927
+¿Cuánto cuesta la pera?	6514241	3571
+¿Cuánto cuesta la pizza?	6517812	3825
+¿Cuánto cuesta la piña?	6521637	3591
+¿Cuánto cuesta la salchicha?	6525228	4550
+¿Cuánto cuesta la sandía?	6529778	4273
+¿Cuánto cuesta la silla?	6534051	3776
+¿Cuánto cuesta la taza?	6537827	3879
+¿Cuánto cuesta la vaca?	6541706	3808
+¿Cuánto cuesta la vela?	6545514	3656
+¿Cuánto cuesta la zanahoria?	6549170	4447
+¿Cómo te llamas?	6553617	2858
+¿Cómo?	6556475	1552
+¿De qué color es el abrigo?	6558027	4360
+¿De qué color es el barco?	6562387	4353
+¿De qué color es el caballo?	6566740	4788
+¿De qué color es el calcetín?	6571528	4872
+¿De qué color es el conejo?	6576400	4501
+¿De qué color es el gato?	6580901	4202
+¿De qué color es el guante?	6585103	4240
+¿De qué color es el libro?	6589343	4377
+¿De qué color es el oso?	6593720	4172
+¿De qué color es el paraguas?	6597892	4520
+¿De qué color es el pato?	6602412	4141
+¿De qué color es el perro?	6606553	4344
+¿De qué color es el pez?	6610897	4018
+¿De qué color es el pájaro?	6614915	4644
+¿De qué color es el ratón?	6619559	4462
+¿De qué color es el reloj?	6624021	4196
+¿De qué color es el sombrero?	6628217	4566
+¿De qué color es el tomate?	6632783	4445
+¿De qué color es el vestido?	6637228	4449
+¿De qué color es el zapato?	6641677	4630
+¿De qué color es la bandera?	6646307	4557
+¿De qué color es la bolsa?	6650864	4509
+¿De qué color es la bota?	6655373	4235
+¿De qué color es la bufanda?	6659608	4937
+¿De qué color es la caja?	6664545	4507
+¿De qué color es la camisa?	6669052	4860
+¿De qué color es la flor?	6673912	4247
+¿De qué color es la guitarra?	6678159	4646
+¿De qué color es la llave?	6682805	4404
+¿De qué color es la lámpara?	6687209	4956
+¿De qué color es la manzana?	6692165	4850
+¿De qué color es la mesa?	6697015	4266
+¿De qué color es la pelota?	6701281	4429
+¿De qué color es la pera?	6705710	4167
+¿De qué color es la silla?	6709877	4384
+¿De qué color es la taza?	6714261	4368
+¿De qué color es la vaca?	6718629	4436
+¿De qué color es la vela?	6723065	4400
+¿Dónde estoy?	6727465	2353
+¿Dónde está el castillo?	6729818	3946
+¿Dónde está el gato?	6733764	3377
+¿Dónde está el museo?	6737141	3550
+¿Dónde está el parque?	6740691	3285
+¿Dónde está el perro?	6743976	3231
+¿Dónde está el reloj?	6747207	3400
+¿Dónde está la biblioteca?	6750607	4373
+¿Dónde está la bolsa?	6754980	3515
+¿Dónde está la escuela?	6758495	3662
+¿Dónde está la estación?	6762157	3928
+¿Dónde está la flor?	6766085	3297
+¿Dónde está la lámpara?	6769382	3808
+¿Dónde está la panadería?	6773190	4130
+¿Dónde está la taza?	6777320	3329
+¿Dónde está la torre?	6780649	3282
+¿Dónde está la vela?	6783931	3320
+¿Qué es esto?	6787251	2212
+¿Qué tiempo hace?	6789463	2975
+¿Te gustan las calabazas?	6792438	4076
+¿Te gustan las cebollas?	6796514	3683
+¿Te gustan las cerezas?	6800197	3603
+¿Te gustan las ciruelas?	6803800	3937
+¿Te gustan las fresas?	6807737	3742
+¿Te gustan las galletas?	6811479	3864
+¿Te gustan las manzanas?	6815343	4019
+¿Te gustan las naranjas?	6819362	3896
+¿Te gustan las peras?	6823258	3311
+¿Te gustan las pizzas?	6826569	3602
+¿Te gustan las piñas?	6830171	3565
+¿Te gustan las salchichas?	6833736	4585
+¿Te gustan las sandías?	6838321	4072
+¿Te gustan las vacas?	6842393	3359
+¿Te gustan las zanahorias?	6845752	4089
+¿Te gustan los caballos?	6849841	3783
+¿Te gustan los conejos?	6853624	3779
+¿Te gustan los gatos?	6857403	3381
+¿Te gustan los huevos?	6860784	3347
+¿Te gustan los limones?	6864131	3771
+¿Te gustan los osos?	6867902	3303
+¿Te gustan los pasteles?	6871205	3562
+¿Te gustan los patos?	6874767	3536
+¿Te gustan los peces?	6878303	3320
+¿Te gustan los perros?	6881623	3272
+¿Te gustan los plátanos?	6884895	3784
+¿Te gustan los pájaros?	6888679	3620
+¿Te gustan los ratones?	6892299	3756
+¿Te gustan los tomates?	6896055	3642
+¿Tienes abrigos?	6899697	3008
+¿Tienes banderas?	6902705	2976
+¿Tienes barcos?	6905681	2846
+¿Tienes bolsas?	6908527	2795
+¿Tienes botas?	6911322	2568
+¿Tienes bufandas?	6913890	3160
+¿Tienes caballos?	6917050	3057
+¿Tienes cajas?	6920107	2762
+¿Tienes calabazas?	6922869	3153
+¿Tienes calcetines?	6926022	3438
+¿Tienes camisas?	6929460	3090
+¿Tienes campanas?	6932550	3115
+¿Tienes cebollas?	6935665	2869
+¿Tienes cerezas?	6938534	2652
+¿Tienes ciruelas?	6941186	3135
+¿Tienes conejos?	6944321	3098
+¿Tienes flores?	6947419	3033
+¿Tienes fresas?	6950452	3069
+¿Tienes galletas?	6953521	3381
+¿Tienes gatos?	6956902	2623
+¿Tienes guantes?	6959525	2981
+¿Tienes guitarras?	6962506	3094
+¿Tienes huevos?	6965600	2801
+¿Tienes libros?	6968401	3098
+¿Tienes limones?	6971499	2998
+¿Tienes llaves?	6974497	2689
+¿Tienes lámparas?	6977186	3172
+¿Tienes manzanas?	6980358	3236
+¿Tienes mapas?	6983594	2766
+¿Tienes mesas?	6986360	2805
+¿Tienes naranjas?	6989165	3143
+¿Tienes osos?	6992308	2432
+¿Tienes paraguas?	6994740	2712
+¿Tienes pasteles?	6997452	3036
+¿Tienes patos?	7000488	2835
+¿Tienes peces?	7003323	2760
+¿Tienes pelotas?	7006083	3090
+¿Tienes peras?	7009173	2623
+¿Tienes perros?	7011796	2778
+¿Tienes pizzas?	7014574	2880
+¿Tienes piñas?	7017454	2882
+¿Tienes plátanos?	7020336	3096
+¿Tienes pájaros?	7023432	2924
+¿Tienes ratones?	7026356	2863
+¿Tienes relojes?	7029219	2997
+¿Tienes salchichas?	7032216	3437
+¿Tienes sandías?	7035653	3054
+¿Tienes sillas?	7038707	2966
+¿Tienes sombreros?	7041673	3151
+¿Tienes tazas?	7044824	2618
+¿Tienes tomates?	7047442	3093
+¿Tienes vacas?	7050535	2800
+¿Tienes velas?	7053335	2678
+¿Tienes vestidos?	7056013	3015
+¿Tienes zanahorias?	7059028	3322
+¿Tienes zapatos?	7062350	2801
+Buenas noches	7065151	3011
+Cruza	7068162	1847
+Cuesta	7070009	1631
+De	7071640	1138
+El abrigo	7072778	2139
+El barco	7074917	2169
+El caballo	7077086	2398
+El calcetín	7079484	2513
+El conejo	7081997	2456
+El gato	7084453	2011
+El gato está	7086464	2417
+El guante	7088881	2066
+El libro	7090947	1909
+El oso	7092856	2018
+El paraguas	7094874	2365
+El pato	7097239	1812
+El perro	7099051	1724
+El perro está	7100775	2556
+El pez	7103331	1718
+El pájaro	7105049	2191
+El ratón	7107240	1971
+El reloj	7109211	1915
+El reloj está	7111126	2696
+El sombrero	7113822	2345
+El tomate	7116167	2155
+El vestido	7118322	2331
+El zapato	7120653	2144
+Es	7122797	1102
+Estoy bien	7123899	2361
+Está	7126260	1593
+Gira	7127853	1703
+Hace	7129556	1320
+Hasta mañana	7130876	2558
+La bandera	7133434	2074
+La bolsa	7135508	2045
+La bolsa está	7137553	2875
+La bota	7140428	1759
+La bufanda	7142187	2487
+La caja	7144674	2002
+La camisa	7146676	2523
+La flor	7149199	1962
+La flor está	7151161	2772
+La guitarra	7153933	2216
+La llave	7156149	1948
+La lámpara	7158097	2239
+La lámpara está	7160336	2832
+La manzana	7163168	2396
+La mesa	7165564	1986
+La pelota	7167550	2435
+La pera	7169985	1686
+La silla	7171671	2076
+La taza	7173747	1750
+La taza está	7175497	2675
+La vaca	7178172	1757
+La vela	7179929	1809
+La vela está	7181738	2355
+Lumi	7184093	1780
+Me llamo	7185873	1930
+No	7187803	1268
+Quisiera	7189071	1717
+Sigue	7190788	1696
+Sí	7192484	1297
+Ve	7193781	1282
+Y tú	7195063	1428
+a la derecha	7196491	2212
+a la izquierda	7198703	2701
+abrigo	7201404	1823
+abrigos	7203227	2071
+al lado de	7205298	2402
+amarilla	7207700	2340
+amarillas	7210040	2480
+amarillos	7212520	2399
+azules	7214919	2094
+bandera	7217013	1779
+banderas	7218792	2058
+barco	7220850	1987
+barcos	7222837	1967
+blanca	7224804	2028
+blancas	7226832	2224
+blancos	7229056	2257
+bolsa	7231313	1773
+bolsas	7233086	1791
+bota	7234877	1713
+botas	7236590	1889
+bufanda	7238479	2065
+bufandas	7240544	2371
+caballo	7242915	2021
+caballos	7244936	2202
+caja	7247138	1576
+cajas	7248714	1752
+calabaza	7250466	2229
+calabazas	7252695	2231
+calcetines	7254926	2467
+calcetín	7257393	2135
+camisa	7259528	2081
+camisas	7261609	2153
+campana	7263762	1874
+campanas	7265636	2133
+cebolla	7267769	2143
+cebollas	7269912	2400
+cereza	7272312	1911
+cerezas	7274223	1909
+ciruela	7276132	2061
+ciruelas	7278193	2361
+conejo	7280554	1985
+conejos	7282539	2217
+debajo de	7284756	2397
+el puente	7287153	1917
+en	7289070	1283
+es	7290353	1139
+flor	7291492	1419
+flores	7292911	1769
+fresa	7294680	1764
+fresas	7296444	1764
+frío	7298208	1600
+galleta	7299808	1887
+galletas	7301695	1943
+gato	7303638	1537
+gatos	7305175	1578
+gracias	7306753	1875
+grandes	7308628	1949
+guante	7310577	1802
+guantes	7312379	1906
+guitarra	7314285	1757
+guitarras	7316042	2032
+hasta la fuente	7318074	2671
+huevo	7320745	1636
+huevos	7322381	1642
+la caja	7324023	1917
+la mesa	7325940	2065
+la silla	7328005	2068
+las calabazas	7330073	3014
+las cebollas	7333087	2598
+las cerezas	7335685	2481
+las ciruelas	7338166	2828
+las fresas	7340994	2214
+las galletas	7343208	2513
+las manzanas	7345721	2928
+las naranjas	7348649	2806
+las peras	7351455	2171
+las pizzas	7353626	2474
+las piñas	7356100	2349
+las salchichas	7358449	2855
+las sandías	7361304	2697
+las vacas	7364001	2334
+las zanahorias	7366335	2701
+libro	7369036	1724
+libros	7370760	1920
+limones	7372680	1959
+limón	7374639	1800
+llave	7376439	1499
+llaves	7377938	1786
+lloviendo	7379724	1951
+los caballos	7381675	2686
+los conejos	7384361	2503
+los gatos	7386864	2359
+los huevos	7389223	2351
+los limones	7391574	2497
+los osos	7394071	2237
+los pasteles	7396308	2480
+los patos	7398788	2118
+los peces	7400906	2073
+los perros	7402979	2053
+los plátanos	7405032	2480
+los pájaros	7407512	2477
+los ratones	7409989	2491
+los tomates	7412480	2650
+lámpara	7415130	1892
+lámparas	7417022	2146
+manzana	7419168	2026
+manzanas	7421194	2328
+mapa	7423522	1606
+mapas	7425128	1695
+me gustan	7426823	2197
+mesa	7429020	1824
+mesas	7430844	1853
+monedas	7432697	2054
+nada	7434751	1542
+naranja	7436293	2210
+naranjas	7438503	2194
+negra	7440697	1604
+negras	7442301	1892
+negros	7444193	1786
+nevando	7445979	1935
+no me gustan	7447914	2841
+no tengo	7450755	2258
+oso	7453013	1628
+osos	7454641	1615
+paraguas	7456256	1987
+pastel	7458243	1708
+pasteles	7459951	1860
+pato	7461811	1566
+patos	7463377	1509
+peces	7464886	1467
+pelota	7466353	1873
+pelotas	7468226	1894
+pequeña	7470120	1756
+pequeñas	7471876	2190
+pequeños	7474066	2042
+pera	7476108	1427
+peras	7477535	1581
+perro	7479116	1421
+perros	7480537	1548
+pez	7482085	1365
+pizza	7483450	1600
+pizzas	7485050	1867
+piña	7486917	1637
+piñas	7488554	1625
+plátano	7490179	1810
+plátanos	7491989	2029
+por favor	7494018	2038
+pájaro	7496056	1777
+pájaros	7497833	1935
+ratones	7499768	1887
+ratón	7501655	1746
+recto	7503401	1532
+reloj	7504933	1532
+relojes	7506465	1870
+roja	7508335	1650
+rojas	7509985	1631
+rojos	7511616	1800
+salchicha	7513416	2370
+salchichas	7515786	2501
+sandía	7518287	2052
+sandías	7520339	2338
+silla	7522677	1919
+sillas	7524596	2049
+sobre	7526645	1921
+sol	7528566	1590
+sombrero	7530156	2035
+sombreros	7532191	2166
+taza	7534357	1452
+tazas	7535809	1725
+tengo	7537534	1708
+tomate	7539242	1762
+tomates	7541004	2020
+un	7543024	1310
+una	7544334	1451
+vaca	7545785	1721
+vacas	7547506	1830
+vela	7549336	1704
+velas	7551040	1696
+verdes	7552736	1632
+vestido	7554368	1968
+vestidos	7556336	2191
+viento	7558527	1765
+zanahoria	7560292	2339
+zanahorias	7562631	2511
+zapato	7565142	1890
+zapatos	7567032	1994
