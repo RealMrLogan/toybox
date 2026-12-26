@@ -23,11 +23,13 @@ class BenchTest {
         p.settle(); val game = p.view<PlayView>(); val bench = Bench()
         fun play(level: String, name: String, wave: Int) {
             p.press("All levels"); p.press(level); p.press("Ready")
-            val r = game.run!!; val bot = Bot(r, listens = false)
-            while (!r.over && r.wave < wave) bot.step()
+            var r = game.run!!; var bot = Bot(r, listens = false); var tries = 1
+            fun again() { check(tries++ < 9) { "$name is never won" }; p.frames(300); p.press("Again"); p.press("Ready"); r = game.run!!; bot = Bot(r, listens = false) }
+            while (r.wave < wave) if (r.over) again() else bot.step() // the bot loses now and then
             p.frames(4)
             bench.scene(name, 5, { bot.step(); !r.over }) { p.frame(); p.paint(it) }
-            p.press("Pause"); p.press("Home")
+            if (r.over) p.frames(300) else p.press("Pause")
+            p.press("Home")
         }
         play("${Level.ALL[30].title},", "late level", 7); play("${Level.ALL[39].title},", "last boss", 5); play("The Long Table", "endless", 14)
         bench.finish()

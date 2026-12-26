@@ -64,7 +64,7 @@ Each number is the game's worst scene. A Canvas game's few 3D columns are empty.
 | Wigglewatt | 2.1 | 67 | 16 | 6 | 2k | 162 B |
 <!-- /scoreboard -->
 
-When the targets were set, 12 of the 15 games there were then were over a limit. The furthest were Jawbreaker (5.6 screens, 457 things drawn, 10 KB of garbage), Moonmelt (5.4 screens), Pinchpot (5.0 screens) and Snack Horizon (22 KB of garbage). Jawbreaker was compared picture by picture with how it was: it drives the same, and only which piece of flying scrap overlaps which has changed.
+When the targets were set, 12 of the first 15 games were over a limit. The furthest were Jawbreaker (5.6 screens, 457 things drawn, 10 KB of garbage), Moonmelt (5.4 screens), Pinchpot (5.0 screens) and Snack Horizon (22 KB of garbage). Jawbreaker was compared picture by picture with how it was: it drives the same, and only which piece of flying scrap overlaps which has changed.
 
 **One exception:** Sandy Claws may make 96 KB of garbage a picture. Nearly all of it comes from its physics library, dyn4j, in hundreds of places, and only while a castle is falling. Look at this game first on a real tablet. If it stutters, the way out is another physics library or our own.
 
@@ -79,7 +79,7 @@ A game over a limit fails its test, so CI refuses the change and the game isn't 
 
 ### Adding it to a game
 
-Copy the `BenchTest` of a game that is drawn the same way: Leapleaf's for Canvas, Scamper's for 3D. Play the real screens, not a part of them, and pick the scenes with the most going on: the last level, the last boss, an endless mode after a while, and the player in the most elaborate outfit. The scene has to go on for as long as it's measured.
+Copy the `BenchTest` of a game that is drawn the same way: Leapleaf's for Canvas, Scamper's for 3D. Play the real screens, not a part of them, and pick the scenes with the most going on: the last level, the last boss, an endless mode after a while, and the player in the most elaborate outfit. The scene has to go on for as long as it's measured, on a slow computer too: if the game loads in the background, wait for its own clock and don't count frames (Moonmelt), and if the bot can lose, let it try again (Pinchpot). Cards that open over a game, such as Pause, aren't measured; Pinchpot's paints 4.5 screens.
 
 ## What helped so far
 

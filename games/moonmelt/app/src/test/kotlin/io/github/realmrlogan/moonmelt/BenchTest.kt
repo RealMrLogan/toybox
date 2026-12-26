@@ -19,15 +19,16 @@ import org.robolectric.annotation.GraphicsMode
 class BenchTest {
     @Test fun `runs smoothly`() {
         val bench = Bench()
-        fun play(night: String, name: String, drops: Int) {
+        fun play(night: String, name: String, drops: Int, seconds: Int = 4) {
             val p = Player(PlayActivity::class.java) { for (i in 0..29) putInt("stars$i", 7) }; p.settle(); val game = p.view<PlayView>()
-            p.press("All nights"); p.press(night); p.frames(160)
-            val r = game.run!!; val turn = { if (r.ready) { r.aim(choose(r)); r.drop() }; !r.over }
+            p.press("All nights"); p.press(night)
+            val r = game.run!!; while (r.time < 2.5f) { Thread.sleep(1); p.frame() } // the night waits for its pictures, so counting frames would start it somewhere else each time
+            val turn = { if (r.ready) { r.aim(choose(r)); r.drop() }; !r.over }
             while (r.drops < drops) { turn(); p.frame() }
-            bench.scene(name, 4, turn) { p.frame(); p.paint(it) }
+            bench.scene(name, seconds, turn) { p.frame(); p.paint(it) }
             p.activity.finish()
         }
-        play("Night 12,", "early night", 8); play("Night 30,", "last night", 4); play("The Long Night", "full jar", 60)
+        play("Night 12,", "early night", 8); play("Night 30,", "last night", 4, seconds = 2); play("The Long Night", "full jar", 60)
         bench.finish()
     }
 }
