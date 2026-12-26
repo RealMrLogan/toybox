@@ -27,7 +27,7 @@ class BenchTest {
             bench.scene(name, 5, {
                 if (r.over && again++ > 90) { again = 0; (p.all().firstOrNull { it.isShown && it.isClickable && it.contentDescription in listOf("Again", "Next") })?.performClick(); r = game.run!!; guide = Steersman(r) }
                 if (!r.over) r.steer(guide.way()); true
-            }) { p.frame(); p.root.draw(it) }
+            }) { p.frame(); p.paint(it) }
             if (game.run!!.over) p.frames(120) else p.press("Pause"); p.press("Home")
         }
         play(World.entries[0].title, "first world"); play(World.entries[4].title, "middle world"); play(World.entries[7].title, "last warden"); play("Everwild", "endless")

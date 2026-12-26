@@ -22,7 +22,7 @@ class BenchTest {
         p.settle(); val game = p.view<PlayView>(); val bench = Bench()
         fun play(page: String, name: String, seconds: Int = 6) {
             p.press("All pages"); p.press(page); val bot = Bot(game.run!!, 4)
-            bench.scene(name, seconds, { bot.step(); !game.run!!.over }) { p.frame(); p.root.draw(it) }
+            bench.scene(name, seconds, { bot.step(); !game.run!!.over }) { p.frame(); p.paint(it) }
             p.press("Pause"); p.press("Home")
         }
         play("Page 22,", "wind"); play("Page 45,", "late page"); play("Page 60,", "last boss", 5); play("The Endless Scroll", "endless")

@@ -28,7 +28,7 @@ class BenchTest {
                 val next = (0 until r.n).filter { r.px[it] + r.pipeW > r.birdX - r.radius }.minBy { r.px[it] }
                 if (r.birdY > r.gapTop[next] + r.gap[next] * 0.68f) r.tap()
                 r.phase != Phase.DEAD
-            }) { p.frame(); p.root.draw(it) }
+            }) { p.frame(); p.paint(it) }
         }
         fly("plain"); fly("dressed up", DRESSED)
         bench.finish()

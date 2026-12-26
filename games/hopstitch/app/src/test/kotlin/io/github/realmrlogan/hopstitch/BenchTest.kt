@@ -30,7 +30,7 @@ class BenchTest {
             game.start(journey, journey?.seed ?: 3); val run = game.run
             repeat(3) { chip.frame() }; Autopilot(run).play(6f)
             // Purl waits where she got to, with everything on the move round her. A run that ends begins again.
-            bench.scene(name, 6, { if (!game.live) { game.start(journey, journey?.seed ?: 3) }; true }) { p.frame(); chip.frame(); p.root.draw(it) }
+            bench.scene(name, 6, { if (!game.live) { game.start(journey, journey?.seed ?: 3) }; true }) { p.frame(); chip.frame(); p.paint(it) }
         }
         hop(Journey.ALL[4], "early journey"); hop(Journey.ALL[Journey.ALL.size * 2 / 3], "late journey"); hop(Journey.ALL.last(), "last journey"); hop(null, "Long Blanket")
         bench.finish()

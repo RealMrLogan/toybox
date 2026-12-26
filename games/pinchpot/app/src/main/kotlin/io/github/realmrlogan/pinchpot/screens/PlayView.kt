@@ -23,6 +23,7 @@ import io.github.realmrlogan.pinchpot.scene.Board
 import io.github.realmrlogan.pinchpot.scene.Held
 import io.github.realmrlogan.pinchpot.scene.Hud
 import io.github.realmrlogan.pinchpot.scene.Layout
+import io.github.realmrlogan.pinchpot.scene.EDGE
 import io.github.realmrlogan.pinchpot.scene.Scene
 import java.util.concurrent.Executors
 import kotlin.math.max
@@ -132,8 +133,7 @@ class PlayView(context: Context, private val sounds: Sounds, private val buttons
     override fun onDraw(c: Canvas) {
         val from = System.nanoTime()
         val s = scene; val r = run
-        c.drawColor(0xFF4A2416.toInt())
-        if (s != null && ready) { if (r == null) s.drawTitle(c) else { s.draw(c, r); hud?.draw(c, r, inHand) } }
+        if (s == null || !ready) c.drawColor(EDGE) else { if (r == null) s.drawTitle(c) else { s.draw(c, r); hud?.draw(c, r, inHand) } }
         meter?.run { work(System.nanoTime() - from); draw(c, height) }
     }
 

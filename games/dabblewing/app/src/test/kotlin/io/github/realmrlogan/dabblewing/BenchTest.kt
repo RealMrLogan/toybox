@@ -22,7 +22,7 @@ class BenchTest {
         p.settle(); val game = p.view<PlayView>(); val bench = Bench()
         fun play(hill: String, name: String) {
             p.press("All hills"); p.press(hill); val bot = Bot(game.run!!, 4)
-            bench.scene(name, 6, { bot.step(); !game.run!!.over }) { p.frame(); p.root.draw(it) }
+            bench.scene(name, 6, { bot.step(); !game.run!!.over }) { p.frame(); p.paint(it) }
             p.press("Pause"); p.press("Home")
         }
         play("Hill 5,", "poppies"); play("Hill 42,", "late hill"); play("Hill 54,", "last boss"); play("Hill 50 by moonlight,", "moonlight")

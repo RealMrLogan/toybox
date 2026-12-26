@@ -43,6 +43,9 @@ private const val SPAN = 1.5f; private const val FOOT = 0.3f; private const val 
 private const val TAKES_A_SECOND = 7f // stop motion: poses change this often, though everything glides
 private const val DARK_W = 40; private const val DARK_H = 20
 
+/** What shows round the board while it shakes, and before it is ready. */
+internal val EDGE = 0xFF4A2416.toInt()
+
 /** Draws a level. Allocates nothing once it is made. */
 class Scene(private val art: Art, val board: Board) {
     val l = board.l; private val u = l.unit
@@ -93,7 +96,7 @@ class Scene(private val art: Art, val board: Board) {
 
     fun draw(c: Canvas, run: Run) {
         c.save()
-        if (shake > 0f) c.translate(sin(time * 61f) * shake * u * 0.05f, cos(time * 53f) * shake * u * 0.05f)
+        if (shake > 0f) { c.drawColor(EDGE); c.translate(sin(time * 61f) * shake * u * 0.05f, cos(time * 53f) * shake * u * 0.05f) }
         c.drawBitmap(board.back, 0f, 0f, null)
         ground(c, run)
         sparks.draw(c, ground = true)

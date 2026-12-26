@@ -26,7 +26,7 @@ class BenchTest {
             val r = game.run!!; val bot = Bot(r, listens = false)
             while (!r.over && r.wave < wave) bot.step()
             p.frames(4)
-            bench.scene(name, 5, { bot.step(); !r.over }) { p.frame(); p.root.draw(it) }
+            bench.scene(name, 5, { bot.step(); !r.over }) { p.frame(); p.paint(it) }
             p.press("Pause"); p.press("Home")
         }
         play("${Level.ALL[30].title},", "late level", 7); play("${Level.ALL[39].title},", "last boss", 5); play("The Long Table", "endless", 14)

@@ -31,7 +31,7 @@ class BenchTest {
         fun round(l: Level, name: String) {
             fun start(): Autopilot { game.start(l, Skin.entries.last(), 3, 0); repeat(1500) { if (game.arena.phase == Phase.PLAYING) game.arena.step(); game.arena.events.clear() }; return Autopilot(game.arena, 1f) }
             var pilot = start()
-            bench.scene(name, 6, { if (game.arena.phase != Phase.PLAYING) pilot = start(); pilot.step(); true }) { p.frame(); chip.frame(); p.root.draw(it) }
+            bench.scene(name, 6, { if (game.arena.phase != Phase.PLAYING) pilot = start(); pilot.step(); true }) { p.frame(); chip.frame(); p.paint(it) }
         }
         round(Level.ALL[14], "early round"); round(Level.ALL[52], "fullest round"); round(Level.ALL[53], "last boss")
         bench.finish()

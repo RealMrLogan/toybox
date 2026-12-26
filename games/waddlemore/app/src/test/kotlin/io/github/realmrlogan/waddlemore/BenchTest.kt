@@ -23,7 +23,7 @@ class BenchTest {
         fun play(road: String, name: String, seconds: Int = 6) {
             p.press("All roads"); p.press(road); val r = game.run!!; val bot = Bot(r, 4, 1f)
             repeat(600) { if (!r.over) { bot.look(); p.frame() } }
-            bench.scene(name, seconds, { bot.look(); !r.over }) { p.frame(); p.root.draw(it) }
+            bench.scene(name, seconds, { bot.look(); !r.over }) { p.frame(); p.paint(it) }
             p.press("Pause"); p.press("Home")
         }
         play("Road 29,", "middle road"); play("Road 46,", "late road"); play("Road 48,", "last boss"); play("The Long Parade", "endless")

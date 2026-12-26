@@ -408,7 +408,7 @@ class Scene(private val art: Art, val dp: Float) {
 
     fun draw(c: Canvas, run: Run) {
         val s = set ?: return; c.save()
-        if (shake > 0f) c.translate(sin(time * 71) * shake * unit * 0.10f, cos(time * 57) * shake * unit * 0.08f)
+        if (shake > 0f) { c.drawColor(Palette.CREAM); c.translate(sin(time * 71) * shake * unit * 0.10f, cos(time * 57) * shake * unit * 0.08f) }
         behind(c, s); mats(c, run); beside(c, s, false)
         if (run.rush > 0f) { val r = unit * (2.4f + run.tail * 0.4f); val x = sx(run.x - run.tail / 2); val y = sy(run.y) - unit * 0.3f; at.set(x - r * 1.5f, y - r, x + r * 1.5f, y + r); pale.alpha = (200 * min(1f, run.rush)).toInt(); c.drawBitmap(art.glow, null, at, pale) }
         stand(c, run, s); beside(c, s, true)

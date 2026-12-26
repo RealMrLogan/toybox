@@ -23,7 +23,7 @@ class BenchTest {
         fun play(picture: String, name: String) {
             p.press("All pictures"); p.press(picture); p.frames(120)
             val r = game.run!!; val hand = Hand(r, 0.25f, careful = true)
-            bench.scene(name, 5, { repeat(2) { hand.step() }; !r.over }) { p.frame(); p.root.draw(it) }
+            bench.scene(name, 5, { repeat(2) { hand.step() }; !r.over }) { p.frame(); p.paint(it) }
             if (!r.over) p.press("Pause"); p.press("Home")
         }
         play("Blossom Hill 5", "early picture"); play("Moon Garden 5", "late picture"); play("Moon Garden 6", "boss"); play("Long Scroll", "endless")

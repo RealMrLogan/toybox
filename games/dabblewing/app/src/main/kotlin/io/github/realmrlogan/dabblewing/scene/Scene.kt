@@ -363,7 +363,7 @@ class Scene(private val art: Art, val dp: Float) {
     fun draw(c: Canvas, run: Run) {
         val s = set ?: return; if (fresh) look(0f, run)
         c.save()
-        if (shake > 0f) c.translate(sin(time * 61f) * shake * 5 * dp, cos(time * 53f) * shake * 4 * dp)
+        if (shake > 0f) { c.drawColor(Palette.PAPER); c.translate(sin(time * 61f) * shake * 5 * dp, cos(time * 53f) * shake * 4 * dp) }
         behind(c, s); stands(c, s, run)
         if (run.boss == null && run.level.long < 1e8f) { val x = run.hills.home; if (sx(x) - 5 * unit < w) { val b = art.home; val z = unit / PIXELS; val g = sy(run.hills.bed(x) - 0.3f); at.set(sx(x) - b.width * z / 2, g - b.height * z, sx(x) + b.width * z / 2, g); c.drawBitmap(b, null, at, land) } }
         hills(c, s, run); strips(c, s, run)
