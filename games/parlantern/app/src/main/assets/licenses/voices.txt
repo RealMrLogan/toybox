@@ -1,0 +1,7 @@
+The voices in Parlantern were made with Piper (https://github.com/OHF-Voice/piper1-gpl) from these voice models:
+
+English: "kristin" by Bryce Beattie, from LibriVox recordings. Public domain. https://brycebeattie.com/files/tts/
+Spanish: "claude" by HirCoir. Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0. https://huggingface.co/spaces/HirCoir/Piper-TTS-Spanish
+French: "siwis", from the SIWIS French Speech Synthesis Database by Junichi Yamagishi, Pierre-Edouard Honnet, Philip Garner and Alexandros Lazaridis. Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/. The sentences are new, spoken by a computer voice that learnt from the recordings. https://datashare.ed.ac.uk/handle/10283/2353
+German: "thorsten" by Thorsten Müller. CC0. https://github.com/thorstenMueller/Thorsten-Voice
+Danish: "talesyntese", from recordings by Nordisk Språkteknologi, published by the National Library of Norway. CC0. https://www.nb.no/sprakbanken/
