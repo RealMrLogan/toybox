@@ -47,23 +47,24 @@ Each number is the game's worst scene. A Canvas game's few 3D columns are empty.
 | Game | Screens painted | Things drawn | Shapes | 3D draws | Triangles | Garbage |
 |---|--:|--:|--:|--:|--:|--:|
 | Dabblewing | 3.2 | 76 | 9 | – | – | 7 B |
-| Dangledusk | 2.9 | 83 | 8 | – | – | 343 B |
+| Dangledusk | 2.9 | 83 | 8 | – | – | 398 B |
 | Flapjack | 2.0 | 231 | 24 | – | – | 0 B |
-| Hopstitch | 1.0 | 43 | 4 | 41 | 98k | 7 B |
-| Jawbreaker | 3.7 | 230 | 10 | – | – | 79 B |
-| Leapleaf | 2.1 | 65 | 10 | – | – | 15 B |
-| Moonmelt | 3.5 | 98 | 6 | – | – | 11 B |
-| Pinchpot | 3.1 | 167 | 10 | – | – | 44 B |
+| Hopstitch | 1.0 | 43 | 4 | 41 | 98k | 15 B |
+| Jawbreaker | 3.7 | 230 | 10 | – | – | 89 B |
+| Leapleaf | 2.1 | 64 | 10 | – | – | 22 B |
+| Moonmelt | 3.5 | 89 | 6 | – | – | 33 B |
+| Parlantern | 3.1 | 111 | 15 | – | – | 44 B |
+| Pinchpot | 3.1 | 167 | 10 | – | – | 53 B |
 | Sandy Claws | 2.2 | 47 | 1 | – | – | 74 KB |
 | Scamper | 1.0 | 28 | 17 | 36 | 56k | 303 B |
-| Snack Horizon | 1.1 | 28 | 7 | 42 | 53k | 192 B |
-| Swishtail | 3.3 | 86 | 3 | – | – | 54 B |
+| Snack Horizon | 1.1 | 28 | 7 | 42 | 53k | 177 B |
+| Swishtail | 3.3 | 86 | 3 | – | – | 27 B |
 | Tanglewick | 2.6 | 20 | 0 | – | – | 79 B |
-| Waddlemore | 2.7 | 137 | 15 | – | – | 103 B |
-| Wigglewatt | 2.1 | 67 | 16 | 6 | 2k | 110 B |
+| Waddlemore | 2.7 | 137 | 15 | – | – | 148 B |
+| Wigglewatt | 2.1 | 67 | 16 | 6 | 2k | 162 B |
 <!-- /scoreboard -->
 
-When the targets were set, 12 of the 15 games were over a limit. The furthest were Jawbreaker (5.6 screens, 457 things drawn, 10 KB of garbage), Moonmelt (5.4 screens), Pinchpot (5.0 screens) and Snack Horizon (22 KB of garbage). Jawbreaker was compared picture by picture with how it was: it drives the same, and only which piece of flying scrap overlaps which has changed.
+When the targets were set, 12 of the 15 games there were then were over a limit. The furthest were Jawbreaker (5.6 screens, 457 things drawn, 10 KB of garbage), Moonmelt (5.4 screens), Pinchpot (5.0 screens) and Snack Horizon (22 KB of garbage). Jawbreaker was compared picture by picture with how it was: it drives the same, and only which piece of flying scrap overlaps which has changed.
 
 **One exception:** Sandy Claws may make 96 KB of garbage a picture. Nearly all of it comes from its physics library, dyn4j, in hundreds of places, and only while a castle is falling. Look at this game first on a real tablet. If it stutters, the way out is another physics library or our own.
 
