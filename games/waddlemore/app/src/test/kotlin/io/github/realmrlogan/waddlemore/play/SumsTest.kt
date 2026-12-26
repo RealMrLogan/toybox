@@ -15,6 +15,7 @@ class SumsTest {
     @Test fun `every gate is fair at every step`() {
         for (rung in 0..Sums.TOP) for (n in 1..Sums.HARD_MOST) repeat(6) { go ->
             val sums = Sums(Random(rung * 1000 + n * 7 + go)); val lanes = 2 + go % 2; val g = sums.gate(n, rung, lanes); val ends = g.map { it.of(n) }
+            assertEquals("$n at $rung: a sign for every lane", lanes, g.size)
             for (s in g) assertEquals("$s", read(s.body), s.value)
             assertTrue("$n at $rung: ${g.toList()}", ends.all { it in 1..Sums.HARD_MOST } || n < 3); assertEquals("$n at $rung: ${g.toList()} are the same", ends.size, ends.toSet().size)
         }

@@ -100,14 +100,21 @@ class Sums(private val random: Random) {
     /** The signs for a gate of [lanes], when [n] ducks come to it. No two make the same. */
     fun gate(n: Int, rung: Int, lanes: Int = 2): Array<Sign> {
         val floor = rung / RUNGS * RUNGS; val most = most(rung)
-        if (n > most * 0.62f && rung >= 4) shrink(n, rung)?.let { return it }
+        if (n > most * 0.62f && rung >= 4) shrink(n, rung)?.let { return filled(it, n, lanes) }
         for (go in 0 until 60) {
             val step = max(floor, rung - when (random.nextInt(10)) { 0 -> 2; 1, 2, 3 -> 1; else -> 0 })
             val out = ArrayList(draw(if (go < 40) step else floor, n))
             if (lanes == 3) out += draw(step, n).random(random)
             if (fits(out, n, most)) { out.shuffle(random); return out.toTypedArray() }
         }
-        val v = r(1, 4); return if (n + v + 2 <= HARD_MOST) shuffled(plus(v), plus(v + 2)) else shuffled(minus(v), minus(v + 2)) // always fits
+        val v = r(1, 4); return filled(if (n + v + 2 <= HARD_MOST) shuffled(plus(v), plus(v + 2)) else shuffled(minus(v), minus(v + 2)), n, lanes) // always fits
+    }
+
+    /** A sign for every lane: a third small one when there are only two. */
+    private fun filled(two: Array<Sign>, n: Int, lanes: Int): Array<Sign> {
+        if (two.size >= lanes) return two
+        for (v in 1..9) for (s in arrayOf(minus(v), plus(v))) if (s.of(n) in 1..HARD_MOST && two.none { it.of(n) == s.of(n) }) return (two.toList() + s).shuffled(random).toTypedArray()
+        error("no third sign for $n")
     }
 
     /** A gate and the number to bring through it, which only one of its signs makes. That isn't always the biggest. */
