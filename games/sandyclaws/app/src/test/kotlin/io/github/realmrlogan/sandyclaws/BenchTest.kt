@@ -24,7 +24,8 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class BenchTest {
     @Test fun `runs smoothly`() {
-        val app = RuntimeEnvironment.getApplication(); val bench = Bench()
+        // The physics library, dyn4j, makes this much for every step while a castle falls, all over its code. See docs/performance.md.
+        val app = RuntimeEnvironment.getApplication(); val bench = Bench(garbage = 96 * 1024.0)
         fun play(beach: Int, name: String) {
             val p = Player(PlayActivity::class.java, "profile", PlayActivity.intent(app, LevelId(beach, 11))); p.frames(4); val view = p.view<PlayView>(); var n = 0
             bench.scene(name, 6, {
@@ -32,7 +33,7 @@ class BenchTest {
                 if (play.phase == Phase.AIMING && n++ % 30 == 29) { play.aim(Throw(listOf(20.0, 35.0, 12.0, 45.0)[n / 30 % 4])); play.release(); view.invalidate() }
                 if (play.phase == Phase.WON || play.phase == Phase.LOST) p.all().first { it.contentDescription == "Start again" }.performClick()
                 true
-            }) { p.frame(); p.root.draw(it) }
+            }) { p.frame(); p.paint(it) }
         }
         for (b in 0..4) play(b, "beach ${b + 1}, last castle")
         bench.finish()

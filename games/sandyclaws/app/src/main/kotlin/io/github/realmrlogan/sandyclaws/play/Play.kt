@@ -94,17 +94,21 @@ class Thing internal constructor(val kind: Kind, internal val body: Body) {
     private var y0 = 0.0
     private var a0 = 0.0
 
+    // The middle, without making a Vector2 for it as body.worldCenter does: these are asked for all the time.
+    internal val midX get() = body.transform.getTransformedX(body.localCenter)
+    internal val midY get() = body.transform.getTransformedY(body.localCenter)
+
     init { remember() }
 
-    internal fun remember() { x0 = body.worldCenter.x; y0 = body.worldCenter.y; a0 = body.transform.rotationAngle }
+    internal fun remember() { x0 = midX; y0 = midY; a0 = body.transform.rotationAngle }
 
     /** Landed on something, more than its own height below where it began. */
-    internal val fell get() = knock > 0 && baseY - body.worldCenter.y > kind.h
+    internal val fell get() = knock > 0 && baseY - midY > kind.h
     internal fun restFrom() { baseY = body.worldCenter.y }
 
     /** Centre and turn, [t] of the way (0..1) from the previous step to the current one. */
-    fun x(t: Double) = x0 + (body.worldCenter.x - x0) * t
-    fun y(t: Double) = y0 + (body.worldCenter.y - y0) * t
+    fun x(t: Double) = x0 + (midX - x0) * t
+    fun y(t: Double) = y0 + (midY - y0) * t
     fun angle(t: Double): Double {
         var turn = body.transform.rotationAngle - a0
         if (turn > Math.PI) turn -= 2 * Math.PI else if (turn < -Math.PI) turn += 2 * Math.PI
@@ -277,7 +281,7 @@ class Play(val level: Level, private val failedTries: Int = 0, private val event
         for (i in live.indices.reversed()) {
             val t = live.getOrNull(i) ?: continue // a burst balloon takes one out of the list
             if (t.knock > THUD_FROM) events.thud(t.knock)
-            if (t.body.worldCenter.x !in -2.0..VIEW_W + 6) { leave(i, t); continue } // off either end of the beach
+            if (t.midX !in -2.0..VIEW_W + 6) { leave(i, t); continue } // off either end of the beach
             when (val k = t.kind) {
                 is Critter -> bump(i, t)
                 is Star -> if (t.byShell || t.knock > CRAB_BUMP || t.fell) collect(i, t)
@@ -314,7 +318,7 @@ class Play(val level: Level, private val failedTries: Int = 0, private val event
         sinceThrow = 0f
         clearShells()
         water += level.tide
-        for (t in live) if (t.body.worldCenter.y - t.kind.h / 2 < water - WADE) soak(t)
+        for (t in live) if (t.midY - t.kind.h / 2 < water - WADE) soak(t)
         events.tideCameIn()
     }
 
