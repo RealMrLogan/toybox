@@ -143,8 +143,8 @@ class PlayView(context: Context, private val sounds: Sounds, private val onBoss:
     override fun onDraw(c: Canvas) {
         val from = System.nanoTime()
         val s = scene
-        c.drawColor(Palette.CREAM)
-        if (s != null && s.ready && (ready || run == null)) (run ?: show)?.let { s.draw(c, it) }
+        val r = run ?: show
+        if (s != null && s.ready && (ready || run == null) && r != null) s.draw(c, r) else c.drawColor(Palette.CREAM)
         meter?.run { work(System.nanoTime() - from); draw(c, height) }
     }
 

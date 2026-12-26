@@ -100,7 +100,7 @@ A manifest to start from:
 
 ## Running smoothly
 
-The target is a steady 60 frames a second on a cheap Android 11 tablet, such as a Fire tablet. That is 16 ms for everything in a frame, so aim to do the game's own work in 8 ms.
+The target is a steady 60 frames a second on an Amazon Fire HD 10 (2023). [performance.md](performance.md) has the limits, how every game does, and how to measure. That is 16 ms for everything in a frame, so aim to do the game's own work in 8 ms.
 
 **Every game**
 
@@ -124,10 +124,11 @@ The target is a steady 60 frames a second on a cheap Android 11 tablet, such as 
 
 **Checking it**
 
-1. Show the frame rate and the slowest frame's work in a corner of debug builds. `GameSurface` has both as `fps` and `slowestMs`; Sandy Claws' `FrameMeter` does it for Canvas.
-2. Play the busiest part of the game for a few minutes on a real, slow tablet. An emulator can't tell you: it draws with the computer's graphics card, or without one. Look for a steady 60, and a slowest frame under 16 ms.
-3. `slowestMs` doesn't include the graphics chip's own time. If it's low but `fps` is too, there's too much to draw: try fewer pixels, less overlap or simpler shaders.
-4. For a Canvas game, `adb shell dumpsys gfxinfo io.github.realmrlogan.mygame.debug` counts the slow frames. It doesn't see what `GameSurface` draws.
+1. Give the game a `BenchTest` ([how](performance.md#adding-it-to-a-game)). It fails when a scene asks too much of the tablet.
+2. Show the frame rate and the slowest frame's work in a corner of debug builds. `GameSurface` has both as `fps` and `slowestMs`; Sandy Claws' `FrameMeter` does it for Canvas.
+3. Play the busiest part of the game for a few minutes on a real, slow tablet, then look under Settings in Toybox: it says how smoothly the game ran. An emulator can't tell you: it draws with the computer's graphics card, or without one. Look for a steady 60, and a slowest frame under 16 ms.
+4. `slowestMs` doesn't include the graphics chip's own time. If it's low but `fps` is too, there's too much to draw: try fewer pixels, less overlap or simpler shaders.
+5. For a Canvas game, `adb shell dumpsys gfxinfo io.github.realmrlogan.mygame.debug` counts the slow frames. It doesn't see what `GameSurface` draws.
 
 If nobody has tried the game on a real tablet yet, say so in the pull request.
 

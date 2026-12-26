@@ -151,11 +151,10 @@ class PlayView(context: Context, private val sounds: Sounds, private val onOver:
 
     override fun onDraw(c: Canvas) {
         val began = System.nanoTime(); val p = painter; val s = stage ?: show
-        c.drawColor(Palette.INK)
         if (p != null && p.ready && ready && s != null) {
             p.draw(c, s)
             if (stage != null) { next?.let { p.show(c, s, it, if (helping) max(0f, it.at - s.time) else 0f) }; if (trailLeft > 0f) p.trail(c, trailX, trailY, trail, trailLeft) }
-        }
+        } else c.drawColor(Palette.INK)
         meter?.run { work(System.nanoTime() - began); draw(c, height) }
     }
 

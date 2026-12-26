@@ -9,6 +9,7 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import io.github.realmrlogan.gamekit.paintsEverything
 import io.github.realmrlogan.sandyclaws.Beach
 import io.github.realmrlogan.sandyclaws.Fonts
 import io.github.realmrlogan.sandyclaws.Icon
@@ -45,6 +46,7 @@ class PlayActivity : Activity() {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
+        paintsEverything()
         Fonts.load(assets)
         progress = Progress(PrefsProfileStore(this), Beach.entries.size)
         sounds = Sounds(this, progress.muted)

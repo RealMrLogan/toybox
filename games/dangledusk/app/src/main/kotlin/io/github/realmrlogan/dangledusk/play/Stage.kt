@@ -189,7 +189,7 @@ class Stage(val level: Level, settled: Boolean = true, private val live: Boolean
     fun letGo(i: Int): Boolean { aim[i] = 0f; return true }
     fun winding(i: Int) = aim[i] == 1f
     /** Whether a thread is still tied to this part. */
-    fun tied(i: Int): Boolean { for (t in threads) if (t.part == i && !t.cut) return true; return false }
+    fun tied(i: Int): Boolean { for (at in threads.indices) { val t = threads[at]; if (t.part == i && !t.cut) return true }; return false }
 
     fun touch(t: Touch): Boolean = when (t.what) {
         Touch.Kind.SNIP -> threads.indexOfFirst { it.part == t.on && !it.cut }.let { it >= 0 && cut(it) }
@@ -207,11 +207,11 @@ class Stage(val level: Level, settled: Boolean = true, private val live: Boolean
             is Board -> if (p.turn != 0f) state[i] = (state[i] + p.turn * dt) % 360f
             is Fan -> if (state[i] != 0f) { state[i] -= dt; if (state[i] < -0.12f) state[i] = 0f }
             is Bag -> if (state[i] > 0f && !over) { state[i] -= dt; if (state[i] <= 0f) { state[i] = 0f; hang(i); tell(What.BAG, p.x, p.y) } }
-            is Reel -> if (aim[i] == 1f && !over) for (t in threads) if (t.part == i && !t.cut && t.len > p.least) t.len = max(p.least, t.len - WIND_SPEED * dt)
+            is Reel -> if (aim[i] == 1f && !over) for (at in threads.indices) { val t = threads[at]; if (t.part == i && !t.cut && t.len > p.least) t.len = max(p.least, t.len - WIND_SPEED * dt) }
             is Moth -> moth(i, dt)
             else -> Unit
         }
-        for (t in threads) { val p = parts.getOrNull(t.part); if (p is Bag && !endless && t.len < p.len) t.len = min(p.len, t.len + 3f * dt) }
+        for (at in threads.indices) { val t = threads[at]; val p = parts.getOrNull(t.part); if (p is Bag && !endless && t.len < p.len) t.len = min(p.len, t.len + 3f * dt) }
         for (i in bodies.indices) if (bodies[i].live && !(fed && !bodies[i].bag)) { move(bodies[i], i); meet(bodies[i], i) }
         boss?.let { act(it, dt) }
         if (live) for (i in strands.indices) { val t = threads[i]; val b = bodies[t.body]; if (strands[i].gone < 1f) strands[i].step(dt, pinX(t.part), pinY(t.part), b.x, b.y, t.len, b.live && !t.cut) }
@@ -237,7 +237,7 @@ class Stage(val level: Level, settled: Boolean = true, private val live: Boolean
         val fromX = b.x; val fromY = b.y; b.x += b.vx * dt; b.y += b.vy * dt
         var pulled = false
         for (turn in 0 until 6) { var again = false
-            for (t in threads) if (t.body == n && !t.cut) { val ax = pinX(t.part); val ay = pinY(t.part); val dx = b.x - ax; val dy = b.y - ay; val d = sqrt(dx * dx + dy * dy); if (d > t.len + 1e-5f) { b.x = ax + dx / d * t.len; b.y = ay + dy / d * t.len; pulled = true; again = true } }
+            for (at in threads.indices) { val t = threads[at]; if (t.body == n && !t.cut) { val ax = pinX(t.part); val ay = pinY(t.part); val dx = b.x - ax; val dy = b.y - ay; val d = sqrt(dx * dx + dy * dy); if (d > t.len + 1e-5f) { b.x = ax + dx / d * t.len; b.y = ay + dy / d * t.len; pulled = true; again = true } } }
             if (!again) break
         }
         if (pulled) { b.vx = (b.x - fromX) / dt; b.vy = (b.y - fromY) / dt }
@@ -304,7 +304,7 @@ class Stage(val level: Level, settled: Boolean = true, private val live: Boolean
         }
         s.step(dt)
         if (s.candle <= 0f) { lose(What.LOST); return }
-        for (b in bodies) if (b.bag && b.live && hypot(b.x - s.x, b.y - s.y) < BOSS_R + b.r * 0.6f && s.seen > 0.5f) {
+        for (at in bodies.indices) { val b = bodies[at]; if (!(b.bag && b.live && hypot(b.x - s.x, b.y - s.y) < BOSS_R + b.r * 0.6f && s.seen > 0.5f)) continue
             if (hypot(b.vx, b.vy) < HIT_SPEED) continue
             b.struck = true
             if (s.hit()) {
@@ -330,7 +330,7 @@ class Stage(val level: Level, settled: Boolean = true, private val live: Boolean
         if (over) return
         val b = bodies[0]; darkX = max(darkX + min(DARK_MOST, DARK_SPEED + DARKER * time) * dt, b.x - 13f)
         while (ringX[(rings - RINGS + RINGS) % RINGS] < b.x - 12f || rings < RINGS) more()
-        for (t in threads) if (!t.cut && t.len > HAUL_TO) t.len = max(HAUL_TO, t.len - HAUL * dt)
+        for (at in threads.indices) { val t = threads[at]; if (!t.cut && t.len > HAUL_TO) t.len = max(HAUL_TO, t.len - HAUL * dt) }
         if (held >= 0 && hypot(b.vx, b.vy) < PUMPED) { b.vx *= 1f + PUMP * dt; b.vy *= 1f + PUMP * dt }
         if (held < 0) for (i in 0 until RINGS) if (!ringUsed[i] && near(b, ringX[i], ringY[i], RING_R)) { grab(i); break }
         for (i in 0 until RINGS) if (glowOn[i] && near(b, glowX[i], glowY[i], FLY_R + 0.15f)) { glowOn[i] = false; gathered++; tell(What.FLY, glowX[i], glowY[i], gathered) }

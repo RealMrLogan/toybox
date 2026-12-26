@@ -12,6 +12,7 @@ import io.github.realmrlogan.toybox.device.ImageCache
 import io.github.realmrlogan.toybox.device.Installer
 import io.github.realmrlogan.toybox.device.KeptSaves
 import io.github.realmrlogan.toybox.device.Notifier
+import io.github.realmrlogan.toybox.device.PlayReports
 import io.github.realmrlogan.toybox.device.StorePrefs
 import io.github.realmrlogan.toybox.device.download
 import io.github.realmrlogan.toybox.store.Downloader
@@ -30,6 +31,9 @@ class Toybox : Application() {
 
     /** Shared by the store and [io.github.realmrlogan.toybox.system.SavesProvider], which games hand their saves to. */
     val keptSaves by lazy { KeptSaves(File(filesDir, "saves")) }
+
+    /** How smoothly the games ran, which they tell the same provider. */
+    val playReports by lazy { PlayReports(File(filesDir, "plays")) }
 
     val notifier by lazy {
         Notifier(this, openGetGames = { StoreActivity.openGetGames(this) }, openTidy = { StoreActivity.openTidy(this, it) })

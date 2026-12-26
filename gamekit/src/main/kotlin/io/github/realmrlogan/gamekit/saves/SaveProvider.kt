@@ -13,7 +13,9 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
-import io.github.realmrlogan.gamekit.TOYBOX
+import io.github.realmrlogan.gamekit.Callbacks
+import io.github.realmrlogan.gamekit.askToybox
+import io.github.realmrlogan.gamekit.speed.Meter
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -38,8 +40,10 @@ class SaveProvider : ContentProvider() {
         // Only the asking is off the main thread, so that an answer that comes too late changes nothing.
         keeper.start { worker.submit(Callable { keep.fetch() }).get(PATIENCE_SECONDS, TimeUnit.SECONDS) }
 
+        val app = context.applicationContext as Application
+        Meter.install(app)
         val main = Handler(Looper.getMainLooper())
-        (context.applicationContext as Application).registerActivityLifecycleCallbacks(object : Callbacks {
+        app.registerActivityLifecycleCallbacks(object : Callbacks {
             // Posted: Android writes what the screen saved to disk right after this callback.
             override fun onActivityStopped(activity: Activity) {
                 main.post { worker.execute { keeper.handOver() } }
@@ -94,23 +98,5 @@ private class ToyboxKeep(private val context: Context) : Keep {
         })
     }
 
-    private fun ask(method: String, extras: Bundle?): Bundle {
-        val pm = context.packageManager
-        // Another app could use the name while Toybox isn't there.
-        val owner = pm.resolveContentProvider("$TOYBOX.saves", 0)?.packageName ?: error("this Toybox doesn't keep saves")
-        check(pm.checkSignatures(owner, context.packageName) == PackageManager.SIGNATURE_MATCH) { "$owner isn't Toybox" }
-        // Unstable: if Toybox is updated during the call, a stable one would take the game down with it.
-        val client = context.contentResolver.acquireUnstableContentProviderClient("$TOYBOX.saves") ?: error("Toybox didn't answer")
-        return client.use { it.call(method, null, extras) } ?: error("Toybox didn't $method")
-    }
-}
-
-private interface Callbacks : Application.ActivityLifecycleCallbacks {
-    override fun onActivityCreated(activity: Activity, state: Bundle?) {}
-    override fun onActivityStarted(activity: Activity) {}
-    override fun onActivityResumed(activity: Activity) {}
-    override fun onActivityPaused(activity: Activity) {}
-    override fun onActivityStopped(activity: Activity) {}
-    override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) {}
-    override fun onActivityDestroyed(activity: Activity) {}
+    private fun ask(method: String, extras: Bundle?) = askToybox(context, method, extras)
 }

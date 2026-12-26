@@ -18,6 +18,7 @@ import io.github.realmrlogan.toybox.R
 import io.github.realmrlogan.toybox.Toybox
 import io.github.realmrlogan.toybox.library.Game
 import io.github.realmrlogan.toybox.library.Shelf
+import io.github.realmrlogan.toybox.library.Speed
 import io.github.realmrlogan.toybox.store.Store
 import io.github.realmrlogan.toybox.store.UNANSWERED_MILLIS
 
@@ -48,6 +49,8 @@ class StoreActivity : Activity() {
     private lateinit var nav: LinearLayout
     private var tab = Tab.MINE
     private var shelf: Shelf? = null
+    /** How smoothly each game has run, by package name. */
+    internal var speeds: Map<String, Speed> = emptyMap(); private set
     private var tidyFor: String? = null
     internal val veils = Veils()
     private val onEvent: (Boolean) -> Unit = { reload ->
@@ -134,8 +137,10 @@ class StoreActivity : Activity() {
     private fun reload() {
         store.io.execute {
             val next = store.shelf()
+            val plays = Toybox.of(this).playReports.all()
             runOnUiThread {
                 if (isDestroyed) return@runOnUiThread
+                speeds = plays
                 shelf = next
                 render()
                 store.events.message?.let {
@@ -170,7 +175,7 @@ class StoreActivity : Activity() {
         when (tab) {
             Tab.MINE -> renderMine(shelf)
             Tab.GET -> renderGet(shelf)
-            Tab.SETTINGS -> renderSettings()
+            Tab.SETTINGS -> renderSettings(shelf)
         }
         renderNav(shelf)
         scroll.post { scroll.scrollTo(0, y) }

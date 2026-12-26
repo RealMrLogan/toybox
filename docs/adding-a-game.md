@@ -35,6 +35,7 @@ The build setup every game shares is in `buildSrc/`, and library versions are in
 - fullscreen, `dp`, Back handling, sound pools, music, and buttons that press down onto a lip
 - drawn icons: `Shapes` has the common ones, and a game adds its own as lines on a 24×24 grid
 - keeping the game's progress in Toybox, so that it survives deleting the game: [nothing to do](game-conventions.md#saved-progress)
+- telling Toybox how smoothly the game runs on a real tablet: [nothing to do](performance.md#real-smoothness)
 - `gl/`: reading `.glb` models with animations, shaders, instanced drawing, and `GameSurface`, the view that runs a 3D game
 
 Move something there once a second game needs it. Rules, colours, fonts and saved progress stay in the game.

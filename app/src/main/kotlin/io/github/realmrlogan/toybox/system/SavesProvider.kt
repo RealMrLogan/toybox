@@ -12,6 +12,7 @@ import io.github.realmrlogan.toybox.device.KeptSaves
 
 /**
  * Where games hand over their saves, and take them back after being installed again. A game only ever reaches its own.
+ * They also tell how smoothly they ran here.
  * The other end is `SaveProvider` in gamekit.
  */
 class SavesProvider : ContentProvider() {
@@ -35,6 +36,10 @@ class SavesProvider : ContentProvider() {
                     putString("save", it.save)
                     putLong("installedAt", it.installedAt)
                 }
+            }
+            "played" -> { // see gamekit's Meter
+                Toybox.of(context).playReports.add(game, requireNotNull(extras?.getString("report")))
+                Bundle()
             }
             else -> null
         }

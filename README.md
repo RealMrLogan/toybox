@@ -43,14 +43,14 @@ Merging to `main` releases what changed. Games are released by `.github/workflow
 
 ## Layout
 
-At the repo root: `app/` (the store), `games/` (the games), `gamekit/` (code the games share), `buildSrc/` (the build setup they share), `catalog/` (what the store offers), `tools/` (the release and catalog scripts and their tests), `docs/`, `.github/workflows/` (CI, release, catalog).
+At the repo root: `app/` (the store), `games/` (the games), `gamekit/` (code the games share), `bench/` (counts what the games ask of a tablet, for [docs/performance.md](docs/performance.md)), `buildSrc/` (the build setup they share), `catalog/` (what the store offers), `tools/` (the release and catalog scripts and their tests), `docs/`, `.github/workflows/` (CI, release, catalog).
 
 `app/src/main/kotlin/io/github/realmrlogan/toybox/`
 
 - `catalog/` (Kotlin): parses and validates `index.json` (the trust boundary).
 - `library/`: pure policy. `arrangeShelf` sorts the catalog and the device into My games, Put away, Get games, Tidy and Updates. `planSync` decides what a background sync does.
 - `store/`: use cases (refresh, get, update, put away, bring back, sync), `StoreEvents` for screens, and `Ports.kt`: the interfaces the store needs from the device.
-- `device/`: Android adapters implementing those ports: HTTP downloads with sha256 checks, catalog and image caches, installed apps and usage, the games' saves, PackageInstaller, notifications, prefs.
+- `device/`: Android adapters implementing those ports: HTTP downloads with sha256 checks, catalog and image caches, installed apps and usage, the games' saves and how smoothly they ran, PackageInstaller, notifications, prefs.
 - `system/`: Android entry points: install and unarchive receivers, the provider games hand their saves to, and the periodic `SyncJob`.
 - `ui/`: the home screen (`StoreActivity`, with one file per tab), the game page, the remove dialog, and the look: colours, type and buttons in `Look.kt`, game icons in `GameIcon.kt`, tiles and cards in `Cards.kt`. The font is Rubik, under the OFL in `assets/fonts/`.
   `ScreensTest` opens every screen at phone and tablet sizes with the real games and saves pictures in `app/build/screens`.

@@ -20,6 +20,7 @@ import io.github.realmrlogan.scamper.play.Runner
 import io.github.realmrlogan.scamper.play.TILE
 import io.github.realmrlogan.scamper.play.WALL_H
 import io.github.realmrlogan.scamper.play.laneX
+import io.github.realmrlogan.scamper.play.Zone
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.FloatBuffer
@@ -38,6 +39,13 @@ private const val SIDE = 12f          // length of a bank tile
 private const val PROP_GAP = 4.5f     // metres between props on one side
 private const val HALF_TURN = PI.toFloat()
 
+/** What the models of a zone are called, worked out once: making words on every frame leaves a lot to clean up. */
+private class Names(zone: String) {
+    val path = "path-$zone"; val under = "under-$zone"; val side = "side-$zone"; val tall = "tall-$zone"
+    val low = "low-$zone"; val wideLow = "wide-low-$zone"; val high = "high-$zone"; val wideHigh = "wide-high-$zone"
+}
+private val NAMES = Zone.entries.map { Names(it.name.lowercase()) }
+
 /**
  * Draws a [Run] with OpenGL ES 3. Every kind of thing is one instanced draw call; the runner is drawn part by part.
  * The world is moved past the runner, who stays at z = 0. All calls must come from the thread that owns the OpenGL context.
@@ -52,7 +60,8 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
     private val instances: FloatBuffer =
         ByteBuffer.allocateDirect(MAX_INSTANCES * FLOATS * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
 
-    private val batches = LinkedHashMap<String, Batch>()
+    private val batches = HashMap<String, Batch>()
+    private val inOrder = ArrayList<Batch>() // the same ones, as they came up
     private var animal: Animal? = null
     private var clock = 0f
     private val whole = FloatArray(16)
@@ -82,7 +91,7 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
         val id = IntArray(1)
         glGenBuffers(1, id, 0); instanceBuffer = id[0]
         glGenVertexArrays(1, id, 0); skyVao = id[0]
-        batches.clear()
+        batches.clear(); inOrder.clear()
         animal = null
         glEnable(GL_CULL_FACE)
     }
@@ -100,7 +109,7 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
         drawGround(look, camera)
         drawShadows(look, camera)
         world(things, look, camera)
-        for (b in batches.values) if (b.layer == Layer.THING || b.layer == Layer.FLOATING) drawMany(b)
+        for (at in inOrder.indices) { val b = inOrder[at]; if (b.layer == Layer.THING || b.layer == Layer.FLOATING) drawMany(b) }
         drawRunner(run, shot, look, camera, dt, hat)
     }
 
@@ -108,17 +117,17 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
 
     /** Without [things], the trail is bare: nothing sticks out from behind a posing runner's head. */
     private fun gather(run: Run, best: Int, things: Boolean) {
-        for (b in batches.values) b.count = 0
+        for (at in inOrder.indices) { val b = inOrder[at]; b.count = 0 }
         val here = run.distance
         ground(run, here)
         props(run, here)
         if (!things) return
-        for (o in run.course.obstacles) {
+        for (at in run.course.obstacles.indices) { val o = run.course.obstacles[at]
             if (o.at < here - 14f) continue
             if (o.at > here + AHEAD) break
             obstacle(run, o, here)
         }
-        for (c in run.course.coins) {
+        for (at in run.course.coins.indices) { val c = run.course.coins[at]
             if (c.at < here - BEHIND) continue
             if (c.at > here + AHEAD * 0.8f) break
             if (c.taken) continue
@@ -127,13 +136,13 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
                 laneX(c.lane) * (1 - t) + run.x * t, c.y * (1 - t) + (run.y + 0.7f) * t, -(c.at - here) * (1 - t),
                 clock * 3f - c.at * 0.3f)
         }
-        for (p in run.course.pickups) {
+        for (at in run.course.pickups.indices) { val p = run.course.pickups[at]
             if (p.at < here - BEHIND) continue
             if (p.at > here + AHEAD) break
             if (p.taken) continue
             put(modelOf(run.powerOf(p)), Layer.FLOATING, laneX(p.lane), p.y + 0.12f * sin(clock * 4f), -(p.at - here), clock * 2f, scale = 1.25f)
         }
-        for (p in run.course.pads) {
+        for (at in run.course.pads.indices) { val p = run.course.pads[at]
             if (p.at < here - BEHIND) continue
             if (p.at > here + AHEAD) break
             val squash = if (p.used) 1f + 0.25f * sin(minOf(1f, (here - p.at) / 4f) * 3f * HALF_TURN) else 1f + 0.04f * sin(clock * 6f)
@@ -150,22 +159,22 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
         var k = floor((here - BEHIND) / TILE).toInt()
         while (k * TILE < here + AHEAD) {
             val d = (k + 0.5f) * TILE
-            val zone = run.route.zone(d).name.lowercase()
+            val names = NAMES[run.route.zone(d).ordinal]
             val z = -(d - here)
             var gap = false
             for (lane in 0 until LANES) when (run.course.tile(lane, d)) {
-                Floor.PATH -> put("path-$zone", Layer.GROUND, laneX(lane), 0f, z)
+                Floor.PATH -> put(names.path, Layer.GROUND, laneX(lane), 0f, z)
                 Floor.GAP -> gap = true
                 Floor.RAMP -> put("wall-ramp", Layer.UNDER, laneX(lane), 0f, z)
                 Floor.WALL -> put("wall", Layer.UNDER, laneX(lane), 0f, z)
             }
-            if (gap) put("under-$zone", Layer.UNDER, 0f, 0f, z)
+            if (gap) put(names.under, Layer.UNDER, 0f, 0f, z)
             k++
         }
         k = floor((here - BEHIND) / SIDE).toInt()
         while (k * SIDE < here + AHEAD) {
             val d = (k + 0.5f) * SIDE
-            val name = "side-${run.route.zone(d).name.lowercase()}"
+            val name = NAMES[run.route.zone(d).ordinal].side
             put(name, Layer.GROUND, 0f, 0f, -(d - here))
             put(name, Layer.GROUND, 0f, 0f, -(d - here), HALF_TURN)
             k++
@@ -191,11 +200,11 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
     private fun scatter(n: Int): Int { var h = n * 374761393 + 668265263; h = (h xor (h ushr 13)) * 1274126177; return h xor (h ushr 16) }
 
     private fun obstacle(run: Run, o: Obstacle, here: Float) {
-        val zone = run.route.zone(o.at).name.lowercase()
+        val names = NAMES[run.route.zone(o.at).ordinal]
         val name = when (o.kind) {
-            Kind.LOW -> if (o.wide) "wide-low-$zone" else "low-$zone"
-            Kind.HIGH -> if (o.wide) "wide-high-$zone" else "high-$zone"
-            Kind.TALL -> "tall-$zone"
+            Kind.LOW -> if (o.wide) names.wideLow else names.low
+            Kind.HIGH -> if (o.wide) names.wideHigh else names.high
+            Kind.TALL -> names.tall
             Kind.BOULDER -> "boulder"
             Kind.PENGUIN -> "penguin"
         }
@@ -220,7 +229,7 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
     private fun modelOf(p: Power) = when (p) { Power.MAGNET -> "magnet"; Power.SHIELD -> "shield"; Power.STAMPEDE -> "stampede"; Power.HEART -> "heart" }
 
     private fun put(name: String, layer: Layer, x: Float, y: Float, z: Float, yaw: Float = 0f, scale: Float = 1f, roll: Float = 0f) {
-        val b = batches.getOrPut(name) { Batch(Mesh.upload(Model.parse(readModel(name)), COLUMNS), layer) }
+        val b = batches.getOrPut(name) { Batch(Mesh.upload(Model.parse(readModel(name)), COLUMNS), layer).also { inOrder += it } }
         if ((b.count + 1) * FLOATS > b.data.size) b.data = b.data.copyOf(b.data.size * 2)
         val f = b.data
         var i = b.count++ * FLOATS
@@ -232,7 +241,7 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
         val floats = instances
         floats.clear()
         var n = 0
-        for (b in batches.values) {
+        for (at in inOrder.indices) { val b = inOrder[at]
             b.count = minOf(b.count, MAX_INSTANCES - n)
             b.first = n
             floats.put(b.data, 0, b.count * FLOATS)
@@ -262,9 +271,9 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
         glEnable(GL_STENCIL_TEST)
         glStencilFunc(GL_ALWAYS, 1, 0xFF)
         glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE)
-        for (b in batches.values) if (b.layer == Layer.GROUND) drawMany(b)
+        for (at in inOrder.indices) { val b = inOrder[at]; if (b.layer == Layer.GROUND) drawMany(b) }
         glStencilFunc(GL_ALWAYS, 0, 0xFF)
-        for (b in batches.values) if (b.layer == Layer.UNDER) drawMany(b)
+        for (at in inOrder.indices) { val b = inOrder[at]; if (b.layer == Layer.UNDER) drawMany(b) }
     }
 
     private fun drawShadows(look: Look, camera: Camera) {
@@ -278,7 +287,7 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
         glEnable(GL_POLYGON_OFFSET_FILL)
         glPolygonOffset(-2f, -4f)
         glDisable(GL_CULL_FACE)
-        for (b in batches.values) if (b.layer == Layer.THING) drawMany(b)
+        for (at in inOrder.indices) { val b = inOrder[at]; if (b.layer == Layer.THING) drawMany(b) }
         glEnable(GL_CULL_FACE)
         glDisable(GL_POLYGON_OFFSET_FILL)
         glDepthMask(true)
@@ -306,8 +315,8 @@ class TrailRenderer(private val readModel: (name: String) -> ByteArray) {
         world(body, look, camera)
         val ending = run.stampede in 0f..1.2f && sin(run.stampede * 24f) < 0f
         glUniform1f(body.at("uWarm"), if (run.stampede > 0f && !ending) 0.6f else 0f)
-        for ((i, m) in a.meshes.withIndex()) {
-            if (m == null) continue
+        for (i in a.meshes.indices) {
+            val m = a.meshes[i] ?: continue
             Pose.multiply(whole, a.pose.matrices[i], part)
             glUniformMatrix4fv(body.at("uModel"), 1, false, part, 0)
             glBindVertexArray(m.vao)

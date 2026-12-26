@@ -15,6 +15,7 @@ import io.github.realmrlogan.flapjack.cosmetics.PrefsProfileStore
 import io.github.realmrlogan.flapjack.cosmetics.Shop
 import io.github.realmrlogan.flapjack.Slot
 import io.github.realmrlogan.flapjack.Outfit
+import io.github.realmrlogan.gamekit.paintsEverything
 
 /** Composition root for a run: the only place that knows both the game and the cosmetics. */
 class GameActivity : FlapjackActivity() {
@@ -22,6 +23,7 @@ class GameActivity : FlapjackActivity() {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
+        paintsEverything()
         val shop = Shop(PrefsProfileStore(this))
         // Hidden mid-run so a stray tap can't quit the game.
         val menu = Button(this).apply { text = "Menu"; pill(ButtonStyle.SECONDARY); leadingIcon(Icon.MENU); setOnClickListener { finish() } }

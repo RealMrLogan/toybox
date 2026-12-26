@@ -77,8 +77,8 @@ class Scenery(private val w: Int, private val h: Int, private val theme: Theme =
         shader = RadialGradient(w * look.sunX, h * look.sunY, h * if (theme == Theme.DEPOT || theme == Theme.MOON) 0.24f else 0.42f, look.sun, floatArrayOf(0.22f, 0.3f, 1f), Shader.TileMode.CLAMP)
     }
     private val tileW = h * 2 // at least one more tile than the screen is wide is drawn
-    private val far = tile(when (theme) { Theme.FOUNDRY -> ::paintFurnaces; Theme.MOON -> ::paintCraters; Theme.POWER -> ::paintTowers; else -> ::paintWorks })
-    private val near = tile(when (theme) {
+    private val far = Skyline(when (theme) { Theme.FOUNDRY -> ::paintFurnaces; Theme.MOON -> ::paintCraters; Theme.POWER -> ::paintTowers; else -> ::paintWorks })
+    private val near = Skyline(when (theme) {
         Theme.SCRAPYARD -> ::paintHeaps
         Theme.FOUNDRY -> ::paintMoulds
         Theme.DEPOT -> ::paintWagons
@@ -97,14 +97,36 @@ class Scenery(private val w: Int, private val h: Int, private val theme: Theme =
     private val rail = line(look.rail, 0.2f).apply { strokeCap = Paint.Cap.BUTT }
     private val shine = line(fade(Metal.STEEL_LIGHT, 0.6f), 0.05f).apply { strokeCap = Paint.Cap.BUTT }
     private val buried = look.buried.map(::solid)
-    private val rivet = solid(Metal.STEEL)
+    private val rivet = line(Metal.STEEL, 0.11f); private val rivets = FloatArray(2 * MOST_STEPS)
     private val cogs = cog(0.8f, 10, 0.2f)
     private val oldCogs = buried.map { p -> Sprite.round(0.85f, scale) { it.drawPath(cogs, p); it.drawCircle(0f, 0f, 0.3f, dirt) } }
     private val pole = line(Metal.IRON, 0.16f)
     private val flagA = solid(Metal.YELLOW); private val flagB = solid(Metal.SOOT)
 
-    private fun tile(paint: (Canvas, Float, Float) -> Unit): Bitmap =
-        Bitmap.createBitmap(tileW, h, Bitmap.Config.ARGB_8888).also { paint(Canvas(it), tileW.toFloat(), h.toFloat()) }
+    /** One tile, without the empty air above it. Below [solid] nothing shows through, so whatever is behind needn't be drawn there. */
+    private inner class Skyline(paint: (Canvas, Float, Float) -> Unit) {
+        val top: Int; val solid: Int; private val tile: Bitmap
+        init {
+            val all = Bitmap.createBitmap(tileW, h, Bitmap.Config.ARGB_8888); paint(Canvas(all), tileW.toFloat(), h.toFloat())
+            val row = IntArray(tileW)
+            fun row(y: Int) = row.also { all.getPixels(it, 0, tileW, 0, y, tileW, 1) }
+            var y = 0
+            while (y < h - 1 && row(y).all { it == 0 }) y++
+            top = y; y = h
+            while (y > top + 1 && row(y - 1).all { it ushr 24 == 255 }) y--
+            solid = y
+            tile = if (top == 0) all else Bitmap.createBitmap(all, 0, top, tileW, h - top).also { all.recycle() }
+            tile.prepareToDraw()
+        }
+
+        fun draw(c: Canvas, offset: Float, until: Int) {
+            if (until <= top) return
+            c.save(); c.clipRect(0, top, w, until)
+            var x = -(offset - floor(offset / tileW) * tileW)
+            while (x < w) { c.drawBitmap(tile, x, top.toFloat(), bitmapPaint); x += tileW }
+            c.restore()
+        }
+    }
 
     /** Sky and sun don't move, so they are one picture without any see-through parts, which is the cheapest thing to fill a screen with. */
     private val heaven: Bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also {
@@ -115,15 +137,18 @@ class Scenery(private val w: Int, private val h: Int, private val theme: Theme =
         it.prepareToDraw()
     }
 
-    fun drawBackdrop(c: Canvas, cameraX: Float, metre: Float) {
-        c.drawBitmap(heaven, 0f, 0f, null)
-        slide(c, far, cameraX * metre * FAR_SPEED)
-        slide(c, near, cameraX * metre * NEAR_SPEED)
+    /** Each layer stops where the one in front hides it, and all of them at [until], because painting what nobody sees is what slows a tablet down most. */
+    fun drawBackdrop(c: Canvas, cameraX: Float, metre: Float, until: Int = h) {
+        c.save(); c.clipRect(0, 0, w, minOf(until, far.solid)); c.drawBitmap(heaven, 0f, 0f, null); c.restore()
+        far.draw(c, cameraX * metre * FAR_SPEED, minOf(until, near.solid))
+        near.draw(c, cameraX * metre * NEAR_SPEED, until)
     }
 
-    private fun slide(c: Canvas, tile: Bitmap, offset: Float) {
-        var x = -(offset - floor(offset / tileW) * tileW)
-        while (x < w) { c.drawBitmap(tile, x, 0f, bitmapPaint); x += tileW }
+    /** The pixel row from which the ground covers the whole width, when [top] is the world height at the top of the screen. */
+    fun hiddenBelow(track: Track, left: Float, right: Float, top: Float, metre: Float): Int {
+        var lowest = -Float.MAX_VALUE; var x = left
+        while (x < right + STEP) { lowest = maxOf(lowest, track.groundY(x)); x += STEP }
+        return ((lowest + 0.3f - top) * metre).toInt().coerceIn(0, h)
     }
 
     /** In world metres, covering [left]..[right] down to [bottom]. */
@@ -162,7 +187,9 @@ class Scenery(private val w: Int, private val h: Int, private val theme: Theme =
         c.drawLines(rails, 0, 4 * n, rail)
         c.drawLines(shines, 0, 4 * n, shine)
         var x = floor(left / 1.5f) * 1.5f
-        while (x < right) { c.drawCircle(x, track.groundY(x) + 0.13f, 0.055f, rivet); x += 1.5f }
+        var many = 0
+        while (x < right && many < rivets.size) { rivets[many++] = x; rivets[many++] = track.groundY(x) + 0.13f; x += 1.5f }
+        c.drawPoints(rivets, 0, many, rivet)
     }
 
     private fun begin(lines: FloatArray, i: Int, x: Float, y: Float) { lines[4 * i] = x; lines[4 * i + 1] = y }

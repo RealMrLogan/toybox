@@ -21,6 +21,7 @@ import io.github.realmrlogan.gamekit.Music
 import io.github.realmrlogan.gamekit.dp
 import io.github.realmrlogan.gamekit.exitToToybox
 import io.github.realmrlogan.gamekit.goFullscreen
+import io.github.realmrlogan.gamekit.paintsEverything
 import io.github.realmrlogan.gamekit.showIf
 import io.github.realmrlogan.dabblewing.ButtonStyle
 import io.github.realmrlogan.dabblewing.DabDrawable
@@ -75,6 +76,7 @@ class PlayActivity : Activity() {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
+        paintsEverything()
         Fonts.load(assets)
         window.attributes = window.attributes.apply { layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS }
         sounds = Sounds(assets)

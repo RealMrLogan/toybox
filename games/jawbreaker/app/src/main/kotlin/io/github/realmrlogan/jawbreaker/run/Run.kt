@@ -273,7 +273,7 @@ class Run(
                 events += Event(Effect.SPRING, player.x, player.y + 1)
             }
             Gadget.SHOCK -> {
-                for (e in enemies) if (hypot(e.x - player.x, e.y - player.y) < SHOCK_REACH) {
+                for (at in enemies.indices) { val e = enemies[at]; if (hypot(e.x - player.x, e.y - player.y) >= SHOCK_REACH) continue
                     hurtEnemy(e, SHOCK_DAMAGE * mineScale * (1 + 0.1f * gadgetLevel))
                     e.biteWait = SHOCK_S; e.aim = 0f; e.vx -= 4f; e.vy -= 3f
                 }
@@ -344,10 +344,10 @@ class Run(
             crashesSeen = player.crashes
             crash()
         }
-        for (d in track.decks) if (d.weak) strain(d, dt)
+        for (at in track.decks.indices) { val d = track.decks[at]; if (d.weak) strain(d, dt) }
 
         var near = false
-        for (e in enemies) {
+        for (at in enemies.indices) { val e = enemies[at]
             drive(e, dt)
             e.aim = if (e.reaches(player)) e.aim + dt else 0f
             if (player.reaches(e) && player.biteWait == 0f) {
@@ -426,7 +426,7 @@ class Run(
         if (slagY == Float.MAX_VALUE) slagY = track.groundY(0f) + SLAG_BELOW
         val behind = slagY - player.y
         slagY -= (if (behind > SLAG_FAR) SLAG_HURRY else SLAG_RISE) * dt
-        for (e in enemies) if (e.y > slagY) hurtEnemy(e, 999f)
+        for (at in enemies.indices) { val e = enemies[at]; if (e.y > slagY) hurtEnemy(e, 999f) }
         if (player.y + 0.6f > slagY) { burn(player, dt * 1.6f); player.vx -= player.vx * SLAG_DRAG * dt }
     }
 
@@ -517,8 +517,8 @@ class Run(
             }
         }
         for (i in track.fixtures.indices) stepFixture(i, track.fixtures[i])
-        for (s in track.springs) for (i in 0..enemies.size) {
-            val m = if (i == enemies.size) player else enemies[i]
+        for (at in track.springs.indices) for (i in 0..enemies.size) {
+            val s = track.springs[at]; val m = if (i == enemies.size) player else enemies[i]
             if (abs(m.x - s.x) > 1.3f || m.airborne || m.deck !== s.deck || m.kind == Kind.DRONE) continue
             m.vy = -SPRING_KICK
             if (m === player) events += Event(Effect.SPRING, s.x, s.y(track))
@@ -562,7 +562,7 @@ class Run(
     private fun shred(dt: Float) {
         val gap = player.x - shredX
         shredX += player.spec.topSpeed * track.shredder * (if (gap > SHRED_GAP) 1.7f else 1f) * dt
-        for (e in enemies) if (e.x < shredX + 1.5f) hurtEnemy(e, 999f)
+        for (at in enemies.indices) { val e = enemies[at]; if (e.x < shredX + 1.5f) hurtEnemy(e, 999f) }
         if (player.x + player.spec.tailX > shredX) return
         if (player.spared == 0f) { player.spared = SPARED_S; harm(SHRED_DAMAGE * harsh); events += Event(Effect.SHRED, shredX, player.y) }
         player.x = maxOf(player.x, shredX - player.spec.tailX)
@@ -618,9 +618,9 @@ class Run(
     /** Fire that hurts everyone near it, and lights other drums. */
     private fun blast(x: Float, y: Float, damage: Float, radius: Float) {
         events += Event(Effect.BOOM, x, y)
-        for (e in enemies) if (hypot(e.x - x, e.y - y) < radius) { strike(e, damage * 1.6f); e.vy -= 5f; e.spin -= 2f }
+        for (at in enemies.indices) { val e = enemies[at]; if (hypot(e.x - x, e.y - y) < radius) { strike(e, damage * 1.6f); e.vy -= 5f; e.spin -= 2f } }
         if (hypot(player.x - x, player.y - y) < radius) { strike(player, damage); player.vy -= 3f }
-        for (d in drums) if (d.fuse == null && abs(d.x - x) < radius + 1f) d.fuse = 0.2f
+        for (at in drums.indices) { val d = drums[at]; if (d.fuse == null && abs(d.x - x) < radius + 1f) d.fuse = 0.2f }
     }
 
     private fun stepShots(dt: Float) {
@@ -651,7 +651,7 @@ class Run(
                     if (lands) {
                         events += Event(Effect.SPLASH, s.x, ground)
                         if (near) strike(player, ROCK_DAMAGE)
-                        for (e in enemies) if (abs(e.x - s.x) < 1.9f) strike(e, ROCK_DAMAGE)
+                        for (at in enemies.indices) { val e = enemies[at]; if (abs(e.x - s.x) < 1.9f) strike(e, ROCK_DAMAGE) }
                     }
                     lands
                 }
@@ -693,8 +693,8 @@ class Run(
         s.x += s.vx * dt
         s.y += (minOf(ground, track.floorY(s.x, s.y)) - 0.9f - s.y) * 0.15f
         val damage = SAW_DAMAGE * mineScale * (1 + 0.1f * gadgetLevel)
-        for (e in enemies) if (e.sawn !== s && hypot(e.x - s.x, e.y - s.y) < 2f) { e.sawn = s; hurtEnemy(e, damage); events += Event(Effect.BITE, s.x, s.y) }
-        for (g in gates) if (abs(g.x - s.x) < 0.8f) g.armour = 0f
+        for (at in enemies.indices) { val e = enemies[at]; if (e.sawn !== s && hypot(e.x - s.x, e.y - s.y) < 2f) { e.sawn = s; hurtEnemy(e, damage); events += Event(Effect.BITE, s.x, s.y) } }
+        for (at in gates.indices) { val g = gates[at]; if (abs(g.x - s.x) < 0.8f) g.armour = 0f }
         if (boss != null && s.x > boss.wallX) {
             if (boss.open) land(boss, damage) else events += Event(Effect.CLANG, s.x, s.y)
             return true
@@ -846,8 +846,8 @@ class Run(
         mend(player.spec.repair)
         if (player.spec.frenzy > 0f) powers[Power.BITE.ordinal] = maxOf(powers[Power.BITE.ordinal], player.spec.frenzy)
         scrap(e)
-        if (player.spec.thunder > 0f && enemies.any { it.alive && hypot(it.x - player.x, it.y - player.y) < SHOCK_REACH }) {
-            for (o in enemies) if (o.alive && hypot(o.x - player.x, o.y - player.y) < SHOCK_REACH) { hurtEnemy(o, player.spec.thunder * mineScale); o.biteWait = 1f }
+        if (player.spec.thunder > 0f && nearEnemy(player.x, player.y, SHOCK_REACH)) {
+            for (at in enemies.indices) { val o = enemies[at]; if (o.alive && hypot(o.x - player.x, o.y - player.y) < SHOCK_REACH) { hurtEnemy(o, player.spec.thunder * mineScale); o.biteWait = 1f } }
             events += Event(Effect.SHOCK, player.x, player.y)
         }
     }
@@ -861,24 +861,29 @@ class Run(
         if (rage > 0.99f) { rage = 1f; rampaging = true; boost = 1f; events += Event(Effect.RAMPAGE, player.x, player.y) }
     }
 
+    private fun nearEnemy(x: Float, y: Float, reach: Float): Boolean {
+        for (at in enemies.indices) { val e = enemies[at]; if (e.alive && hypot(e.x - x, e.y - y) < reach) return true }
+        return false
+    }
+
     private fun stepMines(dt: Float) {
         if (charges < slots) {
             refill += dt / gadget.refillS * (1 + 0.15f * gadgetLevel)
             if (refill >= 1f) { refill = 0f; charges++ }
         }
-        val it = mines.iterator()
-        while (it.hasNext()) {
-            val m = it.next()
+        var i = 0
+        while (i < mines.size) {
+            val m = mines[i++]
             m.age += dt
             m.vy += 16f * dt
             m.y = minOf(track.floorY(m.x, m.y) - 0.2f, m.y + m.vy * dt)
-            if (m.age < MINE_FUSE_S || enemies.none { e -> e.alive && hypot(e.x - m.x, e.y - m.y) < MINE_RADIUS }) continue
-            for (e in enemies) if (e.alive && hypot(e.x - m.x, e.y - m.y) < MINE_RADIUS * 1.4f) {
+            if (m.age < MINE_FUSE_S || !nearEnemy(m.x, m.y, MINE_RADIUS)) continue
+            for (at in enemies.indices) { val e = enemies[at]; if (!e.alive || hypot(e.x - m.x, e.y - m.y) >= MINE_RADIUS * 1.4f) continue
                 hurtEnemy(e, MINE_DAMAGE * mineScale * (1 + 0.1f * gadgetLevel))
                 e.vy -= 7f; e.vx -= 5f; e.spin -= 2.5f
             }
             events += Event(Effect.BOOM, m.x, m.y)
-            it.remove()
+            mines.removeAt(--i)
         }
     }
 

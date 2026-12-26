@@ -25,6 +25,7 @@ jobs:
           python3 -I tools/test_publish.py
           python3 -I tools/test_build_catalog.py
           python3 -I tools/test_games.py
+          python3 -I tools/test_performance.py
       - name: What changed
         id: changed
         run: |

@@ -361,13 +361,10 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
         c.drawLine(fx, fy, px, py, rodDark)
         c.drawLine(fx, fy, px, py, rod)
         c.drawLine(fx, fy, fx + (px - fx) * 0.5f, fy + (py - fy) * 0.5f, sleeve)
-        eye(c)
-        c.drawCircle(shape.hingeX, shape.hingeY + 0.05f, 0.13f, soot)
-        c.drawCircle(shape.hingeX, shape.hingeY + 0.05f, 0.085f, steel)
+        pins.draw(c)
 
         c.save()
         c.translate(shape.cogX, shape.cogY)
-        c.drawCircle(0f, 0f, shape.cogR * 1.18f, soot)
         c.rotate(turnDeg * 0.7f)
         gearWheel.draw(c)
         c.restore()
@@ -474,21 +471,24 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
 
     /** Two sprung buffers that shove whatever is in front. */
     private fun bumper(c: Canvas, open: Float) {
-        for (y in floatArrayOf(-0.42f, 0.2f)) {
+        for (k in 0..1) {
+            val y = if (k == 0) -0.42f else 0.2f
             c.drawLine(1f, y, 1.75f + 0.25f * open, y, rodDark); c.drawLine(1f, y, 1.75f + 0.25f * open, y, rod)
             c.drawRoundRect(1.7f + 0.25f * open, y - 0.3f, 2f + 0.25f * open, y + 0.3f, 0.1f, 0.1f, soot)
             c.drawRoundRect(1.75f + 0.25f * open, y - 0.24f, 1.94f + 0.25f * open, y + 0.24f, 0.08f, 0.08f, stripe)
         }
     }
 
+    private val spring = FloatArray(16)
     /** Springs between a leaper's wheels and its body. */
     private fun coils(c: Canvas, rear: Float, front: Float) {
         for (side in 0..1) {
             val x = spec.wheelBase / 2 * if (side == 0) -1 else 1; val foot = AXLE_Y - if (side == 0) rear else front
-            for (p in 0..1) for (i in 0 until 4) {
+            for (i in 0 until 4) {
                 val y = -0.1f + (foot + 0.1f) * i / 4; val y2 = -0.1f + (foot + 0.1f) * (i + 1) / 4; val s = if (i % 2 == 0) 0.2f else -0.2f
-                c.drawLine(x - s, y, x + s, y2, if (p == 0) rodDark else rod)
+                spring[4 * i] = x - s; spring[4 * i + 1] = y; spring[4 * i + 2] = x + s; spring[4 * i + 3] = y2
             }
+            c.drawLines(spring, rodDark); c.drawLines(spring, rod)
         }
     }
 
@@ -583,6 +583,16 @@ class MachineArt(private val kind: Kind, private val spec: Spec, levels: Map<Par
         if (padded) { c.drawRoundRect(shape.chassis[0] - 0.14f, 0.1f, shape.chassis[0] + 0.12f, 0.5f, 0.1f, 0.1f, soot); c.drawRoundRect(shape.hingeX + 0.1f, 0.2f, shape.hingeX + 0.75f, 0.46f, 0.12f, 0.12f, soot); c.drawRoundRect(shape.hingeX + 0.16f, 0.25f, shape.hingeX + 0.69f, 0.34f, 0.05f, 0.05f, gun) }
         for (p in armour) p.draw(c)
         wear.mark(c, look.mark, polygon(*shape.chassis), shape.chassis.filterIndexed { i, _ -> i % 2 == 0 }.min(), shape.chassis.filterIndexed { i, _ -> i % 2 == 1 }.min(), shape.chassis.filterIndexed { i, _ -> i % 2 == 0 }.max(), shape.chassis.filterIndexed { i, _ -> i % 2 == 1 }.max())
+    }
+    /** What sits on top of the hull and never moves: the eye, the pin of the jaw and the bearing of the cog. */
+    private val pins = run {
+        val r = shape.cogR * 1.18f; val xs = shape.window.filterIndexed { i, _ -> i % 2 == 0 }; val ys = shape.window.filterIndexed { i, _ -> i % 2 == 1 }
+        Sprite(minOf(xs.min(), shape.cogX - r, shape.hingeX) - 0.2f, minOf(ys.min(), shape.cogY - r, shape.hingeY) - 0.2f,
+            maxOf(xs.max(), shape.cogX + r, shape.hingeX) + 0.2f, maxOf(ys.max(), shape.cogY + r, shape.hingeY) + 0.2f, scale) { c ->
+            eye(c)
+            c.drawCircle(shape.hingeX, shape.hingeY + 0.05f, 0.13f, soot); c.drawCircle(shape.hingeX, shape.hingeY + 0.05f, 0.085f, steel)
+            c.drawCircle(shape.cogX, shape.cogY, r, soot)
+        }
     }
     private val gearWheel = Sprite.round(shape.cogR * 1.1f, scale) { c ->
         c.drawPath(gear, steel); c.drawCircle(0f, 0f, shape.cogR * 0.42f, iron); c.drawCircle(0f, shape.cogR * 0.22f, shape.cogR * 0.12f, steel)

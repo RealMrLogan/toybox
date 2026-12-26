@@ -152,7 +152,7 @@ class Track(
     }
 
     /** The upper roads that may lie over [x]. */
-    fun decksNear(x: Float) = byCell[((x - START) / CELL).toInt().coerceIn(byCell.indices)]
+    fun decksNear(x: Float) = byCell[((x - START) / CELL).toInt().coerceIn(0, byCell.size - 1)]
 
     /** The highest upper road over [x] that is below [y], or null when only the ground is. */
     fun deckUnder(x: Float, y: Float): Deck? {

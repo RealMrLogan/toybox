@@ -136,7 +136,7 @@ class StageRenderer(private val readModel: (name: String) -> ByteArray) {
     private fun gatherHoles(journey: Journey, skin: Skin) {
         holeCount = 0
         ownRing = -1
-        for (h in journey.round.holes) {
+        for (at in journey.round.holes.indices) { val h = journey.round.holes[at]
             if (!h.inPlay || holeCount == MAX_HOLES) continue
             val i = holeCount++
             if (h === journey.round.player) ownRing = i
@@ -161,10 +161,10 @@ class StageRenderer(private val readModel: (name: String) -> ByteArray) {
         floats.clear()
         var n = 0
         val floating = journey.stage.floats
-        for (b in batches) {
+        for (at in batches.indices) { val b = batches[at]
             b.first = n
             for (pass in 0..1) {
-                for (t in b.things) {
+                for (at in b.things.indices) { val t = b.things[at]
                     if (t.state == State.GONE || (t.state == State.FALLING) != (pass == 1) || n >= MAX_INSTANCES - 600) continue
                     if (!camera.sees(t.x, t.z, t.kind.radius + t.kind.height)) continue
                     put(t, floating)
@@ -277,7 +277,7 @@ class StageRenderer(private val readModel: (name: String) -> ByteArray) {
         glStencilFunc(GL_EQUAL, 0, 0xFF)
         glStencilOp(GL_KEEP, GL_KEEP, GL_INCR)
         glDisable(GL_CULL_FACE)
-        for (b in batches) drawMany(b.mesh, b.first, b.standing)
+        for (at in batches.indices) { val b = batches[at]; drawMany(b.mesh, b.first, b.standing) }
         glEnable(GL_CULL_FACE)
         glDisable(GL_STENCIL_TEST)
         glDisable(GL_BLEND)
@@ -290,7 +290,7 @@ class StageRenderer(private val readModel: (name: String) -> ByteArray) {
         glUniform1f(things.at("uAlpha"), 1f)
         color(things.at("uSky"), look.sky)
         color(things.at("uBounce"), look.edge)
-        for (b in batches) drawMany(b.mesh, b.first, b.count)
+        for (at in batches.indices) { val b = batches[at]; drawMany(b.mesh, b.first, b.count) }
         glDisable(GL_CULL_FACE)
         if (powerCount > 0) drawMany(powers.getValue(round.pickups.power), powerAt, 1)
         drawMany(rivalRing, wavesAt, waveCount)

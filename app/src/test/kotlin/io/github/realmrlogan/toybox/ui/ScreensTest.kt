@@ -172,6 +172,11 @@ class ScreensTest {
         openTab("My games").apply { picture("$size-mine"); picture("$size-mine-whole", whole = true) }
         openTab("Get games").picture("$size-get")
         openTab("Settings").picture("$size-settings")
+        val report = "device=Amazon KFTUWI\nandroid=11\nhz=60\nversion=1.4\nturns=9000\n"
+        app.playReports.add("$pkg.flapjack", report + "frames=8990\nworstSecond=58\nlongestMs=33")
+        app.playReports.add("$pkg.jawbreaker", report + "frames=7100\nworstSecond=24\nlongestMs=316")
+        app.playReports.add("$pkg.scamper", report + "frames=8600\nworstSecond=41\nlongestMs=116")
+        openTab("Settings").picture("$size-settings-speeds", whole = true)
         Robolectric.buildActivity(GameActivity::class.java, GameActivity.intent(app, "$pkg.jawbreaker")).setup().get().let {
             settle()
             it.picture("$size-page")
