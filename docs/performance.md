@@ -59,6 +59,7 @@ Each number is the game's worst scene. A Canvas game's few 3D columns are empty.
 | Sandy Claws | 2.2 | 47 | 1 | – | – | 74 KB |
 | Scamper | 1.0 | 28 | 17 | 36 | 56k | 303 B |
 | Snack Horizon | 1.1 | 28 | 7 | 42 | 53k | 177 B |
+| Sparklode | 2.2 | 59 | 11 | – | – | 287 B |
 | Swishtail | 3.3 | 86 | 3 | – | – | 27 B |
 | Tanglewick | 2.6 | 20 | 0 | – | – | 79 B |
 | Waddlemore | 2.7 | 137 | 15 | – | – | 148 B |
