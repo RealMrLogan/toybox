@@ -46,22 +46,23 @@ Each number is the game's worst scene. A Canvas game's few 3D columns are empty.
 <!-- scoreboard -->
 | Game | Screens painted | Things drawn | Shapes | 3D draws | Triangles | Garbage |
 |---|--:|--:|--:|--:|--:|--:|
-| Dabblewing | 3.2 | 75 | 9 | – | – | 15 B |
-| Dangledusk | 2.9 | 83 | 8 | – | – | 321 B |
+| Dabblewing | 3.2 | 76 | 9 | – | – | 7 B |
+| Dangledusk | 2.9 | 83 | 8 | – | – | 398 B |
 | Fizzwhisker | 1.9 | 45 | 6 | – | – | 7 B |
 | Flapjack | 2.0 | 231 | 24 | – | – | 0 B |
 | Hopstitch | 1.0 | 43 | 4 | 41 | 98k | 15 B |
-| Jawbreaker | 3.7 | 230 | 10 | – | – | 80 B |
+| Jawbreaker | 3.7 | 230 | 10 | – | – | 89 B |
 | Leapleaf | 2.1 | 64 | 10 | – | – | 22 B |
-| Moonmelt | 3.4 | 100 | 6 | – | – | 33 B |
+| Moonmelt | 3.5 | 89 | 6 | – | – | 33 B |
 | Parlantern | 3.1 | 111 | 15 | – | – | 44 B |
-| Pinchpot | 3.1 | 167 | 10 | – | – | 27 B |
+| Pinchpot | 3.1 | 167 | 10 | – | – | 53 B |
 | Sandy Claws | 2.2 | 47 | 1 | – | – | 74 KB |
 | Scamper | 1.0 | 28 | 17 | 36 | 56k | 303 B |
 | Snack Horizon | 1.1 | 28 | 7 | 42 | 53k | 177 B |
-| Swishtail | 3.4 | 89 | 3 | – | – | 27 B |
+| Sparklode | 2.2 | 59 | 11 | – | – | 287 B |
+| Swishtail | 3.3 | 86 | 3 | – | – | 27 B |
 | Tanglewick | 2.6 | 20 | 0 | – | – | 79 B |
-| Waddlemore | 2.9 | 139 | 15 | – | – | 133 B |
+| Waddlemore | 2.7 | 137 | 15 | – | – | 148 B |
 | Warblewall | 1.4 | 50 | 1 | – | – | 7 B |
 | Wigglewatt | 2.1 | 67 | 16 | 6 | 2k | 162 B |
 <!-- /scoreboard -->
