@@ -61,6 +61,7 @@ Each number is the game's worst scene. A Canvas game's few 3D columns are empty.
 | Swishtail | 3.3 | 86 | 3 | – | – | 27 B |
 | Tanglewick | 2.6 | 20 | 0 | – | – | 79 B |
 | Waddlemore | 2.7 | 137 | 15 | – | – | 148 B |
+| Warblewall | 1.4 | 50 | 1 | – | – | 7 B |
 | Wigglewatt | 2.1 | 67 | 16 | 6 | 2k | 162 B |
 <!-- /scoreboard -->
 
