@@ -48,6 +48,7 @@ Each number is the game's worst scene. A Canvas game's few 3D columns are empty.
 |---|--:|--:|--:|--:|--:|--:|
 | Dabblewing | 3.2 | 76 | 9 | – | – | 7 B |
 | Dangledusk | 2.9 | 83 | 8 | – | – | 398 B |
+| Fizzwhisker | 1.9 | 45 | 6 | – | – | 7 B |
 | Flapjack | 2.0 | 231 | 24 | – | – | 0 B |
 | Hopstitch | 1.0 | 43 | 4 | 41 | 98k | 15 B |
 | Jawbreaker | 3.7 | 230 | 10 | – | – | 89 B |
