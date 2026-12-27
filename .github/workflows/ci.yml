@@ -32,20 +32,6 @@ jobs:
           modules=$(python3 -I tools/games.py check origin/main)
           echo "Checking: $modules" >> "$GITHUB_STEP_SUMMARY"
           echo "tasks=$(jq -r '[.[] | ":\(.):testDebugUnitTest", ":\(.):lintDebug", ":\(.):assembleDebug"] | join(" ")' <<< "$modules")" >> "$GITHUB_OUTPUT"
-      - name: Temporary check of the catalog fetch with the workflow token
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          cat > /tmp/live.py <<'P'
-          import os, sys, tempfile
-          sys.path.insert(0, 'tools')
-          import build_catalog as b
-          for g, t in [('fizzwhisker', 'fizzwhisker-v1.36'), ('warblewall', 'warblewall-v1.35')]:
-              with tempfile.TemporaryDirectory() as d:
-                  o = b.GitHub(os.environ['GITHUB_TOKEN']).download_metadata('RealMrLogan/toybox', t, d, g)
-                  print('FETCHED', g, len([p for p in o.rglob('*') if p.is_file()]))
-          P
-          python3 /tmp/live.py
       - uses: ./.github/actions/setup
         if: steps.changed.outputs.tasks != ''
       - name: Tests, lint and build
