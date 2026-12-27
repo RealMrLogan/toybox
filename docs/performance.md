@@ -48,6 +48,7 @@ Each number is the game's worst scene. A Canvas game's few 3D columns are empty.
 |---|--:|--:|--:|--:|--:|--:|
 | Dabblewing | 3.2 | 75 | 9 | – | – | 15 B |
 | Dangledusk | 2.9 | 83 | 8 | – | – | 321 B |
+| Fizzwhisker | 1.9 | 45 | 6 | – | – | 7 B |
 | Flapjack | 2.0 | 231 | 24 | – | – | 0 B |
 | Hopstitch | 1.0 | 43 | 4 | 41 | 98k | 15 B |
 | Jawbreaker | 3.7 | 230 | 10 | – | – | 80 B |
@@ -61,6 +62,7 @@ Each number is the game's worst scene. A Canvas game's few 3D columns are empty.
 | Swishtail | 3.4 | 89 | 3 | – | – | 27 B |
 | Tanglewick | 2.6 | 20 | 0 | – | – | 79 B |
 | Waddlemore | 2.9 | 139 | 15 | – | – | 133 B |
+| Warblewall | 1.4 | 50 | 1 | – | – | 7 B |
 | Wigglewatt | 2.1 | 67 | 16 | 6 | 2k | 162 B |
 <!-- /scoreboard -->
 
@@ -86,6 +88,6 @@ Copy the `BenchTest` of a game that is drawn the same way: Leapleaf's for Canvas
 - **Don't paint what nobody sees.** Call `paintsEverything()` from `gamekit` in a screen that paints every pixel itself, or Android fills the window with the theme's colour first. Don't `drawColor` under a full-screen picture. Cut a sliding skyline down to the part that shows.
 - **Paint fixed things once.** Jawbreaker's pedals and gauges were a hundred small pieces a picture; now each is one stamp.
 - **Draw the same things together.** One `drawLines` for all the sparks, and all scrap of one colour before the next.
-- **Make nothing big on the main thread.** On a real Fire HD 10, the first pauses came from the moments between play: Jawbreaker painted every machine and the skyline again for each new run, and Pinchpot loaded its cards' pictures while drawing them. Take over what the last scene had, and make what comes next in the background while the result is on the screen (`SceneArt` in Jawbreaker).
+- **Make nothing big on the main thread.** On a real Fire HD 10, the first pauses probably came from the moments between play: Jawbreaker painted every machine and the skyline again for each new run, and Pinchpot loaded its cards' pictures while drawing them. Take over what the last scene had, and make what comes next in the background while the result is on the screen (`SceneArt` in Jawbreaker).
 - **Loop by index** in what runs every frame: `for (i in list.indices)`. `for (x in list)`, `any {}` and `forEachIndexed` on a list make an object each time.
 - **No words made on the go.** Build names like `"path-$zone"` once.
