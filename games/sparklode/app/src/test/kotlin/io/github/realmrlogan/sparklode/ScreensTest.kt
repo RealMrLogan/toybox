@@ -10,6 +10,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.TextView
 import io.github.realmrlogan.sparklode.play.CELLS
 import io.github.realmrlogan.sparklode.play.Eye
 import io.github.realmrlogan.sparklode.play.FULL_CHARGE
@@ -173,6 +174,12 @@ class ScreensTest {
     @Test @Config(qualifiers = "w360dp-h640dp-port-xhdpi") fun `an upright phone`() = small("upright")
     @Test @Config(qualifiers = "w640dp-h360dp-land-xhdpi") fun `a small phone`() = small("small")
     @Test @Config(qualifiers = "w800dp-h360dp-land-xhdpi") fun `a long phone`() = small("long-phone")
+
+    /** The longest of Mudge's tips has to fit above him. */
+    @Test @Config(qualifiers = "w640dp-h360dp-land-xhdpi") fun `a tip fits on a small phone`() {
+        save(*(0 until 5).map { it to 7 }.toTypedArray()); controller; settle(); press("Play"); rest(); picture("small-tip")
+        val tip = shown().filterIsInstance<TextView>().first { it.text.startsWith("Five in a line") }; assertTrue("${tip.layout.height} in ${tip.height}", tip.layout.height <= tip.height - tip.paddingTop - tip.paddingBottom); assertTrue(tip.bottom <= layout.mudge.top + 1)
+    }
 
     private fun small(name: String, least: Int = 96) {
         save(*(0 until 32).map { it to 7 }.toTypedArray())

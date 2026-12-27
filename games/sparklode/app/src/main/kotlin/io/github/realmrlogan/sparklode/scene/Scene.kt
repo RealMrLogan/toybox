@@ -302,7 +302,7 @@ class Scene(private val art: Art, private val dp: Float) {
     fun drawTitle(c: Canvas) {
         val back = backdrop ?: return; val l = back.layout
         c.drawBitmap(back.picture, 0f, 0f, null); motes(c, l, Place.LANTERNS)
-        val tall = if (l.upright) l.h * 0.34f else l.h * 0.66f; val cx = if (l.upright) l.w * 0.5f else l.w * 0.76f; val foot = if (l.upright) l.h * 0.60f else l.h * 0.95f
+        val tall = if (l.upright) l.h * 0.34f else l.h * 0.66f; val cx = if (l.upright) l.w * 0.5f else l.w * 0.745f; val foot = if (l.upright) l.h * 0.60f else l.h * 0.95f
         titleBox.set(cx - tall * Layout.RATIO / 2, foot - tall, cx + tall * Layout.RATIO / 2, foot)
         val t = time % 9f
         titleStones(c, l, cx, foot, tall, behind = true)
@@ -314,7 +314,7 @@ class Scene(private val art: Art, private val dp: Float) {
     private fun titleStones(c: Canvas, l: Layout, cx: Float, foot: Float, tall: Float, behind: Boolean) {
         for (k in 0 until 7) {
             val a = time * 0.45f + k * 0.898f; val far = cos(a); if (far > 0f != behind) continue
-            val x = cx + sin(a) * tall * 0.62f * (if (l.upright) 0.78f else 0.92f); val y = foot - tall * 0.46f - far * tall * 0.16f + sin(time * 1.4f + k) * tall * 0.03f; val h = tall * (0.085f - 0.022f * far)
+            val x = cx + sin(a) * tall * 0.62f * (if (l.upright) 0.78f else 0.80f); val y = foot - tall * 0.46f - far * tall * 0.16f + sin(time * 1.4f + k) * tall * 0.03f; val h = tall * (0.085f - 0.022f * far)
             box(x, y, h * 1.7f); glow.colorFilter = tints[k]; glow.alpha = 130; c.drawBitmap(art.wall, Bit.HALO.from, at, glow); box(x, y, h); c.drawBitmap(art.stones, Art.stone(k, ((time * 9f).toInt() + k * 3) % TURNS), at, pic)
         }
         glow.colorFilter = null; glow.alpha = 255

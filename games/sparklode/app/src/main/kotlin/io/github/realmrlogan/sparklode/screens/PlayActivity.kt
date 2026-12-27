@@ -104,7 +104,7 @@ class PlayActivity : Activity() {
         root.removeAllViews()
         root.addView(view)
         mole = View(this).apply { isClickable = true; isSoundEffectsEnabled = false; setOnClickListener { if (view.run?.awake == true) sounds.tap(); view.callMole(); showTip() } }
-        tip = label("", if (roomy) 23f else 15.5f).apply { background = CutDrawable(0xFF4A2A78.toInt(), dp(4).toFloat()); setPadding(dp(14), dp(10), dp(14), dp(10)) }
+        tip = label("", if (roomy) 22f else 14f).apply { background = CutDrawable(0xFF4A2A78.toInt(), dp(4).toFloat()); setPadding(dp(14), dp(10), dp(14), dp(10)) }
         pause = button("", ButtonStyle.SECONDARY, Icon.PAUSE, says = "Pause") { hold() }
         root.addView(mole); root.addView(tip); root.addView(pause)
         moleSays = -1
@@ -121,7 +121,6 @@ class PlayActivity : Activity() {
         mole.layoutParams = FrameLayout.LayoutParams(l.mudge.width().toInt(), l.mudge.height().toInt()).apply { leftMargin = l.mudge.left.toInt(); topMargin = l.mudge.top.toInt() }
         tip.layoutParams = FrameLayout.LayoutParams(l.bubble.width().toInt(), WRAP_CONTENT).apply { leftMargin = l.bubble.left.toInt(); topMargin = l.bubble.top.toInt() }
         tip.maxHeight = l.bubble.height().toInt().coerceAtLeast(1)
-        tip.setAutoSizeTextTypeUniformWithConfiguration(11, if (roomy) 23 else 16, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
         showTip()
     }
 
