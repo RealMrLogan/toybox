@@ -2,17 +2,11 @@ package io.github.realmrlogan.jawbreaker.run
 
 import android.graphics.Canvas
 import android.graphics.RectF
-import io.github.realmrlogan.jawbreaker.art.BoltIcon
 import io.github.realmrlogan.jawbreaker.art.BossArt
-import io.github.realmrlogan.jawbreaker.art.GearIcon
 import io.github.realmrlogan.jawbreaker.art.Glyphs
-import io.github.realmrlogan.jawbreaker.art.HazardArt
 import io.github.realmrlogan.jawbreaker.art.Metal
-import io.github.realmrlogan.jawbreaker.art.MachineArt
 import io.github.realmrlogan.jawbreaker.art.Panel
-import io.github.realmrlogan.jawbreaker.art.Scenery
 import io.github.realmrlogan.jawbreaker.art.Sprite
-import io.github.realmrlogan.jawbreaker.art.TrackArt
 import io.github.realmrlogan.jawbreaker.art.WeatherArt
 import io.github.realmrlogan.jawbreaker.art.fade
 import io.github.realmrlogan.jawbreaker.art.label
@@ -36,7 +30,7 @@ private val STUCK = listOf(Button.GARAGE)
 private val ON = listOf(Button.NEXT)
 private val WON = listOf(Button.GARAGE, Button.AGAIN, Button.NEXT)
 
-private const val VIEW_H = 11.5f   // metres of world from top to bottom, standing still
+internal const val VIEW_H = 11.5f   // metres of world from top to bottom, standing still
 private const val VIEW_FAST = 2.2f // and this much more at full speed, to see what is coming
 private const val FULL_SPEED = 22f
 private val GAUGES = arrayOf("Armour", "Boost", "Rage")
@@ -67,17 +61,14 @@ class RunScene(
     private val retry: Boolean = true,
     private val soundOn: () -> Boolean = { true },
     private val onEvent: (Event) -> Unit = {},
+    val art: SceneArt = SceneArt(run, levels, look, w, h),
 ) {
     /** Size unit of the controls: grows with the screen, but no more than thumbs need. */
     private val u = minOf(h / 380f, 1.5f * density)
     private val tallBoss = when (run.boss) { is Claw, is Overlord -> 3f; is Dynamo -> 3.4f; is Avalanche -> 1.5f; else -> 0f }
     private var viewH = VIEW_H + tallBoss
-    private val scenery = Scenery(w, h, run.track.theme, h / VIEW_H)
-    private val art = (run.track.waves.flatMap { it.kinds.toList() } + run.player.kind + if (run.rivalX < Float.MAX_VALUE) listOf(Trail.giant(run.track.theme)) else emptyList()).distinct()
-        .associateWith { MachineArt(it, if (it.isPlayers) run.player.spec else specOf(it), if (it.isPlayers) levels else emptyMap(), look, h / VIEW_H) }
+    private val scenery = art.scenery; private val hazards = art.hazards; private val trackArt = art.track; private val gear = art.gear; private val bolt = art.bolt
     private val goal = run.track.aim.goal
-    private val prizeArt = if (!goal.hasPrize) null else if (goal == Goal.CHASE) MachineArt(Kind.HAULER, specOf(Kind.HAULER), scale = h / VIEW_H, gilded = true)
-        else Trail.giant(run.track.theme).let { MachineArt(it, specOf(it), scale = 1.75f * h / VIEW_H) }
     private val ask = when {
         goal != Goal.FINISH -> goal.ask.replace("%", "${run.track.aim.need}")
         run.track.overdrive -> "Overdrive! Tougher hunters, and more"
@@ -87,9 +78,6 @@ class RunScene(
     private val starLine = if (run.track.overdrive) ask else "Second star: " + goal.star.replaceFirstChar(Char::lowercase).replace("%", "${run.countTarget}")
     private val paintwork = look.coat.light
     private val bossArt = run.boss?.let(BossArt::of)
-    private val hazards = HazardArt(h / VIEW_H)
-    private val trackArt = TrackArt(h / VIEW_H)
-    private val gear = GearIcon(0.62f * h / VIEW_H)
     private val weather = WeatherArt(run.track, w.toFloat(), h.toFloat())
 
     /** Set when the run is over and its rewards are known. */
@@ -162,7 +150,6 @@ class RunScene(
     private val chunk = polygon(-0.28f, -0.12f, 0.1f, -0.2f, 0.3f, 0.06f, 0.02f, 0.2f, -0.24f, 0.12f)
     private val mineBody = solid(Metal.IRON)
     private val mineLamp = solid(Metal.HOT)
-    private val bolt = BoltIcon(0.34f * h / VIEW_H)
 
     private val plate = Panel(Metal.GUN_LIGHT, Metal.GUN)
     private val plateDown = Panel(Metal.IRON, Metal.GUN)
@@ -337,13 +324,13 @@ class RunScene(
         for (at in run.drums.indices) { val d = run.drums[at]; if (d.x > left - 1 && d.x < right + 1) hazards.drum(c, d, time) }
         if (run.boss?.beaten == false) bossArt?.draw(c, run.track, time)
         for (at in run.enemies.indices) { val e = run.enemies[at]; if (e.pulling) pull(c, e) }
-        for (at in run.enemies.indices) { val e = run.enemies[at]; if (e.x > left - 5 && e.x < right + 5) (if (e === run.prize) prizeArt!! else art.getValue(e.kind)).draw(c, e, time, true, false) }
+        for (at in run.enemies.indices) { val e = run.enemies[at]; if (e.x > left - 5 && e.x < right + 5) (if (e === run.prize) art.prize!! else art.machines.getValue(e.kind)).draw(c, e, time, true, false) }
         if (run.player.alive) {
             if (run.rampaging) for (i in 0..2) { // a furnace glow that flickers as the rampage runs out
                 heat.alpha = if (run.rage < 0.25f && (time * 8).toInt() % 2 == 0) 20 else 46
                 c.drawCircle(run.player.x + 0.2f, run.player.y - 0.5f, 1.9f + 0.55f * i + 0.12f * sin(time * 14 + i), heat)
             }
-            art.getValue(run.player.kind).draw(c, run.player, time, run.controls.gas, run.boosting || run.rampaging)
+            art.machines.getValue(run.player.kind).draw(c, run.player, time, run.controls.gas, run.boosting || run.rampaging)
         }
         if (run.shield > 0f) {
             bubble.alpha = if (run.shield > 0.8f) 200 else (100 + 80 * sin(time * 12)).toInt()

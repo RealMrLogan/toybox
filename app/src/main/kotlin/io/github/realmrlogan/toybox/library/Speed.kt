@@ -11,6 +11,11 @@ class PlayReport private constructor(private val lines: Map<String, String>) {
     val turns = number("turns") ?: 0
     val worstSecond = number("worstSecond") ?: 0
     val longestMs = number("longestMs") ?: 0
+    /** How many pauses of 50 ms or more. */
+    val pauses = number("slow") ?: 0
+    /** How much of the longest pause was the game's own work, and how far into the play it came. Null from a game that doesn't tell. */
+    val longestWorkMs = number("longestWorkMs")?.takeIf { it > 0 }
+    val longestAtS = number("longestAtS") ?: 0
 
     companion object {
         /** Null when it isn't a report. */
@@ -37,7 +42,9 @@ class Speed(plays: List<PlayReport>) {
     /** Pictures a second, on average. */
     val fps = Math.round(share * hz)
     val worstSecond = this.plays.minOf { it.worstSecond }
-    val longestMs = this.plays.maxOf { it.longestMs }
+    private val longest = this.plays.maxBy { it.longestMs }
+    val longestMs = longest.longestMs
+    private val pauses = this.plays.sumOf { it.pauses }
     val minutes = this.plays.sumOf { it.turns } / hz / 60.0
 
     val verdict = when {
@@ -45,6 +52,9 @@ class Speed(plays: List<PlayReport>) {
         share >= FAIR_SHARE && worstSecond >= FAIR_WORST * hz && longestMs <= FAIR_LONGEST_MS -> Verdict.HICCUPS
         else -> Verdict.STUTTERS
     }
+
+    /** Where to look for the pauses, for whoever mends the game. */
+    val cause get() = "Pauses: $pauses." + longest.longestWorkMs?.let { work -> " The longest came after ${longest.longestAtS} s: ${seconds(work)} was the game's own work, the rest drawing." }.orEmpty()
 
     /** For the list in Settings. */
     val details get() = "$fps of $hz pictures a second, $worstSecond in the slowest second. Longest pause: ${seconds(longestMs)}."
@@ -60,6 +70,7 @@ fun scoreboard(speeds: List<Pair<String, Speed>>): String = buildString {
         appendLine()
         appendLine("$name ${s.version}: ${s.verdict.words}")
         appendLine("${s.details} Played ${"%.1f".format(s.minutes)} min.")
+        appendLine(s.cause)
     }
 }.trimEnd()
 

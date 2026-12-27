@@ -18,6 +18,10 @@ class Smoothness(private val periodNs: Long) {
     var slow = 0L; private set
     /** The most turns in a row that showed the same picture. */
     var longest = 0L; private set
+    /** How long the game itself worked on the picture that ended the longest pause; the rest went into drawing it. Not known in 3D. */
+    var longestWorkMs = 0L; private set
+    /** How far into the play that was, counting only time in which something moved. */
+    var longestAtS = 0L; private set
     /** The fewest pictures in any one second of moving. */
     var worstSecond = hz; private set
 
@@ -31,12 +35,14 @@ class Smoothness(private val periodNs: Long) {
     val seconds get() = turns * periodNs / 1e9
     val longestMs get() = longest * periodNs / 1_000_000
 
-    /** Android was to start on this picture at [dueNs], and it was ready for the screen [tookNs] later. */
-    @Synchronized fun picture(dueNs: Long, tookNs: Long) {
+    /** Android was to start on this picture at [dueNs], and it was ready for the screen [tookNs] later. The game's own part of that was [workNs]. */
+    @Synchronized fun picture(dueNs: Long, tookNs: Long, workNs: Long = 0) {
         if (dueNs > readyNs + periodNs * 3 / 2) shown = -1 // nothing had asked for a picture in between: a menu that stands still
         readyNs = dueNs + tookNs
         val due = (dueNs + periodNs / 2) / periodNs
+        val before = longest
         show(due + maxOf(1, (tookNs + periodNs - 1) / periodNs))
+        if (longest > before) { longestWorkMs = workNs / 1_000_000; longestAtS = seconds.toLong() }
     }
 
     /** The 3D way: the drawing thread has just started on a picture, which it only can when the screen took the one before. */
@@ -67,6 +73,6 @@ class Smoothness(private val periodNs: Long) {
 
     /** What Toybox gets to know, one name=value a line. Only ever add lines: installed games and Toyboxes know these. */
     @Synchronized fun report(about: Map<String, Any>) = (about + mapOf(
-        "hz" to hz, "frames" to frames, "turns" to turns, "slow" to slow, "worstSecond" to worstSecond, "longestMs" to longestMs,
+        "hz" to hz, "frames" to frames, "turns" to turns, "slow" to slow, "worstSecond" to worstSecond, "longestMs" to longestMs, "longestWorkMs" to longestWorkMs, "longestAtS" to longestAtS,
     )).entries.joinToString("\n") { "${it.key}=${it.value}" }
 }

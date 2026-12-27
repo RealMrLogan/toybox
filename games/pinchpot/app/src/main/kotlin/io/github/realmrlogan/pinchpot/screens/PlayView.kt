@@ -38,7 +38,7 @@ class PlayView(context: Context, private val sounds: Sounds, private val buttons
     private val dp = resources.displayMetrics.density
     private val loader = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
-    private var art: Art? = null
+    var art: Art? = null; private set
     private var scene: Scene? = null; private var hud: Hud? = null
     private var loading = 0
 
