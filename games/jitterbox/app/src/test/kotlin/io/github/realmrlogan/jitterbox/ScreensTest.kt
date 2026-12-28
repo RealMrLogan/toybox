@@ -12,9 +12,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import io.github.realmrlogan.jitterbox.play.Bot
+import io.github.realmrlogan.jitterbox.play.Kind
 import io.github.realmrlogan.jitterbox.play.Look
 import io.github.realmrlogan.jitterbox.play.Mode
 import io.github.realmrlogan.jitterbox.play.Own
+import io.github.realmrlogan.jitterbox.play.PER_BEAT
 import io.github.realmrlogan.jitterbox.play.Run
 import io.github.realmrlogan.jitterbox.play.Song
 import io.github.realmrlogan.jitterbox.play.State
@@ -103,13 +105,17 @@ class ScreensTest {
     }
 
     @Test fun `every place and every ride`() {
-        save(18, 1); controller; settle()
+        save(18, 1); saved.edit().putInt("lessons", 63).apply(); controller; settle()
         fun go(song: Int, mode: Mode, at: Float) {
             press("All songs"); press("Song ${song + 1},"); val r = run; val s = r.chart.sections.indexOfFirst { it.mode == mode }; check(s >= 0) { "No $mode in $song: ${r.chart.sections.map { it.mode }}" }
             repeat(s) { r.skip() }; play { it.beat > r.chart.sections[s].from + at }; picture("ride-${song + 1}-${mode.name.lowercase()}"); press("Pause"); press("Home")
         }
         val rides = Mode.entries.associateWith { m -> songs.indices.filter { i -> songs[i].chart.sections.any { it.mode == m } } }
         for ((i, song) in listOf(1, 4, 7, 10, 13, 16).withIndex()) { val m = Mode.entries.filter { song in rides.getValue(it) && it != Mode.HOP }; go(song, m.getOrElse(i % maxOf(1, m.size)) { Mode.HOP }, 7.3f) }
+        for (k in Kind.entries) {
+            val i = songs.indices.last { n -> songs[n].place.ordinal == k.ordinal + 1 && songs[n].chart.things.any { it.kind == k && !it.down } }; val t = songs[i].chart.things.last { it.kind == k && !it.down }
+            press("All songs"); press("Song ${i + 1},"); repeat(run.chart.sectionAt(t.x / PER_BEAT)) { run.skip() }; play { it.x > t.x - 2.2f }; picture("thing-${k.name.lowercase()}"); press("Pause"); press("Home")
+        }
         for (m in Mode.entries) go(rides.getValue(m).last(), m, 14.2f)
     }
 

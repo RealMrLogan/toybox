@@ -52,6 +52,7 @@ Each number is the game's worst scene. A Canvas game's few 3D columns are empty.
 | Flapjack | 2.0 | 231 | 24 | – | – | 0 B |
 | Hopstitch | 1.0 | 43 | 4 | 41 | 98k | 15 B |
 | Jawbreaker | 3.7 | 230 | 10 | – | – | 89 B |
+| Jitterbox | 3.4 | 64 | 3 | – | – | 7 B |
 | Leapleaf | 2.1 | 64 | 10 | – | – | 22 B |
 | Moonmelt | 3.5 | 89 | 6 | – | – | 33 B |
 | Parlantern | 3.1 | 111 | 15 | – | – | 44 B |

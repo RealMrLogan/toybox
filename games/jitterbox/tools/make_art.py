@@ -14,7 +14,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 MAIN = ROOT / "app/src/main"; ART = MAIN / "assets/art"; STORE = ROOT / "fastlane/metadata/android/en-US/images"
 
 def save(im, name, q=86): p = ART / f"{name}.webp"; p.parent.mkdir(parents=True, exist_ok=True); im.save(p, quality=q, method=6, alpha_quality=q)
-def place(name): [save(im, f"place/{name}-{k}", 70) for k, im in places.draw(name).items()]; save(places.sky(name), f"place/{name}-sky", 70)
+def trim(im): return im.crop((0, max(0, im.getchannel("A").point(lambda a: 255 * (a > 8)).getbbox()[1] - 2), im.width, im.height)) # what is empty at the top would still be painted
+def place(name): [save(trim(im), f"place/{name}-{k}", 70) for k, im in places.draw(name).items()]; save(places.sky(name), f"place/{name}-sky", 70)
 def places_(pool): list(pool.map(place, places.PLACES))
 def parts_(pool): [save(im, f"part/{n}") for n, im in parts.every().items()]
 def skip(name): save(skips.draw(name), f"skip/{name}")

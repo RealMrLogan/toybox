@@ -67,7 +67,7 @@ class Studio(context: Context, private val art: CardArt, private val roomy: Bool
 
     private fun show() {
         chosen = chosen.coerceIn(0, own.lines.size - 1)
-        val place = own.place; if (parts?.place != place) parts = PartArt(context.assets, place, context.dp(if (roomy) 18 else 10).toFloat())
+        val place = own.place; if (parts?.place != place) { art.parts(place, context.dp(if (roomy) 18 else 10).toFloat()) { parts = it; show() }; return }
         fun wide(end: Int = 8) = LayoutParams(WRAP_CONTENT, touch).apply { marginEnd = context.dp(end) }
         fun square(end: Int = 8) = LayoutParams(touch, touch).apply { marginEnd = context.dp(end) }
         top.removeAllViews()

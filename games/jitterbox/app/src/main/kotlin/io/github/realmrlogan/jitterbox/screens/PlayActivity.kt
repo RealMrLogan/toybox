@@ -46,8 +46,6 @@ import io.github.realmrlogan.jitterbox.play.Song
 import io.github.realmrlogan.jitterbox.play.State
 import io.github.realmrlogan.jitterbox.play.demo
 import io.github.realmrlogan.jitterbox.play.jam
-import io.github.realmrlogan.jitterbox.scene.fit
-import io.github.realmrlogan.jitterbox.scene.picture
 import kotlin.random.Random
 
 private const val JAM_BPM = 118f
@@ -107,6 +105,7 @@ class PlayActivity : Activity() {
         layOut()
         showSound()
         home()
+        art.load(paperPx)
     }
 
     /** Builds what's over the course for the screen as it is now. The course itself is the same view throughout. */
@@ -157,7 +156,7 @@ class PlayActivity : Activity() {
         play.setPadding(dp(if (roomy) 44 else 30), 0, dp(if (roomy) 56 else 40), dp(5)); play.look(ButtonStyle.PRIMARY, Icon.PLAY, if (roomy) 46 else 34)
         val small = if (roomy) 78 else 58
         fun more(label: String, icon: Icon, says: String, to: Card) = button(label, ButtonStyle.SECONDARY, icon, says, if (roomy) 26f else 19f) { show(to) }
-        val logo = ImageView(this).apply { setImageBitmap(assets.picture("logo")); adjustViewBounds = true; contentDescription = "Jitterbox" }
+        val logo = ImageView(this).apply { setImageBitmap(art.logo); adjustViewBounds = true; contentDescription = "Jitterbox" }
         return FrameLayout(this).apply {
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
@@ -176,7 +175,8 @@ class PlayActivity : Activity() {
 
     private var sound: Button? = null
 
-    private fun paper(): Drawable = BitmapDrawable(resources, assets.picture("part/paper").fit(dp(if (roomy) 320 else 240))).apply { setTileModeXY(Shader.TileMode.REPEAT, Shader.TileMode.REPEAT) }
+    private val paperPx get() = dp(if (roomy) 320 else 240)
+    private fun paper(): Drawable = BitmapDrawable(resources, art.paper(paperPx)).apply { setTileModeXY(Shader.TileMode.REPEAT, Shader.TileMode.REPEAT) }
 
     /** A full screen of its own, with a way back and something at the other end of the top. */
     private fun page(heading: String, end: View?, body: View): View = LinearLayout(this).apply {
@@ -362,7 +362,7 @@ class PlayActivity : Activity() {
 
     override fun onPause() { hold(); view.sleep(); sounds.pause(); music.pause(); track.pause(); super.onPause() }
 
-    override fun onDestroy() { view.release(); sounds.release(); music.release(); track.release(); super.onDestroy() }
+    override fun onDestroy() { view.release(); art.release(); sounds.release(); music.release(); track.release(); super.onDestroy() }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)

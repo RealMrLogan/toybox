@@ -112,7 +112,6 @@ class Run(val chart: Chart, val bpm: Float, startAt: Int = 0, /** How many takes
         if (p <= 0f) { p = 0f; ground(air) } else if (mode.air && p > mode.roof - 1) { p = mode.roof - 1; v = min(v, 0f) }
         solids(air); if (state == State.CRASHED) return
         if (!grounded && !air) edge = LATE
-        if (grounded)
         spikes(); if (state == State.CRASHED) return
         things(); act()
         fresh -= STEP; edge -= STEP

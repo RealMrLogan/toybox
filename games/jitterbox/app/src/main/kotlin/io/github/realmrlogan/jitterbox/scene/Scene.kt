@@ -3,6 +3,7 @@ package io.github.realmrlogan.jitterbox.scene
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.RectF
 import io.github.realmrlogan.jitterbox.Fonts
 import io.github.realmrlogan.jitterbox.Inks
@@ -26,7 +27,7 @@ private const val SHAKE_S = .28f
 
 /** What the course looks like while a run is on: Skip, the ribbon, the bits, the numbers. It only looks at the run, and never changes it. */
 class Scene(private val dp: Float) {
-    private val v = View(); private val bits = Bits(); private val pic = Paint(Paint.FILTER_BITMAP_FLAG); private val flat = Paint(); private val at = RectF()
+    private val v = View(); private val bits = Bits(); private val pic = Paint(Paint.FILTER_BITMAP_FLAG); private val flat = Paint(); private val at = RectF(); private val from = Rect()
     private val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND; style = Paint.Style.STROKE }
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Fonts.display; textAlign = Paint.Align.CENTER }
 
@@ -111,7 +112,8 @@ class Scene(private val dp: Float) {
     }
 
     private fun backdrop(c: Canvas, s: Stage, k: Int, gone: Float, x0: Float, x1: Float) {
-        val a = s.place; val ink = a.inks[k % 3]; val l = s.layout; at.set(0f, 0f, l.w.toFloat(), l.h.toFloat()); c.drawBitmap(a.skies[k % 3], null, at, pic.apply { color = -1 })
+        val a = s.place; val ink = a.inks[k % 3]; val l = s.layout; val sky = a.skies[k % 3]
+        val end = min(l.h.toFloat(), v.floor + 2); from.set(0, 0, sky.width, (sky.height * end / l.h).toInt()); at.set(0f, 0f, l.w.toFloat(), end); pic.color = -1; c.drawBitmap(sky, from, at, pic) // the floor covers the rest
         strip(c, a.far, ink.far, gone * .06f, a.scale, 0f, x0, x1)
         strip(c, a.mid, ink.mid, gone * .15f, a.scale, 5f * pulse, x0, x1)
         strip(c, a.near, ink.near, gone * .32f, a.scale, 0f, x0, x1)

@@ -7,6 +7,8 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import io.github.realmrlogan.gamekit.dp
 import io.github.realmrlogan.jitterbox.CardDrawable
@@ -16,16 +18,28 @@ import io.github.realmrlogan.jitterbox.OneStar
 import io.github.realmrlogan.jitterbox.Palette
 import io.github.realmrlogan.jitterbox.StarsDrawable
 import io.github.realmrlogan.jitterbox.play.Look
+import io.github.realmrlogan.jitterbox.play.Place
 import io.github.realmrlogan.jitterbox.play.Song
+import io.github.realmrlogan.jitterbox.scene.PartArt
 import io.github.realmrlogan.jitterbox.scene.fit
 import io.github.realmrlogan.jitterbox.scene.low
 import io.github.realmrlogan.jitterbox.scene.picture
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
 import kotlin.math.min
 
-/** The pictures the cards show, small. Loaded when a card first needs them. */
+/** The pictures the cards show, small. [load] makes them in the background while the first screen is on; one that isn't there yet when it's needed is made on the spot. */
 class CardArt(private val c: Context) {
-    private val kept = HashMap<String, Bitmap>()
+    private val kept = ConcurrentHashMap<String, Bitmap>()
+    private val main = Handler(Looper.getMainLooper())
+    private val loader = Executors.newSingleThreadExecutor()
     private fun small(path: String, size: Int) = kept.getOrPut("$path $size") { c.assets.picture(path).fit(size) }
+    val logo by lazy { c.assets.picture("logo") }
+    fun paper(size: Int) = small("part/paper", size)
+    fun load(paper: Int) = loader.execute { logo; paper(paper); for (n in Song.NAMES) sleeve(n); sleeve("jam"); for (l in Look.entries) skip(l) }
+    /** What a course is made of, small. */
+    fun parts(p: Place, unit: Float, then: (PartArt) -> Unit) = loader.execute { val made = PartArt(c.assets, p, unit); main.post { then(made) } }
+    fun release() { loader.shutdownNow() }
     fun sleeve(name: String) = small("sleeve/$name", c.dp(150).coerceAtMost(360))
     fun skip(l: Look, size: Int = c.dp(130).coerceAtMost(260)) = small("skip/${l.low()}", size)
     fun ride(name: String, size: Int) = small("part/$name", size)
