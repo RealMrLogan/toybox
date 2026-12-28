@@ -16,6 +16,7 @@ import io.github.realmrlogan.skiddlefrost.play.Guide
 import io.github.realmrlogan.skiddlefrost.play.Ink
 import io.github.realmrlogan.skiddlefrost.play.Level
 import io.github.realmrlogan.skiddlefrost.play.Run
+import io.github.realmrlogan.skiddlefrost.play.Thing
 import io.github.realmrlogan.skiddlefrost.play.ThingKind
 import io.github.realmrlogan.skiddlefrost.play.curve
 import io.github.realmrlogan.skiddlefrost.play.lay
@@ -103,14 +104,14 @@ class ScreensTest {
         draw(way); assertTrue(run.used > 20f); picture("drawn")
         ride(60); picture("riding"); press("Pause"); picture("paused"); val t = run.time; frames(60); assertEquals(t, run.time, 0f)
         press("Carry on"); frames(10); assertTrue(run.time > t); controller.pause(); assertTrue(shown().any { it is Button && it.text == "Carry on" }); controller.resume(); press("Carry on")
-        ride(); assertTrue(run.won); frames(25); picture("cocoa"); frames(110); settle(); frames(80); picture("end"); assertEquals(7, saved.getInt("stars0", 0))
+        ride(); assertTrue(run.won); frames(25); picture("cocoa"); frames(28); picture("clear"); frames(110); settle(); frames(80); picture("end"); assertEquals(7, saved.getInt("stars0", 0))
         press("Next"); assertEquals(1, run.level.index); press("Pause"); press("Home"); assertNull(game.run); press("Exit"); assertTrue(controller.get().isFinishing)
     }
 
     @Test fun `a missed ride starts again with its lines, and later the way is shown`() {
         saved.edit().putInt("stars0", 7).apply(); controller; settle(); window(2); draw(floatArrayOf(6.5f, 6f, 10f, 9f, 14f, 10f)); val n = run.pane.n
         repeat(2) { ride(); assertFalse(run.won); frames(80); assertFalse(run.riding); assertEquals(n, run.pane.n) }
-        frames(20); picture("missed"); press("Show me"); frames(30); picture("way"); press("Undo"); assertTrue(run.pane.n < n); press("Undo".let { "Clean" }); draw(run.level.way); val used = run.used
+        frames(20); picture("missed"); press("Show me"); frames(30); picture("way"); press("Undo"); assertTrue(run.pane.n < n); press("Clean"); draw(run.level.way); val used = run.used
         press("Pause"); press("Home"); press("Play window 2"); assertEquals("lines are kept", used, run.used, 0.1f); ride(); assertTrue(run.won)
     }
 
@@ -130,10 +131,26 @@ class ScreensTest {
         press("My own windows"); picture("own"); press("My window 1"); assertEquals(n, run.pane.n); assertEquals(listOf(ThingKind.MALLOW, ThingKind.MUG), run.things.map { it.kind }); assertEquals(27f, run.startX, 0.1f)
     }
 
+    /** A window that somebody had fun with, for the store page. */
+    @Test fun `a full window of one's own`() {
+        save(30); controller; settle(); press("My own windows"); press("Empty window 1"); val r = run; r.moveStart(27f, 17f)
+        lay(r, listOf(
+            Guide(Ink.SLIDE, curve(floatArrayOf(25f, 18f, 28f, 19f, 31f, 23f, 35f, 25.5f, 39f, 24f, 41.5f, 21.5f))), Guide(Ink.ZIP, curve(floatArrayOf(44f, 27f, 48f, 30f, 53f, 29f, 57f, 26f))),
+            Guide(Ink.BOUNCE, curve(floatArrayOf(27f, 30f, 28f, 28f, 30f, 28.5f, 30f, 31f, 27f, 34.5f, 24f, 31f, 24f, 28.5f, 26f, 28f, 27f, 30f))),
+            Guide(Ink.ZIP, FloatArray(66) { i -> val a = (i / 2) / 32f * 6.283f; if (i % 2 == 0) 50f + 2.2f * kotlin.math.cos(a) else 18.5f + 2.2f * kotlin.math.sin(a) }),
+            Guide(Ink.SLIDE, curve(floatArrayOf(33f, 36f, 36f, 32.5f, 39f, 36f))), Guide(Ink.SLIDE, floatArrayOf(34f, 35f, 34f, 38.5f, 38f, 38.5f, 38f, 35f)),
+        ))
+        for (k in 0..7) { val a = k * 0.7854f; lay(r, listOf(Guide(Ink.ZIP, floatArrayOf(50f + 3.1f * kotlin.math.cos(a), 18.5f + 3.1f * kotlin.math.sin(a), 50f + 4.3f * kotlin.math.cos(a), 18.5f + 4.3f * kotlin.math.sin(a))))) }
+        r.things += Thing(ThingKind.MALLOW, 33f, 22.4f); r.things += Thing(ThingKind.MALLOW, 38f, 22.2f); r.things += Thing(ThingKind.CUP, 44f, 35f); r.things += Thing(ThingKind.MUG, 56f, 25f); frames(400); picture("free-full"); press("Go"); ride(400) { it.x > 38f }; frames(4); picture("free-ride")
+    }
+
     @Test fun `the big thaw`() {
         save(8); controller; settle(); press("The big thaw"); frames(30); picture("thaw-first")
         touch(MotionEvent.ACTION_DOWN, 900f, 300f); assertTrue(run.riding); touch(MotionEvent.ACTION_CANCEL, 900f, 300f); run.pen.ink = Ink.SLIDE; val bot = Dasher(run)
-        repeat(900) { if (!run.over) { bot.step(); frames(1) } }; picture("thaw"); repeat(20_000) { if (!run.over) frames(1) }; assertTrue(run.over); frames(10); picture("thaw-lost"); frames(100); settle(); picture("thaw-end"); press("Again"); assertFalse(run.over)
+        repeat(700) { if (!run.over) { bot.step(); frames(1) } }; picture("thaw"); repeat(20_000) { if (!run.over) frames(1) }; assertTrue(run.over); frames(10); picture("thaw-lost"); frames(100); settle(); picture("thaw-end"); press("Again"); assertFalse(run.over)
+        // Caught in a dip, with the thaw coming.
+        val y = run.courseLine(24f); run.pane.add(20f, y, 34f, y + 7f, Ink.SLIDE, 1); run.pane.add(34f, y + 7f, 46f, y - 8f, Ink.BOUNCE, 1); game.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_SPACE))
+        repeat(3000) { if (!run.over && run.x - run.thaw > 6f) frames(1) }; picture("thaw-near")
     }
 
     @Test fun `the other cards`() { save(17, 3); controller; settle(); frames(300); picture("title-later"); press("All windows"); picture("windows"); press("Back"); press("Hats"); press("Honey"); assertEquals(2, saved.getInt("hat", 0)); picture("closet"); press("Back") }

@@ -39,10 +39,10 @@ class Art(assets: AssetManager) {
 }
 
 /** What Teasel has on, and sits on. */
-class Outfit(assets: AssetManager, val hat: Hat, ride: Ride) { val cap = assets.small("hat/${hat.file}"); val bobble = assets.small("hat/${hat.file}-bobble"); val sled = assets.small("ride/${ride.file}") }
+class Outfit(assets: AssetManager, val hat: Hat, val ride: Ride) { val cap = assets.small("hat/${hat.file}"); val bobble = assets.small("hat/${hat.file}-bobble"); val sled = assets.small("ride/${ride.file}") }
 
 /** How much of the screen the window frame takes on each side, in pixels. */
-class Frame(val left: Int, val top: Int, val right: Int, val bottom: Int)
+data class Frame(val left: Int, val top: Int, val right: Int, val bottom: Int)
 
 /** What one place needs, for one size of screen: the view, the same through the frost, and the window frame. */
 class PlaceArt(assets: AssetManager, val place: Place, val w: Int, val h: Int, val frame: Frame) {

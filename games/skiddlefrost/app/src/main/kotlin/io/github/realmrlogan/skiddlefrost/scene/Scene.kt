@@ -289,7 +289,7 @@ class Scene(private val art: Art, val dp: Float) {
 
     private fun thaw(c: Canvas, run: Run) {
         val x = sx(run.thaw); val near = ((28f - (run.x - run.thaw)) / 20f).coerceIn(0f, 1f); val wide = 9f * unit; if (x < glassLeft - wide * 0.3f) return
-        if (x > glassLeft) c.drawRect(glassLeft, glassTop, min(glassRight, x), glassBottom, hole)
+        val clear = min(glassRight, x - 1.7f * unit); if (clear > glassLeft) c.drawRect(glassLeft, glassTop, clear, glassBottom, hole)
         at.set(x - wide * 0.63f, glassTop, x + wide * 0.37f, glassBottom); c.drawBitmap(art.thaw, null, at, faded(0.75f + 0.25f * near))
     }
 

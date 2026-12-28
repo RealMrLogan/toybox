@@ -3,7 +3,7 @@ package io.github.realmrlogan.skiddlefrost.screens
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.res.Configuration
-import android.graphics.drawable.BitmapDrawable
+import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.view.Gravity
@@ -44,6 +44,7 @@ import io.github.realmrlogan.skiddlefrost.play.Progress
 import io.github.realmrlogan.skiddlefrost.play.Ride
 import io.github.realmrlogan.skiddlefrost.play.Run
 import io.github.realmrlogan.skiddlefrost.play.Sketch
+import io.github.realmrlogan.skiddlefrost.play.ThingKind
 import io.github.realmrlogan.skiddlefrost.scene.Frame
 import io.github.realmrlogan.skiddlefrost.scene.Pose
 import io.github.realmrlogan.skiddlefrost.scene.file
@@ -64,7 +65,7 @@ class PlayActivity : Activity() {
     private val music by lazy { Music(this, loudness = 0.4f) }
     private lateinit var view: PlayView
     private lateinit var root: FrameLayout
-    private val art by lazy { CardArt(this) }
+    private lateinit var art: CardArt
 
     /** Null while the player draws and rides. */
     private var card: Card? = Card.TITLE
@@ -87,7 +88,7 @@ class PlayActivity : Activity() {
         paintsEverything()
         Fonts.load(assets)
         window.attributes = window.attributes.apply { layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS }
-        sounds = Sounds(assets)
+        sounds = Sounds(assets); art = CardArt(this)
         view = PlayView(this, sounds, onChange = ::refresh, onMissed = ::onMissed, onOver = ::onOver)
         root = FrameLayout(this)
         setContentView(root)
@@ -104,9 +105,9 @@ class PlayActivity : Activity() {
     // ---- The window and its tools
 
     /** The frame is wide where the tools are, and thin on the other sides. */
-    private fun frame(): Frame {
+    private fun frame(playing: Boolean = view.run != null): Frame {
         val thin = dp(if (roomy) 14 else 9); val wide = dp(if (roomy) 92 else 64)
-        if (view.run == null) return Frame(thin + safeLeft, thin, thin + safeRight, thin)
+        if (!playing) return Frame(thin + safeLeft, thin, thin + safeRight, thin)
         return if (upright) Frame(thin, wide, thin, wide) else Frame(wide + safeLeft, thin, wide + safeRight, thin)
     }
 
@@ -131,7 +132,7 @@ class PlayActivity : Activity() {
         val first = ArrayList<View>(); val second = ArrayList<View>()
         first += button("", ButtonStyle.SECONDARY, Icon.PAUSE, says = "Pause") { hold() }
         if (!run.endless) { undoButton = button("", ButtonStyle.SECONDARY, Icon.UNDO, says = "Undo") { view.undo() }.also(first::add) }
-        if (run.free) { first += pick(Tool.TEASEL, "Move Teasel", small(art.teasel(Pose.SIT))); first += pick(Tool.MALLOW, "Marshmallow", small(art.thing("mallow"))); first += pick(Tool.CUP, "Suction cup", small(art.thing("cup"))); first += pick(Tool.MUG, "Cocoa", small(art.thing("mug"))) }
+        if (run.free) { first += pick(Tool.TEASEL, "Move Teasel", small { art.teasel(Pose.SIT, it) }); first += pick(Tool.MALLOW, "Marshmallow", small { art.thing(ThingKind.MALLOW, it) }); first += pick(Tool.CUP, "Suction cup", small { art.thing(ThingKind.CUP, it) }); first += pick(Tool.MUG, "Cocoa", small { art.thing(ThingKind.MUG, it) }) }
         else if (!run.endless) { first += button("", ButtonStyle.SECONDARY, Icon.WIPE, says = "Clean the glass") { view.wipe() }; hintButton = button("", ButtonStyle.SECONDARY, Icon.HINT, says = "Show me") { view.showWay(); view.halt(); view.say("Draw along the dots!") }.also(first::add) }
         for (k in run.level.inks) second += pick(Tool.entries.first { it.ink == k }, "${k.title} line", InkDrawable(k, dp(if (roomy) 44 else 32)))
         if (!run.endless) { second += pick(Tool.RUB, "Eraser", Icon.RUB.drawable(Palette.INK, dp(if (roomy) 34 else 26))); goButton = button("", ButtonStyle.PRIMARY, Icon.PLAY, says = "Go") { if (view.run?.riding == true) view.halt() else view.go() }.also(second::add) }
@@ -139,7 +140,7 @@ class PlayActivity : Activity() {
         refresh()
     }
 
-    private fun small(b: android.graphics.Bitmap): Drawable { val most = dp(if (roomy) 44 else 32); val k = most / maxOf(b.width, b.height).toFloat(); return object : BitmapDrawable(resources, b) { override fun getIntrinsicWidth() = (b.width * k).toInt(); override fun getIntrinsicHeight() = (b.height * k).toInt() } }
+    private fun small(of: (View) -> Bitmap?): Drawable = PictureDrawable(dp(if (roomy) 46 else 34)) { of(tools) }
 
     private fun pick(t: Tool, says: String, face: Drawable): Button = button("", ButtonStyle.SECONDARY, says = says) { view.tool = t; refresh() }.also { b -> b.setTag(face); chosen += t to b }
 
@@ -201,7 +202,7 @@ class PlayActivity : Activity() {
             button("", ButtonStyle.SECONDARY, Icon.HAT, says = "Hats and sleds") { show(Card.CLOSET) },
         )
         if (roomy) for (b in more) b.look(if (b.isEnabled) ButtonStyle.SECONDARY else ButtonStyle.LOCKED, when (b) { more[0] -> Icon.WINDOWS; more[1] -> Icon.PENCIL; more[2] -> if (open) Icon.DASH else Icon.LOCK; else -> Icon.HAT }, 38)
-        val logo = ImageView(this).apply { setImageBitmap(assets.picture("logo")); adjustViewBounds = true; contentDescription = "Skiddlefrost" }
+        val logo = ImageView(this).apply { setImageBitmap(name); adjustViewBounds = true; contentDescription = "Skiddlefrost" }
         val row = LinearLayout(this).apply { for (x in more) addView(x, LinearLayout.LayoutParams(dp(small), dp(small)).apply { setMargins(dp(7), 0, dp(7), 0) }) }
         val logoWide = dp((w * if (upright) 0.9f else 0.46f).toInt().coerceAtMost(if (roomy) 660 else 420)); val playTall = dp(if (roomy) 108 else 78)
         return FrameLayout(this).apply {
@@ -218,6 +219,7 @@ class PlayActivity : Activity() {
     }
 
     private var sound: Button? = null
+    private val name by lazy { assets.picture("logo") }
 
     /** A full screen of its own, with a way back and something at the other end of the top. */
     private fun page(heading: String, end: View?, body: View): View = LinearLayout(this).apply {
@@ -293,7 +295,7 @@ class PlayActivity : Activity() {
         parts += label(e.title, sp * 1.6f)
         if (!endless) {
             val size = dp(if (roomy) 150 else if (upright) 110 else 76)
-            val teasel = ImageView(this).apply { setImageBitmap(art.teasel(Pose.CHEER)) }
+            val teasel = ImageView(this).apply { val v = this; setImageDrawable(PictureDrawable(size) { art.teasel(Pose.CHEER, v) }) }
             val stars = StarsDrawable(dp(if (roomy) 62 else 42), dp(8)).apply { bits = progress.stars(p) }
             if (!e.seen) { // this ride's stars come one by one
                 stars.bits = progress.stars(p) and e.run.stars.inv()
@@ -372,11 +374,10 @@ class PlayActivity : Activity() {
 
     private fun home() {
         keep(); awake(false); sounds.quiet()
-        view.rest(progress.furthest.place, progress.hat, progress.ride, restFrame())
+        view.rest(progress.furthest.place, progress.hat, progress.ride, frame(playing = false))
         music.play("home")
         show(Card.TITLE)
     }
-    private fun restFrame(): Frame { val thin = dp(if (roomy) 14 else 9); return Frame(thin + safeLeft, thin, thin + safeRight, thin) }
 
     private fun start(p: Level) {
         keep(); val run = Run(p, Random.nextInt()); if (!run.endless) Sketch.read(progress.lines(p), run)
@@ -390,7 +391,7 @@ class PlayActivity : Activity() {
     }
 
     private fun begin(run: Run, place: Place, tune: String) {
-        awake(true); view.start(run, place, progress.hat, progress.ride, progress.best, Frame(0, 0, 0, 0)); view.fit(frame())
+        awake(true); view.start(run, place, progress.hat, progress.ride, progress.best, frame(playing = true))
         placeTools(); music.play(tune); show(null)
     }
 
@@ -440,7 +441,7 @@ class PlayActivity : Activity() {
 
     override fun onPause() { hold(); keep(); view.sleep(); sounds.pause(); music.pause(); super.onPause() }
 
-    override fun onDestroy() { view.release(); sounds.release(); music.release(); super.onDestroy() }
+    override fun onDestroy() { view.release(); art.release(); sounds.release(); music.release(); super.onDestroy() }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)

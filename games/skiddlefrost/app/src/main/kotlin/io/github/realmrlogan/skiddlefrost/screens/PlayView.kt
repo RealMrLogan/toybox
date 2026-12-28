@@ -118,6 +118,9 @@ class PlayView(context: Context, private val sounds: Sounds, private val onChang
     /** Dots along the way that is sure to work. */
     fun showWay() { guide = run?.level?.way; scene?.guide = guide }
 
+    /** For the loader only. */
+    private var lastSet: PlaceArt? = null; private var lastOutfit: Outfit? = null
+
     /** Makes the pictures for what's on now at the size it has now; until they're there, the clock waits. */
     private fun load() {
         val s = scene ?: return
@@ -126,7 +129,9 @@ class PlayView(context: Context, private val sounds: Sounds, private val onChang
         val turn = ++loading; val w = width; val h = height; val p = place; val f = frame; val a = hat; val b = ride
         loader.execute {
             if (turn != loading) return@execute // something newer is on its way
-            val set = PlaceArt(context.assets, p, w, h, f); val outfit = Outfit(context.assets, a, b)
+            // What the last window had is used again, so the next one in the same house is there at once.
+            val set = lastSet?.takeIf { it.place == p && it.w == w && it.h == h && it.frame == f } ?: PlaceArt(context.assets, p, w, h, f).also { lastSet = it }
+            val outfit = lastOutfit?.takeIf { it.hat == a && it.ride == b } ?: Outfit(context.assets, a, b).also { lastOutfit = it }
             main.post { if (turn == loading) { s.use(set, outfit); ready = true; nudge(); invalidate() } }
         }
     }
