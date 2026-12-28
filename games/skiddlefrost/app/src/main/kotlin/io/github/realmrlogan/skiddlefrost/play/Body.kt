@@ -21,10 +21,14 @@ private const val SPRING_LEAST = 8f
 private const val AIR_TURN = 9f  // how hard the sled turns to point where it flies
 private const val AIR_CALM = 2.2f
 private const val END_FELT = 0.45f // a bump over the end of a line is no crash
+private const val CORNER = 0.5f   // from this hard a knock on, a corner in the line would cost speed
+private const val KEPT = 0.92f   // and this much of it stays, unless the line turns by more than about 70 degrees
+private const val PAWS = 11f     // the rider pushes along when it gets slow, enough for a slope of 50 degrees
+private const val PAWS_TO = 8f
 private const val MOST_TOUCHES = 24
 
 /** Something stiff that slides over the lines: a few round feet around a middle. */
-class Body(private val fx: FloatArray, private val fy: FloatArray, private val fr: FloatArray, /** Turning takes this much more than moving. */ private val heft: Float, /** 0 for a sled, 1 for a ball. */ private val roll: Boolean) {
+class Body(private val fx: FloatArray, private val fy: FloatArray, private val fr: FloatArray, /** Turning takes this much more than moving. */ private val heft: Float, /** 0 for a sled, 1 for a ball. */ private val roll: Boolean, /** Somebody on it pushes along. */ private val rider: Boolean = false) {
     var x = 0f; var y = 0f; var a = 0f; var vx = 0f; var vy = 0f; var w = 0f
     val speed get() = sqrt(vx * vx + vy * vy)
 
@@ -32,6 +36,9 @@ class Body(private val fx: FloatArray, private val fy: FloatArray, private val f
     var touching = false; private set
     var zipping = false; private set
     var sprung = false; private set
+    /** The rider is pushing: which way, and whether now. */
+    var pushing = false; private set
+    private var ahead = 1f
     /** How hard the hardest knock was, and on which foot. A spring never knocks. */
     var knock = 0f; private set
     var knockFoot = 0; private set
@@ -42,12 +49,13 @@ class Body(private val fx: FloatArray, private val fy: FloatArray, private val f
     private val out = FloatArray(MOST_TOUCHES); private val push = FloatArray(MOST_TOUCHES); private val rub = FloatArray(MOST_TOUCHES); private val deep = FloatArray(MOST_TOUCHES); private val of = IntArray(MOST_TOUCHES)
     private var n = 0
 
-    fun put(px: Float, py: Float, angle: Float, sx: Float, sy: Float, spin: Float) { x = px; y = py; a = angle; vx = sx; vy = sy; w = spin; touching = false; zipping = false; knock = 0f; feet = 0 }
+    fun put(px: Float, py: Float, angle: Float, sx: Float, sy: Float, spin: Float) { x = px; y = py; a = angle; vx = sx; vy = sy; w = spin; touching = false; zipping = false; knock = 0f; feet = 0; pushing = false; ahead = if (sx < 0) -1f else 1f }
 
     fun step(pane: Pane, ax: Float, ay: Float) {
         vx += ax * STEP_S; vy += (GRAVITY + ay) * STEP_S
         val v = speed; if (v > FASTEST) { vx *= FASTEST / v; vy *= FASTEST / v }
-        touch(pane); solve()
+        val bx = vx; val by = vy; touch(pane); solve()
+        if (!roll) { carry(bx, by); if (rider) paws() }
         if (!touching && !roll) steer()
         x += vx * STEP_S; y += vy * STEP_S; a += w * STEP_S
         // Out of any line it has sunk into, a little at a time.
@@ -95,6 +103,23 @@ class Body(private val fx: FloatArray, private val fy: FloatArray, private val f
         if (roll) { val k = exp(-0.25f * STEP_S); w *= k; vx *= k }
     }
 
+    /** Lines drawn by hand have corners. A sled goes round them with nearly all of its speed. */
+    private fun carry(bx: Float, by: Float) {
+        if (!touching || sprung || knock < CORNER) return
+        val was = sqrt(bx * bx + by * by) * KEPT; val now = speed; if (now < 0.3f || now >= was || bx * vx + by * vy < 0.34f * (was / KEPT) * now) return
+        vx *= was / now; vy *= was / now
+    }
+
+    /** The slower the sled, the harder the push, the way it was going. */
+    private fun paws() {
+        pushing = false; if (abs(vx) > 5f) ahead = if (vx > 0) 1f else -1f
+        val v = speed; if (!touching || sprung || v > PAWS_TO) return
+        var tx = 0f; var ty = 0f; for (i in 0 until n) if (of[i] != HEAD) { tx -= ny[i]; ty += nx[i] }
+        val d = sqrt(tx * tx + ty * ty); if (d < 0.01f) return
+        if (tx * ahead < 0) { tx = -tx; ty = -ty }; if (ty > 0.35f * d) return // downhill it goes by itself
+        val k = PAWS * (1 - v / PAWS_TO) * STEP_S / d; vx += tx * k; vy += ty * k; pushing = true
+    }
+
     /** In the air the nose turns to where the sled is going, so that it lands on its runners. */
     private fun steer() {
         w *= exp(-AIR_CALM * STEP_S)
@@ -117,7 +142,7 @@ class Body(private val fx: FloatArray, private val fy: FloatArray, private val f
         const val HEAD = 5
         /** Runners with a nose that turns up, and somebody on top. */
         fun sled(rider: Boolean) = Body(if (rider) floatArrayOf(-0.95f, -0.32f, 0.32f, 0.92f, 1.25f, -0.1f) else floatArrayOf(-0.95f, -0.32f, 0.32f, 0.92f, 1.25f), if (rider) floatArrayOf(0.36f, 0.38f, 0.38f, 0.34f, 0.12f, -0.85f) else floatArrayOf(0.36f, 0.38f, 0.38f, 0.34f, 0.12f),
-            if (rider) floatArrayOf(0.22f, 0.22f, 0.22f, 0.22f, 0.22f, 0.5f) else FloatArray(5) { 0.22f }, 0.62f, roll = false)
+            if (rider) floatArrayOf(0.22f, 0.22f, 0.22f, 0.22f, 0.22f, 0.5f) else FloatArray(5) { 0.22f }, 0.62f, roll = false, rider = rider)
         fun ball() = Body(floatArrayOf(0f), floatArrayOf(0f), floatArrayOf(0.68f), 0.2f, roll = true)
     }
 }

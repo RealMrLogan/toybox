@@ -10,16 +10,18 @@ class ProgressTest {
     private val progress = Progress(object : ProgressStore { override fun get(name: String) = kept[name] ?: 0; override fun set(name: String, value: Int) { kept[name] = value }; override fun text(name: String) = words[name].orEmpty(); override fun text(name: String, value: String) { words[name] = value } })
     private fun won(l: Level) = Run(l).also { lay(it, l.way); ridden(it) }
 
-    @Test fun `a new player has two windows, one hat and one sled`() {
-        assertEquals(listOf(0, 1), Level.ALL.filter(progress::open).map { it.index }); assertEquals(Level.ALL[0], progress.furthest); assertFalse(progress.endlessOpen)
+    @Test fun `a new player has three windows, one hat and one sled`() {
+        assertEquals(listOf(0, 1, 2), Level.ALL.filter(progress::open).map { it.index }); assertEquals(Level.ALL[0], progress.furthest); assertFalse(progress.endlessOpen)
         assertEquals(listOf(Hat.BERRY), Hat.entries.filter(progress::owns)); assertEquals(listOf(Ride.SPOON), Ride.entries.filter(progress::owns))
     }
 
     @Test fun `a win opens more and gives a hat, once`() {
-        val run = won(Level.ALL[0]); assertEquals(listOf(Hat.FIR), progress.keep(run).hats); assertTrue(progress.keep(run).hats.isEmpty()); assertTrue(progress.open(Level.ALL[2])); assertFalse(progress.open(Level.ALL[3])); assertEquals(Level.ALL[1], progress.furthest); assertEquals(3, progress.allStars)
+        val run = won(Level.ALL[0]); assertEquals(listOf(Hat.FIR), progress.keep(run).hats); assertTrue(progress.keep(run).hats.isEmpty()); assertTrue(progress.open(Level.ALL[3])); assertFalse(progress.open(Level.ALL[4])); assertEquals(Level.ALL[1], progress.furthest); assertEquals(3, progress.allStars)
     }
 
     @Test fun `stars add up over rides, and are never lost`() { kept["stars0"] = 4; progress.keep(Run(Level.ALL[0]).also(::ridden)); assertEquals(4, progress.stars(Level.ALL[0])); progress.keep(won(Level.ALL[0])); assertEquals(7, progress.stars(Level.ALL[0])) }
+
+    @Test fun `a window that's too hard can be skipped`() { val l = Level.ALL[20]; repeat(SKIP_AFTER) { assertFalse(progress.open(Level.ALL[21])); progress.missed(l) }; assertTrue(progress.open(Level.ALL[21])) }
 
     @Test fun `misses are counted till a window is won`() { val l = Level.ALL[1]; progress.missed(l); progress.missed(l); assertEquals(2, progress.misses(l)); progress.keep(won(l)); assertEquals(0, progress.misses(l)) }
 

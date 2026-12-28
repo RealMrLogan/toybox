@@ -16,9 +16,18 @@ class LevelsTest {
         }
     }
 
-    /** A child doesn't draw as exactly as a test does. */
-    @Test fun `a shaky finger gets home most of the time`() {
-        for (l in Level.ALL) { val won = (1..10L).count { val run = Run(l); lay(run, l.way, 0.3f, it); ridden(run).won }; assertTrue("window ${l.index + 1}: only $won of 10", won >= 5) }
+    /** Nobody draws as exactly as a test does. The first house is for learning. */
+    @Test fun `a rough drawing gets home most of the time`() {
+        for (l in Level.ALL) { val won = (1..40L).count { val run = Run(l); rough(run, l.way, 0.7f, it); ridden(run).won }; assertTrue("window ${l.index + 1}: only $won of 40", won >= if (l.place == Place.COTTAGE) 30 else 24) }
+    }
+
+    /** One long shaky stroke over all of the dots, gaps too. */
+    @Test fun `tracing the dots always gets home`() {
+        for (l in Level.ALL) for (seed in 1..3L) {
+            val run = Run(l); run.pen.dots = l.way; val r = java.util.Random(seed); var first = true
+            for (g in l.way) for (i in g.points.indices step 2) { val x = g.points[i] + (r.nextFloat() - 0.5f) * 1.6f; val y = g.points[i + 1] + (r.nextFloat() - 0.5f) * 1.6f; if (first) run.pen.start(x, y) else run.pen.move(x, y); first = false }
+            run.pen.lift(); ridden(run); assertTrue("window ${l.index + 1}", run.won); assertEquals("window ${l.index + 1}", 7, run.stars)
+        }
     }
 
     @Test fun `nothing is won without a line`() { for (l in Level.ALL) assertFalse("window ${l.index + 1}", ridden(Run(l)).won) }

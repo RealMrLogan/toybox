@@ -116,7 +116,7 @@ class PlayView(context: Context, private val sounds: Sounds, private val onChang
     private var hint: String? = null; private var guide: List<io.github.realmrlogan.skiddlefrost.play.Guide>? = null
     fun say(s: String) { hint = s; scene?.say(s) }
     /** Dots along the way that is sure to work. */
-    fun showWay() { guide = run?.level?.way; scene?.guide = guide }
+    fun showWay() { guide = run?.level?.way; scene?.guide = guide; run?.pen?.dots = guide }
 
     /** For the loader only. */
     private var lastSet: PlaceArt? = null; private var lastOutfit: Outfit? = null

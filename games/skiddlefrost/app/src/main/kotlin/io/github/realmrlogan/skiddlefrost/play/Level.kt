@@ -54,14 +54,14 @@ class Level(
     enum class Mode { WINDOW, /** A big pane to draw on, with no aim. */ FREE, /** Goes on until the thaw wins. */ ENDLESS }
 
     private val from = numbers(start); val startX = from[0]; val startY = from[1]
-    val ice = parts(ice).map { curve(numbers(it)) }
+    val ice = parts(ice).map { val p = numbers(it); if (p.size > 4) curve(p) else p }
     /** Where the frost has melted, so that no line holds: x, y and radius. */
     val warm = parts(warm).map(::numbers)
     /** The lines that lead home, past all three marshmallows. The tests ride them. */
     val way = parts(way).map { s -> val at = s.indexOf(' '); Guide(Ink.valueOf(s.substring(0, at).uppercase()), curve(numbers(s.substring(at + 1)))) }
     val wayLong = this.way.sumOf { long(it.points).toDouble() }.toFloat()
     /** The most warmth that wins the third star, and all there is. */
-    val thrifty = ceil(wayLong * 1.25f + 2); val warmth = ceil(wayLong * 2f + 12)
+    val thrifty = ceil(wayLong * 1.5f + 4); val warmth = ceil(wayLong * 2.5f + 20)
     val inks: List<Ink> = when { mode != Mode.WINDOW -> listOf(Ink.SLIDE, Ink.ZIP, Ink.BOUNCE); place == Place.COTTAGE -> listOf(Ink.SLIDE); place == Place.TRAIN -> listOf(Ink.SLIDE, Ink.ZIP); else -> listOf(Ink.SLIDE, Ink.ZIP, Ink.BOUNCE) }
 
     /** New ones for every run, as they change during it. */

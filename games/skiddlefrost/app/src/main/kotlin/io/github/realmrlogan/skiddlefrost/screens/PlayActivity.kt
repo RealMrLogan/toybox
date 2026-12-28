@@ -52,8 +52,6 @@ import io.github.realmrlogan.skiddlefrost.scene.picture
 import io.github.realmrlogan.skiddlefrost.tool
 import kotlin.random.Random
 
-private const val HINT_AFTER = 2 // rides that didn't get home, before the way can be shown
-
 /** The whole game on one screen: the window, with its tools on the frame, and the first screen or another card over it. */
 class PlayActivity : Activity() {
     /** What is over the window. */
@@ -113,7 +111,7 @@ class PlayActivity : Activity() {
 
     private lateinit var tools: FrameLayout
     private val chosen = ArrayList<Pair<Tool, Button>>()
-    private var goButton: Button? = null; private var undoButton: Button? = null; private var hintButton: Button? = null
+    private var goButton: Button? = null; private var undoButton: Button? = null
 
     /** Builds what's over the window for the screen as it is now. The window itself is the same view throughout. */
     private fun layOut() {
@@ -127,13 +125,13 @@ class PlayActivity : Activity() {
 
     /** The tools that this window has. */
     private fun placeTools() {
-        tools.removeAllViews(); chosen.clear(); goButton = null; undoButton = null; hintButton = null
+        tools.removeAllViews(); chosen.clear(); goButton = null; undoButton = null
         val run = view.run ?: return; val size = if (roomy) 70 else 50
         val first = ArrayList<View>(); val second = ArrayList<View>()
         first += button("", ButtonStyle.SECONDARY, Icon.PAUSE, says = "Pause") { hold() }
         if (!run.endless) { undoButton = button("", ButtonStyle.SECONDARY, Icon.UNDO, says = "Undo") { view.undo() }.also(first::add) }
         if (run.free) { first += pick(Tool.TEASEL, "Move Teasel", small { art.teasel(Pose.SIT, it) }); first += pick(Tool.MALLOW, "Marshmallow", small { art.thing(ThingKind.MALLOW, it) }); first += pick(Tool.CUP, "Suction cup", small { art.thing(ThingKind.CUP, it) }); first += pick(Tool.MUG, "Cocoa", small { art.thing(ThingKind.MUG, it) }) }
-        else if (!run.endless) { first += button("", ButtonStyle.SECONDARY, Icon.WIPE, says = "Clean the glass") { view.wipe() }; hintButton = button("", ButtonStyle.SECONDARY, Icon.HINT, says = "Show me") { view.showWay(); view.halt(); view.say("Draw along the dots!") }.also(first::add) }
+        else if (!run.endless) { first += button("", ButtonStyle.SECONDARY, Icon.WIPE, says = "Clean the glass") { view.wipe() }; button("", ButtonStyle.SECONDARY, Icon.HINT, says = "Show me") { view.wipe(); view.showWay(); view.say("Trace the dots with your finger!") }.also(first::add) }
         for (k in run.level.inks) second += pick(Tool.entries.first { it.ink == k }, "${k.title} line", InkDrawable(k, dp(if (roomy) 44 else 32)))
         if (!run.endless) { second += pick(Tool.RUB, "Eraser", Icon.RUB.drawable(Palette.INK, dp(if (roomy) 34 else 26))); goButton = button("", ButtonStyle.PRIMARY, Icon.PLAY, says = "Go") { if (view.run?.riding == true) view.halt() else view.go() }.also(second::add) }
         dock(first, size, atStart = true); dock(second, size, atStart = false)
@@ -163,7 +161,6 @@ class PlayActivity : Activity() {
         val run = view.run ?: return
         for ((t, b) in chosen) b.tool(b.tag as Drawable, t == view.tool)
         undoButton?.let { val on = run.pen.canUndo; if (it.isEnabled != on || it.tag == null) { it.tag = true; it.isEnabled = on; it.look(if (on) ButtonStyle.SECONDARY else ButtonStyle.LOCKED, Icon.UNDO) } }
-        hintButton?.showIf(progress.misses(run.level) >= HINT_AFTER || progress.stars(run.level) != 0)
         goButton?.let { it.look(if (run.riding) ButtonStyle.SECONDARY else ButtonStyle.PRIMARY, if (run.riding) Icon.STOP else Icon.PLAY, if (roomy) 36 else 27); it.contentDescription = if (run.riding) "Stop" else "Go" }
         if (run.level.index == 0 && run.used > 12f && !run.riding && progress.stars(run.level) == 0) view.say("Now press the red button!")
     }
@@ -285,9 +282,12 @@ class PlayActivity : Activity() {
         return when {
             run.free -> over(name, on, buttons(button("New view", ButtonStyle.SECONDARY, Icon.WINDOWS, says = "Look out of another house") { nextView() }, button("Clean", ButtonStyle.SECONDARY, Icon.WIPE, says = "Clean the glass") { view.wipe(); carryOn() }), buttons(home))
             run.endless -> over(name, on, buttons(button("Again", ButtonStyle.SECONDARY, Icon.AGAIN) { again() }, home))
-            else -> over(name, on, buttons(button("Windows", ButtonStyle.SECONDARY, Icon.WINDOWS) { keep(); home(); show(Card.WINDOWS) }, home))
+            else -> over(name, on, *skip(run.level), buttons(button("Windows", ButtonStyle.SECONDARY, Icon.WINDOWS) { keep(); home(); show(Card.WINDOWS) }, home))
         }
     }
+
+    /** On to the next window, once it's open. */
+    private fun skip(l: Level): Array<View> { val next = Level.ALL.getOrNull(l.index + 1)?.takeIf(progress::open) ?: return emptyArray(); return arrayOf(buttons(button("Skip this one", ButtonStyle.SECONDARY, Icon.NEXT) { start(next) })) }
 
     private fun end(): View {
         val e = ended!!; val p = e.run.level; val endless = e.run.endless
@@ -414,7 +414,7 @@ class PlayActivity : Activity() {
 
     private fun onMissed(run: Run) {
         progress.missed(run.level); val n = progress.misses(run.level)
-        if (n == HINT_AFTER) view.say("Need help? Press the light bulb!") else if (n % 3 == 1) view.say(MISSED[n / 3 % MISSED.size])
+        view.say(MISSED[(n - 1) % MISSED.size])
         refresh()
     }
 
@@ -458,5 +458,5 @@ class PlayActivity : Activity() {
         if (card == Card.TITLE) super.onBackPressed() else back()
     }
 
-    private companion object { val MISSED = listOf("Oops! Change your lines and try again.", "Try a gentler slope.", "Smooth curves are the fastest.") }
+    private companion object { val MISSED = listOf("Need help? Press the light bulb!", "Try a gentler slope.", "Stuck? Pause to skip this one.") }
 }
