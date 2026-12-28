@@ -6,11 +6,13 @@ import io.github.realmrlogan.gamekit.gl.Model
 import io.github.realmrlogan.gamekit.gl.Program
 import io.github.realmrlogan.gamekit.gl.color
 import io.github.realmrlogan.gamekit.gl.defining
+import io.github.realmrlogan.skidderwink.play.Body
 import io.github.realmrlogan.skidderwink.play.Car
 import io.github.realmrlogan.skidderwink.play.FASTEST
 import io.github.realmrlogan.skidderwink.play.Place
 import io.github.realmrlogan.skidderwink.play.RAILS_LONG
 import io.github.realmrlogan.skidderwink.play.Race
+import io.github.realmrlogan.skidderwink.play.Ride
 import io.github.realmrlogan.skidderwink.play.Spot
 import io.github.realmrlogan.skidderwink.play.Thing
 import io.github.realmrlogan.skidderwink.play.Track
