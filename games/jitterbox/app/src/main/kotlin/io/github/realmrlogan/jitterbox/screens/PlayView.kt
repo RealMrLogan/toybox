@@ -83,7 +83,7 @@ class PlayView(context: Context, private val sounds: Sounds, private val track: 
     // ---- What is on the screen
 
     /** The first screen: a course that plays itself. */
-    fun rest(s: Setup) { track.close(); begin(s, Autopilot(s.run)) }
+    fun rest(s: Setup) { begin(s, Autopilot(s.run)) }
     fun start(s: Setup) { s.music?.let { track.open(it, s.loops) }; begin(s, null) }
 
     private fun begin(s: Setup, auto: Autopilot?) {
@@ -106,7 +106,7 @@ class PlayView(context: Context, private val sounds: Sounds, private val track: 
     private fun ms(r: Run) = r.beat * 60_000 / r.bpm
 
     private fun advance(dt: Float) {
-        val s = setup; if (held || !ready || s == null || !track.ready) return
+        val s = setup; if (held || !ready || s == null || pilot == null && !track.ready) return
         val r = s.run
         if (!begun) { begun = true; if (pilot == null) track.go(ms(r)) }
         pilot?.step()
