@@ -89,5 +89,6 @@ Copy the `BenchTest` of a game that is drawn the same way: Leapleaf's for Canvas
 - **Don't paint what nobody sees.** Call `paintsEverything()` from `gamekit` in a screen that paints every pixel itself, or Android fills the window with the theme's colour first. Don't `drawColor` under a full-screen picture. Cut a sliding skyline down to the part that shows.
 - **Paint fixed things once.** Jawbreaker's pedals and gauges were a hundred small pieces a picture; now each is one stamp.
 - **Draw the same things together.** One `drawLines` for all the sparks, and all scrap of one colour before the next.
+- **Make nothing big on the main thread.** On a real Fire HD 10, the first pauses probably came from the moments between play: Jawbreaker painted every machine and the skyline again for each new run, and Pinchpot loaded its cards' pictures while drawing them. Take over what the last scene had, and make what comes next in the background while the result is on the screen (`SceneArt` in Jawbreaker).
 - **Loop by index** in what runs every frame: `for (i in list.indices)`. `for (x in list)`, `any {}` and `forEachIndexed` on a list make an object each time.
 - **No words made on the go.** Build names like `"path-$zone"` once.
