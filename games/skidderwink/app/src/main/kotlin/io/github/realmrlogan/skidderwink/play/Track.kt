@@ -226,10 +226,10 @@ class Track(val plan: Plan) {
         val close = ArrayList<FloatArray>()
         for (i in 0 until size step step) for (j in i + 1 until size step 1) {
             if (inLoop[i] || inLoop[j]) continue
-            val a = i * whole / size; val b = j * whole / size
-            if (apart(a, b) < wide * 2f) continue
             val dx = x[i] - x[j]; val dz = z[i] - z[j]; val d = dx * dx + dz * dz
-            if (d < near) close += floatArrayOf(d, a, b)
+            if (d >= near) continue
+            val a = i * whole / size; val b = j * whole / size
+            if (apart(a, b) >= wide * 2f) close += floatArrayOf(d, a, b)
         }
         close.sortBy { it[0] }
         for (c in close) {

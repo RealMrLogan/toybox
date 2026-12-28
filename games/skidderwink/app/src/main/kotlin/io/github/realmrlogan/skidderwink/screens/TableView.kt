@@ -6,11 +6,13 @@ import android.graphics.BitmapFactory
 import io.github.realmrlogan.gamekit.gl.GameSurface
 import io.github.realmrlogan.skidderwink.play.Happening
 import io.github.realmrlogan.skidderwink.play.News
+import io.github.realmrlogan.skidderwink.play.Place
 import io.github.realmrlogan.skidderwink.scene.Picture
 import io.github.realmrlogan.skidderwink.scene.Shot
 import io.github.realmrlogan.skidderwink.scene.TableRenderer
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.concurrent.ConcurrentHashMap
 
 /** Where the 3D happens. Runs [game] on its own drawing thread. */
 @SuppressLint("ViewConstructor") // only ever made in code
@@ -22,7 +24,15 @@ class TableView(c: Context, private val game: Game) : GameSurface(c) {
     /** Triangles in the last picture, shadows and all, for the debug read-out. */
     val triangles get() = table.triangles
 
-    private fun picture(name: String): Picture {
+    /** Pictures of tables that will be needed soon, by their names. */
+    private val soon = ConcurrentHashMap<String, Picture>()
+
+    /** Reads the picture of [p] ahead of time, on any thread. */
+    fun prepare(p: Place) { val name = p.name.lowercase(); soon.clear(); soon[name] = read(name) }
+
+    private fun picture(name: String) = soon.remove(name) ?: read(name)
+
+    private fun read(name: String): Picture {
         val how = BitmapFactory.Options().apply { inPremultiplied = false } // the road's clear parts have a colour too
         val b = context.assets.open("pictures/$name.webp").use { BitmapFactory.decodeStream(it, null, how)!! }
         val bytes = ByteBuffer.allocateDirect(b.width * b.height * 4).order(ByteOrder.nativeOrder())
@@ -41,7 +51,7 @@ class TableView(c: Context, private val game: Game) : GameSurface(c) {
         val race = game.race
         for (i in race.news.indices) { show(race.news[i]); if (game.playing) game.heard += race.news[i] }
         race.news.clear()
-        table.draw(race, game.event.place, game.rides, game.camera, if (game.paused || game.countdown > 0f) 0f else dt)
+        table.draw(race, game.table, game.rides, game.camera, if (game.paused || game.countdown > 0f) 0f else dt)
     }
 
     private fun show(n: News) {

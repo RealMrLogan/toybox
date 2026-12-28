@@ -38,12 +38,14 @@ import io.github.realmrlogan.skidderwink.play.Progress
 import io.github.realmrlogan.skidderwink.play.RACES
 import io.github.realmrlogan.skidderwink.play.Race
 import io.github.realmrlogan.skidderwink.play.Ride
+import io.github.realmrlogan.skidderwink.scene.Table
 import io.github.realmrlogan.skidderwink.toyButton
+import java.util.concurrent.Executors
 import kotlin.random.Random
 
 /** The whole game on one screen: the table, with a menu or another card over it. */
 class PlayActivity : Activity() {
-    private val game = Game()
+    private lateinit var game: Game
     private val backListener = BackListener(this, ::back)
     private val progress by lazy { Progress(PrefsStore(this)) }
     private lateinit var sounds: Sounds
@@ -86,6 +88,11 @@ class PlayActivity : Activity() {
     /** Whose car is in the garage, 0 or 1. */
     private var driver = 0
     private var kept: Race? = null // the race whose stars were already given
+    // The next race's table is made while the player looks at something else.
+    private val workshop = Executors.newSingleThreadExecutor()
+    private var ready: Table? = null
+    /** The race that starts as soon as its table is ready. */
+    private var wanted: Event? = null
     /** Writes the end card of the last race, again if the screen turns. */
     private var tellEnd = {}
 
@@ -94,7 +101,7 @@ class PlayActivity : Activity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) // a finger that lies still is no touch to Android
         Fonts.load(assets)
         sounds = Sounds(assets)
-        game.home(progress.furthest, progress.ride(0))
+        game = Game(Table(progress.furthest))
         table = TableView(this, game)
         hud = HudView(this, game, sounds, ::onOver)
         if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) hud.readOut = { "${table.fps} fps, ${table.slowestMs} ms, ${table.triangles / 1000}k" }
@@ -342,6 +349,7 @@ class PlayActivity : Activity() {
     // ---- Moving between them
 
     private fun show(card: View?) {
+        wanted = null
         for (v in cards) v.showIf(v === card)
         val playing = synchronized(game) { game.playing }
         pause.showIf(card == null)
@@ -360,9 +368,10 @@ class PlayActivity : Activity() {
     }
 
     private fun home() {
-        synchronized(game) { game.home(progress.furthest, progress.ride(0)) }
+        synchronized(game) { game.home(progress.ride(0)) }
         showPlay()
         show(title)
+        prepare(progress.furthest)
     }
 
     private fun openMap() {
@@ -381,8 +390,21 @@ class PlayActivity : Activity() {
     }
 
     private fun start(e: Event) {
-        synchronized(game) { game.start(e, progress.rides(people), Random.nextInt(1, 1000)) }
+        val t = listOf(game.table, ready).firstOrNull { it?.event === e }
+        if (t == null) { wanted = e; return prepare(e) }
+        synchronized(game) { game.start(t, progress.rides(people), Random.nextInt(1, 1000)) }
         show(null)
+    }
+
+    /** Makes the table for [e] in the background, and starts the race there if that's what the player is waiting for. */
+    private fun prepare(e: Event) {
+        if (game.event === e || ready?.event === e) return
+        val place = game.event.place
+        workshop.execute {
+            val t = Table(e)
+            if (e.place != place) table.prepare(e.place)
+            runOnUiThread { ready = t; if (wanted === e && !isDestroyed) start(e) }
+        }
     }
 
     /** Stops a race, and shows how to carry on. Does nothing on the other screens. */
@@ -417,6 +439,7 @@ class PlayActivity : Activity() {
         tellEnd()
         aside()
         show(endCard)
+        prepare((if (next.visibility == View.VISIBLE) e.next else null) ?: progress.furthest)
     }
 
     private fun tellOne(e: Event, haul: Progress.Haul, place: Int, rides: List<Ride>, time: Float) {
@@ -458,6 +481,7 @@ class PlayActivity : Activity() {
     }
 
     override fun onDestroy() {
+        workshop.shutdown()
         sounds.release()
         music.release()
         super.onDestroy()

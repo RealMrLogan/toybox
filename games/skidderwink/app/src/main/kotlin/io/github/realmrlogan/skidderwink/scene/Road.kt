@@ -108,7 +108,7 @@ class Road(private val t: Track, look: Look) {
             val s = row * EVERY * (t.whole / t.size); val s2 = (row + 1) * EVERY * (t.whole / t.size)
             // A lane that ended on the other side of a swap goes on where its mirror image began.
             val o = t.offset(k, s); val o2 = t.swaps.firstOrNull { s > it.from && s < it.to && s2 >= it.to }?.let { -t.side(k) } ?: t.offset(k, s2)
-            val v = s / PIECE; val v2 = s2 / PIECE; val up = (if (t.milky(s) || t.milky(s2)) 0.125f else 0.03f) + 0.004f * k // on top of milk
+            val v = s / PIECE; val v2 = s2 / PIECE; val up = (if (t.milky(s) || t.milky(s2)) 0.125f else if (t.upY[row * EVERY] < 0.999f) 0.075f else 0.03f) + 0.004f * k // over milk, and over slopes, which are twisted a little
             quad(corner(row, o - SLOT_HALF, up, SLOT[0], v, WHITE, 0f, 1f), corner(row, o + SLOT_HALF, up, SLOT[1], v, WHITE, 0f, 1f), corner(row + 1, o2 - SLOT_HALF, up, SLOT[0], v2, WHITE, 0f, 1f), corner(row + 1, o2 + SLOT_HALF, up, SLOT[1], v2, WHITE, 0f, 1f))
         }
     }

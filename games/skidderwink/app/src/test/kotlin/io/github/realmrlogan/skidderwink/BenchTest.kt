@@ -12,6 +12,7 @@ import io.github.realmrlogan.skidderwink.play.Coat
 import io.github.realmrlogan.skidderwink.play.Event
 import io.github.realmrlogan.skidderwink.play.Ride
 import io.github.realmrlogan.skidderwink.play.Rival
+import io.github.realmrlogan.skidderwink.scene.Table
 import io.github.realmrlogan.skidderwink.screens.Game
 import io.github.realmrlogan.skidderwink.screens.PlayActivity
 import io.github.realmrlogan.skidderwink.screens.TableView
@@ -31,7 +32,8 @@ class BenchTest {
         p.press("Play")
         // The heaviest car, in every paint.
         fun race(e: Event, name: String, people: Int = 1) {
-            fun go() = game.start(e, List(people) { Ride(Body.TUB, Coat.entries[it]) }, 5)
+            val table = Table(e)
+            fun go() = game.start(table, List(people) { Ride(Body.TUB, Coat.entries[it]) }, 5)
             go(); repeat(3) { chip.frame() }
             bench.scene(name, 6, { if (game.race.over) go(); for (i in 0 until people) game.hold(i, Rival.drive(game.race, game.race.cars[i], 0.94f)); true }) { p.frame(); chip.frame(); p.paint(it) }
         }

@@ -55,9 +55,8 @@ class TableRenderer(read: (String) -> ByteArray, private val picture: (String) -
     private var blob: Batch? = null
     private var road: Mesh? = null
     private var roadTriangles = 0
-    private var shownTrack: Track? = null
+    private var shown: Table? = null
     private var shownPlace: Place? = null
-    private var scenery: Scenery? = null
     private var clock = 0f
     /** Triangles in the last picture, for the debug read-out. */
     var triangles = 0; private set
@@ -92,7 +91,7 @@ class TableRenderer(read: (String) -> ByteArray, private val picture: (String) -
         table = Program(TABLE_VERTEX, TABLE_FRAGMENT); blobs = Program(BLOB_VERTEX, BLOB_FRAGMENT)
         val id = IntArray(1); glGenVertexArrays(1, id, 0); tableVao = id[0]
         copies.create()
-        road = null; shownTrack = null; shownPlace = null; tablePicture = 0
+        road = null; shown = null; shownPlace = null; tablePicture = 0
         roadPicture = upload(picture("road"), GL_CLAMP_TO_EDGE, GL_REPEAT)
         bodies = Body.entries.map { copies.batch(it.model) }
         lamp = copies.batch("lamp"); puff = copies.batch("puff", casts = false); spark = copies.batch("spark", casts = false)
@@ -129,38 +128,37 @@ class TableRenderer(read: (String) -> ByteArray, private val picture: (String) -
         return Model(p, o, n * 3)
     }
 
-    /** Builds what belongs to a track, once. */
-    private fun show(track: Track, place: Place) {
-        val look = lookOf(place)
+    /** Sends what belongs to a table to the graphics chip, once. */
+    private fun show(t: Table) {
+        val place = t.event.place
         if (place != shownPlace) {
             if (tablePicture != 0) glDeleteTextures(1, intArrayOf(tablePicture), 0)
             tablePicture = upload(picture(place.name.lowercase()), GL_MIRRORED_REPEAT, GL_MIRRORED_REPEAT)
             shownPlace = place
         }
-        if (track === shownTrack) return
-        shownTrack = track
+        if (t === shown) return
+        shown = t
         road?.delete()
-        val m = Road(track, look).model
-        road = Mesh.upload(m, 0); roadTriangles = m.indexCount / 3
-        scenery = Scenery(track, look).also { s -> lying = s.things.map { copies.batch(it.prop.model) } }
-        gantry = copies.batch(GANTRIES[track.lanes])
+        road = Mesh.upload(t.road, 0); roadTriangles = t.road.indexCount / 3
+        lying = t.scenery.things.map { copies.batch(it.prop.model) }
+        gantry = copies.batch(GANTRIES[t.track.lanes])
         bitAge.fill(9f)
     }
 
     // ---- A race
 
-    /** [rides] are the cars in the order of [Race.cars]. */
-    fun draw(race: Race, place: Place, rides: List<Ride>, camera: Camera, dt: Float) {
-        show(race.track, place)
+    /** [race] is on [table], and [rides] are its cars in the order of [Race.cars]. */
+    fun draw(race: Race, table: Table, rides: List<Ride>, camera: Camera, dt: Float) {
+        show(table)
         clock = (clock + dt) % 1000f
         copies.clear()
-        val look = lookOf(place)
+        val look = lookOf(table.event.place)
         gather(race, look, rides, dt)
         paint(look, camera, withRoad = true)
     }
 
     private fun gather(race: Race, look: Look, rides: List<Ride>, dt: Float) {
-        val t = race.track; val s = scenery!!
+        val t = race.track; val s = shown!!.scenery
         for (i in s.things.indices) { val l = s.things[i]; copies.stand(l.x, 0f, l.z, l.yaw); copies.put(lying[i]) }
         for (i in s.towers.indices) {
             val w = s.towers[i]; val n = (w.high / 0.8f + 0.5f).toInt().coerceAtLeast(1); val h = w.high / n

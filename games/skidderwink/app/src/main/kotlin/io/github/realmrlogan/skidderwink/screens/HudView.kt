@@ -118,7 +118,7 @@ class HudView(c: Context, private val game: Game, private val sounds: Sounds, pr
             if (n.car >= game.people) continue
             if (game.people == 1) when (n.what) {
                 Happening.LAST_LAP -> say("Last lap!", Palette.CREAM)
-                Happening.ZIP -> { say("Zip!", Palette.SUNNY); if (hinted == 2) hinted = 3 }
+                Happening.ZIP -> { if (game.event.index == 0) say("Zip!", Palette.SUNNY); if (hinted == 2) hinted = 3 } // there is one after most bends
                 Happening.FLY -> say("Too fast!", Palette.CREAM)
                 else -> {}
             }

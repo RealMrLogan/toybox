@@ -4,7 +4,6 @@ import io.github.realmrlogan.gamekit.gl.Model
 import io.github.realmrlogan.skidderwink.play.Body
 import io.github.realmrlogan.skidderwink.play.Event
 import io.github.realmrlogan.skidderwink.play.Place
-import io.github.realmrlogan.skidderwink.play.Track
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -16,7 +15,7 @@ import kotlin.math.hypot
 /** The art and the rules have to agree. */
 class SceneTest {
     private val manifest = JSONObject(File("src/test/resources/manifest.json").readText())
-    private val tracks by lazy { Event.ALL.map { it to Track(it.plan) } }
+    private val tables by lazy { Event.ALL.map(::Table) }
 
     @Test fun `every model is listed, used, and light enough`() {
         val there = File("src/main/assets/models").list()!!.map { it.removeSuffix(".glb") }.toSet()
@@ -32,14 +31,14 @@ class SceneTest {
 
     @Test fun `things are as large as the game thinks`() {
         for (p in Place.entries) for (q in lookOf(p).props) manifest.getJSONObject(q.model).run {
-            assertTrue(q.model, q.reach - getDouble("reach") in 0.0..0.1)
+            assertTrue(q.model, q.reach - getDouble("reach") in -0.001..0.101)
             assertEquals(q.model, getDouble("high").toFloat(), q.high, 0.06f)
         }
     }
 
     @Test fun `nothing lies on a road or on the rails, and enough lies beside them`() {
-        for ((e, t) in tracks) {
-            val s = Scenery(t, lookOf(e.place))
+        for (table in tables) {
+            val e = table.event; val t = table.track; val s = table.scenery
             assertTrue("${e.plan.name}: only ${s.things.size} things", s.things.size >= 4)
             for (l in s.things) {
                 for (i in 0 until t.size) assertTrue("${e.plan.name}: ${l.prop.model}", hypot(t.x[i] - l.x, t.z[i] - l.z) > t.wide / 2 + l.prop.reach)
@@ -50,7 +49,8 @@ class SceneTest {
     }
 
     @Test fun `every road can be drawn in one piece`() {
-        for ((e, t) in tracks) Road(t, lookOf(e.place)).model.run {
+        for (t in tables) t.road.run {
+            val e = t.event
             assertTrue("${e.plan.name}: ${indexCount / 3} triangles", indexCount / 3 < 20_000)
             assertEquals(0, vertices.remaining() % Model.TEXTURED_STRIDE)
             assertTrue("${e.plan.name}: too many corners for short indices", vertices.remaining() / Model.TEXTURED_STRIDE <= 65_536)

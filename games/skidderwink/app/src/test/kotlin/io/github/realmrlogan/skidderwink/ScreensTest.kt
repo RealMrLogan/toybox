@@ -22,6 +22,7 @@ import io.github.realmrlogan.skidderwink.screens.Tile
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -62,7 +63,14 @@ class ScreensTest {
     private fun all(v: View): List<View> = listOf(v) + if (v is ViewGroup) (0 until v.childCount).flatMap { all(v.getChildAt(it)) } else emptyList()
     private fun shown() = all(root).filter { it.isShown }
     private fun find(says: String) = shown().firstOrNull { (it is Button || it is Tile) && it.contentDescription?.startsWith(says) == true }
-    private fun press(says: String) { assertTrue("$says can be pressed", find(says)!!.run { isEnabled && performClick() }); frames(4) }
+    private fun press(says: String) { assertTrue("$says can be pressed", find(says)!!.run { isEnabled && performClick() }); frames(4); ready() }
+    /** A race on another table starts when that has been made, in the background. */
+    private fun ready() {
+        val wanted = PlayActivity::class.java.getDeclaredField("wanted").apply { isAccessible = true }
+        var n = 0
+        while (wanted.get(activity.get()) != null && n++ < 1000) { Thread.sleep(5); frames(1) }
+        assertNull("the race starts", wanted.get(activity.get())); frames(4)
+    }
     private fun reads(s: String) = shown().any { it is TextView && s in it.text }
     private fun frames(n: Int) = repeat(n) { ShadowLooper.idleMainLooper(16, TimeUnit.MILLISECONDS) }
     /** What the drawing thread would do. */
