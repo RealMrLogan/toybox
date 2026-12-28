@@ -5,15 +5,15 @@ import kotlin.math.max
 import kotlin.math.min
 
 private const val PUSH_OFF = 3.5f        // how fast the sled sets out
-private const val HARD = 17.5f           // a knock on the runners that Teasel can't take
-private const val HEAD_HARD = 2.5f       // and on the head
-private const val REACH = 1.55f          // marshmallows are picked up from here
-private const val HOME_REACH = 2.0f
-private const val CUP_R = 1.0f; private const val CUP_THROW = 13f
-private const val BURR_R = 0.85f
-private const val HOLE_R = 1.15f
+private const val HARD = 26f           // a knock on the runners that Teasel can't take
+private const val HEAD_HARD = 7f       // and on the head
+private const val REACH = 1.9f          // marshmallows are picked up from here
+private const val HOME_REACH = 2.8f
+private const val CUP_R = 1.2f; private const val CUP_THROW = 13f
+private const val BURR_R = 0.6f
+private const val HOLE_R = 1.7f
 private const val STILL_S = 1.5f         // a sled that stands still this long isn't going anywhere
-private const val LONGEST_RIDE = 60f
+private const val LONGEST_RIDE = 40f
 private const val EDGE = 7f              // how far outside the window a ride may go
 
 // The endless run

@@ -9,10 +9,10 @@ Sled drawing game for kids. The window is frosted over; a finger draws lines on 
 
 Draw with a finger, then press the red button to ride. A ride that goes wrong starts again with every line still there. Two fingers move the window and bring it closer. Space or enter rides and stops, and backspace takes back a line.
 
-- **Lines.** Blue slides, orange is fast, and pink bounces. Lines join up when they end close together, and drawing along a line again only changes what it is. Undo, an eraser and a clean sheet are on the window frame.
+- **Lines.** Blue slides, orange is fast, and pink bounces. They needn't be neat: the sled keeps its speed round corners, and Teasel pushes along when it gets slow. Lines join up when they end close together, and drawing along a line again only changes what it is. Undo, an eraser and a clean sheet are on the window frame.
 - **Windows.** 48 of them, in six places. Each has three stars: get to the cocoa, pick up the three marshmallows, and use little warmth. A finger draws only while it's warm, and rubbing out warms it again. Lines don't hold where the frost has melted.
 - **On the glass:** suction cups that bounce, prickly ice, prickly ice on a chain, draughts, bells that open bars, and keyholes that lead to each other. Teasel can fall off, and may still roll home.
-- **The light bulb** comes after two rides that didn't get home, and shows a way in dots.
+- **The light bulb** shows a way in dots. A finger that follows them draws exactly that way, so it always gets home. After three rides that didn't, a window can be skipped from the pause card.
 - **My own windows.** Twelve big ones with no aim, to draw anything on, even during a ride. What's drawn is kept.
 - **The big thaw** opens after window 4 and never ends: draw while Teasel rides, with the thaw coming behind.
 - **Hats and sleds** are only for looks. Stars win them; there's nothing to buy.
@@ -42,7 +42,7 @@ It's in the store, so every merge to `main` that changes it reaches players. See
 - `scene/`: the drawing. `Scene` draws the window, `Art` loads the pictures, and `Bits` is everything short-lived.
 - `screens/`: the one activity, the game view, the cards, and the sounds.
 
-The same lines always give the same ride. Each window in `Levels` has a `way`: lines that lead home past all three marshmallows. `LevelsTest` draws them with the real pen and rides every window for all three stars, and then ten times more with a shaky hand, of which at least five must get home. After a change to `Body`, `Pen` or a window, run it first.
+The same lines always give the same ride. Each window in `Levels` has a `way`: lines that lead home past all three marshmallows. `LevelsTest` draws them with the real pen and rides every window for all three stars, and once more by tracing the dots with a shaky finger. Then it draws every window 40 times roughly, from a few turning points that are up to 1.4 units off. At least 24 of those must get home, and 30 in the first house. After a change to `Body`, `Pen` or a window, run it first.
 
 ## Art and sound
 

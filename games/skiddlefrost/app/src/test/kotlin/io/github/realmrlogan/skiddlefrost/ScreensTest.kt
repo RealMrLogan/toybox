@@ -111,7 +111,7 @@ class ScreensTest {
     @Test fun `a missed ride starts again with its lines, and later the way is shown`() {
         saved.edit().putInt("stars0", 7).apply(); controller; settle(); window(2); draw(floatArrayOf(6.5f, 6f, 10f, 9f, 14f, 10f)); val n = run.pane.n
         repeat(2) { ride(); assertFalse(run.won); frames(80); assertFalse(run.riding); assertEquals(n, run.pane.n) }
-        frames(20); picture("missed"); press("Show me"); frames(30); picture("way"); press("Undo"); assertTrue(run.pane.n < n); press("Clean"); draw(run.level.way); val used = run.used
+        frames(20); picture("missed"); press("Show me"); frames(30); picture("way"); assertEquals(0f, run.used, 0f); press("Pause"); press("Skip this one"); assertEquals(2, run.level.index); press("Pause"); press("Home"); window(2); press("Show me"); draw(run.level.way); val used = run.used
         press("Pause"); press("Home"); press("Play window 2"); assertEquals("lines are kept", used, run.used, 0.1f); ride(); assertTrue(run.won)
     }
 

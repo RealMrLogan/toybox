@@ -15,6 +15,11 @@ class RunTest {
         assertTrue(slow.x > 25f); assertTrue("${slow.x} ${fast.x}", fast.x > slow.x + 4); assertFalse(slow.tumbled || fast.tumbled)
     }
 
+    @Test fun `corners keep the speed, and Teasel pushes up a gentle slope`() {
+        val corner = on(10f, 10f, 20f, 20f); corner.pane.add(20f, 20f, 60f, 20f, Ink.SLIDE, 1); corner.ride(); var top = 0f; while (corner.x < 24f && corner.time < 5f) { corner.step(); top = maxOf(top, corner.sled.speed) }; assertTrue("${corner.sled.speed} of $top", corner.sled.speed > top * 0.85f)
+        val up = Run(Level.FREE); up.moveStart(12f, 29.3f); up.pane.add(8f, 30f, 14f, 30f, Ink.SLIDE, 1); up.pane.add(14f, 30f, 60f, 12f, Ink.SLIDE, 1); up.after(15f); assertTrue("stops at ${up.x}", up.x > 50f || up.y < 15f)
+    }
+
     @Test fun `the same lines always give the same ride`() { val a = on(10f, 10f, 30f, 30f, 60f, 25f).after(4f); val b = on(10f, 10f, 30f, 30f, 60f, 25f).after(4f); assertEquals(a.x, b.x, 0f); assertEquals(a.y, b.y, 0f); val x = a.x; a.halt(); assertEquals(a.startX, a.x, 0f); a.after(4f); assertEquals(x, a.x, 0f) }
 
     @Test fun `a bouncy line throws the sled up`() { val r = Run(Level.FREE); r.moveStart(20f, 10f); r.pane.add(5f, 25f, 90f, 25f, Ink.BOUNCE, 1); r.ride(); var low = false; var up = 0f; while (!r.over && r.time < 4f) { r.step(); if (r.y > 23f) low = true; if (low) up = maxOf(up, 24f - r.y) }; assertTrue("$up", up > 3f); assertTrue(What.BOUNCE in r.told()) }

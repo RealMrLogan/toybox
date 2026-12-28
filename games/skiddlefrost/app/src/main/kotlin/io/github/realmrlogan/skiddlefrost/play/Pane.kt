@@ -21,6 +21,7 @@ enum class Ink(val title: String) {
 const val LONGEST = 2f           // no piece of a line is longer
 private const val CELL = 3f
 private const val HEADS = 4096   // a power of two
+private const val LEDGE = 2.4f     // see snap
 const val GRAINS = 64f            // points lie on this grid, so that a saved window rides just as it did
 
 fun grain(v: Float) = Math.round(v * GRAINS) / GRAINS
@@ -106,12 +107,44 @@ class Pane(val most: Int) {
     /** Forgets everything left of [x]: the endless run has gone past it. */
     fun forget(x: Float) { var any = false; for (i in 0 until n) if (max(x0[i], x1[i]) < x) { ink[i] = -1; any = true }; if (any) sweep() }
 
-    /** Where the nearest end of a piece is, or false when none is within [r]. Pieces of stroke [not] don't count. */
+    /** Where the nearest end of a piece is, or false when none is within [r]. The ends of ice ledges, where most rides begin and end, reach further. Pieces of stroke [not] don't count. */
     fun snap(x: Float, y: Float, r: Float, not: Int, out: FloatArray): Boolean {
-        near(x - r, y - r, x + r, y + r); var best = r * r; var any = false
-        for (k in 0 until hits) { val i = found[k]; if (stroke[i] == not) continue
-            for (e in 0..1) { val ex = if (e == 0) x0[i] else x1[i]; val ey = if (e == 0) y0[i] else y1[i]; val d = (ex - x) * (ex - x) + (ey - y) * (ey - y); if (d < best) { best = d; out[0] = ex; out[1] = ey; any = true } } }
+        val far = max(r, LEDGE); near(x - far, y - far, x + far, y + far); var best = 1f; var any = false
+        for (k in 0 until hits) {
+            val i = found[k]; if (stroke[i] == not) continue
+            for (e in 0..1) {
+                val ex = if (e == 0) x0[i] else x1[i]; val ey = if (e == 0) y0[i] else y1[i]; val reach = if (ledge(i, ex, ey)) far else r
+                val d = ((ex - x) * (ex - x) + (ey - y) * (ey - y)) / (reach * reach); if (d < best) { best = d; out[0] = ex; out[1] = ey; any = true }
+            }
+        }
         return any
+    }
+    /** Is this the open end of ice that a sled can ride on? Call it only while [found] holds what is near. */
+    private fun ledge(i: Int, ex: Float, ey: Float): Boolean {
+        if (ink[i].toInt() != Ink.ICE.ordinal || abs(y1[i] - y0[i]) > abs(x1[i] - x0[i]) * 1.2f) return false
+        for (k in 0 until hits) { val o = found[k]; if (o != i && ink[o].toInt() == Ink.ICE.ordinal && (x0[o] == ex && y0[o] == ey || x1[o] == ex && y1[o] == ey)) return false }
+        return true
+    }
+
+    /** Is this very piece there already? */
+    fun has(ax: Float, ay: Float, bx: Float, by: Float, kind: Ink): Boolean {
+        val gx = grain(ax); val gy = grain(ay); val hx = grain(bx); val hy = grain(by); near(min(gx, hx), min(gy, hy), max(gx, hx), max(gy, hy))
+        for (k in 0 until hits) { val i = found[k]; if (ink[i].toInt() == kind.ordinal && x0[i] == gx && y0[i] == gy && x1[i] == hx && y1[i] == hy) return true }
+        return false
+    }
+
+    /** Moves the end of the stroke that was drawn last to ([tx], [ty]), and bends the last [long] units of it, so that no corner comes of it. */
+    fun pull(id: Int, tx: Float, ty: Float, long: Float) {
+        var i = n - 1; if (i < 0 || stroke[i] != id || ink[i] <= 0) return
+        val dx = tx - x1[i]; val dy = ty - y1[i]; var far = 0f
+        while (true) {
+            val here = far; far += length(i); val a = 1 - min(1f, here / long); val b = 1 - min(1f, far / long); val whole = i > 0 && stroke[i - 1] == id && ink[i - 1] > 0 && x1[i - 1] == x0[i] && y1[i - 1] == y0[i]
+            x1[i] = grain(x1[i] + dx * a * a); y1[i] = grain(y1[i] + dy * a * a); if (whole) { x0[i] = grain(x0[i] + dx * b * b); y0[i] = grain(y0[i] + dy * b * b) }
+            if (x0[i] == x1[i] && y0[i] == y1[i]) ink[i] = -1
+            if (!whole || far >= long) break
+            i--
+        }
+        sweep()
     }
 
     /** The piece that already runs along from ([x], [y]) towards ([tx], [ty]), or -1. Pieces of stroke [not] don't count. */
@@ -144,7 +177,7 @@ class Pane(val most: Int) {
 
 /** A smooth line through points given as x, y, x, y: a Catmull-Rom curve in pieces of about [step]. */
 fun curve(p: FloatArray, step: Float = 0.5f): FloatArray {
-    val m = p.size / 2; if (m < 3) return p
+    val m = p.size / 2; if (m < 2) return p
     val out = ArrayList<Float>(); out += p[0]; out += p[1]
     for (i in 0 until m - 1) {
         val a = max(0, i - 1); val d = min(m - 1, i + 2); val x1 = p[i * 2]; val y1 = p[i * 2 + 1]; val x2 = p[i * 2 + 2]; val y2 = p[i * 2 + 3]

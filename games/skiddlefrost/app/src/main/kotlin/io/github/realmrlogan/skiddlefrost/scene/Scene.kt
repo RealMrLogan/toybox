@@ -119,7 +119,7 @@ class Scene(private val art: Art, val dp: Float) {
         time += dt; hintAt += dt; blink -= dt; shake = max(0f, shake - dt * 2.4f); bump = max(0f, bump - dt * 3f); squash = max(0f, squash - dt * 5f)
         after = if (run.over) after + dt else 0f
         look(dt, run); bits.step(dt); tail(dt, run)
-        val s = run.sled; if (run.riding && !run.tumbled && s.touching && abs(s.vx) > 3f && bits.chance(min(0.8f, s.speed * 0.035f) * dt * 60)) bits.spray(s.x - 0.9f * cos(s.a) * (if (s.vx > 0) 1 else -1), s.y + 0.4f - 0.9f * sin(s.a) * (if (s.vx > 0) 1 else -1), s.vx, if (s.zipping) Bits.GOLD else Bits.SNOW)
+        val s = run.sled; if (run.riding && !run.tumbled && s.touching && (s.pushing || abs(s.vx) > 3f) && bits.chance((if (s.pushing) 0.4f else min(0.8f, s.speed * 0.035f)) * dt * 60)) bits.spray(s.x - 0.9f * cos(s.a) * (if (s.vx > 0) 1 else -1), s.y + 0.4f - 0.9f * sin(s.a) * (if (s.vx > 0) 1 else -1), s.vx, if (s.zipping) Bits.GOLD else Bits.SNOW)
     }
 
     /** The end of the hat streams behind. */

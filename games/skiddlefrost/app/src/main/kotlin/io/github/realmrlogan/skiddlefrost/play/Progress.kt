@@ -20,6 +20,7 @@ enum class Ride(val title: String, val stars: Int) {
     PENCIL("Crayon", 61), TEACUP("Teacup", 75), MELON("Melon", 90), SHARK("Bath shark", 107), MOON("Moon", 128), CROWN("Crown", 144),
 }
 
+const val SKIP_AFTER = 3 // rides that didn't get home
 const val OWN_WINDOWS = 12
 
 /** Everything the player keeps. Names never change: older versions saved under them. */
@@ -29,8 +30,8 @@ class Progress(private val store: ProgressStore) {
     fun starCount(l: Level) = Integer.bitCount(stars(l))
     val allStars get() = Level.ALL.sumOf(::starCount)
 
-    /** Two windows wait at a time, so that nobody is stuck on one. */
-    fun open(l: Level) = l.index < 2 || stars(l) != 0 || stars(Level.ALL[l.index - 1]) != 0 || stars(Level.ALL[l.index - 2]) != 0
+    /** Three windows wait at a time, and one that stays shut after a few rides can be skipped, so that nobody is stuck. */
+    fun open(l: Level) = l.index < 3 || stars(l) != 0 || (1..3).any { stars(Level.ALL[l.index - it]) != 0 } || misses(Level.ALL[l.index - 1]) >= SKIP_AFTER
     /** The window to play next: the first after the last one done, or else the first that isn't. */
     val furthest: Level get() { val last = Level.ALL.indexOfLast { stars(it) != 0 }; return Level.ALL.getOrNull(last + 1) ?: Level.ALL.firstOrNull { stars(it) == 0 } ?: Level.ALL.last() }
 
