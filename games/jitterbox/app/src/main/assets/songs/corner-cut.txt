@@ -1,0 +1,14 @@
+title Corner Cut
+bpm 116
+chords A Bb6 G7 Cm7 F7
+chords B Eb6 Edim Bb6 G7
+chords C Cm7 F7 Bb6 Bb6
+play hop intro A ..P ..P ..P ....
+play hop theme A ..^^ .P^ ..P ^^..
+play hop theme B ..Q .__n D. .^..
+play hop bridge B ..^,^ ,..^ ,^,.P ...
+play hop solo A ..M^ M... ^M^M ....
+play hop theme A ..Q _._. .D. .n.
+play hop bridge B ..uu Q__ ._.D ...
+play hop solo A ..P ^^P n^P ^P
+play hop last C ..^^ P^^ P^u u_D

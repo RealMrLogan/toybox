@@ -1,0 +1,14 @@
+title Cha-Cha Chute
+bpm 120
+chords A Gm Cm D7 Gm
+chords B Eb7 D7 Gm G7
+chords C Cm D7 Gm Gm
+play flap intro A ~4 45 54 43
+play hop theme A ..^,^ ,^.. ^,^,^ ....
+play flap theme B ~3 35 *66 43
+play hop bridge B ..F ,^,^. o.^ ,^,F
+play flap solo A ~5 35 35 *35
+play spin theme A ../,/ ,/n |,|,| ....
+play hop bridge B ..Q _O _.._ .D.
+play flap solo A ~4 66 33 64
+play hop last C ..mm mPO ^^ ^...

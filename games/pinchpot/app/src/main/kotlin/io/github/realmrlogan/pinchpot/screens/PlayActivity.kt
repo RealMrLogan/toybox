@@ -54,7 +54,8 @@ class PlayActivity : Activity() {
     private val music by lazy { Music(this, loudness = 0.4f) }
     private lateinit var view: PlayView
     private lateinit var root: FrameLayout
-    private val art by lazy { CardArt(this) }
+    private val art by lazy { CardArt(this) { view.art } }
+    private val logoPicture by lazy { assets.picture("logo") }
 
     /** Null during a run. */
     private var card: Card? = Card.TITLE
@@ -137,7 +138,7 @@ class PlayActivity : Activity() {
         )
         showSound()
         return FrameLayout(this).apply {
-            val logo = ImageView(context).apply { setImageBitmap(assets.picture("logo")); contentDescription = "Pinchpot"; adjustViewBounds = true; scaleType = ImageView.ScaleType.FIT_CENTER }
+            val logo = ImageView(context).apply { setImageBitmap(logoPicture); contentDescription = "Pinchpot"; adjustViewBounds = true; scaleType = ImageView.ScaleType.FIT_CENTER }
             val h = resources.configuration.screenHeightDp
             addView(logo, FrameLayout.LayoutParams(dp((h * 1.05f).toInt()), dp((h * 0.27f).toInt()), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp((h * 0.035f).toInt()) })
             addView(play, FrameLayout.LayoutParams(WRAP_CONTENT, dp(if (roomy) 112 else 78), Gravity.CENTER).apply { topMargin = dp((h * 0.05f).toInt()) })

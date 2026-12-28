@@ -1,0 +1,14 @@
+title Hot Type
+bpm 126
+chords A Eb6 Cm7 Fm7 Bb7
+chords B Gm7 C7 Fm7 Bb7
+chords C Fm7 Bb7 Eb6 Eb6
+play zig intro A ~~4~ 6~4~ 2~4~ 6~4~
+play hop theme A ..^^ ^^M^ ^.M^ ^^..
+play zig theme B ~~45 *6543 2345 6543
+play flap bridge B ~4 63 *63 54
+play hop solo A ..F ^,^,^ o^,^ ,^F
+play zig theme A ~~5~ 2~5~ 2~*6~ 3~5~
+play spin bridge B ..// |//| //|/ /|/.
+play hop solo A ..UO UO _. D^M
+play zig last C ~~65 4~6~ 3~56 4~4~
