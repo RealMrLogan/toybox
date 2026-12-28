@@ -47,8 +47,7 @@ class Pen(private val pane: Pane, private val run: Run) {
     /** On to ([x], [y]), unless the frost has melted there. */
     private fun lay(x: Float, y: Float) {
         // Along a line that is there already, nothing new is needed: two so close together would only catch the sled between them.
-        val same = pane.beside(lx, ly, x, y, BESIDE, id)
-        if (same >= 0) { pane.change(same, ink); any = true; along = true; lx = grain(x); ly = grain(y); return }
+        if (pane.beside(lx, ly, x, y, BESIDE, id) >= 0) { pane.change(lx, ly, x, y, BESIDE, ink); any = true; along = true; lx = grain(x); ly = grain(y); return }
         if (along) { along = false; if (pane.snap(lx, ly, SNAP, id, at)) { lx = at[0]; ly = at[1] } }
         val melted = run.warmAt(x, y) || run.warmAt((x + lx) / 2, (y + ly) / 2)
         if (!melted && !broken) {

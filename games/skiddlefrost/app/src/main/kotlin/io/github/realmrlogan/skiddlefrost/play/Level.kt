@@ -83,8 +83,29 @@ class Level(
 
         val FREE = Level(-1, Place.COTTAGE, 320f, 180f, "24,20", "", mode = Mode.FREE)
         val ENDLESS = Level(-2, Place.COTTAGE, 1e7f, 1e7f, "0,0", "", mode = Mode.ENDLESS)
-        /** What goes on behind the first screen: the lines draw themselves, and Teasel rides them. */
-        fun show(place: Place) = Level(-3, place, 40f, 25f, "4,4", "80,80", mode = Mode.WINDOW, way = "slide 5.5,5 10,11 16,16.5 22,17.5 28,16.5 32,16.9; zip 32,16.9 36,17.4 41,16; slide 41,16 45,13 50,12")
+        /** What goes on behind the first screen: the lines draw themselves, and Teasel rides them. A card covers the left of it, or the top and bottom when it's [upright]. */
+        fun show(place: Place, upright: Boolean) =
+            if (upright) Level(-3, place, 25f, 42f, "3,15", "90,90", way = "slide 4.5,16 8,20.5 13,23.5 17,22.8; zip 17,22.8 21,21.5 25,21.8 32,22")
+            else Level(-3, place, 40f, 25f, "23,5", "90,90", way = "slide 24.5,6 27,10.5 30.5,13.8 34,13.4; zip 34,13.4 37,12 41,12.2 48,12.5")
+
+        /** What a player should hear about a window, the first time something is on it. */
+        fun tip(l: Level): String? {
+            fun first(k: ThingKind) = ALL.first { q -> q.make().any { it.kind == k } } === l
+            return when {
+                l.index == 0 -> "Draw along the dots, from Teasel to the cocoa!"
+                l.index == 1 -> "Draw a way to the cocoa, then press Go!"
+                l === ALL.first { it.warm.isNotEmpty() } -> "No frost there! Lines only stick where it's frosty."
+                first(ThingKind.CUP) -> "Suction cups go boing!"
+                first(ThingKind.BURR) -> "Keep away from the prickly ice!"
+                first(ThingKind.SWING) -> "Look out, that one swings!"
+                first(ThingKind.DRAFT) -> "Feel that? The wind pushes the sled."
+                first(ThingKind.BELL) -> "Ring the bell to open the bar!"
+                first(ThingKind.HOLE) -> "In at one keyhole, out at the other!"
+                l === ALL.first { Ink.ZIP in it.inks } -> "New: the orange line is fast!"
+                l === ALL.first { Ink.BOUNCE in it.inks } -> "New: the pink line bounces!"
+                else -> null
+            }
+        }
         val ALL: List<Level> get() = WINDOWS
     }
 }

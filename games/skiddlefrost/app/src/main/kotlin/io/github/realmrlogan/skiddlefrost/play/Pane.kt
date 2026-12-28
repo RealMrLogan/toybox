@@ -124,8 +124,14 @@ class Pane(val most: Int) {
         }
         return -1
     }
-    /** Makes piece [i] of something else. */
-    fun change(i: Int, kind: Ink) { if (ink[i] > 0 && ink[i].toInt() != kind.ordinal) { ink[i] = kind.ordinal.toByte(); version++ } }
+    /** Makes every piece that runs along the line from ([x], [y]) to ([tx], [ty]), within [r] of it, of something else. */
+    fun change(x: Float, y: Float, tx: Float, ty: Float, r: Float, kind: Ink) {
+        near(min(x, tx) - r, min(y, ty) - r, max(x, tx) + r, max(y, ty) + r); val dx = tx - x; val dy = ty - y; val d = dx * dx + dy * dy; if (d == 0f) return
+        for (k in 0 until hits) {
+            val i = found[k]; if (ink[i] <= 0 || ink[i].toInt() == kind.ordinal || abs(dx * (x1[i] - x0[i]) + dy * (y1[i] - y0[i])) < 0.85f * sqrt(d) * length(i)) continue
+            val mx = (x0[i] + x1[i]) / 2 - x; val my = (y0[i] + y1[i]) / 2 - y; val t = ((mx * dx + my * dy) / d).coerceIn(0f, 1f); if ((mx - dx * t) * (mx - dx * t) + (my - dy * t) * (my - dy * t) < r * r) { ink[i] = kind.ordinal.toByte(); version++ }
+        }
+    }
 
     /** A copy of what's drawn, to go back to. */
     class Copy(internal val x0: FloatArray, internal val y0: FloatArray, internal val x1: FloatArray, internal val y1: FloatArray, internal val ink: ByteArray, internal val stroke: IntArray)

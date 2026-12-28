@@ -75,13 +75,15 @@ class Scene(private val art: Art, val dp: Float) {
     /** Shows the way that is sure to work. */
     var guide: List<Guide>? = null
     var hint: String? = null; private var hintAt = 0f
-    fun say(s: String?) { hint = s; hintAt = 0f }
+    private var first = ""; private var second = ""
+    /** In two halves, for a window too narrow for all of it. */
+    fun say(s: String) { hint = s; hintAt = 0f; val at = s.indices.filter { s[it] == ' ' }.minByOrNull { abs(it - s.length / 2) } ?: s.length; first = s.take(at); second = s.drop(at + 1) }
 
     fun use(s: PlaceArt, o: Outfit) {
         set = s; outfit = o; glassLeft = s.frame.left.toFloat(); glassTop = s.frame.top.toFloat(); glassRight = (s.w - s.frame.right).toFloat(); glassBottom = (s.h - s.frame.bottom).toFloat(); clear.shader = s.clear; hole.shader = s.clear; pale.shader = s.pale; fresh = true
     }
 
-    fun reset(run: Run?) { bits.clear(); shake = 0f; bump = 0f; after = 0f; fresh = true; limp = true; guide = null; hint = null; closer = 1f; if (run != null) { lookX = if (run.free) run.startX + 13f else run.level.w / 2; lookY = if (run.free) run.startY + 7f else run.level.h / 2 } }
+    fun reset(run: Run?) { bits.clear(); shake = 0f; bump = 0f; after = 0f; fresh = true; limp = true; guide = null; hint = null; closer = 1f; if (run != null) { lookX = if (run.free) Float.NaN else run.level.w / 2; lookY = if (run.free) run.startY + 7f else run.level.h / 2 } }
 
     // ---- The player looks about
 
@@ -102,8 +104,8 @@ class Scene(private val art: Art, val dp: Float) {
         var u: Float; var x: Float; var y: Float; val k = if (fresh) 1f else min(1f, dt * 5f)
         if (run.endless) { u = min(gh / DASH_VIEW, gw / 22f); x = run.x + gw / u * 0.24f; y = run.y + 3f }
         else {
-            fit = if (run.free) min(gh / FREE_VIEW, gw / 30f) else min(gw / run.level.w, (gh - bar) / run.level.h); if (fresh) hold(run)
-            if (run.riding) { u = if (run.free) fit * closer.coerceIn(0.5f, 1.6f) else fit * max(closer, RIDE_ZOOM); x = run.x + if (run.free) run.vx * 0.25f else 0f; y = run.y; val hw = gw / 2 / u; val hh = (gh - bar) / 2 / u; if (!run.free) { x = if (hw * 2 >= run.level.w) run.level.w / 2 else x.coerceIn(hw, run.level.w - hw); y = if (hh * 2 >= run.level.h) run.level.h / 2 else y.coerceIn(hh, run.level.h - hh) } }
+            fit = if (run.free) min(gh / FREE_VIEW, gw / 30f) else min(gw / run.level.w, (gh - bar) / run.level.h); if (lookX.isNaN()) lookX = run.startX - 5f + gw / 2 / (fit * closer); if (fresh) hold(run)
+            if (run.riding) { u = if (run.free) fit * closer.coerceIn(0.5f, 1.6f) else fit * if (run.level.index < 0) 1f else max(closer, RIDE_ZOOM); x = run.x + if (run.free) run.vx * 0.25f else 0f; y = run.y; val hw = gw / 2 / u; val hh = (gh - bar) / 2 / u; if (!run.free) { x = if (hw * 2 >= run.level.w) run.level.w / 2 else x.coerceIn(hw, run.level.w - hw); y = if (hh * 2 >= run.level.h) run.level.h / 2 else y.coerceIn(hh, run.level.h - hh) } }
             else { u = fit * closer; x = lookX; y = lookY }
         }
         // It keeps up with a fast sled, and glides home after a ride.
@@ -193,6 +195,12 @@ class Scene(private val art: Art, val dp: Float) {
         flat.color = 0xD9FFFFFF.toInt(); for (i in w.indices) { val q = w[i]; if (seen(q)) c.drawCircle(sx(q[0]), sy(q[1]), (q[2] + 0.22f + 0.04f * sin(time * 2 + i)) * unit, flat) }
         for (i in w.indices) { val q = w[i]; if (seen(q)) c.drawCircle(sx(q[0]), sy(q[1]), q[2] * unit, hole) }
     }
+    /** The steam of the cocoa clears the whole window. */
+    private fun melt(c: Canvas, run: Run) {
+        val t = run.things.firstOrNull { it.kind == ThingKind.MUG } ?: return; val r = 2f + after * after * 34f
+        if (r > run.level.w * 1.6f) { c.drawRect(glassLeft - 9 * dp, glassTop - 9 * dp, glassRight + 9 * dp, glassBottom + 9 * dp, hole); return }
+        flat.color = 0xD9FFFFFF.toInt(); c.drawCircle(sx(t.x), sy(t.y), (r + 0.5f) * unit, flat); c.drawCircle(sx(t.x), sy(t.y), r * unit, hole)
+    }
     private fun seen(q: FloatArray) = sx(q[0] + q[2]) > glassLeft && sx(q[0] - q[2]) < glassRight
 
     private val steps = FloatArray(800)
@@ -265,13 +273,14 @@ class Scene(private val art: Art, val dp: Float) {
         if (shake > 0f) c.translate(sin(time * 61f) * shake * 4 * dp, cos(time * 53f) * shake * 3 * dp)
         val z = FROST_UNITS * unit / 1024; m.setScale(z, z); m.postTranslate(sx(0f) % (FROST_UNITS * unit), sy(0f) % (FROST_UNITS * unit)); art.frost.setLocalMatrix(m); c.drawRect(glassLeft - 9 * dp, glassTop - 9 * dp, glassRight + 9 * dp, glassBottom + 9 * dp, frost)
         warm(c, run.holes ?: run.level.warm)
+        if (run.won && !run.free) melt(c, run)
         val things = run.things; for (i in things.indices) if (things[i].kind == ThingKind.DRAFT) drafts(c, things[i])
         if (!run.riding) guide?.let { guide(c, it) }
         lines(c, run)
         val l = wx(glassLeft) - 12f; val r = wx(glassRight) + 12f; for (i in things.indices) { val t = things[i]; if (t.x > l && t.x < r || t.kind == ThingKind.HOLE) thing(c, t, run) }
         teasel(c, run, o); bits.draw(c, this)
         if (run.endless) thaw(c, run)
-        val k = min(glassRight - glassLeft, glassBottom - glassTop) * 0.36f; corner(c, glassLeft, glassTop, k, k); corner(c, glassRight, glassTop, -k * 0.8f, k * 0.8f); corner(c, glassRight, glassBottom, -k * 0.7f, -k * 0.7f)
+        val k = min(glassRight - glassLeft, glassBottom - glassTop) * 0.36f; if (!run.won || run.free) { corner(c, glassLeft, glassTop, k, k); corner(c, glassRight, glassTop, -k * 0.8f, k * 0.8f); corner(c, glassRight, glassBottom, -k * 0.7f, -k * 0.7f) }
         bits.drawWords(c, this); c.restore()
         frame(c, s)
     }
@@ -292,7 +301,7 @@ class Scene(private val art: Art, val dp: Float) {
 
     // ---- What the player needs to know
 
-    private var numberFor = -1; private var number = ""
+    private var numberFor = 0; private var number = ""
 
     private fun say(c: Canvas, s: String, x: Float, y: Float, size: Float, colour: Int) {
         text.textSize = size; text.style = Paint.Style.STROKE; text.strokeWidth = size * 0.24f; text.strokeJoin = Paint.Join.ROUND; text.color = Palette.WHITE; c.drawText(s, x, y, text)
@@ -310,7 +319,7 @@ class Scene(private val art: Art, val dp: Float) {
                 for (i in 0..2) { val got = i < run.mallows; val z = size * if (got && i == run.mallows - 1) 1f + 0.3f * bump else 1f; val x = left - 26 * dp - (2 - i) * size * 0.98f; at.set(x - z / 2, y - z / 2, x + z / 2, y + z / 2); dim.alpha = if (got) 255 else 85; c.drawBitmap(art.mallow, null, at, dim) }
                 dim.alpha = 255
             } else {
-                val f = run.far.toInt(); if (f != numberFor) { numberFor = f; number = if (f % 5 == 0 || number.isEmpty()) f.toString() else number }
+                val f = run.far.toInt(); if (f < numberFor || f >= numberFor + 5 || run.over && f != numberFor || number.isEmpty()) { numberFor = f; number = f.toString() }
                 say(c, number, midX, y + 44 * dp, 34 * dp, if (f > best && best > 0) Palette.RED else Palette.INK)
             }
         }
@@ -318,9 +327,10 @@ class Scene(private val art: Art, val dp: Float) {
     }
 
     private fun banner(c: Canvas, s: String, y: Float, k: Float) {
-        text.textSize = 23 * dp; text.style = Paint.Style.FILL; var half = text.measureText(s) / 2 + 22 * dp; val most = (glassRight - glassLeft) / 2 - 8 * dp; if (half > most) { text.textSize *= (most - 14 * dp) / (half - 14 * dp); half = most }
-        val tall = 24 * dp * k; at.set(midX - half, y - tall, midX + half, y + tall); flat.color = Palette.INK; c.drawRoundRect(at, tall, tall, flat); at.inset(3 * dp, 3 * dp * k); flat.color = Palette.WHITE; c.drawRoundRect(at, tall, tall, flat)
-        if (k > 0.7f) { text.color = Palette.INK; c.drawText(s, midX, y + text.textSize * 0.34f, text) }
+        text.textSize = 23 * dp; text.style = Paint.Style.FILL; var half = text.measureText(s) / 2 + 22 * dp; val most = (glassRight - glassLeft) / 2 - 8 * dp; val two = half > most
+        if (two) { val wide = max(text.measureText(first), text.measureText(second)) / 2 + 20 * dp; if (wide > most) text.textSize *= most / wide; half = min(wide, most) }
+        val round = 24 * dp * k; val tall = if (two) 34 * dp * k else round; at.set(midX - half, y - tall, midX + half, y + tall); flat.color = Palette.INK; c.drawRoundRect(at, round, round, flat); at.inset(3 * dp, 3 * dp * k); flat.color = Palette.WHITE; c.drawRoundRect(at, round, round, flat)
+        if (k > 0.7f) { text.color = Palette.INK; if (two) { c.drawText(first, midX, y - text.textSize * 0.2f, text); c.drawText(second, midX, y + text.textSize * 0.9f, text) } else c.drawText(s, midX, y + text.textSize * 0.34f, text) }
     }
 
     companion object {
