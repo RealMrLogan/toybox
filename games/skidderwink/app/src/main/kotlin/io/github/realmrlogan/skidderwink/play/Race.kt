@@ -79,6 +79,9 @@ class Race(val track: Track, val people: Int = 1, private val skill: Float = 0.8
         return when { at < PAW_EVERY - PAW_DOWN - 0.14f -> 0f; at < PAW_EVERY - PAW_DOWN -> (at - PAW_EVERY + PAW_DOWN + 0.14f) / 0.14f; else -> 1f }
     }
 
+    /** How many seconds until the paw comes down, or less than 0 when it just did. */
+    fun pawIn(p: Spot, t: Float): Float = ((t + p.beat + seed) % PAW_EVERY).let { if (it < 0.6f) -it - 0.001f else PAW_EVERY - PAW_DOWN - it }
+
     /** Whether something is in the way at [p] at time [t]. */
     fun shut(p: Spot, t: Float): Boolean = if (p.thing == Thing.TRAIN) train(t).let { it > p.along - track.wide / 2 && it - TRAIN_LONG < p.along + track.wide / 2 } else p.thing == Thing.PAW && t > 0f && paw(p, t) > 0.6f
 

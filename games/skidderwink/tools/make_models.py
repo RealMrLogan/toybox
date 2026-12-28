@@ -14,7 +14,7 @@ sys.path.insert(0, str(HERE / 'art'))
 from models import MANY, MODELS  # noqa: E402
 
 APP = HERE.parent / 'app/src'
-FLYING = {'puff', 'spark', 'lamp', 'pillar'}  # nothing under them darkens them
+FLYING = {'pointer', 'puff', 'spark', 'lamp', 'pillar'}  # nothing under them darkens them
 
 
 def make(name):

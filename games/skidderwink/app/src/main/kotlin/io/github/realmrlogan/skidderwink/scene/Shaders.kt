@@ -53,7 +53,7 @@ in vec3 vLight;
 in vec3 vNormal;
 in float vShine;
 uniform vec3 uGleam;                      // halfway between the sun and the eye
-uniform vec3 uLight;
+uniform highp vec3 uLight;
 out vec4 color;
 void main() {
     float g = max(dot(normalize(vNormal), uGleam), 0.0);
@@ -66,11 +66,12 @@ void main() {
 internal const val ROAD_VERTEX = """#version 300 es
 layout(location = 0) in vec3 aPosition;
 layout(location = 1) in vec4 aNormal;
-layout(location = 2) in vec4 aColor;
+layout(location = 2) in vec4 aColor;      // alpha: how much light gets there
 layout(location = 3) in vec2 aSpot;
 $WORLD
 out vec2 vSpot;
 out vec3 vPaint;
+out vec3 vLight;
 out vec3 vNormal;
 void main() {
 #ifdef SHADOW
@@ -78,7 +79,8 @@ void main() {
 #else
     vec3 n = normalize(aNormal.xyz);
     vSpot = aSpot;
-    vPaint = aColor.rgb * lit(n);
+    vPaint = aColor.rgb;
+    vLight = lit(n) * aColor.a;
     vNormal = n;
     gl_Position = uView * vec4(aPosition, 1.0);
 #endif
@@ -87,18 +89,19 @@ void main() {
 
 internal const val ROAD_FRAGMENT = """#version 300 es
 precision mediump float;
-in mediump vec3 vPaint;
+in vec3 vPaint;
+in vec3 vLight;
 in vec3 vNormal;
 in highp vec2 vSpot;
 uniform sampler2D uPicture;
 uniform vec3 uGleam;
-uniform vec3 uLight;
+uniform highp vec3 uLight;
 out vec4 color;
 void main() {
     float g = max(dot(normalize(vNormal), uGleam), 0.0);
     g *= g; g *= g; g *= g; g *= g;
     vec4 t = texture(uPicture, vSpot);
-    color = vec4(t.rgb * vPaint + uLight * g * 0.10, 1.0);
+    color = vec4(t.rgb * mix(vec3(1.0), vPaint, t.a) * vLight + uLight * g * 0.10, 1.0); // clear parts keep their own colour
 }
 """
 
@@ -109,17 +112,15 @@ out vec4 color;
 void main() { color = uShadow; }
 """
 
-/** The table: one picture, a little darker towards the edges of the screen. */
+/** The table: one picture. */
 internal const val TABLE_VERTEX = """#version 300 es
 uniform mat4 uView;
-uniform vec4 uSize;                       // half of it, across and along, and how often the picture repeats
+uniform vec2 uSize;                       // half of it, across and along: what the picture covers
 out vec2 vSpot;
-out vec2 vScreen;
 void main() {
     vec2 at = vec2((gl_VertexID & 1) * 2 - 1, (gl_VertexID >> 1) * 2 - 1);
-    vSpot = at * 0.5 + 0.5;
+    vSpot = at;                           // the picture is a quarter of the table, and mirrored to all sides
     gl_Position = uView * vec4(at.x * uSize.x, 0.0, at.y * uSize.y, 1.0);
-    vScreen = gl_Position.xy / gl_Position.w;
 }
 """
 

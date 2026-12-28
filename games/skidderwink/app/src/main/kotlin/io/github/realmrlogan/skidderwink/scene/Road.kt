@@ -8,6 +8,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.hypot
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 // Where things are on road.webp, from left to right. It repeats along the road.
 private const val PIECE = 4f            // how long the picture is on the road
@@ -60,7 +61,7 @@ class Road(private val t: Track, look: Look) {
 
     /** A corner [side] to the right of sample [i] and [up] from the road, at [u] across the picture. */
     private fun corner(row: Int, side: Float, up: Float, u: Float, v: Float, color: Int, nSide: Float, nUp: Float, dim: Float = 1f): Int {
-        val i = row * EVERY % t.size
+        val i = row % rows * EVERY
         points.putFloat(t.x[i] + t.rightX[i] * side + t.upX[i] * up)
         points.putFloat(t.y[i] + t.rightY[i] * side + t.upY[i] * up + LIFT)
         points.putFloat(t.z[i] + t.rightZ[i] * side + t.upZ[i] * up)
@@ -68,9 +69,8 @@ class Road(private val t: Track, look: Look) {
         points.put(((t.rightY[i] * nSide + t.upY[i] * nUp) * 126).toInt().toByte())
         points.put(((t.rightZ[i] * nSide + t.upZ[i] * nUp) * 126).toInt().toByte())
         points.put(0)
-        val s = shade[row % rows] * dim
-        for (shift in 16 downTo 0 step 8) points.put(((color shr shift and 255) * s).toInt().toByte())
-        points.put(0)
+        for (shift in 16 downTo 0 step 8) points.put((color shr shift).toByte())
+        points.put((255 * shade[row % rows] * dim).toInt().toByte())
         points.putFloat(u); points.putFloat(v)
         return count++
     }
@@ -80,12 +80,12 @@ class Road(private val t: Track, look: Look) {
         for (k in intArrayOf(a, b, d, a, d, c)) order.putShort(k.toShort())
     }
 
-    private fun solid(row: Int): Boolean { for (k in 0..EVERY) if (!t.solid[(row * EVERY + k) % t.size]) return false; return true }
+    private fun solid(row: Int): Boolean { for (k in 0..EVERY) if (!t.solid[(row % rows * EVERY + k) % t.size]) return false; return true }
 
     private fun strip(from: Float, fromUp: Float, to: Float, toUp: Float, u: FloatArray, color: Int, onlyBends: Boolean? = null, under: Boolean = false) {
         for (row in 0 until rows) {
             if (!solid(row)) continue
-            if (onlyBends != null && onlyBends != (t.bend[row * EVERY % t.size] != 0f)) continue
+            if (onlyBends != null && onlyBends != (t.bend[row % rows * EVERY] != 0f)) continue
             val v = row * EVERY * (t.whole / t.size) / PIECE; val v2 = (row + 1) * EVERY * (t.whole / t.size) / PIECE
             val n = if (under) -1f else 1f
             quad(corner(row, from, fromUp, u[0], v, color, 0f, n), corner(row, to, toUp, u[1], v, color, 0f, n), corner(row + 1, from, fromUp, u[0], v2, color, 0f, n), corner(row + 1, to, toUp, u[1], v2, color, 0f, n))
@@ -108,7 +108,7 @@ class Road(private val t: Track, look: Look) {
             val s = row * EVERY * (t.whole / t.size); val s2 = (row + 1) * EVERY * (t.whole / t.size)
             // A lane that ended on the other side of a swap goes on where its mirror image began.
             val o = t.offset(k, s); val o2 = t.swaps.firstOrNull { s > it.from && s < it.to && s2 >= it.to }?.let { -t.side(k) } ?: t.offset(k, s2)
-            val v = s / PIECE; val v2 = s2 / PIECE; val up = 0.012f + 0.004f * k
+            val v = s / PIECE; val v2 = s2 / PIECE; val up = (if (t.milky(s) || t.milky(s2)) 0.125f else 0.03f) + 0.004f * k // on top of milk
             quad(corner(row, o - SLOT_HALF, up, SLOT[0], v, WHITE, 0f, 1f), corner(row, o + SLOT_HALF, up, SLOT[1], v, WHITE, 0f, 1f), corner(row + 1, o2 - SLOT_HALF, up, SLOT[0], v2, WHITE, 0f, 1f), corner(row + 1, o2 + SLOT_HALF, up, SLOT[1], v2, WHITE, 0f, 1f))
         }
     }
@@ -117,20 +117,25 @@ class Road(private val t: Track, look: Look) {
     private fun line() {
         val at = t.index(t.line) / EVERY; val across = t.lanes * 3; val w = (t.wide - 2 * BORDER) / across
         for (r in 0..1) for (k in 0 until across) {
-            val a = -half + BORDER + k * w; val c = if ((r + k) % 2 == 0) 0xFFFFFF else 0x20242E; val up = 0.035f
+            val a = -half + BORDER + k * w; val c = if ((r + k) % 2 == 0) 0xFFFFFF else 0x20242E; val up = 0.055f
             quad(corner(at + r, a, up, PLAIN[0], 0f, c, 0f, 1f), corner(at + r, a + w, up, PLAIN[1], 0f, c, 0f, 1f), corner(at + r + 1, a, up, PLAIN[0], 0f, c, 0f, 1f), corner(at + r + 1, a + w, up, PLAIN[1], 0f, c, 0f, 1f))
         }
     }
 
-    /** A puddle with a wavy edge, over both borders. */
+    /** A puddle with a wavy edge, over both borders: a darker one below, so that it has a rim. */
     private fun milk(from: Float, to: Float) {
-        val ds = EVERY * (t.whole / t.size)
-        var row = Math.floorMod((from / ds).toInt(), rows); val n = ((to - from) / ds).toInt() + 1
-        fun reach(k: Int, side: Int): Float { val e = minOf(k, n - k) / 3f; return side * (half + 0.32f * sin(k * 0.9f + side) - 0.1f) * (1 - (1 - minOf(1f, e)).let { it * it }) }
-        for (k in 0 until n) {
-            quad(corner(row, reach(k, -1), 0.10f, PLAIN[0], 0f, 0xFFFFFF, 0f, 1f), corner(row, reach(k, 1), 0.10f, PLAIN[1], 0f, 0xFFFFFF, 0f, 1f),
-                corner((row + 1) % rows, reach(k + 1, -1), 0.10f, PLAIN[0], 0f, 0xFFFFFF, 0f, 1f), corner((row + 1) % rows, reach(k + 1, 1), 0.10f, PLAIN[1], 0f, 0xFFFFFF, 0f, 1f))
-            row = (row + 1) % rows
+        val ds = EVERY * (t.whole / t.size); val n = ((to - from) / ds).toInt() + 1; val first = Math.floorMod((from / ds).toInt(), rows)
+        for (layer in 0..1) {
+            val up = 0.095f + 0.012f * layer; val color = if (layer == 0) 0xC9D6E6 else 0xFFFDF6
+            fun reach(k: Int, side: Int): Float {
+                val e = ((minOf(k, n - k) - layer * 0.35f) / 3.5f).coerceIn(0f, 1f) // round at both ends
+                return side * (half + 0.22f * sin(k * 0.55f + 2 * side) + 0.12f - 0.16f * layer) * sqrt(1 - (1 - e) * (1 - e))
+            }
+            for (k in 0 until n) {
+                val row = first + k
+                quad(corner(row, reach(k, -1), up, PLAIN[0], 0f, color, 0f, 1f), corner(row, reach(k, 1), up, PLAIN[1], 0f, color, 0f, 1f),
+                    corner(row + 1, reach(k + 1, -1), up, PLAIN[0], 0f, color, 0f, 1f), corner(row + 1, reach(k + 1, 1), up, PLAIN[1], 0f, color, 0f, 1f))
+            }
         }
     }
 

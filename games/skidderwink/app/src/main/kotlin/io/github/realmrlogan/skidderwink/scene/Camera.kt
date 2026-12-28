@@ -23,7 +23,7 @@ private const val VIEW = 0.27f          // tangent of half the view, from top to
 private const val TILT = 0.98f          // radians down from level
 private const val HALF_X = 21.5f        // what has to be seen of the table
 private const val HALF_Z = 14f
-private const val CLOSER = 0.72f        // how much nearer a single player's view is
+private const val CLOSER = 0.82f        // how much nearer a single player's view is
 private const val ALONG = 0.62f         // how much of the player's way it goes along with
 
 /** Looks down at the table. Pure maths. On a screen that is higher than wide the table is seen from its side. */
@@ -61,7 +61,7 @@ class Camera {
             }
             Shot.TABLE -> look(0f, 0f, far, TILT + 0.1f, if (upright) HALF_TURN / 2 else 0f)
             Shot.TITLE -> look(0f, 1f, far * 0.62f, 0.72f, 0.35f + 0.25f * sin(spin * 0.12f) + if (upright) HALF_TURN / 2 else 0f)
-            Shot.GARAGE -> look(0f, 0f, 16f * max(1f, 1.1f * height / width), 0.42f, 0f, 0.75f)
+            Shot.GARAGE -> look(0f, 0f, 12f * max(1f, 1.1f * height / width), 0.52f, 0f, 0.9f)
         }
     }
 

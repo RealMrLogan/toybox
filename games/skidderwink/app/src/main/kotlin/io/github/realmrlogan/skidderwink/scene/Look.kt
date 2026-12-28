@@ -28,7 +28,7 @@ private val LOOKS = listOf(
         Prop("watering-can", 2.9f, 2.7f), Prop("flowerpot", 1.3f, 3.6f), Prop("mushroom", 1.1f, 1.9f), Prop("snail", 1.5f, 2f), Prop("ladybird", 1.3f, 0.9f), Prop("daisies", 1.3f, 1.6f),
     ),
     Look(
-        0x6C74A8, 0x7C80B8, 0x12143A, 0x8E7BD0, 0x7FE0D0, intArrayOf(0x7FE0D0, 0xFFE48A, 0xF0A3D0), 0x1E2250, 0xFFFFFF,
+        0x6C74A8, 0x7C80B8, 0x12143A, 0x82759E, 0x7FE0D0, intArrayOf(0x7FE0D0, 0xFFE48A, 0xF0A3D0), 0x1E2250, 0xFFFFFF,
         Prop("teddy", 1.7f, 3.4f), Prop("books", 1.9f, 1.4f), Prop("clock", 1.4f, 3.3f), Prop("moon-lamp", 1.4f, 3.4f), Prop("stars", 1.5f, 0.4f),
     ),
     Look(

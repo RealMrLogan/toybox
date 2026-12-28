@@ -14,6 +14,7 @@ import io.github.realmrlogan.skidderwink.play.Race
 import io.github.realmrlogan.skidderwink.play.Spot
 import io.github.realmrlogan.skidderwink.play.Thing
 import io.github.realmrlogan.skidderwink.play.Track
+import io.github.realmrlogan.skidderwink.play.WARN_S
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.PI
@@ -27,7 +28,10 @@ class Picture(val wide: Int, val high: Int, val bytes: ByteBuffer)
 
 private const val TABLE_X = 36f         // half of the table's picture
 private const val TABLE_Z = 24f
-private const val PIN = 0.56f           // from the middle of a car to its pin in the slot, which its tail swings about
+private const val CAR = 1.32f           // how much larger than its model a car is
+private const val PIN = 0.56f * CAR     // from the middle of a car to its pin in the slot, which its tail swings about
+private const val HOVER = 3.2f        // how high the paw waits
+private const val AWAY = 17f          // and how high it is out of sight
 private const val BITS = 90
 private const val HALF_TURN = PI.toFloat()
 
@@ -68,6 +72,7 @@ class TableRenderer(read: (String) -> ByteArray, private val picture: (String) -
     private lateinit var puff: Batch
     private lateinit var spark: Batch
     private lateinit var stand: Batch
+    private lateinit var pointer: Batch
     private var lying: List<Batch> = emptyList()
     private lateinit var bodies: List<Batch?>
 
@@ -86,25 +91,25 @@ class TableRenderer(read: (String) -> ByteArray, private val picture: (String) -
         val id = IntArray(1); glGenVertexArrays(1, id, 0); tableVao = id[0]
         copies.create()
         road = null; shownTrack = null; shownPlace = null; tablePicture = 0
-        roadPicture = upload(picture("road"), repeat = true)
+        roadPicture = upload(picture("road"), GL_CLAMP_TO_EDGE, GL_REPEAT)
         bodies = Body.entries.map { copies.batch(it.model) }
         lamp = copies.batch("lamp"); puff = copies.batch("puff", casts = false); spark = copies.batch("spark", casts = false)
         pillar = copies.batch("pillar"); paw = copies.batch("paw"); rail = copies.batch("rail", casts = false); signal = copies.batch("signal")
-        loco = copies.batch("loco"); wagon = copies.batch("wagon"); stand = copies.batch("stand")
+        loco = copies.batch("loco"); wagon = copies.batch("wagon"); stand = copies.batch("stand"); pointer = copies.batch("pointer", casts = false)
         blob = Batch(Mesh.upload(blobModel(), 5), casts = false).also { copies.all += it }
         glEnable(GL_CULL_FACE)
     }
 
     fun resize(w: Int, h: Int) = glViewport(0, 0, w, h)
 
-    private fun upload(p: Picture, repeat: Boolean): Int {
+    private fun upload(p: Picture, across: Int, along: Int): Int {
         val id = IntArray(1); glGenTextures(1, id, 0)
         glBindTexture(GL_TEXTURE_2D, id[0])
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, p.wide, p.high, 0, GL_RGBA, GL_UNSIGNED_BYTE, p.bytes)
         glGenerateMipmap(GL_TEXTURE_2D)
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR)
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE)
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, if (repeat) GL_REPEAT else GL_CLAMP_TO_EDGE)
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, across)
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, along)
         return id[0]
     }
 
@@ -127,7 +132,7 @@ class TableRenderer(read: (String) -> ByteArray, private val picture: (String) -
         val look = lookOf(place)
         if (place != shownPlace) {
             if (tablePicture != 0) glDeleteTextures(1, intArrayOf(tablePicture), 0)
-            tablePicture = upload(picture(place.name.lowercase()), repeat = false)
+            tablePicture = upload(picture(place.name.lowercase()), GL_MIRRORED_REPEAT, GL_MIRRORED_REPEAT)
             shownPlace = place
         }
         if (track === shownTrack) return
@@ -163,6 +168,7 @@ class TableRenderer(read: (String) -> ByteArray, private val picture: (String) -
         if (t.railsAcrossX != null) train(race)
         for (i in t.spots.indices) if (t.spots[i].thing == Thing.PAW) paw(race, t.spots[i])
         for (i in race.cars.indices) car(race, race.cars[i], rides[i], dt)
+        for (i in 0 until race.people) pointer(race, race.cars[i], rides[i])
         bits(dt)
     }
 
@@ -209,27 +215,42 @@ class TableRenderer(read: (String) -> ByteArray, private val picture: (String) -
         }
     }
 
-    /** Up in the air it only casts a shadow, that grows before it comes down. */
+    /** It swings in over the table, waits above the road for a moment, and comes down. */
     private fun paw(race: Race, p: Spot) {
-        val t = race.track; val i = t.index(p.mid)
-        val down = race.paw(p, race.time); val warns = race.running && race.warns(p)
-        val up = if (down > 0f) 5.5f * (1 - down) else if (warns) 5.5f - 0.5f * abs(sin(clock * 9f)) else 6.5f
+        val t = race.track; val i = t.index(p.mid); val down = race.paw(p, race.time); val comes = race.pawIn(p, race.time)
+        val up = when {
+            down > 0f -> HOVER * (1 - down)
+            comes < 0f -> -comes / 0.6f * AWAY
+            comes > WARN_S -> return
+            else -> HOVER + (AWAY - HOVER) * ((comes - 0.7f) / 0.6f).coerceIn(0f, 1f) + 0.25f * sin(clock * 14f)
+        }
         copies.stand(t.x[i], t.y[i] + LIFT + up, t.z[i], 0.25f, 1.15f); copies.put(paw)
-        val r = if (warns || down > 0f) 1.9f else 1.2f
-        copies.stand(t.x[i], t.y[i] + LIFT + 0.14f, t.z[i], 0f, r); copies.put(blob!!, glow = if (warns || down > 0f) 0.75f else 0.3f)
+        val near = (1 - up / AWAY).coerceIn(0f, 1f)
+        copies.stand(t.x[i], t.y[i] + LIFT + 0.14f, t.z[i], 0f, 1.3f + 0.7f * near); copies.put(blob!!, glow = 0.8f * near)
         if (down > 0f && down < 0.6f) for (k in 0..2) bit(t.x[i] + rnd() * 2f, 0.4f, t.z[i] + rnd() * 2f, rnd() * 5f, 1.5f, rnd() * 5f, 0xF2E6D2, 0.7f, 0.5f, false)
     }
+
+    /** Shows whose car it is. */
+    private fun pointer(race: Race, c: Car, ride: Ride) {
+        val t = race.track; val i = t.index(c.s); val o = t.offset(c.lane, c.s); val up = 2.5f + 0.18f * sin(clock * 6f)
+        if (c.ready) copies.stand(t.x[i] + t.rightX[i] * o + t.upX[i] * up, t.y[i] + t.rightY[i] * o + t.upY[i] * up + LIFT, t.z[i] + t.rightZ[i] * o + t.upZ[i] * up, clock * 2f)
+        else copies.stand(c.x, c.y + LIFT + up, c.z, clock * 2f)
+        copies.put(pointer, ride.coat.first, glow = 0.35f)
+    }
+
+    private fun larger() { val m = copies.at; for (r in 0..8 step 4) for (k in 0..2) m[r + k] *= CAR }
 
     private fun car(race: Race, c: Car, ride: Ride, dt: Float) {
         if (c.safe > 0f && (c.safe * 9).toInt() % 2 == 0 && c.speed < FASTEST * 0.9f) return
         val b = bodies[ride.body.ordinal]!!; val m = copies.at; val t = race.track
         if (!c.ready) {
             val i = t.index(c.s); val head = atan2(-t.aheadX[i], -t.aheadZ[i]) + c.yaw
-            copies.stand(c.x, 0f, c.z, 0f, 0.8f); m[7] = 0.03f; copies.put(blob!!, glow = 0.45f / (1f + c.y))
+            copies.stand(c.x, LIFT + 0.05f, c.z, 0f, 0.8f); copies.put(blob!!, glow = 0.45f / (1f + c.y))
             // Rolls about its own length, a little above its wheels.
             val cy = cos(head); val sy = sin(head); val cr = cos(c.roll); val sr = sin(c.roll); val h = 0.42f
             m[0] = cy * cr; m[1] = -cy * sr; m[2] = sy; m[4] = sr; m[5] = cr; m[6] = 0f; m[8] = -sy * cr; m[9] = sy * sr; m[10] = cy
-            m[3] = c.x - m[1] * h; m[7] = c.y + h - m[5] * h + 0.02f; m[11] = c.z - m[9] * h
+            m[3] = c.x - m[1] * h; m[7] = c.y + LIFT + h - m[5] * h; m[11] = c.z - m[9] * h
+            larger()
             copies.put(b, ride.coat.first, ride.coat.second)
             return
         }
@@ -246,13 +267,14 @@ class TableRenderer(read: (String) -> ByteArray, private val picture: (String) -
         val py = t.y[i] + (t.y[j] - t.y[i]) * f + t.rightY[i] * o + t.aheadY[i] * PIN - ay * PIN + LIFT
         val pz = t.z[i] + (t.z[j] - t.z[i]) * f + t.rightZ[i] * o + t.aheadZ[i] * PIN - az * PIN
         m[3] = px + t.upX[i] * 0.05f; m[7] = py + t.upY[i] * 0.05f; m[11] = pz + t.upZ[i] * 0.05f
+        larger()
         copies.put(b, ride.coat.first, ride.coat.second)
         if (t.solid[i]) {
             m[0] *= 0.68f; m[4] *= 0.68f; m[8] *= 0.68f; m[2] *= 1.12f; m[6] *= 1.12f; m[10] *= 1.12f
             m[3] = px + t.upX[i] * 0.045f; m[7] = py + t.upY[i] * 0.045f; m[11] = pz + t.upZ[i] * 0.045f
             copies.put(blob!!, glow = 0.62f)
         }
-        val bx = px - ax * 0.8f; val by = py + 0.2f; val bz = pz - az * 0.8f
+        val bx = px - ax * 0.9f; val by = py + 0.2f; val bz = pz - az * 0.8f
         if (c.load > 0.72f && t.bend[i] != 0f && rnd() + 0.5f < 28f * dt * minOf(2f, c.load)) bit(bx + rnd() * 0.5f, by, bz + rnd() * 0.5f, -ax * 2f + rnd(), 1.3f, -az * 2f + rnd(), if (c.load > 1f) 0xFFC9A0 else 0xF4F1EA, 0.55f + 0.2f * minOf(1.5f, c.load), 0.5f, false)
         if (c.zip > 0f && rnd() + 0.5f < 40f * dt) bit(bx, by, bz, -ax * 7f + rnd() * 3f, 2f + rnd() * 3f, -az * 7f + rnd() * 3f, if (luck % 2 == 0) 0xFFD23F else 0xFF8A3C, 0.6f, 0.45f, true)
     }
@@ -295,7 +317,7 @@ class TableRenderer(read: (String) -> ByteArray, private val picture: (String) -
     // ---- The garage
 
     fun drawGarage(ride: Ride, camera: Camera, dt: Float) {
-        if (shownPlace == null) { tablePicture = upload(picture("rug"), repeat = false); shownPlace = Place.RUG }
+        if (shownPlace == null) { tablePicture = upload(picture("rug"), GL_MIRRORED_REPEAT, GL_MIRRORED_REPEAT); shownPlace = Place.RUG }
         clock = (clock + dt) % 1000f
         copies.clear()
         copies.stand(0f, 0f, 0f, camera.turn * 0.6f); copies.put(stand)
@@ -313,7 +335,7 @@ class TableRenderer(read: (String) -> ByteArray, private val picture: (String) -
 
         glUseProgram(table.id)
         glUniformMatrix4fv(table.at("uView"), 1, false, camera.matrix, 0)
-        glUniform4f(table.at("uSize"), TABLE_X, TABLE_Z, 0f, 0f)
+        glUniform2f(table.at("uSize"), TABLE_X, TABLE_Z)
         color(table.at("uTint"), look.tint)
         glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, tablePicture); glUniform1i(table.at("uPicture"), 0)
         glBindVertexArray(tableVao); glDrawArrays(GL_TRIANGLE_STRIP, 0, 4)

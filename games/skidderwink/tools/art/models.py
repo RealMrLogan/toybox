@@ -287,6 +287,11 @@ def stand():
     return m
 
 
+def pointer():
+    """Hangs over a player's car, with its tip at y = 0."""
+    return Model().spun([(0, 0), (0.09, 0.02), (0.42, 0.62), (0.44, 0.72), (0.36, 0.80), (0, 0.80)], WHITE, sides=4, how=FIRST, sharp=True)
+
+
 def puff():
     return Model().ball(1.0, WHITE, sides=7, bands=4, how=FIRST)
 
@@ -692,6 +697,6 @@ PLACES = {
 }
 MODELS = {f'car-{c}': globals()[f'car_{c}'] for c in CARS}
 MODELS |= {f'gantry-{n}': (lambda n=n: gantry(n)) for n in (2, 3, 4)}
-MODELS |= {n: globals()[n] for n in ('pillar', 'lamp', 'rail', 'signal', 'loco', 'wagon', 'paw', 'stand', 'puff', 'spark')}
+MODELS |= {n: globals()[n] for n in ('pillar', 'lamp', 'rail', 'signal', 'loco', 'wagon', 'paw', 'stand', 'pointer', 'puff', 'spark')}
 MODELS |= {n: globals()[n.replace('-', '_')] for names in PLACES.values() for n in names}
 MANY = {'puff', 'spark', 'lamp', 'pillar', 'rail'}  # drawn by the dozen, so they have to be simple
