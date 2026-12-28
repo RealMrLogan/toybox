@@ -1,0 +1,14 @@
+title Orbit
+bpm 112
+chords A Dmaj7 Fmaj7 Bbmaj7 A7
+chords B Gmaj7 Cmaj7 Fmaj7 A7
+chords C Bbmaj7 A7 Dmaj7 Dmaj7
+play fly intro A ~3 45 65 43
+play spin theme A ..|/ |/.= |/| ....
+play fly theme B ~3 53 53 54
+play hop bridge B ..uo UO _.D ^^.
+play flap solo A ~4 53 64 53
+play fly theme A ~4 6*6 42 24
+play hop bridge B ..N Fo ^^F ^^^
+play fly solo A ~5 36 4*2 46
+play hop last C ..^,^ ,PO ^,^ ,^^.

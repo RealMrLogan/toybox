@@ -1,0 +1,14 @@
+title Moon Base
+bpm 104
+chords A Cmaj7 Ebmaj7 Abmaj7 Dbmaj7
+chords B Fmaj7 Bbmaj7 Ebmaj7 G7
+chords C Abmaj7 Dbmaj7 Cmaj7 Cmaj7
+play hop intro A ..^. o^. .P^ .o.
+play fly theme A ~~ 33 44 44
+play fly theme B ~3 4*5 54 33
+play spin bridge B ../. |./. =./ /...
+play fly solo A ~4 56 54 32
+play hop theme A ..F ^o^ FQ __D
+play fly bridge B ~4 55 *54 33
+play fly solo A ~3 5*6 64 23
+play hop last C ..^^ o^^ o^M uuD

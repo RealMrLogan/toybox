@@ -1,0 +1,14 @@
+title Midnight Spin
+bpm 108
+chords A Cm7 Cm7 Fm7 G7
+chords B Ab7 Ab7 Cm7 Cm7
+chords C Ab7 G7 Cm6 Cm6
+play spin intro A ../. /./. /./. /./.
+play spin theme A ..|. |.|. ./|. /...
+play hop theme B ..P ^^.F .^o .F
+play spin bridge B ..// /.|/ ..// /.|/
+play spin solo A ..= //.. =// ....
+play hop theme A ..Uo _.Q n_ .D.
+play spin bridge B ..n /./. ||./ ..//
+play spin solo A ..// //n |||| .../
+play hop last C ..mm ^^.O ^^ .^^.
