@@ -11,6 +11,7 @@ import io.github.realmrlogan.jawbreaker.Sounds
 import io.github.realmrlogan.jawbreaker.garage.Look
 import io.github.realmrlogan.jawbreaker.garage.Outcome
 import io.github.realmrlogan.jawbreaker.garage.Part
+import java.util.concurrent.Executors
 
 private const val STEP_S = 1f / 120
 private const val MAX_FRAME_S = 0.05f // after a hitch the game slows down rather than jumping ahead
@@ -33,11 +34,16 @@ class RunView(
     /** Whether the same run can be driven again. If not, winning it leads on to [onNext] and nowhere else. */
     private val retry: Boolean = true,
     private val onNext: () -> Unit = {},
+    /** What [onNext] will lead to, to get its pictures ready. */
+    private val coming: () -> Run? = { null },
     private val onSound: () -> Unit,
     private val onGarage: () -> Unit,
 ) : View(context) {
     private var run = newRun()
     private var scene: RunScene? = null
+    /** The pictures so far, or already those of what comes next. */
+    private var art: SceneArt? = null
+    private val painter = Executors.newSingleThreadExecutor()
     private val thumbs = Thumbs()
     private var lastNs = 0L
     private var owed = 0f
@@ -49,8 +55,15 @@ class RunView(
     }
 
     private fun newScene(outcome: Outcome? = null) {
-        scene = RunScene(run, levels, width, height, resources.displayMetrics.density, hasNext(), look, kept(), farthest(), retry, { !sounds.muted }, sounds::play)
+        val art = SceneArt(run, levels, look, width, height, art).also { art = it }
+        scene = RunScene(run, levels, width, height, resources.displayMetrics.density, hasNext(), look, kept(), farthest(), retry, { !sounds.muted }, sounds::play, art)
         scene?.outcome = outcome
+    }
+
+    /** Paints what the next run needs while the result is on the screen, so that it can start at once. */
+    private fun prepare() {
+        val next = coming() ?: return; val from = art ?: return
+        painter.execute { val ready = SceneArt(next, levels, look, from.w, from.h, from); post { if (art === from) art = ready } }
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -60,7 +73,7 @@ class RunView(
         owed += dt
         val wasOver = run.over
         while (owed >= STEP_S) { run.step(STEP_S); owed -= STEP_S }
-        if (run.over && !wasOver) { onBank(run); scene.outcome = onOver(run) }
+        if (run.over && !wasOver) { onBank(run); scene.outcome = onOver(run); if (run.phase == Phase.WON) prepare() }
         if (run.phase == Phase.PLAYING || run.over) scene.advance(dt)
         sounds.engine(run.phase, run.player.speed, run.controls.gas || run.boosting, run.boosting)
         scene.draw(canvas)
@@ -122,6 +135,7 @@ class RunView(
 
     override fun onDetachedFromWindow() {
         Choreographer.getInstance().removeFrameCallback(nextFrame)
+        painter.shutdown()
         super.onDetachedFromWindow()
     }
 }

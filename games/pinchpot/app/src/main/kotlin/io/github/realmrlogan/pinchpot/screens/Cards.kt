@@ -23,15 +23,16 @@ import io.github.realmrlogan.pinchpot.play.FoeKind
 import io.github.realmrlogan.pinchpot.play.Kind
 import io.github.realmrlogan.pinchpot.play.Level
 import io.github.realmrlogan.pinchpot.play.Tool
+import io.github.realmrlogan.pinchpot.scene.Art
 import io.github.realmrlogan.pinchpot.scene.picture
 
 /** The few pictures the cards show. Loaded when a card first needs them. */
-class CardArt(private val c: Context) {
+class CardArt(private val c: Context, private val art: () -> Art?) {
     private val kept = HashMap<String, Bitmap>()
-    fun named(name: String) = kept.getOrPut(name) { c.assets.picture("folk/$name") }
+    fun named(name: String) = art()?.named(name) ?: kept.getOrPut(name) { c.assets.picture("folk/$name") } // only when a card is opened before everything has loaded
     fun of(k: Kind) = named("${k.name.lowercase()}-0")
     fun of(k: FoeKind) = named("${k.name.lowercase()}-w0")
-    fun of(l: Level) = when { l.boss != null -> named("boss-${l.boss.name.lowercase()}-0"); l.fresh != null -> of(l.fresh); l.tip != null -> of(l.tip); else -> of(l.foes.last()) }
+    fun of(l: Level) = when { l.boss != null -> named(Art.face(l.boss)); l.fresh != null -> of(l.fresh); l.tip != null -> of(l.tip); else -> of(l.foes.last()) }
     fun of(t: Tool) = when (t) { Tool.HANDS -> named("lump"); Tool.WARM -> of(Kind.HONEYPOT); Tool.SPONGE -> named("scraper"); Tool.GLAZE -> of(Kind.CASTLE); Tool.MALLET -> named("mallet"); Tool.PADDLE -> named("tub-red"); Tool.PINS -> named("pin-0") }
 }
 
@@ -55,7 +56,7 @@ abstract class SlabCard(context: Context, colour: Int) : View(context) {
 @SuppressLint("ViewConstructor")
 class LevelCard(context: Context, val level: Level, private val art: CardArt, private val open: Boolean, next: Boolean, bits: Int, colour: Int, onClick: () -> Unit) : SlabCard(context, if (next) ButtonStyle.PRIMARY.colour else if (open) lift(colour, 0.25f) else ButtonStyle.LOCKED.colour) {
     private val stars = StarsDrawable(context.dp(17), context.dp(1)).apply { this.bits = bits }
-    private val lock = Icon.LOCK.drawable(Palette.INK, context.dp(24)); private val number = "${level.number}"
+    private val lock by lazy { Icon.LOCK.drawable(Palette.INK, context.dp(24)) }; private val number = "${level.number}"
     init { isEnabled = open; setOnClickListener { onClick() }; contentDescription = if (open) "${level.title}, ${Integer.bitCount(bits)} of 3 stars" else "${level.title}, locked" }
 
     override fun onDraw(c: Canvas) {

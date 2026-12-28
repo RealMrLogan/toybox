@@ -55,6 +55,7 @@ class RunActivity : JawbreakerActivity() {
             kept = { if (track == ENDLESS) 0 else career.gears(track) },
             farthest = { if (track == ENDLESS) career.farthest else null },
             onNext = { career.next(track)?.let { track = it } },
+            coming = { if (career.hasNext(track, overdrive)) career.next(track)?.let { career.newRun(it, overdrive = overdrive) } else null },
             onSound = soundButton,
             onGarage = ::finish,
         )

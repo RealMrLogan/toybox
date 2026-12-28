@@ -19,6 +19,9 @@ import io.github.realmrlogan.gamekit.askToybox
 private const val SETTLE_MS = 2_000L // a screen that has just opened is still loading
 private const val SHORTEST_S = 10.0  // less than this says little
 
+/** What happens on the main thread, with whatever kept it from starting on time. The rest of a picture's time goes into drawing. */
+private val WORK = intArrayOf(FrameMetrics.UNKNOWN_DELAY_DURATION, FrameMetrics.INPUT_HANDLING_DURATION, FrameMetrics.ANIMATION_DURATION, FrameMetrics.LAYOUT_MEASURE_DURATION, FrameMetrics.DRAW_DURATION)
+
 /**
  * Notes how smoothly every game runs on the tablet it is played on, and tells Toybox when a screen is left. Toybox shows it under
  * Settings; it never leaves the tablet by itself. SaveProvider starts it in every game, so a game needn't do anything.
@@ -37,7 +40,7 @@ object Meter {
     private val listener = Window.OnFrameMetricsAvailableListener { _, m, _ ->
         val p = play ?: return@OnFrameMetricsAvailableListener
         if (p.drawnIn3D || SystemClock.uptimeMillis() < p.from) return@OnFrameMetricsAvailableListener
-        p.smooth.picture(m.getMetric(FrameMetrics.INTENDED_VSYNC_TIMESTAMP), m.getMetric(FrameMetrics.TOTAL_DURATION))
+        p.smooth.picture(m.getMetric(FrameMetrics.INTENDED_VSYNC_TIMESTAMP), m.getMetric(FrameMetrics.TOTAL_DURATION), WORK.sumOf(m::getMetric))
     }
 
     fun install(app: Application) = app.registerActivityLifecycleCallbacks(object : Callbacks {

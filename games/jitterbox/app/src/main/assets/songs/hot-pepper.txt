@@ -1,0 +1,14 @@
+title Hot Pepper
+bpm 112
+chords A Am Dm E7 Am
+chords B Dm Am B7 E7
+chords C Dm E7 Am Am
+play hop intro A ..^. ^^.P ^.. o^.
+play flap theme A ~~ 44 44 44
+play flap theme B ~4 5*5 43 34
+play hop bridge B ..uo _.. Q__ .D.
+play flap solo A ~4 56 65 43
+play spin theme A ../. //.| |./. /n.
+play flap bridge B ~4 32 3*5 54
+play hop solo A ..Mo ^M. o^P M..
+play flap last C ~4 64 24 64

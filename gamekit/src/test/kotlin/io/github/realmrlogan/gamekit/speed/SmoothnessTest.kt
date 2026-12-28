@@ -28,6 +28,13 @@ class SmoothnessTest {
         assertEquals(600, s.frames); assertEquals(605, s.turns)
     }
 
+    @Test fun `says whether the game or the drawing made the longest pause, and when`() {
+        repeat(300) { picture(10) }
+        s.picture(due, 95_000_000L, 80_000_000L); due += 6 * PERIOD
+        repeat(300) { picture(10) }
+        assertEquals(80, s.longestWorkMs); assertEquals(5, s.longestAtS)
+    }
+
     @Test fun `half the pictures is 30 a second`() {
         repeat(200) { picture(25, turns = 2) }
         assertEquals(2 * s.frames, s.turns); assertEquals(30, s.worstSecond)
@@ -53,6 +60,6 @@ class SmoothnessTest {
 
     @Test fun `reports what Toybox reads`() {
         repeat(61) { picture(10) }
-        assertEquals("version=1.3\nhz=60\nframes=60\nturns=60\nslow=0\nworstSecond=60\nlongestMs=16", s.report(mapOf("version" to "1.3")))
+        assertEquals("version=1.3\nhz=60\nframes=60\nturns=60\nslow=0\nworstSecond=60\nlongestMs=16\nlongestWorkMs=0\nlongestAtS=0", s.report(mapOf("version" to "1.3")))
     }
 }

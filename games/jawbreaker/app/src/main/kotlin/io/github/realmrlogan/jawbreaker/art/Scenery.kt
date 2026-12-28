@@ -68,7 +68,7 @@ private fun lookOf(theme: Theme) = when (theme) {
 private fun colors(vararg argb: Long) = IntArray(argb.size) { argb[it].toInt() }
 
 /** What is behind and under the machines. The skyline is painted once into tiles that slide at two speeds. */
-class Scenery(private val w: Int, private val h: Int, private val theme: Theme = Theme.SCRAPYARD, /** See [Sprite]. */ scale: Float = 0f) {
+class Scenery(private val w: Int, private val h: Int, val theme: Theme = Theme.SCRAPYARD, /** See [Sprite]. */ scale: Float = 0f) {
     private val look = lookOf(theme)
     private val sky = shaded().apply {
         shader = LinearGradient(0f, 0f, 0f, h * 0.85f, look.sky, floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)

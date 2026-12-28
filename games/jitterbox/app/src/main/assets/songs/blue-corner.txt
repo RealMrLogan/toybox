@@ -1,0 +1,14 @@
+title Blue Corner
+bpm 100
+chords A G7 C7 G7 G7
+chords B C7 C7 G7 E7
+chords C Am7 D7 G7 G7
+play hop intro A ..^. ^.M. ^.^. ....
+play spin theme A .../ .../ .../ .../
+play spin theme B ../. /n/ ./.. /../
+play hop bridge B ..uu _.o ._.D ...
+play spin solo A ../. /./. /.// ....
+play hop theme A ..F ^.o ^.F .^n
+play spin bridge B ..= .=. ./.n ...
+play spin solo A ..// ..// ..// //..
+play hop last C ..^^ o^P .uu .D.

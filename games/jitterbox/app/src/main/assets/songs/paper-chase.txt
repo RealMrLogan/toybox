@@ -1,0 +1,14 @@
+title Paper Chase
+bpm 116
+chords A Bb6 Gm7 Cm7 F7
+chords B Dm7 G7 Cm7 F7
+chords C Cm7 F7 Bb6 Bb6
+play hop intro A ..^^ uo_ .D^ ^.M.
+play zig theme A ~~~~ 4~4~ 4~5~ 5~4~
+play zig theme B ~~4~ 5~*6~ 5~4~ 3~4~
+play hop bridge B ..P M^o ^P^ ^O
+play zig solo A ~~44 45~6 65~4 43~3
+play spin theme A ..|,| ,/.= |,|, /n.
+play zig bridge B ~~43 2~23 45~*6 ~54~
+play fly solo A ~4 63 52 53
+play zig last C ~~45 6~54 3~23 45~4

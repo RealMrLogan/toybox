@@ -1,0 +1,14 @@
+title Merry-Go-Bang
+bpm 126
+chords A Em Am B7 Em
+chords B C7 B7 Em E7
+chords C Am B7 Em Em
+play hop intro A ..^^ P^P ^.^ ^P^
+play flap theme A ~4 64 24 64
+play spin theme B ..|| //.. ||// ..n
+play hop bridge B ..F M^o ^M.F ...
+play flap solo A ~3 57 53 13
+play hop theme A ..Uo Uo nD _^..
+play spin bridge B ..// /,/,/ ./,/, /...
+play flap theme A ~4 2*5 36 35
+play hop last C ..^^ MO o^P M^.

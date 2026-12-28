@@ -1,0 +1,14 @@
+title Last Train
+bpm 116
+chords A Dm7 Gm7 Dm7 A7
+chords B Bb7 A7 Dm7 D7
+chords C Gm7 A7 Dm6 Dm6
+play hop intro A ..^^ ^^.. ^^^^ .M..
+play spin theme A ../,/ ,..| ,/,.. //..
+play hop theme B ..uu u___ _.D n^^
+play spin bridge B ..= ||.= ||. .../
+play hop solo A ..F ^^P O^ .F.
+play spin theme A ..|/ |/.. n|/ |/..
+play hop bridge B ..Uo UO ..D N
+play spin solo A ..// //// ..|| ||..
+play hop last C ..^,^ ,M^,^ ,Muu .D.
