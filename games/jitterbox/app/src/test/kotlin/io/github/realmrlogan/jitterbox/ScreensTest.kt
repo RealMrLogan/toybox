@@ -5,6 +5,8 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.media.AudioManager
+import android.media.MediaPlayer
 import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -34,6 +36,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowChoreographer
@@ -103,6 +106,27 @@ class ScreensTest {
         crash(6); assertNull(find("Skip ahead")); crash(); frames(60); picture("stuck")
         press("Skip ahead"); assertEquals(1, r.section); assertNull(find("Skip ahead")); play { it.beat > 20 }; press("Pause"); press("From the top"); assertEquals(1, run.take); assertFalse(run.helped)
     }
+
+    /** On a tablet the game's own music counts as music that is on. It must not keep the next piece from starting. */
+    @Test fun `the band plays in every song and at home`() {
+        val audio = shadowOf(RuntimeEnvironment.getApplication().getSystemService(AudioManager::class.java)); val players = ArrayList<MediaPlayer>()
+        ShadowMediaPlayer.setCreateListener { p, _ -> players += p }
+        fun plays() = players.count { p -> !shadowOf(p).isReallyReleased() && p.isPlaying }
+        fun wait() { repeat(4) { audio.setIsMusicActive(plays() > 0); frames(30) } } // Android notices a little later
+        controller; settle(); wait(); assertEquals("at home", 1, plays())
+        press("Play"); play { it.beat > 5 }; val song = players.last(); assertTrue("in a song", song.isPlaying && plays() == 1); assertEquals("on the beat", run.beat * 60_000 / run.bpm, song.currentPosition.toFloat(), 60f)
+        crash(); assertFalse(song.isPlaying); frames(70); assertTrue("after a crash", song.isPlaying)
+        press("Pause"); assertEquals("paused", 0, plays()); press("Carry on"); assertEquals("carried on", 1, plays())
+        controller.pause(); assertEquals("away", 0, plays()); controller.resume(); press("Home"); wait(); assertEquals("home again", 1, plays()); val tune = players.last(); val at = tune.currentPosition; press("All songs"); press("Back"); assertTrue("goes on", tune.isPlaying && tune.currentPosition > at)
+        press("Turn music off"); wait(); assertEquals("off", 0, plays()); press("Play"); play { it.beat > 5 }; assertEquals(0, plays())
+    }
+
+    @Test fun `it keeps quiet while the player's own music is on`() {
+        val audio = shadowOf(RuntimeEnvironment.getApplication().getSystemService(AudioManager::class.java)); val players = ArrayList<MediaPlayer>(); ShadowMediaPlayer.setCreateListener { p, _ -> players += p }
+        audio.setIsMusicActive(true); controller; settle(); press("Play"); play { it.beat > 6 }; assertTrue(players.none { !shadowOf(it).isReallyReleased() && it.isPlaying })
+        audio.setIsMusicActive(false); play { it.beat > 14 }; val song = players.last(); assertTrue(song.isPlaying); assertEquals("on the beat", run.beat * 60_000 / run.bpm, song.currentPosition.toFloat(), 60f)
+    }
+    private fun ShadowMediaPlayer.isReallyReleased() = state == ShadowMediaPlayer.State.END
 
     @Test fun `every place and every ride`() {
         save(18, 1); saved.edit().putInt("lessons", 63).apply(); controller; settle()

@@ -15,29 +15,34 @@ private const val FAR_MS = 220f       // so far off, it jumps to where it should
 private const val NEAR_MS = 10f       // and so little nobody hears
 private const val MOST = .05f         // how much faster or slower the game goes to catch up
 private const val SETTLE_MS = 1200L   // after a jump, before the next one
+private const val RETRY_MS = 400L     // between two looks whether other music has stopped
 
 /**
- * The song under a run. The course is laid out on its beats, so here the music leads: [pace] says how much faster or slower the game has to go to stay on it.
+ * All of the game's music: the tune at home, and the song under a run. It is one player for both, because Android can't tell the game's own music from another
+ * app's: a second player would wait for the first one to be quiet.
+ *
+ * The course is laid out on its beats, so here the music leads: [pace] says how much faster or slower the game has to go to stay on it.
  * Unlike gamekit's Music it can start at any flag. It keeps quiet while the player's own music is on. For the main thread only.
  */
-class Track(private val context: Context, private val loudness: Float = .85f) {
+class Track(private val context: Context) {
     var muted = false; set(v) { field = v; update() }
     private val audio = context.getSystemService(AudioManager::class.java)
     private val sort = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()
+    private val main = Handler(Looper.getMainLooper()); private val retry = Runnable { update() }
     private val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).setAudioAttributes(sort).setOnAudioFocusChangeListener({ change ->
         if (change == AudioManager.AUDIOFOCUS_GAIN) { focused = true; update() } else if (change != AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) { focused = false; player?.takeIf { prepared }?.pause() }
-    }, Handler(Looper.getMainLooper())).build()
+    }, main).build()
 
     private var player: MediaPlayer? = null
-    private var name: String? = null
-    private var prepared = false; private var seeking = false; private var going = false; private var focused = false
+    var name: String? = null; private set
+    private var prepared = false; private var seeking = false; private var going = false; private var focused = false; private var shown = false
     private var length = 0; private var loops = false
     private var off = 0f; private var frames = 0; private var jumped = 0L
     /** False while a song is being opened, so that the run can wait for it. */
     val ready get() = name == null || prepared
 
     /** Gets assets/music/[song].ogg ready, at its start. */
-    fun open(song: String, loop: Boolean) {
+    fun open(song: String, loop: Boolean, loudness: Float = .85f) {
         going = false
         if (song == name) { if (prepared) seek(0); return }
         drop(); name = song; loops = loop
@@ -60,8 +65,10 @@ class Track(private val context: Context, private val loudness: Float = .85f) {
     private fun seek(ms: Int) { seeking = true; off = 0f; jumped = SystemClock.uptimeMillis(); player?.seekTo(ms.toLong(), MediaPlayer.SEEK_CLOSEST) }
 
     private fun update() {
-        if (muted || !going) { if (prepared && player!!.isPlaying) player!!.pause(); return }
+        main.removeCallbacks(retry)
+        if (muted || !going || !shown) { if (prepared && player!!.isPlaying) player!!.pause(); return }
         if (!focused && !audio.isMusicActive) focused = audio.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        if (!focused) main.postDelayed(retry, RETRY_MS)
         if (focused && prepared && !seeking && !player!!.isPlaying) player!!.start()
     }
 
@@ -77,9 +84,8 @@ class Track(private val context: Context, private val loudness: Float = .85f) {
         return if (abs(off) < NEAR_MS || abs(off) > FAR_MS) 1f else 1f + (off / 1500f).coerceIn(-MOST, MOST)
     }
 
-    fun pause() { if (prepared) player?.pause(); audio.abandonAudioFocusRequest(request); focused = false }
-    fun resume() = update()
-    fun close() { going = false; drop() }
+    fun pause() { shown = false; main.removeCallbacks(retry); if (prepared) player?.pause(); audio.abandonAudioFocusRequest(request); focused = false }
+    fun resume() { shown = true; update() }
     fun release() { pause(); drop() }
     private fun drop() { player?.release(); player = null; name = null; prepared = false; seeking = false; off = 0f }
 }

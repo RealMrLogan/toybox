@@ -20,7 +20,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import io.github.realmrlogan.gamekit.BackListener
-import io.github.realmrlogan.gamekit.Music
 import io.github.realmrlogan.gamekit.dp
 import io.github.realmrlogan.gamekit.exitToToybox
 import io.github.realmrlogan.gamekit.goFullscreen
@@ -65,7 +64,6 @@ class PlayActivity : Activity() {
     private val progress by lazy { Progress(PrefsStore(this)) }
     private val songs by lazy { Song.NAMES.mapIndexed { i, n -> Song.read(i, assets.open("songs/$n.txt").bufferedReader().use { it.readText() }) } }
     private lateinit var sounds: Sounds
-    private val music by lazy { Music(this, loudness = .55f) }
     private val track by lazy { Track(this) }
     private lateinit var view: PlayView
     private lateinit var root: FrameLayout
@@ -299,7 +297,7 @@ class PlayActivity : Activity() {
 
     private fun showSound() {
         val quiet = progress.muted || progress.noMusic
-        sounds.muted = progress.muted; music.muted = quiet; track.muted = quiet
+        sounds.muted = progress.muted; track.muted = quiet
         sound?.look(ButtonStyle.SECONDARY, if (progress.muted) Icon.SILENT else if (progress.noMusic) Icon.SOUND else Icon.MUSIC)
         sound?.contentDescription = if (progress.muted) "Turn sound and music on" else if (progress.noMusic) "Turn sound off" else "Turn music off"
     }
@@ -309,12 +307,13 @@ class PlayActivity : Activity() {
 
     private fun leave() { keep(); tune = null; window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
 
-    private fun home() { leave(); rest(); music.play("home"); show(Card.TITLE) }
-    private fun toStudio() { leave(); rest(); music.play("home"); show(Card.STUDIO) }
+    private fun home() { leave(); rest(); tuneIn(); show(Card.TITLE) }
+    private fun tuneIn() { if (track.name == "home") return; track.open("home", loop = true, loudness = .55f); track.go(0f) }
+    private fun toStudio() { leave(); rest(); tuneIn(); show(Card.STUDIO) }
     private fun rest() = view.rest(Setup(Run(demo(songs), 126f), songs[progress.furthest].place, progress.look, null, null))
 
     private fun start(t: Tune) {
-        keep(); tune = t; music.play(null)
+        keep(); tune = t
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val look = progress.look
         view.start(when (t) {
@@ -358,11 +357,11 @@ class PlayActivity : Activity() {
 
     // ---- Android
 
-    override fun onResume() { super.onResume(); if (card == null || card == Card.TITLE || card == Card.PAUSE || card == Card.END) view.wake(); sounds.resume(); music.resume(); track.resume() }
+    override fun onResume() { super.onResume(); if (card == null || card == Card.TITLE || card == Card.PAUSE || card == Card.END) view.wake(); sounds.resume(); track.resume() }
 
-    override fun onPause() { hold(); view.sleep(); sounds.pause(); music.pause(); track.pause(); super.onPause() }
+    override fun onPause() { hold(); view.sleep(); sounds.pause(); track.pause(); super.onPause() }
 
-    override fun onDestroy() { view.release(); art.release(); sounds.release(); music.release(); track.release(); super.onDestroy() }
+    override fun onDestroy() { view.release(); art.release(); sounds.release(); track.release(); super.onDestroy() }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
