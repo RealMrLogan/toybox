@@ -57,7 +57,7 @@ class PartArt(private val assets: AssetManager, val place: Place, /** A block, i
 class SkipArt(private val assets: AssetManager, val look: Look, private val unit: Float) {
     private fun part(name: String, blocks: Float) = assets.picture("part/$name").fit((unit * blocks).roundToInt())
     /** The box fills two thirds of its picture. */
-    val box = assets.picture("skip/${look.low()}").fit((unit * 1.5f).roundToInt()); val rider = box.fit((unit * .98f).roundToInt())
+    val box = assets.picture("skip/${look.low()}").fit((unit * 1.5f).roundToInt()); val rider = box.fit((unit * 1.12f).roundToInt())
     val record = part("record", 1.32f); val cymbal = part("cymbal", 1.75f); val trumpet = part("trumpet", 2.3f); val dart = part("dart", 2.1f)
     /** What flies off in a crash. */
     val colour = box.getPixel(box.width * 3 / 10, box.height * 82 / 100) or (0xFF shl 24)

@@ -136,9 +136,9 @@ class Scene(private val dp: Float) {
         if (tn < 3) return
         var n = 0; var i = newest
         for (k in 1 until tn) { val j = (i + TRAIL - 1) % TRAIL; lines[n++] = v.x(tx[i]); lines[n++] = v.y(ty[i]); lines[n++] = v.x(tx[j]); lines[n++] = v.y(ty[j]); i = j }
-        val half = n / 8 * 4
-        pen.strokeWidth = u * .16f; pen.color = ink.glow; c.drawLines(lines, half, n - half, pen)
-        pen.strokeWidth = u * .30f; c.drawLines(lines, 0, half, pen); pen.strokeWidth = u * .1f; pen.color = ink.hot; c.drawLines(lines, 0, half, pen)
+        // Thinner and thinner towards its end.
+        pen.color = ink.glow; val part = n / 20 * 4; for (k in 0..4) { val from = k * part; pen.strokeWidth = u * (.32f - k * .06f); c.drawLines(lines, from, if (k == 4) n - from else part, pen) }
+        pen.color = ink.hot; pen.strokeWidth = u * .1f; c.drawLines(lines, 0, part * 3, pen)
     }
 
     private fun hero(c: Canvas, s: Stage, r: Run, u: Float) {
@@ -160,7 +160,8 @@ class Scene(private val dp: Float) {
     /** The box is a little under the middle of its picture, to leave room for hats and ears. */
     private fun body(c: Canvas, b: Bitmap) = c.drawBitmap(b, -b.width / 2f, -b.height * .5333f, pic)
 
-    fun shaken(c: Canvas) { if (shake > 0f) { val k = shake / SHAKE_S * dp * 7; c.translate(sin(clock * 90) * k, sin(clock * 71 + 1) * k) } }
+    /** A knock: a little closer, so that nothing beyond the edges shows. */
+    fun shaken(c: Canvas, w: Int, h: Int) { if (shake > 0f) { val k = shake / SHAKE_S * dp * 7; val big = 1f + shake / SHAKE_S * .045f; c.scale(big, big, w / 2f, h / 2f); c.translate(sin(clock * 90) * k, sin(clock * 71 + 1) * k) } }
 
     /** The notes, how far along the song is, and in a jam the takes that are left and the bars. */
     fun numbers(c: Canvas, s: Stage, r: Run, title: String?, jam: Boolean, hasNotes: Boolean, kept: Int) {
@@ -185,7 +186,7 @@ class Scene(private val dp: Float) {
     }
 
     /** What to do, over the course. */
-    fun lesson(c: Canvas, l: Layout, says: String) = say(c, says, l.w / 2f, 100 * dp, min(34 * dp, l.w / 18f))
+    fun lesson(c: Canvas, l: Layout, says: String) = say(c, says, l.w / 2f, 100 * dp, min(34 * dp, l.w / 24f))
 
     private fun say(c: Canvas, s: String, x: Float, y: Float, size: Float) {
         text.textSize = size; val w = text.measureText(s) / 2 + size * .5f; flat.color = Palette.INK

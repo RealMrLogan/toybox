@@ -244,10 +244,11 @@ class PlayActivity : Activity() {
                 gravity = Gravity.CENTER
                 addView(who, LinearLayout.LayoutParams(size, size).apply { marginEnd = dp(16) })
                 addView(ImageView(context).apply { setImageDrawable(stars); contentDescription = "${Integer.bitCount(e.stars)} of 3 stars" })
+                if (!roomy && e.won.isNotEmpty()) addView(newest(e.won, 64))
             }
         }
         if (e.text.isNotEmpty()) parts += label(e.text, sp * .9f, Palette.SOFT).apply { setLineSpacing(dp(3).toFloat(), 1f) }
-        if (e.won.isNotEmpty()) parts += LinearLayout(this).apply { gravity = Gravity.CENTER; for (l in e.won.take(4)) { val s = dp(if (roomy) 110 else 64); addView(LookView(context, l, art, s).apply { contentDescription = l.title }, LinearLayout.LayoutParams(s, s)) } }
+        if (roomy && e.won.isNotEmpty()) parts += newest(e.won, 110)
         val then = ArrayList<View>()
         val next = (t as? Record)?.let { songs.getOrNull(it.song.index + 1) }?.takeIf { progress.open(it.index) }
         if (next != null) then += button("Next", ButtonStyle.PRIMARY, Icon.NEXT, says = "Next, ${next.title}") { start(Record(next)) }
@@ -256,6 +257,9 @@ class PlayActivity : Activity() {
         parts += buttons(*then.toTypedArray())
         return over(*parts.toTypedArray())
     }
+
+    /** Who can hop from now on. */
+    private fun newest(won: List<Look>, size: Int) = LinearLayout(this).apply { gravity = Gravity.CENTER; for (l in won.take(4)) addView(LookView(context, l, art, dp(size)).apply { contentDescription = l.title }, LinearLayout.LayoutParams(dp(size), dp(size))) }
 
     /** A sheet of cream card in the middle, over a dimmed course. Scrolls if a small screen can't fit it. */
     private fun over(vararg parts: View): View = FrameLayout(this).apply {

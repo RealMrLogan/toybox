@@ -29,6 +29,7 @@ private const val CEILING = 1.0f  // how thick a ceiling is
 /** Draws a course: the same for a run and for the studio's small pictures. */
 class Course(private val art: PartArt) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG); private val flat = Paint()
+    private val edge = Paint().apply { color = Palette.CREAM; style = Paint.Style.STROKE }
     private var i0 = 0; private var i1 = 0
 
     /** The first and last of a sorted list that can be seen, without making anything. */
@@ -42,7 +43,7 @@ class Course(private val art: PartArt) {
         val l = v.x(x0); val r = v.x(x1); val u = v.unit
         flat.color = inks.ground; c.drawRect(l, v.floor, r, bottom, flat)
         flat.color = Palette.CREAM; c.drawRect(l, v.floor, r, v.floor + u * EDGE, flat)
-        p.color = inks.line; for (i in kotlin.math.floor(x0).toInt()..ceil(x1).toInt()) c.drawBitmap(art.motif, v.x(i.toFloat()), v.floor + u * .22f, p)
+        p.color = inks.line; for (i in kotlin.math.floor(x0).toInt()..ceil(x1).toInt()) { c.drawBitmap(art.motif, v.x(i.toFloat()), v.floor + u * .20f, p); if (v.floor + u * 1.2f < bottom) c.drawBitmap(art.motif, v.x(i.toFloat()), v.floor + u * 1.18f, p) }
     }
 
     /** Draws what stands between [x0] and [x1], in blocks. [taken] are the notes that have been picked up. */
@@ -54,16 +55,17 @@ class Course(private val art: PartArt) {
             val l = v.x(maxOf(x0, s.from * PER_BEAT)); val r = v.x(minOf(x1, s.to * PER_BEAT)); val y = v.y(s.mode.roof)
             slab(c, v, inks, l, r, y, maxOf(x0, s.from * PER_BEAT), minOf(x1, s.to * PER_BEAT))
         }
-        // ---- What there is to stand on: a light card with a dark one on it
+        // ---- What there is to stand on: a dark card with a light edge, which goes on last
         range(chart.solids.size, x0 - 44f, x1) { chart.solids[it].x0 }; val s0 = i0; val s1 = i1
-        for (i in s0 until s1) { val s = chart.solids[i]; if (s.x1 < x0) continue; flat.color = Palette.CREAM; c.drawRect(v.x(s.x0), v.y(s.y1), v.x(s.x1), v.y(s.y0), flat) }
-        for (i in s0 until s1) { val s = chart.solids[i]; if (s.x1 < x0) continue; flat.color = inks.ground; c.drawRect(v.x(s.x0) + e, v.y(s.y1) + if (s.y1 < 8f) e else 0f, v.x(s.x1) - e, v.y(s.y0) - if (s.y0 > 0f) e else 0f, flat) }
+        for (i in s0 until s1) { val s = chart.solids[i]; if (s.x1 < x0) continue; flat.color = inks.ground; c.drawRect(v.x(s.x0), v.y(s.y1), v.x(s.x1), v.y(s.y0), flat) }
         p.color = inks.line
         for (i in s0 until s1) {
             val s = chart.solids[i]; if (s.x1 < x0) continue
             val n = (s.x1 - s.x0 + .05f).toInt(); val m = (s.y1 - s.y0 + .05f).toInt(); val dx = (s.x1 - s.x0 - n) / 2
             for (a in 0 until n) { val x = s.x0 + dx + a; if (x > x0 - 1 && x < x1) for (b in 0 until min(m, 8)) c.drawBitmap(art.motif, v.x(x), v.y(if (s.y0 > 0f) s.y0 + b + 1 else s.y1 - b), p) }
         }
+        edge.strokeWidth = e
+        for (i in s0 until s1) { val s = chart.solids[i]; if (s.x1 >= x0) c.drawRect(v.x(s.x0) + e / 2, v.y(s.y1) + if (s.y1 < 8f) e / 2 else -e / 2, v.x(s.x1) - e / 2, v.y(s.y0) - if (s.y0 > 0f) e / 2 else -e / 2, edge) }
         // ---- Spikes: dark round the edge, light, and hot inside
         range(chart.spikes.size, x0 - 1f, x1 + 1f) { chart.spikes[it].x }
         for (layer in 0..2) for (size in 0..1) for (i in i0 until i1) {
@@ -89,7 +91,8 @@ class Course(private val art: PartArt) {
     }
 
     private fun slab(c: Canvas, v: View, inks: Inks, l: Float, r: Float, y: Float, x0: Float, x1: Float) {
-        val u = v.unit; flat.color = inks.ground; c.drawRect(l, y - u * CEILING, r, y, flat); flat.color = Palette.CREAM; c.drawRect(l, y - u * EDGE, r, y, flat); c.drawRect(l, y - u * CEILING, r, y - u * (CEILING - EDGE), flat)
+        val u = v.unit; val high = y < u * 2f // nothing of the sky is left over it
+        flat.color = inks.ground; c.drawRect(l, y - u * if (high) 2f else CEILING, r, y, flat); flat.color = Palette.CREAM; c.drawRect(l, y - u * EDGE, r, y, flat); if (!high) c.drawRect(l, y - u * CEILING, r, y - u * (CEILING - EDGE), flat)
         c.save(); c.clipRect(l, y - u * CEILING, r, y); p.color = inks.line; for (i in kotlin.math.floor(x0).toInt()..ceil(x1).toInt()) c.drawBitmap(art.motif, v.x(i.toFloat()), y - u * (CEILING - .02f), p); c.restore()
     }
     private fun put(c: Canvas, b: Bitmap, x: Float, y: Float, sx: Float, sy: Float) { c.save(); c.translate(x, y); c.scale(sx, sy); c.drawBitmap(b, -b.width / 2f, -b.height / 2f, p); c.restore() }

@@ -14,10 +14,12 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import io.github.realmrlogan.gamekit.dp
 import io.github.realmrlogan.jitterbox.ButtonStyle
+import io.github.realmrlogan.jitterbox.Fonts
 import io.github.realmrlogan.jitterbox.Icon
 import io.github.realmrlogan.jitterbox.Inks
 import io.github.realmrlogan.jitterbox.Palette
 import io.github.realmrlogan.jitterbox.play.Chart
+import io.github.realmrlogan.jitterbox.play.Kind
 import io.github.realmrlogan.jitterbox.play.Line
 import io.github.realmrlogan.jitterbox.play.MOST_LINES
 import io.github.realmrlogan.jitterbox.play.Mode
@@ -31,7 +33,13 @@ import io.github.realmrlogan.jitterbox.scene.PartArt
 import io.github.realmrlogan.jitterbox.scene.View as Eye
 
 private const val LINE_BLOCKS = 64f // 16 beats
-private const val ROOM = 9.4f       // blocks from the top of a small course to its bottom
+private const val UNDER = .8f       // blocks of floor under a small course
+
+/** How many blocks high a small course has to be to show all there is on it. */
+private fun Chart.room(): Float {
+    val top = maxOf(solids.maxOfOrNull { if (it.y1 > 7f) 0f else it.y1 } ?: 0f, things.maxOfOrNull { it.y } ?: 0f)
+    return UNDER + if (sections.any { it.mode != Mode.HOP } || things.any { it.kind == Kind.TURN }) (if (sections[0].mode.air) 8.6f else 7.8f) else maxOf(3.6f, top + 1.6f)
+}
 
 /** What each way of getting about is called here, and the picture for it. */
 val Mode.title get() = when (this) { Mode.HOP -> "On foot"; Mode.SPIN -> "Record"; Mode.FLAP -> "Cymbals"; Mode.FLY -> "Trumpet"; Mode.ZIG -> "Paper dart" }
@@ -81,7 +89,7 @@ class Studio(context: Context, private val art: CardArt, private val roomy: Bool
             addView(LinearLayout(context).apply {
                 for (r in Riff.entries) if (r.fits(line.mode) && r != Riff.EASY && r != Riff.HARD && r != Riff.CATCH) {
                     val t = RiffTile(context, line.mode, r, parts!!, Palette.of(place)[chosen % 3], line.with(r)) { l -> change(own.lines.mapIndexed { i, o -> if (i == chosen) l else o }) }
-                    addView(t, LayoutParams(maxOf(context.dp(56), (tall / ROOM * r.beats(line.mode) * PER_BEAT).toInt()), tall).apply { marginEnd = context.dp(6) })
+                    addView(t, LayoutParams(maxOf(context.dp(56), t.across(tall)), tall).apply { marginEnd = context.dp(6) })
                 }
             })
         }, LayoutParams(0, tall, 1f))
@@ -91,12 +99,13 @@ class Studio(context: Context, private val art: CardArt, private val roomy: Bool
 }
 
 /** Draws a stretch of a course, small. */
-private class Small(private val parts: PartArt) {
+private class Small(private val parts: PartArt, private val chart: Chart) {
     private val course = Course(parts); private val eye = Eye()
-    fun draw(c: Canvas, chart: Chart, inks: Inks, x0: Float, x1: Float, w: Float, h: Float) {
-        val k = h / ROOM / parts.unit // the pictures have one size, so the canvas is scaled
+    val room = chart.room()
+    fun draw(c: Canvas, inks: Inks, x0: Float, x1: Float, w: Float, h: Float) {
+        val k = h / room / parts.unit // the pictures have one size, so the canvas is scaled
         c.save(); c.clipRect(0f, 0f, w, h); c.drawColor(inks.mid); c.scale(k, k)
-        eye.unit = parts.unit; eye.left = -x0 * parts.unit; eye.floor = parts.unit * (ROOM - .8f)
+        eye.unit = parts.unit; eye.left = -x0 * parts.unit; eye.floor = parts.unit * (room - UNDER)
         course.floor(c, eye, inks, x0, x1, h / k); course.draw(c, chart, eye, inks, x0, x1, 0f, 0); c.restore()
     }
 }
@@ -104,14 +113,15 @@ private class Small(private val parts: PartArt) {
 /** One line of a song as the course it makes. */
 @SuppressLint("ViewConstructor")
 class LineView(context: Context, private val line: Line, index: Int, parts: PartArt, private val inks: Inks, private val on: Boolean, art: CardArt, onClick: () -> Unit) : Carded(context, if (on) Palette.GOLD else Palette.INK) {
-    private val chart = Own(Place.CITY, listOf(line)).chart(); private val small = Small(parts); private val side = context.dp(52).toFloat(); private val ride = art.ride(line.mode.picture, context.dp(40)); private val name = "${index + 1}"
+    private val small = Small(parts, Own(Place.CITY, listOf(line)).chart()); private val side = context.dp(52).toFloat(); private val ride = art.ride(line.mode.picture, context.dp(40)); private val name = "${index + 1}"
     init { setOnClickListener { onClick() }; contentDescription = "Line ${index + 1}, ${line.mode.title}" + if (on) ", chosen" else "" }
-    override fun onMeasure(w: Int, h: Int) { val wide = MeasureSpec.getSize(w); setMeasuredDimension(wide, ((wide - side - context.dp(13)) / LINE_BLOCKS * ROOM).toInt() + context.dp(13)) }
+    override fun onMeasure(w: Int, h: Int) { val wide = MeasureSpec.getSize(w); setMeasuredDimension(wide, ((wide - side - context.dp(13)) / LINE_BLOCKS * small.room.coerceAtLeast(5.2f)).toInt() + context.dp(13)) }
     override fun onDraw(c: Canvas) {
         back.draw(c); val m = context.dp(4).toFloat(); val w = width - side - 2 * m - context.dp(5); val h = height - 2 * m - context.dp(5)
         text.color = if (on) Palette.INK else Palette.CREAM; words(c, name, side / 2, h * .36f, h * .32f, side); c.drawBitmap(ride, side / 2 - ride.width / 2f, h * .68f - ride.height / 2f, pic)
-        c.save(); c.translate(side, m); small.draw(c, chart, inks, 0f, LINE_BLOCKS, w, h)
+        c.save(); c.translate(side, m); small.draw(c, inks, 0f, LINE_BLOCKS, w, h)
         if (line.full < 1f) { flat.color = Palette.CREAM; val x = w * line.full.coerceAtLeast(.03f); c.drawRect(x, 0f, x + context.dp(3), h, flat) } // where the next riff goes
+        if (line.riffs.isEmpty()) { text.color = Palette.CREAM; words(c, "Tap a picture below to add it here", w * .56f, h * .52f, minOf(h * .30f, context.dp(28).toFloat()), w * .7f) }
         c.restore()
     }
 }
@@ -120,11 +130,16 @@ class LineView(context: Context, private val line: Line, index: Int, parts: Part
 @SuppressLint("ViewConstructor")
 class RiffTile(context: Context, mode: Mode, riff: Riff, parts: PartArt, private val inks: Inks, then: Line?, onClick: (Line) -> Unit) : View(context) {
     private val before = when (riff) { Riff.DOWN -> "u"; Riff.FLOOR -> "U"; else -> "" }
-    private val chart = Own(Place.CITY, listOf(Line(mode, before + riff.sign))).chart(); private val small = Small(parts)
+    private val small = Small(parts, Own(Place.CITY, listOf(Line(mode, before + riff.sign))).chart())
     private val from = (2 + before.length) * PER_BEAT; private val long = riff.beats(mode) * PER_BEAT
+    /** What there is nothing to see of. */
+    private val word = when (riff) { Riff.REST, Riff.OPEN -> "Rest"; Riff.HALF -> "½ rest"; else -> null }
+    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Fonts.display; textAlign = Paint.Align.CENTER; color = Palette.CREAM; textSize = context.dp(18).toFloat() }
     init { isSoundEffectsEnabled = false; isEnabled = then != null; alpha = if (then != null) 1f else .3f; setOnClickListener { onClick(then!!) }; contentDescription = riff.says }
     override fun drawableStateChanged() { super.drawableStateChanged(); val k = if (isPressed) 0.93f else 1f; scaleX = k; scaleY = k }
-    override fun onDraw(c: Canvas) { val across = width / (height / ROOM); val x = from + long / 2 - across / 2; small.draw(c, chart, inks, x, x + across, width.toFloat(), height.toFloat()) }
+    override fun onDraw(c: Canvas) { val across = width / (height / small.room); val x = from + long / 2 - across / 2; small.draw(c, inks, x, x + across, width.toFloat(), height.toFloat()); word?.let { c.drawText(it, width / 2f, height * .55f, text) } }
+    /** How wide it is when it's [tall]. */
+    fun across(tall: Int) = (tall / small.room * long).toInt()
 }
 
 /** Adds a line with its own way of getting about. */

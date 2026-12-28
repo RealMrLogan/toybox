@@ -148,12 +148,13 @@ class PlayView(context: Context, private val sounds: Sounds, private val track: 
         val from = System.nanoTime(); val s = setup; val t = stage
         if (!ready || s == null || t == null) { c.drawColor(Palette.INK); return }
         val r = s.run
-        c.save(); scene.shaken(c)
+        c.save(); scene.shaken(c, width, height)
         scene.world(c, t, r, pilot == null && r.state == State.PLAYING && (s.guide || r.stuck >= HELP_AFTER))
         scene.skip(c, t, r); c.restore()
         if (pilot == null) {
-            scene.numbers(c, t, r, s.title, s.jam, r.chart.notes > 0, s.found)
-            lesson?.let { if (r.state != State.WON && (it == Lesson.BELL || r.beat - lessonFrom < LESSON)) scene.lesson(c, t.layout, it.says) }
+            val says = lesson?.takeIf { r.state != State.WON && (it == Lesson.BELL || r.beat - lessonFrom < LESSON) }?.says
+            scene.numbers(c, t, r, s.title.takeIf { says == null }, s.jam, r.chart.notes > 0, s.found)
+            if (says != null) scene.lesson(c, t.layout, says)
         }
         meter?.run { work(System.nanoTime() - from); draw(c, height) }
     }
