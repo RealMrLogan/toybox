@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The game cube for themed icons, where Android picks the colour and only how solid each side is tells them apart. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:pathData="M54,22.5 L81.5,38 L54,54 L26.5,38 Z" />
+    <path android:fillColor="#D9FFFFFF" android:pathData="M26.5,38 L54,54 V60 L27.5,44.8 Q26.5,44.2 26.5,43 Z" />
+    <path android:fillColor="#A6FFFFFF" android:pathData="M81.5,38 L54,54 V60 L80.5,44.8 Q81.5,44.2 81.5,43 Z" />
+    <path android:fillColor="#D9FFFFFF" android:fillType="evenOdd"
+        android:pathData="M29.5,48.5 L54,62.5 V85.5 L31,72.2 Q29.5,71.3 29.5,69.5 Z M39.1,54.9 L44.3,57.9 L44.3,63.9 L49.49,66.9 L49.49,72.9 L44.3,69.9 L44.3,75.9 L39.1,72.9 L39.1,66.9 L33.91,63.9 L33.91,57.9 L39.1,60.9 Z" />
+    <path android:fillColor="#A6FFFFFF" android:fillType="evenOdd"
+        android:pathData="M78.5,48.5 L54,62.5 V85.5 L77,72.2 Q78.5,71.3 78.5,69.5 Z M66.04,68.95 C66.04,71.55 64.22,74.7 61.97,76 S57.9,76.25 57.9,73.65 S59.72,67.9 61.97,66.6 S66.04,66.35 66.04,68.95 Z M74.87,56.85 C74.87,59.45 73.05,62.6 70.8,63.9 S66.73,64.15 66.73,61.55 S68.56,55.8 70.8,54.5 S74.87,54.25 74.87,56.85 Z" />
+</vector>

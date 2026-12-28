@@ -10,5 +10,4 @@
     <!-- The same values as GROUND and ACCENT in ui/Look.kt. -->
     <color name="ground">#17131F</color>
     <color name="accent">#FFD84D</color>
-    <color name="icon_ground">#FFE45C</color>
 </resources>
