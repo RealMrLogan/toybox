@@ -1,0 +1,297 @@
+{
+ "car-bean": {
+  "triangles": 1122,
+  "reach": 0.86,
+  "high": 1.01
+ },
+ "car-bug": {
+  "triangles": 1070,
+  "reach": 0.91,
+  "high": 0.97
+ },
+ "car-truck": {
+  "triangles": 1056,
+  "reach": 0.95,
+  "high": 0.94
+ },
+ "car-duck": {
+  "triangles": 1088,
+  "reach": 0.93,
+  "high": 1.22
+ },
+ "car-shoe": {
+  "triangles": 1210,
+  "reach": 0.87,
+  "high": 1.2
+ },
+ "car-banana": {
+  "triangles": 1094,
+  "reach": 1.03,
+  "high": 1.14
+ },
+ "car-rocket": {
+  "triangles": 776,
+  "reach": 1.04,
+  "high": 0.97
+ },
+ "car-bus": {
+  "triangles": 1084,
+  "reach": 0.93,
+  "high": 1.23
+ },
+ "car-cheese": {
+  "triangles": 1102,
+  "reach": 0.91,
+  "high": 1.34
+ },
+ "car-tub": {
+  "triangles": 1418,
+  "reach": 0.84,
+  "high": 1.53
+ },
+ "gantry-2": {
+  "triangles": 1112,
+  "reach": 2.29,
+  "high": 3.66
+ },
+ "gantry-3": {
+  "triangles": 1376,
+  "reach": 2.92,
+  "high": 3.66
+ },
+ "gantry-4": {
+  "triangles": 1640,
+  "reach": 3.54,
+  "high": 3.66
+ },
+ "pillar": {
+  "triangles": 44,
+  "reach": 0.65,
+  "high": 0.5
+ },
+ "lamp": {
+  "triangles": 144,
+  "reach": 0.3,
+  "high": 0.31
+ },
+ "rail": {
+  "triangles": 264,
+  "reach": 1.14,
+  "high": 0.15
+ },
+ "signal": {
+  "triangles": 180,
+  "reach": 0.45,
+  "high": 2.18
+ },
+ "loco": {
+  "triangles": 758,
+  "reach": 1.9,
+  "high": 2.18
+ },
+ "wagon": {
+  "triangles": 512,
+  "reach": 1.36,
+  "high": 1.63
+ },
+ "paw": {
+  "triangles": 758,
+  "reach": 10.03,
+  "high": 12.5
+ },
+ "stand": {
+  "triangles": 832,
+  "reach": 1.88,
+  "high": 0.4
+ },
+ "puff": {
+  "triangles": 42,
+  "reach": 0.5,
+  "high": 0.5
+ },
+ "spark": {
+  "triangles": 80,
+  "reach": 0.48,
+  "high": 0.5
+ },
+ "slipper": {
+  "triangles": 456,
+  "reach": 2.6,
+  "high": 1.75
+ },
+ "beach-ball": {
+  "triangles": 324,
+  "reach": 1.5,
+  "high": 2.99
+ },
+ "blocks": {
+  "triangles": 1132,
+  "reach": 1.52,
+  "high": 2.43
+ },
+ "top": {
+  "triangles": 334,
+  "reach": 1.61,
+  "high": 3.16
+ },
+ "crayons": {
+  "triangles": 300,
+  "reach": 2.51,
+  "high": 0.57
+ },
+ "dominoes": {
+  "triangles": 680,
+  "reach": 1.25,
+  "high": 1.7
+ },
+ "bowl": {
+  "triangles": 762,
+  "reach": 1.75,
+  "high": 1.22
+ },
+ "mug": {
+  "triangles": 296,
+  "reach": 2.12,
+  "high": 2.36
+ },
+ "milk-carton": {
+  "triangles": 232,
+  "reach": 1.05,
+  "high": 3.3
+ },
+ "toast": {
+  "triangles": 204,
+  "reach": 1.67,
+  "high": 0.64
+ },
+ "egg": {
+  "triangles": 378,
+  "reach": 0.85,
+  "high": 2.73
+ },
+ "berries": {
+  "triangles": 600,
+  "reach": 1.35,
+  "high": 1.19
+ },
+ "spoon": {
+  "triangles": 138,
+  "reach": 2.17,
+  "high": 0.4
+ },
+ "station": {
+  "triangles": 516,
+  "reach": 2.38,
+  "high": 2.26
+ },
+ "house": {
+  "triangles": 288,
+  "reach": 1.74,
+  "high": 2.8
+ },
+ "cottage": {
+  "triangles": 288,
+  "reach": 1.74,
+  "high": 2.8
+ },
+ "round-tree": {
+  "triangles": 212,
+  "reach": 0.95,
+  "high": 2.75
+ },
+ "tree": {
+  "triangles": 196,
+  "reach": 1.05,
+  "high": 3.15
+ },
+ "cow": {
+  "triangles": 672,
+  "reach": 1.36,
+  "high": 1.7
+ },
+ "watering-can": {
+  "triangles": 354,
+  "reach": 2.85,
+  "high": 2.7
+ },
+ "flowerpot": {
+  "triangles": 1344,
+  "reach": 1.28,
+  "high": 3.6
+ },
+ "mushroom": {
+  "triangles": 476,
+  "reach": 1.1,
+  "high": 1.94
+ },
+ "snail": {
+  "triangles": 760,
+  "reach": 1.46,
+  "high": 2.05
+ },
+ "ladybird": {
+  "triangles": 534,
+  "reach": 1.25,
+  "high": 0.83
+ },
+ "daisies": {
+  "triangles": 1236,
+  "reach": 1.35,
+  "high": 1.62
+ },
+ "teddy": {
+  "triangles": 1450,
+  "reach": 1.73,
+  "high": 3.41
+ },
+ "books": {
+  "triangles": 264,
+  "reach": 1.92,
+  "high": 1.38
+ },
+ "clock": {
+  "triangles": 664,
+  "reach": 1.29,
+  "high": 3.2
+ },
+ "moon-lamp": {
+  "triangles": 218,
+  "reach": 1.59,
+  "high": 3.4
+ },
+ "stars": {
+  "triangles": 240,
+  "reach": 1.51,
+  "high": 0.31
+ },
+ "cat": {
+  "triangles": 826,
+  "reach": 2.79,
+  "high": 2.13
+ },
+ "cushion": {
+  "triangles": 208,
+  "reach": 1.95,
+  "high": 1.42
+ },
+ "wool": {
+  "triangles": 1704,
+  "reach": 3.05,
+  "high": 2.36
+ },
+ "toy-fish": {
+  "triangles": 288,
+  "reach": 2.23,
+  "high": 0.73
+ },
+ "toy-mouse": {
+  "triangles": 430,
+  "reach": 3.06,
+  "high": 1.3
+ },
+ "dish": {
+  "triangles": 506,
+  "reach": 1.3,
+  "high": 0.8
+ }
+}
