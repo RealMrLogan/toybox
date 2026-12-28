@@ -1,0 +1,14 @@
+title Comet Tail
+bpm 120
+chords A Emaj7 Gmaj7 Cmaj7 B7
+chords B Amaj7 Dmaj7 Gmaj7 B7
+chords C Cmaj7 B7 Emaj7 Emaj7
+play hop intro A ..mm o^m mo^ P^.
+play fly theme A ~5 25 25 63
+play flap theme B ~3 5*7 53 24
+play spin bridge B ..|| =|| =,/, /,/,.
+play fly solo A ~6 63 11 46
+play hop theme A ..F ,^,^o ^,^. F.,
+play fly bridge B ~3 6*2 53 64
+play spin solo A ..// //|| ||// //n
+play fly last C ~4 63 52 44

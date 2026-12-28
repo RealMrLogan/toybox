@@ -1,0 +1,14 @@
+title Uptown Hop
+bpm 112
+chords A F6 D7 Gm7 C7
+chords B Bb6 Bdim F6 D7
+chords C Gm7 C7 F6 F6
+play hop intro A ..^. ^.b. ^.^. b...
+play hop theme A ..u_ _.d. ..u_ _.D
+play hop theme B ..^. M.^. M.n ^.M.
+play hop bridge B ..uu ._.. _.D ..^.
+play hop solo A ..^^ ^^.. ^^^^ ....
+play hop theme A ..uu u.__ .D^ .^n
+play hop bridge B ..N ^.M .^^. ....
+play hop solo A ..u_ __.. _^.D ..^
+play hop last C ..^^ M.^^ M.uu _.D

@@ -1,0 +1,15 @@
+title Jitterbox
+bpm 132
+chords A F6 Dm7 Gm7 C7
+chords B Bbmaj7 Bdim F6 D7
+chords C Gm7 C7 F6 F6
+play hop intro A ..^^ P^P ^^o ^^.
+play spin theme A ..|/ /||/ /|= /...
+play hop theme B ..F ^^O ^^F .^.
+play flap bridge B ~4 64 25 74
+play zig theme A ~~56 5432 345*6 543~
+play hop solo A ..Q _o_ _UO D.
+play fly bridge B ~5 25 *26 36
+play spin solo A ..// ,|,|,/ ,/,// n.,
+play zig solo A ~~6~ 3~6~ 2~5~ 2~4~
+play hop last C ..^,^ ,M^,^ ,PO M^

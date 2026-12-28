@@ -1,0 +1,14 @@
+title Coconut Clave
+bpm 116
+chords A Am7 D9 Gmaj7 E7
+chords B Cmaj7 Cm6 Bm7 E7
+chords C Am7 D9 G6 G6
+play hop intro A ..^,^ ,^.. .^,^, ^...
+play hop theme A ..O .O ... ^^..
+play hop theme B ..P o.^ nP o..
+play hop bridge B ..uu o_. .o. D..
+play hop solo A ..^,^ ,^o .^,^, M...
+play hop theme A ..Q _on __. D..
+play hop bridge B ..O ^.. O^ .n.
+play hop solo A ..mm ..o m.o .m..
+play hop last C ..o o^^ .O .uD
