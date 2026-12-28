@@ -83,6 +83,8 @@ class Level(
 
         val FREE = Level(-1, Place.COTTAGE, 320f, 180f, "24,20", "", mode = Mode.FREE)
         val ENDLESS = Level(-2, Place.COTTAGE, 1e7f, 1e7f, "0,0", "", mode = Mode.ENDLESS)
+        /** What goes on behind the first screen: the lines draw themselves, and Teasel rides them. */
+        fun show(place: Place) = Level(-3, place, 40f, 25f, "4,4", "80,80", mode = Mode.WINDOW, way = "slide 5.5,5 10,11 16,16.5 22,17.5 28,16.5 32,16.9; zip 32,16.9 36,17.4 41,16; slide 41,16 45,13 50,12")
         val ALL: List<Level> get() = WINDOWS
     }
 }
